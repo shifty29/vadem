@@ -7,7 +7,8 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 Was es macht
   Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne den nächsten Schritt zeigt,
   dazu eine Kartenskizze des Gebiets. Beides lässt sich durchsichtig stellen und ausblenden.
-  Das Spiel muss dafür als "Windowed Fullscreen" oder im Fenster laufen.
+  Das Spiel muss dafür als "Windowed Fullscreen" oder im Fenster laufen, am besten auf Englisch:
+  Level, Punkte und Bosse erkennt Vadem bisher nur in der englischen Fassung.
 
 Was es liest
   Nur die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst.

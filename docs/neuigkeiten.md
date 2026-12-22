@@ -1,11 +1,8 @@
-Erste öffentliche Version, für Path of Exile 2 1.0.
+- Neues Zeichen und neue Farben: dunkles Grün, Gold nur noch für Ziele und Auswahl, heller Knopf für „Erledigt“
+- Freie Skillpunkte stehen oben neben deinem Level und brauchen kein eigenes Kästchen mehr
+- Der Hinweis nach einer Pause ist kürzer
+- Läuft das Spiel nicht auf Englisch, sagt Vadem das, statt ein falsches Level zu zeigen
 
-- Alle sechs Akte Schritt für Schritt, Muss und Optional getrennt
-- Kartenskizzen für die Gebiete der Akte 1 bis 4
-- Mehrere Charaktere, Erinnerung nach einer Pause, freie Skillpunkte
-- Build-Dateien einlesen
-- Handbuch und erste Schritte nach der Kampagne
-
-**Vadem-Setup.exe** ist die Datei zum Installieren. Wie es geht, steht in der [Anleitung](https://github.com/shifty29/vadem#installieren).
+**Vadem-Setup.exe** ist die Datei zum Installieren, auch zum Aktualisieren. Dein Stand bleibt. Wie es geht, steht in der [Anleitung](https://github.com/shifty29/vadem#installieren).
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

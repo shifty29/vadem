@@ -11,20 +11,19 @@ import java.nio.file.Path;
 
 /** Farben, Schriften und Größe an einer Stelle. */
 final class Theme {
-  static final Color BACK = new Color(0x0F1115);
-  static final Color CARD = new Color(0x1C1F27);
-  static final Color CARD_OPEN = new Color(0x242833);
-  static final Color EDGE = new Color(0x6B5632);
-  static final Color TEXT = new Color(0xECE7DC);
-  static final Color SOFT = new Color(0xAFA99C);
-  static final Color GOLD = new Color(0xD9B66C);
-  static final Color EMBER = new Color(0xE0703A);
+  static final Color BACK = new Color(0x152321);
+  static final Color CARD = new Color(0x20332F);
+  static final Color CARD_OPEN = new Color(0x2A413C);
+  static final Color EDGE = new Color(0x74694A);
+  static final Color TEXT = new Color(0xEEE4CF);
+  static final Color SOFT = new Color(0xB4C8BD);
+  static final Color GOLD = new Color(0xE5C17C);
   static final Color GOOD = new Color(0x93C97F);
   static final Color LEAGUE = new Color(0x7FB2E5);
   static final Color WARN = new Color(0xF0907F);
 
   static final Color BOSS = new Color(0xF59A56);
-  static final Color ZONE = new Color(0xF0D28C);
+  static final Color ZONE = GOLD;
   static final Color PERSON = new Color(0xCDB2F0);
   static final Color QUEST = new Color(0x9BD98C);
   static final Color WAYPOINT = new Color(0x6FB7EA);

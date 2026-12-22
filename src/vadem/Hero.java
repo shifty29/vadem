@@ -127,6 +127,11 @@ final class Hero {
 
   int level() {
     var rank = names.get(name());
-    return rank != null ? rank.level() : progress.isFromStart() ? 1 : 0;
+    return rank != null ? rank.level() : progress.isFromStart() && !isForeign() ? 1 : 0;
+  }
+
+  /** Schon im ersten Gebiet steigt man auf. Steht nach dem dritten noch kein Level im Log, ist das Spiel nicht auf Englisch. */
+  boolean isForeign() {
+    return progress.isFromStart() && name().isEmpty() && seeds.size() > 2;
   }
 }

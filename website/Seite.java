@@ -45,7 +45,7 @@ public final class Seite {
     try (var files = Files.list(SITE.resolve("statisch"))) {
       for (Path file : files.toList()) copy(file, OUT.resolve("statisch").resolve(file.getFileName()));
     }
-    copy(SITE.resolve("statisch/logo.svg"), OUT.resolve("favicon.svg"));
+    copy(SITE.resolve("favicon.svg"), OUT.resolve("favicon.svg"));
   }
 
   private Seite(Language language) throws IOException {
@@ -186,8 +186,8 @@ public final class Seite {
     if (place) parts.put(text("feld.weg"), step.get("weg"));
     parts.put(text("feld.boss"), step.get("boss"));
     if (!step.section().id().equals(Guide.MANUAL) && !step.section().id().equals(Guide.HELP)) parts.put(text("feld.fertig"), place ? tickable ? neutral.finish(step).replace(" Das hakt sich selbst ab.", "") : neutral.finish(step) : step.get("ende"));
-    parts.put(text("feld.tipp"), step.get("tipp"));
-    parts.put(text("feld.warum"), step.get("warum"));
+    if (!place) parts.put(text("feld.tipp"), step.get("tipp"));
+    if (!place) parts.put(text("feld.warum"), step.get("warum"));
     if (!step.get("tun").isEmpty()) out.append("<p>").append(rich(step.get("tun"))).append("</p>\n");
     if (!place && !step.get("weg").isEmpty()) out.append("<p>").append(rich(step.get("weg"))).append("</p>\n");
     var rows = new StringBuilder();
@@ -199,6 +199,9 @@ public final class Seite {
       if (!value.isEmpty()) rows.append(row(name, value, "feld"));
     });
     if (!rows.isEmpty()) out.append("<dl>\n").append(rows).append("</dl>\n");
+    var more = new StringBuilder();
+    if (place) for (String field : List.of("tipp", "warum")) if (!step.get(field).isEmpty()) more.append(row(text("feld." + field), step.get(field), "feld"));
+    if (!more.isEmpty()) out.append("<details class=\"mehr\"><summary>").append(text("mehr")).append("</summary><dl>\n").append(more).append("</dl></details>\n");
     return out.toString();
   }
 
@@ -250,6 +253,7 @@ public final class Seite {
       for (var step : must) out.append(step(step, false, step == first));
       out.append("</ul>\n<ul class=\"schritte\" data-liste=\"optional\" hidden>\n");
       for (var step : side) out.append(step(step, false, step == side.getFirst()));
+      if (side.isEmpty()) out.append("<li class=\"leise\">").append(text("demo.nichts")).append("</li>\n");
       out.append("</ul>\n</div>\n");
       var sketches = maps.of(zone.id());
       if (!sketches.isEmpty()) {

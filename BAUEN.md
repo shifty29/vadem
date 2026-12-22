@@ -49,7 +49,7 @@ Unter Windows mit JDK 25 und NSIS (`winget install NSIS.NSIS`):
 powershell -ExecutionPolicy Bypass -File setup\bauen.ps1
 ```
 
-Die Versionsnummer steht nur in `App.java`. Für eine neue Version dort ändern, `docs/neuigkeiten.md` anpassen und ein Tag wie `v1.1.0` setzen. GitHub baut dann die Setup-Datei, installiert sie zur Probe und legt den Release an.
+Versionsnummer und Datum stehen nur in `App.java`. Für eine neue Version dort ändern, `docs/neuigkeiten.md` anpassen und ein Tag wie `v1.1.0` setzen. GitHub baut dann die Setup-Datei, installiert sie zur Probe und legt den Release an.
 
 ## Website
 

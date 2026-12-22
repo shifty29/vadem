@@ -140,7 +140,8 @@ final class GuideWindow {
     String line = hero.name().isEmpty() ? "Charakter noch ohne Namen" : hero.name();
     if (hero.level() > 0) line += "  ·  Level " + hero.level();
     if (!app.progress().zone.isEmpty() && !app.route().isInTown()) line += "  ·  Gebiet " + app.progress().zoneLevel;
-    board.text(line, 12.5, false, Theme.SOFT, then(() -> showHeroes = !showHeroes));
+    int free = app.progress().freePoints();
+    board.pair(line, then(() -> showHeroes = !showHeroes), free > 0 ? free + (free == 1 ? " Punkt" : " Punkte") + " frei (P)" : "", Theme.GOLD, () -> show(Tab.BUILD, ""));
     if (!showHeroes) return;
     var others = app.roster().named().stream().filter(h -> h != hero).toList();
     board.gap(4);
@@ -191,6 +192,11 @@ final class GuideWindow {
       board.gap(6);
     }
     var hero = app.hero();
+    if (hero.isForeign() && app.setting("sprachhinweis", 1) == 1) {
+      board.notice("Ich sehe dein Level nicht. Läuft das Spiel auf Deutsch? Level, Punkte und Bosse erkenne ich nur in der englischen Fassung. Gebiete gehen immer.",
+          Theme.TEXT, then(() -> app.set("sprachhinweis", 0)));
+      board.gap(6);
+    }
     var news = app.tiers().news(hero.type(), hero.shoppedLevel(), hero.level());
     if (app.route().isInTown() && !news.isEmpty()) {
       var act = app.tiers().act(app.route().act());
@@ -213,7 +219,7 @@ final class GuideWindow {
       return;
     }
     var next = route.next();
-    comeback(next);
+    comeback();
     if (next == null) {
       board.text("Die Hauptquest ist geschafft. So geht es danach weiter:", 13.5, false, Theme.TEXT);
       board.gap(6);
@@ -242,14 +248,13 @@ final class GuideWindow {
     board.text("Danach: " + text, 12.5, false, Theme.SOFT);
   }
 
-  /** Nach einer längeren Pause: wo war ich, was kommt jetzt. */
-  private void comeback(Guide.Step next) {
+  /** Nach einer längeren Pause: wo war ich. Der nächste Schritt steht direkt darunter. */
+  private void comeback() {
     String since = app.hero().pauseSince(LocalDateTime.now());
     if (since.isEmpty()) return;
     var last = app.route().lastDone();
-    var text = new StringBuilder("Willkommen zurück. Zuletzt gespielt: " + when(Hero.time(since)) + ".\n");
+    var text = new StringBuilder("Willkommen zurück. Zuletzt: " + when(Hero.time(since)) + ".\n");
     if (last != null) text.append("Geschafft hast du: ").append(last.title()).append(" (").append(last.section().name()).append(").\n");
-    if (next != null) text.append("Jetzt kommt: ").append(next.title()).append(next.section().id().equals(app.progress().zone) ? "." : " (" + next.section().name() + ").");
     board.notice(text.toString().strip(), Theme.TEXT, then(() -> app.remember("weiter")));
     board.gap(6);
   }
@@ -623,6 +628,7 @@ final class GuideWindow {
     board.part("Liest", "nur die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst. Chat wird sofort verworfen.");
     board.part("Merkt", "sich Gebiete, Level, Quests und deine Haken in einem eigenen Ordner.");
     board.part("Niemals", "etwas ins Spiel oder in seine Ordner schreiben, Speicher lesen, Bildschirm auslesen, Tasten oder Klicks senden, ins Internet gehen.");
+    board.part("Stand", "Path of Exile 2 1.0, " + App.DATE + ". Ob es etwas Neues gibt, steht auf der Website.");
     board.part("Quellen", "Wege nach poe2-leveling von domistae (MIT) und Guides zu 1.0, in eigenen Worten. Kartenskizzen aus Qutm (Apache 2.0, geändert). "
         + "Spieldaten aus Path of Building (MIT). Fakten zum Handbuch aus dem PoE2-Wiki. Alle Zeichen sind selbst gezeichnet, nichts stammt aus dem Spiel.");
     board.gap(8);
@@ -689,7 +695,8 @@ final class GuideWindow {
   // ---------- Erster Start ----------
 
   private void welcome() {
-    board.header(App.NAME, Theme.title(20), Theme.GOLD, List.of(new Board.Control("zu", false, App::quit)));
+    board.mark();
+    board.header(App.NAME, Theme.title(22), Theme.TEXT, List.of(new Board.Control("zu", false, App::quit)));
     board.divider();
     board.gap(6);
     board.text("Bevor es losgeht", 14.5, true, Theme.TEXT);

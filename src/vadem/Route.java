@@ -113,7 +113,6 @@ record Route(Guide guide, Progress progress) {
   List<String> hints() {
     var hints = new ArrayList<String>();
     int free = progress.freePoints();
-    if (free > 0) hints.add(free == 1 ? "1 Skillpunkt frei. Taste P." : free + " Skillpunkte frei. Taste P.");
     boolean fight = !progress.zone.isEmpty() && !isInTown();
     int behind = progress.zoneLevel - progress.level;
     if (fight && progress.level > 0 && behind > 3)

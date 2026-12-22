@@ -5,14 +5,14 @@
 :root {
   --grund: #141c19;
   --gelaende: #22312a;
-  --fenster: #0f1115;
-  --karte: #1c1f27;
-  --rand: #6b5632;
+  --fenster: #152321;
+  --karte: #20332f;
+  --karte-offen: #2a413c;
+  --rand: #74694a;
   --linie: #2c3a34;
-  --schrift: #ece7dc;
-  --leise: #a9b0a4;
-  --gold: #d9b66c;
-  --glut: #e0703a;
+  --schrift: #eee4cf;
+  --leise: #b4c8bd;
+  --gold: #e5c17c;
   --gut: #9bd98c;
   color-scheme: dark;
 }
@@ -21,7 +21,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
 body { margin: 0; background: var(--grund); color: var(--schrift); font: 400 1.0625rem/1.6 Text, system-ui, sans-serif; }
 body > * { max-width: 70rem; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 2.5rem); }
-h1, h2, .marke, .ort { font-family: Titel, Georgia, serif; font-weight: 600; text-wrap: balance; }
+h1, h2, .ort { font-family: Titel, Georgia, serif; font-weight: 600; text-wrap: balance; }
 h1 { font-size: clamp(2.4rem, 6.5vw, 4rem); line-height: 1.04; margin: 0; }
 h2 { font-size: 1.9rem; line-height: 1.15; margin: 0 0 1.2rem; }
 p { margin: 0 0 1em; max-width: 40rem; }
@@ -36,7 +36,7 @@ code { font: inherit; color: var(--gold); }
 
 /* Kopf und Fuß */
 .kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 2rem; padding-block: 1.2rem; }
-.marke { display: flex; align-items: center; gap: .6rem; font-size: 1.7rem; line-height: 1; color: var(--schrift); text-decoration: none; }
+.marke img { display: block; }
 .kopf nav { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; }
 .kopf nav a { color: var(--schrift); text-decoration: none; padding-block: .4rem; }
 .kopf nav a:hover, .kopf nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--gold); }
@@ -58,15 +58,15 @@ code { font: inherit; color: var(--gold); }
 .wahl a:not(.knopf) { font-size: 1.0625rem; }
 
 .buehne { background: var(--gelaende) url(hoehenlinien.svg) center / cover; border-radius: 18px; padding: clamp(.7rem, 3vw, 2.4rem); }
-.szene { display: grid; grid-template-columns: minmax(0, 24.5rem) minmax(0, 18.5rem); justify-content: space-between; align-items: start; gap: 1.2rem; min-height: 35rem; }
-.fenster { background: rgb(15 17 21 / .93); border: 1px solid var(--rand); border-radius: 16px; padding: 1rem; line-height: 1.45; font-size: 1rem; }
+.szene { display: grid; grid-template-columns: minmax(0, 24.5rem) minmax(0, 18.5rem); justify-content: space-between; align-items: start; gap: 1.2rem; min-height: 28rem; }
+.fenster { background: rgb(21 35 33 / .95); border: 1px solid var(--rand); border-radius: 16px; padding: 1rem; line-height: 1.45; font-size: 1rem; }
 .fenster p { margin: 0; }
 .fenster .schritt:last-child { margin: 0; }
 .fenster .ort { font-size: 1.55rem; line-height: 1.1; color: var(--gold); }
 .reiter { display: flex; gap: .3rem; margin: .8rem 0; padding: 3px; border-radius: 99px; background: var(--karte); }
 .reiter button { flex: 1; padding: .35rem .6rem; border: 0; border-radius: 99px; background: none; color: var(--leise); font: 700 .97rem/1.3 Text, system-ui, sans-serif; cursor: pointer; }
 .reiter button[aria-pressed=true] { background: var(--gold); color: #17150f; }
-.szene .skizze { background: rgb(15 17 21 / .5); border-radius: 16px; margin: 0; }
+.szene .skizze { background: rgb(21 35 33 / .6); border-radius: 16px; margin: 0; }
 .spielen { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.3rem; max-width: none; margin-top: 1rem; }
 .spielen .leise { flex: 1 1 18rem; }
 
@@ -91,7 +91,7 @@ code { font: inherit; color: var(--gold); }
 .schritt summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid var(--leise); border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); order: 3; }
 .schritt details[open] > summary::after { transform: translateY(.05rem) rotate(225deg); }
 .schritt summary > span { flex: 1; min-width: 0; }
-.schritt summary:hover { background: #242833; }
+.schritt summary:hover { background: var(--karte-offen); }
 .schritt small { flex: none; font-weight: 400; font-size: .88rem; color: var(--leise); }
 .schritt.muss summary, .schritt.frage summary { box-shadow: inset 4px 0 0 -1px var(--gold); }
 .schritt.lohnt summary { box-shadow: inset 4px 0 0 -1px var(--gut); }
@@ -101,6 +101,11 @@ code { font: inherit; color: var(--gold); }
 .schritt details > :last-child:not(summary) { padding-bottom: .7rem; }
 .schritt details p { margin-bottom: .5rem; }
 .schritt dl { margin: 0; max-width: 42rem; }
+.schritt .mehr { padding-bottom: .6rem; }
+.schritt .mehr summary { display: inline-block; padding: .35rem 0; background: none; box-shadow: none; color: var(--leise); text-decoration: underline; text-underline-offset: .2em; font-weight: 400; }
+.schritt .mehr summary::after { content: none; }
+.schritt .mehr summary:hover { background: none; color: var(--schrift); }
+.schritt .mehr > dl:last-child { padding: 0; margin: 0; }
 .schritt dl > div { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: .8rem; padding-block: .18rem; }
 .schritt dl > .punkt { grid-template-columns: 10.5rem minmax(0, 1fr); }
 .schritt .punkt + .feld { margin-top: .4rem; }
@@ -109,15 +114,15 @@ code { font: inherit; color: var(--gold); }
 .schritt dd { margin: 0; }
 .schritt:has(> input:checked) summary > span { color: var(--leise); }
 .schritt:has(> input:checked) summary b { color: inherit; }
-.boss { color: #f59a56; } .person { color: #cdb2f0; } .ding { color: #9bd98c; } b.gebiet { color: #f0d28c; }
+.boss { color: #f59a56; } .person { color: #cdb2f0; } .ding { color: #9bd98c; } b.gebiet { color: var(--gold); }
 .feuer, .kaelte, .blitz, .chaos { font-weight: inherit; }
 .feuer { color: #ff7d57; } .kaelte { color: #7cc4f2; } .blitz { color: #f2de5e; } .chaos { color: #c08be8; }
 
 /* Kartenskizzen */
 .skizze svg { display: block; width: 100%; height: auto; }
-.skizze text { fill: var(--schrift); font: 400 46px Text, system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: #0f1115; stroke-width: 10px; stroke-linejoin: round; }
-.skizze text.ziel { fill: #f0d28c; font-weight: 700; }
-.skizze circle.ziel { fill: rgb(217 182 108 / .22); stroke: var(--gold); stroke-width: 7; }
+.skizze text { fill: var(--schrift); font: 400 46px Text, system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: #15110b; stroke-width: 10px; stroke-linejoin: round; }
+.skizze text.ziel { fill: var(--gold); font-weight: 700; }
+.skizze circle.ziel { fill: rgb(229 193 124 / .22); stroke: var(--gold); stroke-width: 7; }
 .skizze .pfad { fill: none; stroke: var(--gold); stroke-width: 7; stroke-dasharray: 26 20; stroke-linecap: round; opacity: .75; }
 
 /* Kampagne */

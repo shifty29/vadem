@@ -1,4 +1,7 @@
-# Vadem
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/bilder/vadem.svg">
+  <img src="docs/bilder/vadem-light.svg" alt="Vadem" width="280">
+</picture>
 
 Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne den nächsten Schritt zeigt: was du tun musst, wohin du läufst und woran du merkst, dass du fertig bist.
 
@@ -6,7 +9,7 @@ Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne den nächsten
 
 **[Herunterladen für Windows](https://github.com/shifty29/vadem/releases/latest/download/Vadem-Setup.exe)** oder die Kampagne ohne Programm im Browser lesen: [vadem.marvinlorek.de](https://vadem.marvinlorek.de)
 
-Vadem is in German for now. An English version is planned.
+Vadem is in German for now and reads the English version of the game. An English translation is planned.
 
 ## Was es kann
 
@@ -23,7 +26,7 @@ Vadem is in German for now. An English version is planned.
 
 1. [Vadem-Setup.exe](https://github.com/shifty29/vadem/releases/latest) laden und öffnen. Administratorrechte braucht es nicht, eine eigene Java-Umgebung ist dabei.
 2. Windows zeigt „Der Computer wurde durch Windows geschützt“, weil die Datei nicht mit einem gekauften Zertifikat signiert ist. „Weitere Informationen“, dann „Trotzdem ausführen“. Wer prüfen will: Die Datei baut GitHub aus diesem Quelltext, die SHA-256-Summe liegt beim Release.
-3. Das Spiel auf „Windowed Fullscreen“ stellen und Vadem über das Startmenü starten.
+3. Das Spiel auf „Windowed Fullscreen“ und auf Englisch stellen, dann Vadem über das Startmenü starten. Level, Punkte und Bosse liest es bisher nur aus der englischen Fassung, Gebiete in jeder Sprache.
 
 Getestet unter Windows 11. Entfernen geht über die Windows-Einstellungen, dabei wirst du gefragt, ob dein gemerkter Stand mit gelöscht werden soll.
 

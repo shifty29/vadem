@@ -15,6 +15,8 @@ import java.awt.image.BufferedImage;
 /** Selbst gezeichnete Symbole. Alle Formen liegen in einem Feld von -10 bis 10. Nichts davon stammt aus dem Spiel. */
 final class Icons {
   private static final Color DARK = new Color(0x15110B);
+  private static final Color LOGO = new Color(0xEFC57A);
+  private static final Color LOGO_BACK = new Color(0x102329);
 
   private Icons() {}
 
@@ -206,29 +208,57 @@ final class Icons {
     g.dispose();
   }
 
-  /** Das Programmzeichen: ein goldener Weg durch eine Raute. */
+  /** Das Programmzeichen auf dunklem Grund. Klein ist es vereinfacht, sonst verschwimmt der Weg. */
   static BufferedImage logo(int size) {
     var image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
     var g = image.createGraphics();
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-    g.scale(size / 64.0, size / 64.0);
-    g.setColor(Theme.BACK);
-    g.fill(new RoundRectangle2D.Double(1, 1, 62, 62, 18, 18));
-    g.setColor(Theme.EDGE);
-    g.setStroke(new BasicStroke(2.5f));
-    g.draw(new RoundRectangle2D.Double(2, 2, 60, 60, 17, 17));
-    g.translate(32, 32);
-    g.setColor(Theme.GOLD);
-    g.setStroke(new BasicStroke(4.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-    g.draw(polygon(4, 22, 0));
-    var way = new Path2D.Double();
-    way.moveTo(-7, 9);
-    way.curveTo(-7, 0, 7, 2, 7, -8);
-    g.draw(way);
-    g.setColor(Theme.EMBER);
-    g.fill(new Ellipse2D.Double(2, -13, 10, 10));
+    g.scale(size / 100.0, size / 100.0);
+    g.setColor(LOGO_BACK);
+    g.fill(new RoundRectangle2D.Double(0, 0, 100, 100, 38, 38));
+    if (size < 40) {
+      g.setColor(LOGO);
+      g.fill(corners(5, 48, 48, 5, 61, 18, 53, 26, 48, 21, 22, 48, 49, 75, 78, 48, 87, 56, 49, 94));
+      g.fill(corners(73, 10, 79, 25, 95, 31, 79, 37, 73, 52, 67, 37, 51, 31, 67, 25));
+    } else mark(g, 12, 11, 76);
     g.dispose();
     return image;
+  }
+
+  /** Das Zeichen von Vadem: eine Raute, darin ein Weg, der zu einem Stern führt. */
+  static void mark(Graphics2D graphics, double x, double y, double size) {
+    var g = (Graphics2D) graphics.create();
+    g.translate(x, y);
+    g.scale(size / 100, size / 100);
+    g.setColor(LOGO);
+    var frame = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+    frame.append(corners(5, 46, 50, 0, 95, 46, 50, 100), false);
+    frame.append(corners(8, 46, 50, 85, 92, 46, 50, 3), false);
+    g.fill(frame);
+    var way = new Path2D.Double();
+    way.moveTo(46, 86);
+    way.curveTo(46, 75, 72, 65, 47, 59);
+    way.curveTo(17, 51, 59, 47, 60, 41);
+    way.curveTo(62, 46, 24, 52, 51, 56);
+    way.curveTo(82, 62, 53, 73, 52, 86);
+    way.closePath();
+    g.fill(way);
+    var star = new Path2D.Double();
+    star.moveTo(60, 23);
+    star.quadTo(61, 29, 68, 30);
+    star.quadTo(61, 31, 60, 38);
+    star.quadTo(59, 31, 52, 30);
+    star.quadTo(59, 29, 60, 23);
+    g.fill(star);
+    g.dispose();
+  }
+
+  private static Shape corners(double... points) {
+    var path = new Path2D.Double();
+    path.moveTo(points[0], points[1]);
+    for (int i = 2; i < points.length; i += 2) path.lineTo(points[i], points[i + 1]);
+    path.closePath();
+    return path;
   }
 }

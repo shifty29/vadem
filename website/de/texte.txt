@@ -23,6 +23,7 @@ art.muss: Muss
 art.lohnt: Lohnt sich
 art.kann: Kann weg
 art.liga: Liga
+mehr: Mehr dazu
 feld.gibt: Gibt
 feld.weg: Weg
 feld.boss: Boss
@@ -31,6 +32,7 @@ feld.tipp: Tipp
 feld.warum: Warum
 demo.reiter: Was soll das Fenster zeigen?
 demo.optional: Optional
+demo.nichts: Hier gibt es nichts Optionales mehr.
 demo.redvale: Weiterlaufen: The Red Vale betreten
 demo.boss: Mit den Runen fertig werden und den Boss treffen
 demo.stadt: Zurück in die Stadt reisen

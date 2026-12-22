@@ -67,6 +67,15 @@ public final class Checks {
     feed(m, zone("G1_1", 5), line(": KUMPEL (Monk) is now level 2"), line(": ICH (Ranger) is now level 2"), line(": KUMPEL has left the area."));
     check(m.current().name().equals("ICH"), "Mitspieler wird nicht für mich gehalten");
 
+    // Spiel nicht auf Englisch: keine Levelmeldung, Gebiete gehen trotzdem
+    var foreign = new Roster(g);
+    feed(foreign, zone("G1_1", 5));
+    check(foreign.current().level() == 1 && !foreign.current().isForeign(), "Am Anfang gilt Level 1");
+    feed(foreign, zone("G1_town", 1), zone("G1_2", 6), zone("G1_4", 7));
+    check(foreign.current().level() == 0 && foreign.current().isForeign() && foreign.current().progress().zone.equals("G1_4"), "Ohne Levelmeldung kein erfundenes Level");
+    feed(foreign, line(": ICH (Ranger) is now level 4"));
+    check(foreign.current().level() == 4 && !foreign.current().isForeign(), "Mit der ersten Meldung stimmt es wieder");
+
     // Zwei Charaktere
     String login = line("Async connecting to fra.login.pathofexile2.com:21267");
     feed(r, login, zone("G1_1", 99), line(": ZWEI (Monk) is now level 2"));

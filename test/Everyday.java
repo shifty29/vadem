@@ -97,7 +97,10 @@ public class Everyday {
             ok(app.guideWindow().window().isVisible() && !Files.exists(data.resolve("zeigen")), "Zweiter Start holt das Fenster zurück");
             rig.line(": Talvi has been slain.");
             rig.line(": You have received 2 Passive Skill Points.");
-            rig.has(true, "5 Skillpunkte frei");
+            rig.has(true, "5 Punkte frei (P)");
+            rig.click("5 Punkte frei");
+            rig.has(true, "Build importieren");
+            rig.click("Muss");
             rig.line(": Talvi (Ranger) is now level 16");
             rig.zone("G1_town", 15, 1);
             rig.has(true, "Seit deinem letzten Besuch gibt es bessere Ware: Bogen, Flaschen, Stiefel. Schau bei Renly und Una vorbei.");

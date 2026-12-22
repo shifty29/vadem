@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <symbol id="eingang" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#d9b66c"><path d="M-6 8V-2a6 6 0 0 1 12 0V8Z"/><circle fill="#15110b" stroke="none" cx="2.8" cy="1.8" r="1.3"/></g></symbol>
+  <symbol id="eingang" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#e5c17c"><path d="M-6 8V-2a6 6 0 0 1 12 0V8Z"/><circle fill="#15110b" stroke="none" cx="2.8" cy="1.8" r="1.3"/></g></symbol>
   <symbol id="start" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#fff"><circle r="6"/><circle fill="#15110b" stroke="none" r="2.5"/></g></symbol>
   <symbol id="wegpunkt" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#6fb7ea"><path d="M0-9 7.8-4.5V4.5L0 9-7.8 4.5V-4.5Z"/><path fill="#15110b" stroke="none" d="M0-3.6 3.1-1.8V1.8L0 3.6-3.1 1.8V-1.8Z"/></g></symbol>
   <symbol id="boss" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#f59a56"><path d="M-9-9Q-8-3-4-4.5 0-6.5 4-4.5 8-3 9-9 10 0 6.5 3 5 9 0 9-5 9-6.5 3-10 0-9-9Z"/><circle fill="#15110b" stroke="none" cx="-3" cy="1" r="1.6"/><circle fill="#15110b" stroke="none" cx="3" cy="1" r="1.6"/></g></symbol>
@@ -12,5 +12,5 @@
   <symbol id="altar" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#c08be8"><path d="M0-9 8 7H-8Z"/><circle fill="#15110b" stroke="none" cy="2" r="2"/></g></symbol>
   <symbol id="spalte" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#6fd9c8"><path d="M-2-9 4-3-1 0 5 9-5 1 0-2Z"/></g></symbol>
   <symbol id="checkpoint" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#bfe3f5"><path d="M0-6 6 0 0 6-6 0Z"/></g></symbol>
-  <symbol id="punkt" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#afa99c"><circle r="3.5"/></g></symbol>
+  <symbol id="punkt" viewBox="-11 -11 22 22"><g stroke="#15110b" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke" fill="#b4c8bd"><circle r="3.5"/></g></symbol>
 </svg>

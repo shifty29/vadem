@@ -241,6 +241,29 @@ final class Board extends JComponent {
 
   record Control(String icon, boolean on, Runnable click) {}
 
+  /** Zeile mit einem Text links und einem zweiten rechts. Passt der nicht daneben, steht er darunter. */
+  void pair(String left, Runnable leftClick, String right, Color color, Runnable rightClick) {
+    float space = inner() - RichText.width(left, Theme.text(12.5));
+    int wide = (int) Math.ceil(RichText.width(right, Theme.bold(12.5)));
+    int top = y;
+    text(left, 12.5, false, Theme.SOFT, leftClick);
+    if (right.isEmpty()) return;
+    boolean beside = space > wide + px(10);
+    int x = beside ? width - px(PAD) - wide : px(PAD);
+    int line = beside ? top : y;
+    var note = RichText.plain(right, Theme.bold(12.5), color, wide + 1);
+    add(right, new Rectangle(x, line, wide, note.height()), (g, hot) -> note.paint(g, x, line, outline()), rightClick, null);
+    if (!beside) y += note.height();
+  }
+
+  /** Das Zeichen des Programms über der Kopfzeile. */
+  void mark() {
+    int size = px(52);
+    int top = y + px(4);
+    add("", new Rectangle(px(PAD), top, size, size), (g, hot) -> Icons.mark(g, px(PAD) - px(2), top, size), null, null);
+    y += size + px(8);
+  }
+
   /** Kopfzeile: Titel links, Bedienzeichen rechts. */
   void header(String title, Font font, Color color, List<Control> controls) {
     int size = px(24);
@@ -312,7 +335,7 @@ final class Board extends JComponent {
         var shape = new RoundRectangle2D.Double(from + 0.5, top + 0.5, w - 1, h - 1, h, h);
         Color color = hot ? Theme.TEXT : Theme.SOFT;
         if (button.look() == Look.MAIN) {
-          g.setColor(hot ? Theme.EMBER.brighter() : Theme.EMBER);
+          g.setColor(hot ? Color.WHITE : Theme.TEXT);
           g.fill(shape);
           color = Theme.BACK;
         } else if (button.look() == Look.SECOND) {

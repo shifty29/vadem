@@ -229,7 +229,7 @@ final class MapWindow {
         Icons.place(g, OWN.get(i), area.getCenterX(), area.getCenterY(), 16);
       }
       var done = doneArea();
-      g.setColor(Theme.EMBER);
+      g.setColor(Theme.TEXT);
       g.fill(new RoundRectangle2D.Double(done.x, done.y, done.width, done.height, done.height, done.height));
       var label = RichText.plain("Fertig", Theme.bold(12), Theme.BACK, 100);
       label.paint(g, (float) (done.getCenterX() - label.widest() / 2), done.y + (done.height - label.height()) / 2f, 0);
