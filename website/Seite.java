@@ -107,10 +107,20 @@ public final class Seite {
         .replace("{{version}}", App.VERSION)
         .replace("{{pflichthinweis}}", GuideWindow.AFFILIATION);
     for (var text : texts.entrySet()) html = html.replace("{{" + text.getKey() + "}}", text.getValue());
+    html = html.replaceAll("/statisch/[\\w-]+\\.(?:css|js|svg|png)", "$0?v=" + state());
     if (html.contains("{{")) throw new IOException(name + ": Platzhalter übrig bei " + html.substring(html.indexOf("{{"), html.indexOf("{{") + 40));
     Path file = OUT.resolve(language.root().substring(1) + address + (address.endsWith(".html") ? "" : "index.html"));
     Files.createDirectories(file.toAbsolutePath().getParent());
     Files.writeString(file, html);
+  }
+
+  /** Kennzahl aus dem Inhalt von statisch. Ändert sich dort etwas, lädt der Browser neu, statt Altes aus dem Speicher zu nehmen. */
+  private static String state() throws IOException {
+    var sum = new java.util.zip.CRC32();
+    try (var files = Files.list(SITE.resolve("statisch"))) {
+      for (Path file : files.sorted().toList()) sum.update(Files.readAllBytes(file));
+    }
+    return Long.toHexString(sum.getValue());
   }
 
   private static void copy(Path from, Path to) throws IOException {
