@@ -18,7 +18,10 @@ record Build(Path file, String name, String author, List<Entry> passives, List<E
     }
   }
 
+  private static final long MAX_SIZE = 5_000_000;
+
   static Build load(Path file) throws IOException {
+    if (Files.size(file) > MAX_SIZE) throw new IllegalArgumentException("Zu groß für einen Build");
     if (!(Json.parse(Files.readString(file)) instanceof Map<?, ?> root))
       throw new IllegalArgumentException("Das ist kein Build");
     String name = text(root, "name");

@@ -13,6 +13,7 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayDeque;
@@ -30,10 +31,13 @@ import javax.swing.filechooser.FileSystemView;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.1.0";
+  static final String VERSION = "1.1.1";
   static final String DATE = "22.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
+
+  /** Ein so großes Log liest ein eigener Thread. Sonst stünde das Fenster beim Start sekundenlang still. */
+  private static final long LARGE_LOG = 20_000_000;
 
   private final Storage storage;
   private final Guide guide;
@@ -52,6 +56,7 @@ public final class App {
   private Build build;
   private String problem = "";
   private String buildProblem = "";
+  private boolean reading;
   private boolean hidden;
   private boolean guideOn = true;
   private String shownZone = "";
@@ -142,8 +147,12 @@ public final class App {
   // ---------- Log ----------
 
   private Path savedLog() {
-    String saved = storage.get("logdatei", "");
-    if (!saved.isEmpty() && Files.isRegularFile(Path.of(saved))) return Path.of(saved);
+    try {
+      Path saved = Path.of(storage.get("logdatei", ""));
+      if (Files.isRegularFile(saved)) return saved;
+    } catch (InvalidPathException e) {
+      problem = "Der gemerkte Ort der Logdatei ist unbrauchbar.";
+    }
     return GameLog.find();
   }
 
@@ -157,27 +166,82 @@ public final class App {
       }
       if (log != null) changed |= readLog();
       if (++ticks % 240 == 0) changed = true;
+      if (ticks % 20 == 0 && log == null && logFile != null && isAgreed() && !reading) {
+        replay();
+        changed = true;
+      }
       if (changed) refresh();
     } catch (IOException | RuntimeException e) {
-      String text = "Das Log lässt sich gerade nicht lesen: " + e.getMessage();
+      String text = unreadable(e.getMessage());
       if (text.equals(problem)) return;
       problem = text;
       refresh();
     }
   }
 
-  /**
-   * Baut den Stand neu auf: erst Gemerktes aus der Zeit vor dem Log, dann das Log selbst und dazwischen, nach
-   * Zeit einsortiert, die eigenen Einträge. So bleibt alles erhalten, auch wenn das Spiel sein Log leert.
-   */
-  private void replay() throws IOException {
+  private record Reading(Roster roster, LogTail log, List<Entry> fresh) {}
+
+  /** Baut den Stand neu auf. Fehlt das Log, gilt das Gemerkte, und {@link #tick} versucht es wieder. */
+  private void replay() {
     roster = new Roster(guide);
-    var saved = storage.readJournal();
-    if (logFile == null) {
+    log = null;
+    Path file = logFile;
+    try {
+      var saved = storage.readJournal();
       saved.forEach(roster::accept);
-      return;
+      if (file == null) return;
+      if (Files.size(file) < LARGE_LOG) {
+        take(read(saved, file));
+        return;
+      }
+      reading = true;
+      Thread.ofPlatform().daemon().name("Log").start(() -> {
+        Reading result = null;
+        String trouble = "";
+        try {
+          result = read(saved, file);
+        } catch (IOException | RuntimeException e) {
+          trouble = e.getMessage();
+        }
+        var done = result;
+        String message = trouble;
+        EventQueue.invokeLater(() -> finish(file, done, message));
+      });
+    } catch (IOException e) {
+      problem = unreadable(e.getMessage());
     }
-    log = new LogTail(logFile);
+  }
+
+  private void finish(Path file, Reading result, String trouble) {
+    reading = false;
+    if (!file.equals(logFile)) return;
+    try {
+      if (result != null) take(result);
+      else problem = unreadable(trouble);
+    } catch (IOException e) {
+      problem = "Speichern ging nicht: " + e.getMessage();
+    }
+    refresh();
+  }
+
+  private void take(Reading result) throws IOException {
+    roster = result.roster();
+    log = result.log();
+    problem = "";
+    storage.append(result.fresh());
+  }
+
+  private static String unreadable(String reason) {
+    return "Das Log lässt sich gerade nicht lesen: " + reason;
+  }
+
+  /**
+   * Erst Gemerktes aus der Zeit vor dem Log, dann das Log selbst und dazwischen, nach Zeit einsortiert, die
+   * eigenen Einträge. So bleibt alles erhalten, auch wenn das Spiel sein Log leert.
+   */
+  private Reading read(List<Entry> saved, Path file) throws IOException {
+    var roster = new Roster(guide);
+    var log = new LogTail(file);
     var own = new ArrayDeque<Entry>();
     var fresh = new ArrayList<Entry>();
     String lastSaved = "";
@@ -197,7 +261,7 @@ public final class App {
       }
     if (logStart.isEmpty()) saved.forEach(roster::accept);
     own.forEach(roster::accept);
-    storage.append(fresh);
+    return new Reading(roster, log, fresh);
   }
 
   private boolean readLog() throws IOException {
@@ -267,11 +331,7 @@ public final class App {
 
   void agree() {
     set("einverstanden", "ja");
-    try {
-      replay();
-    } catch (IOException e) {
-      problem = "Das Log lässt sich nicht lesen: " + e.getMessage();
-    }
+    replay();
     refresh();
   }
 
@@ -363,7 +423,7 @@ public final class App {
     guideWindow.render();
     guideWindow.window().show(guideOn && !hidden);
     mapWindow.render();
-    mapWindow.show(!hidden && isAgreed() && isMapOn());
+    mapWindow.show(!hidden && isAgreed() && !reading && isMapOn());
   }
 
   void resetWindows() {
@@ -531,6 +591,10 @@ public final class App {
 
   String problem() {
     return problem;
+  }
+
+  boolean isReading() {
+    return reading;
   }
 
   Path logFile() {

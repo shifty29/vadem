@@ -4,9 +4,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /** Kleiner JSON-Leser: Objekte werden Map, Listen werden List, Zahlen werden Double. */
 final class Json {
+  private static final Pattern NUMBER = Pattern.compile("-?(0|[1-9]\\d*)(\\.\\d+)?([eE][+-]?\\d+)?");
+  /** So tief darf verschachtelt sein. Eine manipulierte Datei könnte das Programm sonst zum Absturz bringen. */
+  private static final int MAX_DEPTH = 50;
   private final String text;
   private int at;
 
@@ -16,17 +20,18 @@ final class Json {
 
   static Object parse(String text) {
     var json = new Json(text.startsWith("\uFEFF") ? text.substring(1) : text);
-    Object value = json.value();
+    Object value = json.value(MAX_DEPTH);
     json.space();
     if (json.at < json.text.length()) throw json.error();
     return value;
   }
 
-  private Object value() {
+  private Object value(int depth) {
+    if (depth == 0) throw error();
     space();
     char c = peek();
-    if (c == '{') return object();
-    if (c == '[') return list();
+    if (c == '{') return object(depth);
+    if (c == '[') return list(depth);
     if (c == '"') return string();
     int start = at;
     while (at < text.length() && ",]} \t\r\n".indexOf(text.charAt(at)) < 0) at++;
@@ -36,16 +41,13 @@ final class Json {
       case "false" -> false;
       case "null" -> null;
       default -> {
-        try {
-          yield Double.valueOf(word);
-        } catch (NumberFormatException e) {
-          throw error();
-        }
+        if (!NUMBER.matcher(word).matches()) throw error();
+        yield Double.valueOf(word);
       }
     };
   }
 
-  private Map<String, Object> object() {
+  private Map<String, Object> object(int depth) {
     var map = new LinkedHashMap<String, Object>();
     at++;
     if (skip('}')) return map;
@@ -53,17 +55,17 @@ final class Json {
       space();
       String key = string();
       if (!skip(':')) throw error();
-      map.put(key, value());
+      map.put(key, value(depth - 1));
     } while (skip(','));
     if (!skip('}')) throw error();
     return map;
   }
 
-  private List<Object> list() {
+  private List<Object> list(int depth) {
     var list = new ArrayList<>();
     at++;
     if (skip(']')) return list;
-    do list.add(value()); while (skip(','));
+    do list.add(value(depth - 1)); while (skip(','));
     if (!skip(']')) throw error();
     return list;
   }
@@ -87,7 +89,8 @@ final class Json {
             c = (char) Integer.parseInt(text.substring(at + 1, at + 5), 16);
             at += 4;
           }
-          default -> { }
+          case '"', '\\', '/' -> { }
+          default -> throw error();
         }
       }
       out.append(c);

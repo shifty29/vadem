@@ -184,6 +184,14 @@ final class Progress {
   }
 
   private void own(String command) {
+    try {
+      apply(command);
+    } catch (NumberFormatException | IndexOutOfBoundsException e) {
+      // Eine beschädigte Zeile im Verlauf wird übergangen, sonst ließe sich das Programm nicht mehr starten.
+    }
+  }
+
+  private void apply(String command) {
     int space = command.indexOf(' ');
     String rest = command.substring(space + 1);
     String[] words = rest.split(" ");

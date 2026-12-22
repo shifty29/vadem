@@ -3,7 +3,7 @@
 - `src/vadem`: der Quelltext (Java 25, keine fremden Bibliotheken)
 - `programm`: was neben dem Programm liegt: Anleitung, Karten, Daten, Schriften, Lizenzen
 - `setup`: Bauskript, Installationsprogramm, Programmzeichen
-- `test`: Prüfungen, zum Beispiel `Rules` (GGG-Regeln), `Everyday` (Alltag mit Neustarts), `Campaign` (ganze Kampagne)
+- `test`: Prüfungen, zum Beispiel `Rules` (GGG-Regeln), `Damage` (kaputte Dateien, fehlendes oder riesiges Log), `Everyday` (Alltag mit Neustarts), `Campaign` (ganze Kampagne)
 - `website`: die Seite, entsteht aus denselben Textdateien wie das Programm
 - `GGG-PRUEFUNG.md`: welche Regel wie eingehalten wird
 
@@ -36,6 +36,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./build.sh
 ./test.sh Rules
 ./test.sh Checks
+./test.sh Damage
 ./test.sh Campaign test/route.txt
 test/alltag.sh
 ./test.sh Shots          # Bilder aller Ansichten im Ordner bilder

@@ -50,7 +50,7 @@ final class Theme {
   }
 
   static void setScale(int percent) {
-    scale = percent;
+    scale = Math.clamp(percent, 50, 300);
   }
 
   static int px(double size) {

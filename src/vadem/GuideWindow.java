@@ -103,6 +103,7 @@ final class GuideWindow {
     double solid = app.isAgreed() ? app.setting("anleitung.sichtbar", 88) / 100.0 : 1;
     board.begin(Theme.px(WIDTH), solid, app.isColored() ? app.names()::find : t -> List.of());
     if (!app.isAgreed()) welcome();
+    else if (app.isReading()) reading();
     else if (collapsed) header();
     else {
       header();
@@ -693,6 +694,14 @@ final class GuideWindow {
   }
 
   // ---------- Erster Start ----------
+
+  private void reading() {
+    board.mark();
+    board.header(App.NAME, Theme.title(22), Theme.TEXT, List.of(new Board.Control("zu", false, App::quit)));
+    board.divider();
+    board.gap(6);
+    board.text("Ich lese das Log von Path of Exile 2. Es ist groß, deshalb dauert das einen Moment.", 13.5, false, Theme.TEXT);
+  }
 
   private void welcome() {
     board.mark();

@@ -1,73 +1,122 @@
 package vadem;
 
+import java.io.IOException;
 import java.lang.classfile.ClassFile;
+import java.lang.classfile.ClassModel;
 import java.lang.classfile.constantpool.ClassEntry;
 import java.lang.classfile.constantpool.MemberRefEntry;
 import java.lang.classfile.constantpool.StringEntry;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
-/** Prüft im fertigen Programm, dass keine Funktion benutzt wird, die GGGs Regeln verletzen könnte. */
+/**
+ * Prüft im fertigen Programm, dass es nur benutzt, was hier ausdrücklich erlaubt ist. Alles Neue fällt auf,
+ * auch wenn niemand daran gedacht hat, es zu verbieten. Angabe: Vadem.jar oder der Ordner mit den Klassen.
+ */
 public class Rules {
-  private static final List<String> FORBIDDEN = List.of("java/awt/Robot", "java/awt/datatransfer", "java/net/", "java/net/http", "javax/net", "java/rmi",
-      "java/lang/Process", "java/lang/ProcessBuilder", "java/lang/ProcessHandle", "java/nio/channels/SocketChannel", "java/io/FileOutputStream",
-      "java/io/FileWriter", "java/io/RandomAccessFile", "java/io/PrintWriter", "sun/misc/Unsafe", "java/util/prefs", "java/lang/instrument", "com/sun/");
-  private static final Set<String> ALLOWED = Set.of("java/net/URL", "java/net/URI");
-  private static final Set<String> WRITES = Set.of("write", "writeString", "newOutputStream", "newBufferedWriter", "copy", "move", "delete", "deleteIfExists",
-      "createFile", "createDirectory", "createDirectories", "createTempFile", "createTempDirectory", "createLink", "createSymbolicLink", "setLastModifiedTime", "setAttribute", "newByteChannel");
-  private static final Set<String> NATIVE = Set.of("RegisterHotKey", "UnregisterHotKey", "PeekMessageW", "FindWindowW", "GetWindowLongPtrW", "SetWindowLongPtrW");
+  /** Pakete, aus denen alles erlaubt ist, außer dem, was in {@link #LIMITED} oder {@link #FORBIDDEN} steht. */
+  private static final Set<String> PACKAGES = Set.of("java/awt", "java/awt/event", "java/awt/font", "java/awt/geom", "java/awt/image", "java/lang", "java/lang/invoke",
+      "java/lang/runtime", "java/nio/charset", "java/nio/file", "java/nio/file/attribute", "java/time", "java/time/format", "java/time/temporal", "java/util", "java/util/function", "java/util/regex",
+      "java/util/stream", "javax/swing", "javax/swing/filechooser");
+  private static final Set<String> TYPES = Set.of("java/io/File", "java/io/IOException", "java/io/InputStream", "java/io/Serializable", "java/io/UncheckedIOException", "java/net/URI", "java/net/URL",
+      "java/nio/channels/FileChannel", "java/nio/channels/FileLock", "java/security/CodeSource", "java/security/ProtectionDomain");
+  private static final Set<String> FORBIDDEN = Set.of("java/awt/Robot", "java/awt/Toolkit", "java/awt/MouseInfo", "java/lang/Process", "java/lang/ProcessBuilder", "java/lang/ProcessHandle", "java/lang/Runtime",
+      "java/lang/ClassLoader", "java/lang/ModuleLayer", "java/util/ServiceLoader");
+  /** Von diesen Klassen sind nur die genannten Funktionen erlaubt. */
+  private static final Map<String, Set<String>> LIMITED = Map.of(
+      "java/nio/file/Files", Set.of("exists", "isDirectory", "isRegularFile", "list", "newInputStream", "readAllBytes", "readAllLines", "readString", "size"),
+      "java/io/File", Set.of("toPath"),
+      "java/net/URL", Set.of("toURI"),
+      "java/net/URI", Set.of("create"),
+      "java/lang/Class", Set.of("getProtectionDomain", "desiredAssertionStatus"),
+      "java/lang/System", Set.of("exit", "getProperty", "getenv"),
+      "java/awt/Desktop", Set.of("browse", "getDesktop", "open"),
+      "java/nio/channels/FileChannel", Set.of());
+  /** Schreiben darf nur Storage, und nur damit. */
+  private static final Set<String> STORAGE = Set.of("copy", "createDirectories", "deleteIfExists", "move", "write", "open", "tryLock");
+  /** Alle Texte in Native: die sechs Windows-Funktionen und was sonst noch darin steht. */
+  private static final Set<String> WINDOWS = Set.of("RegisterHotKey", "UnregisterHotKey", "PeekMessageW", "FindWindowW", "GetWindowLongPtrW", "SetWindowLongPtrW",
+      "user32", "os.name", "Windows", "Tasten", "Fenstereinstellung nicht möglich");
+
+  private static final Pattern TYPE = Pattern.compile("L([^;]+);");
+
+  private final List<String> bad = new ArrayList<>();
+  private final Set<String> writers = new TreeSet<>();
+  private int classes;
 
   public static void main(String[] args) throws Exception {
-    var bad = new ArrayList<String>();
-    var writers = new TreeSet<String>();
-    var functions = new TreeSet<String>();
-    int classes = 0;
-    try (var files = Files.list(Path.of("out/vadem"))) {
-      for (Path file : files.sorted().toList()) {
-        classes++;
-        var model = ClassFile.of().parse(file);
-        String name = file.getFileName().toString().replace(".class", "");
-        for (var entry : model.constantPool()) {
-          if (entry instanceof ClassEntry c) {
-            String type = c.asInternalName();
-            if (!ALLOWED.contains(type) && FORBIDDEN.stream().anyMatch(type::startsWith)) bad.add(name + " benutzt " + type);
-            if (type.startsWith("java/lang/foreign") && !name.startsWith("Native")) bad.add(name + " ruft Windows auf");
-          }
-          if (entry instanceof MemberRefEntry m) {
-            String owner = m.owner().asInternalName();
-            String method = m.name().stringValue();
-            if (owner.equals("java/nio/file/Files") && WRITES.contains(method) || owner.equals("java/nio/channels/FileChannel") && method.equals("open")) writers.add(name + "." + method);
-            if (owner.equals("java/lang/Runtime") && method.equals("exec")) bad.add(name + " startet Programme");
-            if (owner.equals("java/net/URL") && !method.equals("toURI")) bad.add(name + " " + owner + "." + method);
-            if (owner.equals("java/io/File") && Set.of("delete", "createNewFile", "mkdir", "mkdirs", "renameTo").contains(method)) bad.add(name + " File." + method);
-          }
-          if (entry instanceof StringEntry s && name.equals("Native") && s.stringValue().matches("[A-Z][a-z]+[A-Za-z]+") && !Set.of("Windows", "Tasten").contains(s.stringValue()))
-            functions.add(s.stringValue());
-        }
-      }
+    var rules = new Rules();
+    Path program = Path.of(args.length > 0 ? args[0] : "out");
+    if (Files.isDirectory(program)) rules.checkAll(program);
+    else try (var jar = FileSystems.newFileSystem(program)) {
+      rules.checkAll(jar.getPath("/"));
     }
-    for (String writer : writers) if (!writer.startsWith("Storage.")) bad.add(writer + " schreibt außerhalb von Storage");
-    functions.removeAll(NATIVE);
-    functions.forEach(f -> bad.add("Windows-Funktion " + f));
-    System.out.println(classes + " Klassen, Schreibzugriffe: " + writers);
-    for (String folder : List.of("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\x", "/tmp/Path of Exile 2/logs")) {
+    if (rules.classes == 0) rules.bad.add("Keine Klassen gefunden in " + program);
+    rules.checkFolders();
+    rules.checkFiles();
+    System.out.println(rules.classes + " Klassen aus " + program + ", Schreibzugriffe: " + rules.writers);
+    System.out.println(rules.bad.isEmpty() ? "Regeln eingehalten" : "VERSTOSS " + rules.bad);
+    System.exit(rules.bad.isEmpty() ? 0 : 1);
+  }
+
+  private void checkAll(Path root) throws IOException {
+    try (var files = Files.walk(root)) {
+      for (Path file : files.filter(f -> f.toString().endsWith(".class")).sorted().toList()) check(ClassFile.of().parse(Files.readAllBytes(file)));
+    }
+  }
+
+  private void check(ClassModel model) {
+    classes++;
+    String name = model.thisClass().asInternalName().replace("vadem/", "");
+    for (var entry : model.constantPool()) {
+      if (entry instanceof ClassEntry type) checkType(name, type.asInternalName().replaceFirst("^\\[+L?([^;]*);?$", "$1"));
+      if (entry instanceof MemberRefEntry member) {
+        checkMember(name, member.owner().asInternalName(), member.name().stringValue());
+        TYPE.matcher(member.type().stringValue()).results().forEach(t -> checkType(name, t.group(1)));
+      }
+      if (entry instanceof StringEntry text && name.startsWith("Native") && !WINDOWS.contains(text.stringValue()))
+        bad.add("Native kennt " + text.stringValue());
+    }
+  }
+
+  private void checkType(String name, String type) {
+    if (type.startsWith("vadem/") || type.length() == 1) return;
+    String home = type.contains("/") ? type.substring(0, type.lastIndexOf('/')) : "";
+    boolean windows = home.equals("java/lang/foreign") && name.startsWith("Native");
+    String outer = type.replaceFirst("\\$.*", "");
+    if (FORBIDDEN.contains(outer) || !windows && !PACKAGES.contains(home) && !TYPES.contains(outer)) bad.add(name + " benutzt " + type);
+  }
+
+  private void checkMember(String name, String owner, String member) {
+    var allowed = LIMITED.get(owner);
+    if (allowed == null || allowed.contains(member)) return;
+    if (name.equals("Storage") && STORAGE.contains(member)) writers.add(member);
+    else bad.add(name + " ruft " + owner + "." + member + " auf");
+  }
+
+  private void checkFolders() {
+    for (String folder : List.of("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\x", "C:\\Program Files\\Epic Games\\PathOfExile2", "/tmp/Path of Exile 2/logs")) {
       try {
         new Storage(Path.of(folder));
         bad.add("Schreibt in " + folder);
-      } catch (java.io.IOException e) {
+      } catch (IOException e) {
         System.out.println("ok  abgelehnt: " + e.getMessage());
       }
     }
+  }
+
+  private void checkFiles() throws IOException {
     try (var files = Files.walk(Path.of("programm"))) {
       for (Path file : files.filter(Files::isRegularFile).toList())
         if (!file.toString().matches(".*\\.(txt|ttf|jar|ico|md)")) bad.add("Unerwartete Datei " + file);
     }
     if (!GuideWindow.AFFILIATION.equals("This product isn't affiliated with or endorsed by Grinding Gear Games in any way.")) bad.add("Pflichthinweis fehlt");
-    System.out.println(bad.isEmpty() ? "Regeln eingehalten" : "VERSTOSS " + bad);
-    System.exit(bad.isEmpty() ? 0 : 1);
   }
 }

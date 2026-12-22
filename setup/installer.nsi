@@ -82,15 +82,22 @@ FunctionEnd
   Delete "$INSTDIR\Deinstallieren.exe"
 !macroend
 
-Function .onVerifyInstDir
+; $0 bleibt leer, wenn der Ordner nicht zum Spiel gehört. Epic schreibt den Namen ohne Leerzeichen.
+!macro ImSpiel
   ${StrStr} $0 "$INSTDIR" "Path of Exile"
+  ${StrStr} $1 "$INSTDIR" "PathOfExile"
+  StrCpy $0 "$0$1"
+!macroend
+
+Function .onVerifyInstDir
+  !insertmacro ImSpiel
   StrCmp $0 "" +2
   Abort
 FunctionEnd
 
 Section "!Programm und Startmenü" HAUPT
   SectionIn RO
-  ${StrStr} $0 "$INSTDIR" "Path of Exile"
+  !insertmacro ImSpiel
   StrCmp $0 "" +3
   MessageBox MB_ICONSTOP "In den Ordner des Spiels wird nichts installiert." /SD IDOK
   Abort

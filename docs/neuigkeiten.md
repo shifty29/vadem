@@ -1,7 +1,9 @@
-- Neues Zeichen und neue Farben: dunkles Grün, Gold nur noch für Ziele und Auswahl, heller Knopf für „Erledigt“
-- Freie Skillpunkte stehen oben neben deinem Level und brauchen kein eigenes Kästchen mehr
-- Der Hinweis nach einer Pause ist kürzer
-- Läuft das Spiel nicht auf Englisch, sagt Vadem das, statt ein falsches Level zu zeigen
+- Eine beschädigte eigene Datei verhindert den Start nicht mehr
+- Kaputte oder manipulierte Build-Dateien werden abgelehnt, statt das Programm anzuhalten
+- Bei einem sehr großen Log ist das Fenster sofort da und sagt, dass es noch liest
+- Fehlt das Log beim Start, macht Vadem weiter, sobald es da ist
+- Der eigene Datenordner darf auch über Umwege nicht im Spielordner liegen
+- Vor jeder Veröffentlichung laufen jetzt alle Prüfungen, und die GGG-Regeln werden an genau dem Programm geprüft, das in der Setup-Datei steckt
 
 **Vadem-Setup.exe** ist die Datei zum Installieren, auch zum Aktualisieren. Dein Stand bleibt. Wie es geht, steht in der [Anleitung](https://github.com/shifty29/vadem#installieren).
 

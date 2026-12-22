@@ -6,7 +6,12 @@ on:
 permissions:
   contents: write
 jobs:
+  pruefen:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pruefen.yml
   setup:
+    needs: pruefen
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -17,6 +22,12 @@ jobs:
       - run: choco install nsis --yes --no-progress
       - name: Setup-Datei bauen
         run: setup\bauen.ps1
+        shell: pwsh
+      - name: GGG-Regeln an genau dem Programm prüfen, das in der Setup-Datei steckt
+        run: |
+          & "$env:JAVA_HOME\bin\javac.exe" -encoding UTF-8 -cp bau\klassen -d bau\pruefung test\Rules.java
+          & "$env:JAVA_HOME\bin\java.exe" "-Dstdout.encoding=UTF-8" -cp "bau\klassen;bau\pruefung" vadem.Rules bau\Vadem\app\Vadem.jar
+          exit $LASTEXITCODE
         shell: pwsh
       - name: Installieren, aktualisieren, deinstallieren
         run: test\windows\installation-pruefen.ps1 -Setup bau\Vadem-Setup.exe
