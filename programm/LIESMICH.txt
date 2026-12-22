@@ -1,0 +1,40 @@
+Vadem
+https://vadem.marvinlorek.de
+https://github.com/shifty29/vadem
+
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+Was es macht
+  Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne den nächsten Schritt zeigt,
+  dazu eine Kartenskizze des Gebiets. Beides lässt sich durchsichtig stellen und ausblenden.
+  Das Spiel muss dafür als "Windowed Fullscreen" oder im Fenster laufen.
+
+Was es liest
+  Nur die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst.
+
+Was es speichert
+  In %APPDATA%\Vadem:
+    verlauf.txt         Meldungen des Spiels zu Gebieten, Level, Quests und Punkten, dazu deine Haken
+    einstellungen.txt   Regler, Tasten, Fensterplatz
+    stimmt-nicht.txt    was du über "Stimmt nicht" gemeldet hast
+    Builds              Kopien deiner Build-Dateien
+  Chat wird nie gespeichert. Es wird nichts ins Internet gesendet und nichts ins Spiel oder in
+  seine Ordner geschrieben.
+
+Anleitung ändern
+  Die Texte liegen neben dem Programm im Ordner app\anleitung, die Karten in app\daten\karten.txt.
+  Nach dem Ändern das Programm neu starten. Eine neue Version überschreibt diese Dateien.
+
+Deinstallieren
+  Windows-Einstellungen, Apps, Vadem. Dabei wirst du gefragt, ob dein gemerkter Stand
+  mit gelöscht werden soll.
+
+Quellen und Lizenzen
+  Wege der Kampagne: domistae/poe2-leveling (MIT) und Guides zu PoE2 1.0, in eigenen Worten.
+  Kartenskizzen: Qutm von Vyary (Apache-Lizenz 2.0), umgewandelt, berichtigt und übersetzt.
+  Passivbaum, Gems, Gegenstandsstufen: Path of Building Community (MIT).
+  Fakten im Handbuch: PoE2-Wiki (CC BY-NC-SA 3.0), in eigenen Worten.
+  Schriften: Atkinson Hyperlegible Next und Cormorant SC (SIL Open Font License 1.1).
+  Symbole und Programmzeichen: selbst gezeichnet. Es sind keine Bilder oder Schriften von
+  Grinding Gear Games enthalten.
+  Path of Exile ist eine Marke von Grinding Gear Games.

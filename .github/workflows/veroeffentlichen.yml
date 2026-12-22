@@ -1,0 +1,33 @@
+name: Veröffentlichen
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: choco install nsis --yes --no-progress
+      - name: Setup-Datei bauen
+        run: setup\bauen.ps1
+        shell: pwsh
+      - name: Installieren, aktualisieren, deinstallieren
+        run: test\windows\installation-pruefen.ps1 -Setup bau\Vadem-Setup.exe
+        shell: pwsh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Vadem-Setup
+          path: bau/Vadem-Setup.exe*
+      - name: Release anlegen
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: gh release create $env:GITHUB_REF_NAME bau/Vadem-Setup.exe bau/Vadem-Setup.exe.sha256 --title "Vadem $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file docs/neuigkeiten.md
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}

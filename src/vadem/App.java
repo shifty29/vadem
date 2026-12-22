@@ -1,0 +1,544 @@
+package vadem;
+
+import java.awt.Desktop;
+import java.awt.EventQueue;
+import java.awt.FileDialog;
+import java.awt.Frame;
+import java.awt.MenuItem;
+import java.awt.PopupMenu;
+import java.awt.SystemTray;
+import java.awt.TrayIcon;
+import java.awt.event.KeyEvent;
+import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.swing.JOptionPane;
+import javax.swing.Timer;
+import javax.swing.filechooser.FileSystemView;
+
+/**
+ * Hält alles zusammen: liest das Log, führt den Spielstand, merkt sich Eigenes und zeigt die beiden Fenster.
+ * Liest vom Spiel nur die Logdatei. Schreibt nur über {@link Storage}.
+ */
+public final class App {
+  static final String NAME = "Vadem";
+  static final String VERSION = "1.0.0";
+  static final String WEBSITE = "https://vadem.marvinlorek.de";
+  static final String REPORTS = "https://github.com/shifty29/vadem/issues";
+
+  private final Storage storage;
+  private final Guide guide;
+  private final Tree tree;
+  private final Tiers tiers;
+  private final Names names;
+  private final Maps maps;
+  private final Map<String, String> gems = new HashMap<>();
+  private final Path programFolder;
+  private final Native keys;
+  private final GuideWindow guideWindow;
+  private final MapWindow mapWindow;
+  private Path logFile;
+  private LogTail log;
+  private Roster roster;
+  private Build build;
+  private String problem = "";
+  private String buildProblem = "";
+  private boolean hidden;
+  private boolean guideOn = true;
+  private String shownZone = "";
+  private int ticks;
+
+  App(Path programFolder, Storage storage, Path logFile) throws IOException {
+    this.programFolder = programFolder;
+    this.storage = storage;
+    Theme.load(programFolder.resolve("schriften"));
+    Theme.setScale(storage.get("schrift", 100));
+    guide = Guide.load(programFolder.resolve("anleitung"));
+    tree = new Tree(programFolder.resolve("daten/baum.txt"));
+    tiers = new Tiers(programFolder.resolve("daten/stufen.txt"));
+    maps = new Maps(programFolder.resolve("daten/karten.txt"));
+    names = new Names(programFolder.resolve("daten/namen.txt"), guide);
+    for (String line : Files.readAllLines(programFolder.resolve("daten/gemmen.txt"))) {
+      String[] parts = line.split("\\|", 2);
+      if (parts.length == 2) gems.put(parts[0], parts[1]);
+    }
+    roster = new Roster(guide);
+    this.logFile = logFile != null ? logFile : savedLog();
+    if (isAgreed()) replay();
+    readBuild();
+    keys = new Native(key -> EventQueue.invokeLater(() -> onKey(key)));
+    guideWindow = new GuideWindow(this);
+    mapWindow = new MapWindow(this);
+    applyKeys();
+  }
+
+  /** Ohne Angaben: Daten in %APPDATA%, Log wird gesucht. Zum Testen lassen sich Datenordner und Log angeben. */
+  public static void main(String[] args) {
+    EventQueue.invokeLater(() -> {
+      try {
+        var storage = new Storage(args.length > 0 ? Path.of(args[0]) : Path.of(System.getenv("APPDATA"), NAME));
+        if (!storage.isFirst()) {
+          storage.askToShow();
+          System.exit(0);
+        }
+        Path jar = Path.of(App.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        new App(jar.getParent(), storage, args.length > 1 ? Path.of(args[1]) : null).start();
+      } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, "Start nicht möglich: " + e, NAME, JOptionPane.ERROR_MESSAGE);
+        System.exit(1);
+      }
+    });
+  }
+
+  void start() throws IOException {
+    storage.wasAskedToQuit();
+    addTrayIcon();
+    refresh();
+    new Timer(250, e -> tick()).start();
+  }
+
+  private void addTrayIcon() {
+    if (!SystemTray.isSupported()) return;
+    var menu = new PopupMenu();
+    menu.add(item("Anzeigen", this::showAgain));
+    menu.add(item("Karte ein oder aus", this::toggleMap));
+    menu.addSeparator();
+    menu.add(item("Beenden", App::quit));
+    var size = SystemTray.getSystemTray().getTrayIconSize();
+    var icon = new TrayIcon(Icons.logo(size.width), NAME, menu);
+    icon.addActionListener(e -> showAgain());
+    try {
+      SystemTray.getSystemTray().add(icon);
+    } catch (java.awt.AWTException e) {
+      problem = "Das Zeichen neben der Uhr ließ sich nicht anlegen.";
+    }
+  }
+
+  private static MenuItem item(String name, Runnable action) {
+    var item = new MenuItem(name);
+    item.addActionListener(e -> action.run());
+    return item;
+  }
+
+  static void quit() {
+    System.exit(0);
+  }
+
+  private void showAgain() {
+    hidden = false;
+    guideOn = true;
+    refresh();
+  }
+
+  // ---------- Log ----------
+
+  private Path savedLog() {
+    String saved = storage.get("logdatei", "");
+    if (!saved.isEmpty() && Files.isRegularFile(Path.of(saved))) return Path.of(saved);
+    return GameLog.find();
+  }
+
+  void tick() {
+    try {
+      if (storage.wasAskedToQuit()) quit();
+      boolean changed = storage.wasAskedToShow();
+      if (changed) {
+        hidden = false;
+        guideOn = true;
+      }
+      if (log != null) changed |= readLog();
+      if (++ticks % 240 == 0) changed = true;
+      if (changed) refresh();
+    } catch (IOException | RuntimeException e) {
+      String text = "Das Log lässt sich gerade nicht lesen: " + e.getMessage();
+      if (text.equals(problem)) return;
+      problem = text;
+      refresh();
+    }
+  }
+
+  /**
+   * Baut den Stand neu auf: erst Gemerktes aus der Zeit vor dem Log, dann das Log selbst und dazwischen, nach
+   * Zeit einsortiert, die eigenen Einträge. So bleibt alles erhalten, auch wenn das Spiel sein Log leert.
+   */
+  private void replay() throws IOException {
+    roster = new Roster(guide);
+    var saved = storage.readJournal();
+    if (logFile == null) {
+      saved.forEach(roster::accept);
+      return;
+    }
+    log = new LogTail(logFile);
+    var own = new ArrayDeque<Entry>();
+    var fresh = new ArrayList<Entry>();
+    String lastSaved = "";
+    String logStart = "";
+    for (var entry : saved) if (!entry.isOwn()) lastSaved = entry.time();
+    for (var lines = log.readNewLines(); !lines.isEmpty(); lines = log.readNewLines())
+      for (String line : lines) {
+        if (logStart.isEmpty() && line.matches("\\d{4}/.*") && line.length() > 19) {
+          logStart = line.substring(0, 19);
+          for (var entry : saved) if (entry.time().compareTo(logStart) < 0) roster.accept(entry);
+          else if (entry.isOwn()) own.add(entry);
+        }
+        var entry = Entry.fromLog(line);
+        if (entry == null) continue;
+        while (!own.isEmpty() && own.peek().time().compareTo(entry.time()) < 0) roster.accept(own.remove());
+        if (roster.accept(entry) && entry.time().compareTo(lastSaved) > 0) fresh.add(entry);
+      }
+    if (logStart.isEmpty()) saved.forEach(roster::accept);
+    own.forEach(roster::accept);
+    storage.append(fresh);
+  }
+
+  private boolean readLog() throws IOException {
+    var fresh = new ArrayList<Entry>();
+    boolean changed = !problem.isEmpty();
+    for (var lines = log.readNewLines(); !lines.isEmpty(); lines = log.readNewLines()) {
+      problem = "";
+      for (String line : lines) {
+        changed |= readFocus(line);
+        var entry = Entry.fromLog(line);
+        if (entry != null && roster.accept(entry)) fresh.add(entry);
+      }
+    }
+    storage.append(fresh);
+    return changed || !fresh.isEmpty();
+  }
+
+  /** Das Spiel meldet selbst, ob es vorn ist. Danach richten sich Fenster und Tasten. */
+  private boolean readFocus(String line) {
+    boolean gained = line.contains("[WINDOW] Gained focus");
+    boolean lost = line.contains("[WINDOW] Lost focus") || line.contains("] Closing game gracefully");
+    if (!gained && !lost) return false;
+    hidden = lost && isOnlyInGame();
+    keys.setActive(gained);
+    return true;
+  }
+
+  // ---------- Eigene Einträge ----------
+
+  /** Merkt sich einen eigenen Eintrag und wendet ihn an. */
+  void remember(String command) {
+    var entry = new Entry(LocalDateTime.now().format(Hero.TIME), "!" + command);
+    try {
+      storage.append(List.of(entry));
+      roster.accept(entry);
+    } catch (IOException e) {
+      problem = "Speichern ging nicht: " + e.getMessage();
+    }
+  }
+
+  void report(Guide.Step step, String reason) {
+    var hero = roster.current();
+    var progress = progress();
+    try {
+      storage.report(String.join(" | ", LocalDateTime.now().format(Hero.TIME), reason, step.key(),
+          "Charakter " + hero.name() + " Level " + hero.level(), "Gebiet " + progress.zone + " Level " + progress.zoneLevel,
+          "Karte " + (progress.mapChoice(progress.zone) + 1), "zuletzt: " + progress.recent(8)));
+      remember("gemeldet " + step.key());
+    } catch (IOException e) {
+      problem = "Speichern ging nicht: " + e.getMessage();
+    }
+  }
+
+  List<String> reports() {
+    try {
+      return storage.readReports();
+    } catch (IOException e) {
+      return List.of();
+    }
+  }
+
+  // ---------- Einstellungen ----------
+
+  boolean isAgreed() {
+    return storage.get("einverstanden", "").equals("ja");
+  }
+
+  void agree() {
+    set("einverstanden", "ja");
+    try {
+      replay();
+    } catch (IOException e) {
+      problem = "Das Log lässt sich nicht lesen: " + e.getMessage();
+    }
+    refresh();
+  }
+
+  int setting(String key, int standard) {
+    return storage.get(key, standard);
+  }
+
+  void set(String key, Object value) {
+    try {
+      storage.set(key, value);
+    } catch (IOException e) {
+      problem = "Speichern ging nicht: " + e.getMessage();
+    }
+  }
+
+  void setScale(int percent) {
+    set("schrift", percent);
+    Theme.setScale(percent);
+  }
+
+  boolean isMapOn() {
+    return storage.get("karte", 1) == 1;
+  }
+
+  boolean isOnlyInGame() {
+    return storage.get("nurimspiel", 1) == 1;
+  }
+
+  boolean isColored() {
+    return storage.get("farben", 1) == 1;
+  }
+
+  void toggle(String key) {
+    set(key, 1 - storage.get(key, 1));
+    refresh();
+  }
+
+  void toggleMap() {
+    toggle("karte");
+  }
+
+  // ---------- Tasten ----------
+
+  /** 0 heißt keine Taste, sonst F1 bis F12. */
+  int key(String action) {
+    return storage.get("taste." + action, action.equals("karte") ? 7 : 8);
+  }
+
+  void changeKey(String action, int step) {
+    String other = action.equals("karte") ? "anleitung" : "karte";
+    int next = key(action);
+    do {
+      next = Math.floorMod(next + step, 13);
+    } while (next != 0 && next == key(other));
+    set("taste." + action, next);
+    applyKeys();
+    refresh();
+  }
+
+  boolean areKeysRefused() {
+    return keys.isRefused();
+  }
+
+  private void applyKeys() {
+    keys.setKeys(List.of(code(key("karte")), code(key("anleitung"))));
+  }
+
+  private static int code(int number) {
+    return number == 0 ? 0 : KeyEvent.VK_F1 + number - 1;
+  }
+
+  private void onKey(int action) {
+    if (action == 0) {
+      toggleMap();
+      return;
+    }
+    guideOn = !guideOn;
+    refresh();
+  }
+
+  // ---------- Fenster ----------
+
+  void refresh() {
+    String zone = progress().zone;
+    if (!zone.equals(shownZone)) {
+      shownZone = zone;
+      guideWindow.enterZone();
+    }
+    guideWindow.render();
+    guideWindow.window().show(guideOn && !hidden);
+    mapWindow.render();
+    mapWindow.show(!hidden && isAgreed() && isMapOn());
+  }
+
+  void resetWindows() {
+    for (String key : List.of("anleitung.x", "anleitung.y", "karte.x", "karte.y")) set(key, -1);
+    guideWindow.placeAtStart();
+    refresh();
+  }
+
+  void savePlace(String window, Overlay overlay) {
+    set(window + ".x", overlay.bounds().x);
+    set(window + ".y", overlay.bounds().y);
+    mapWindow.render();
+  }
+
+  GuideWindow guideWindow() {
+    return guideWindow;
+  }
+
+  MapWindow mapWindow() {
+    return mapWindow;
+  }
+
+  // ---------- Dateien auswählen ----------
+
+  void chooseLog() {
+    Path chosen = choose("Client.txt im Ordner logs von Path of Exile 2 auswählen", "*.txt", null);
+    if (chosen == null) return;
+    logFile = chosen;
+    set("logdatei", chosen);
+    if (isAgreed()) agree();
+    refresh();
+  }
+
+  void chooseBuild() {
+    Path chosen = choose("Build-Datei auswählen (.build)", "*.build", Path.of(System.getProperty("user.home"), "Downloads"));
+    if (chosen == null) return;
+    try {
+      Build.load(chosen);
+      set("build", storage.keepBuild(chosen).getFileName());
+      readBuild();
+    } catch (IOException | RuntimeException e) {
+      buildProblem = chosen.getFileName() + " lässt sich nicht lesen. Lade die Datei noch einmal herunter.";
+    }
+    refresh();
+  }
+
+  private static Path choose(String title, String pattern, Path folder) {
+    var dialog = new FileDialog((Frame) null, title, FileDialog.LOAD);
+    dialog.setAlwaysOnTop(true);
+    dialog.setFile(pattern);
+    if (folder != null && Files.isDirectory(folder)) dialog.setDirectory(folder.toString());
+    dialog.setVisible(true);
+    File[] files = dialog.getFiles();
+    dialog.dispose();
+    return files.length == 0 ? null : files[0].toPath();
+  }
+
+  /** Öffnet den Ordner des Spiels für Build-Dateien im Explorer. Hineinlegen muss der Spieler die Datei selbst. */
+  void openGameBuilds() {
+    open(FileSystemView.getFileSystemView().getDefaultDirectory().toPath().resolve("My Games/Path of Exile 2/BuildPlanner"));
+  }
+
+  void openOwnFolder() {
+    open(storage.folder());
+  }
+
+  /** Öffnet eine Seite im Browser des Spielers. Das Programm selbst geht nicht ins Internet. */
+  void openPage(String address) {
+    try {
+      Desktop.getDesktop().browse(URI.create(address));
+    } catch (IOException e) {
+      buildProblem = e.getMessage();
+      refresh();
+    }
+  }
+
+  void openLicenses() {
+    open(programFolder.resolve("lizenzen"));
+  }
+
+  private void open(Path folder) {
+    try {
+      if (!Files.isDirectory(folder)) throw new IOException("Den Ordner gibt es noch nicht: " + folder);
+      Desktop.getDesktop().open(folder.toFile());
+    } catch (IOException e) {
+      buildProblem = e.getMessage();
+      refresh();
+    }
+  }
+
+  private void readBuild() {
+    build = null;
+    buildProblem = "";
+    try {
+      var files = storage.builds();
+      if (files.isEmpty()) return;
+      String wanted = storage.get("build", "");
+      build = Build.load(files.stream().filter(f -> f.getFileName().toString().equals(wanted)).findFirst().orElse(files.getFirst()));
+    } catch (IOException | RuntimeException e) {
+      buildProblem = "Der Build lässt sich nicht lesen. Wähl die Datei noch einmal aus.";
+    }
+  }
+
+  /** Blättert zum nächsten eigenen Build. */
+  void nextBuild() throws IOException {
+    var files = storage.builds();
+    int now = build == null ? -1 : files.indexOf(build.file());
+    set("build", files.get((now + 1) % files.size()).getFileName());
+    readBuild();
+  }
+
+  int buildCount() {
+    try {
+      return storage.builds().size();
+    } catch (IOException e) {
+      return 0;
+    }
+  }
+
+  // ---------- Zugriff für die Fenster ----------
+
+  Guide guide() {
+    return guide;
+  }
+
+  Roster roster() {
+    return roster;
+  }
+
+  Hero hero() {
+    return roster.current();
+  }
+
+  Progress progress() {
+    return roster.current().progress();
+  }
+
+  Route route() {
+    return new Route(guide, progress());
+  }
+
+  Tree tree() {
+    return tree;
+  }
+
+  Tiers tiers() {
+    return tiers;
+  }
+
+  Names names() {
+    return names;
+  }
+
+  Maps maps() {
+    return maps;
+  }
+
+  Build build() {
+    return build;
+  }
+
+  String buildProblem() {
+    return buildProblem;
+  }
+
+  String problem() {
+    return problem;
+  }
+
+  Path logFile() {
+    return logFile;
+  }
+
+  String gem(String id) {
+    String key = id.substring(id.lastIndexOf('/') + 1);
+    String name = gems.get(key);
+    return name != null ? name : key.replaceFirst("^(SkillGem|SupportGem)", "").replaceAll("(?<=[a-z])(?=[A-Z])", " ");
+  }
+}

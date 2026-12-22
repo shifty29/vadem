@@ -1,0 +1,52 @@
+package vadem;
+
+import java.nio.file.*;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+/** Startet das echte Programm mit eigenem Log und Datenordner und bedient es wie ein Spieler. */
+final class Rig {
+  private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
+  final App app;
+  final Path log;
+
+  /** Schreibt das Beispiel-Log so um, dass sein letzter Eintrag zu diesem Zeitpunkt passiert ist. */
+  static void sample(Path target, LocalDateTime end) throws Exception {
+    var lines = Files.readAllLines(Path.of("test/beispiel-log.txt"));
+    var shift = Duration.between(Hero.time(lines.getLast().substring(0, 19)), end);
+    Files.write(target, lines.stream().map(l -> Hero.time(l.substring(0, 19)).plus(shift).format(TIME) + l.substring(19)).toList());
+  }
+
+  Rig(Path data, Path log, boolean agreed) throws Exception {
+    this.log = log;
+    if (!Files.exists(log)) Files.writeString(log, "");
+    app = new App(Path.of("programm").toAbsolutePath(), new Storage(data), log);
+    if (agreed && !app.isAgreed()) app.agree();
+    app.refresh();
+  }
+
+  void line(String text) throws Exception {
+    Files.writeString(log, LocalDateTime.now().format(TIME) + " 1 abc [INFO Client 1] " + text + "\r\n", StandardOpenOption.APPEND);
+    app.tick();
+  }
+
+  void zone(String id, int level, int seed) throws Exception {
+    line("Generating level " + level + " area \"" + id + "\" with seed " + seed);
+  }
+
+  void click(String name) {
+    Shots.tap(app, name);
+  }
+
+  List<String> texts() {
+    return app.guideWindow().board().texts();
+  }
+
+  void has(boolean wanted, String text) {
+    boolean is = String.join("\n", texts()).contains(text);
+    System.out.println((is == wanted ? "ok  " : "FEHLER ") + (wanted ? "da: " : "weg: ") + text);
+    if (is != wanted) throw new AssertionError(texts().toString());
+  }
+}

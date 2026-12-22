@@ -1,0 +1,52 @@
+# Kurze Texte, die auf mehreren Seiten vorkommen oder in der Kampagne eingesetzt werden.
+zum.inhalt: Zum Inhalt
+hauptmenue: Hauptmenü
+nav.kampagne: Kampagne
+nav.handbuch: Handbuch
+nav.hilfe: Hilfe
+nav.impressum: Impressum
+nav.datenschutz: Datenschutz
+nav.melden: Fehler melden
+akt: Akt
+akt.beschreibung: Alle Schritte in Akt {akt} von Path of Exile 2 mit Weg, Kartenskizze und dem Zeichen, an dem du merkst, dass du fertig bist.
+bis: bis
+gebiete: Gebiete
+mussschritte: Muss-Schritte
+stand: {n} von {alle} Muss-Schritten erledigt
+gebietslevel: Gebietslevel
+weiter: Weiter mit
+weiter.endgame: Weiter: Nach der Kampagne
+karte: Kartenskizze
+fassung: Passt nicht? Fassung {n} von {alle}, nächste zeigen
+erledigt: Erledigt
+art.muss: Muss
+art.lohnt: Lohnt sich
+art.kann: Kann weg
+art.liga: Liga
+feld.gibt: Gibt
+feld.weg: Weg
+feld.boss: Boss
+feld.fertig: Fertig
+feld.tipp: Tipp
+feld.warum: Warum
+demo.reiter: Was soll das Fenster zeigen?
+demo.optional: Optional
+demo.redvale: Weiterlaufen: The Red Vale betreten
+demo.boss: Mit den Runen fertig werden und den Boss treffen
+demo.stadt: Zurück in die Stadt reisen
+demo.wald: Wieder in den Wald gehen
+demo.anfang: Noch einmal von vorn
+zeichen.eingang: Ein- oder Ausgang
+zeichen.start: Hier kommst du an
+zeichen.wegpunkt: Wegpunkt
+zeichen.checkpoint: Checkpoint
+zeichen.boss: Boss
+zeichen.boss+: Boss mit dauerhaftem Bonus
+zeichen.bonus: Dauerhafter Bonus
+zeichen.gegner: Starker Gegner
+zeichen.person: Person
+zeichen.quest: Questding
+zeichen.beute: Truhe oder Beute
+zeichen.altar: Altar, zum Beispiel Ritual
+zeichen.spalte: Abyss
+zeichen.punkt: Sonstiger Ort

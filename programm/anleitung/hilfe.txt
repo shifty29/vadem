@@ -1,0 +1,40 @@
+# Der Reiter "Hilfe". Gleicher Aufbau wie akt1.txt.
+
+== HILFE | Hilfe
+- LOHNT | Woran erkenne ich, dass etwas fertig ist?
+  tun: Schau rechts auf die Questliste im Spiel. Steht dort bei der Quest ein neuer Satz, ist der alte Teil erledigt.
+  weg: Bei einem Boss ist oben kein Lebensbalken mehr und es liegt Beute da. Bei einem Bonus steht der neue Wert im Charakterfenster (Taste C).
+  tipp: Ich hake nur ab, was das Spiel wirklich meldet. Meldet es nichts, bleibt der Schritt stehen. Dann klickst du selbst auf „Erledigt“.
+- LOHNT | Woran erkenne ich, wonach ich suche?
+  tun: Bei jedem Schritt steht unter „Weg“ das Zeichen, dem du folgst: Wurzeln, Rauch, Schlangen, Fackeln, Schienen, Pflasterstraße.
+  weg: Checkpoints (kleine leuchtende Rücksetzpunkte) stehen oft genau vor Bossen, Eingängen und Truhen. Kommt ein Checkpoint, schau dich dort um.
+- LOHNT | Ich finde den Ausgang nicht
+  tun: Lauf zuerst weg vom Eingang. Der Ausgang liegt fast immer auf der anderen Seite.
+  weg: Weltkarte öffnen (Taste U). Die Richtung, in der dort das nächste Gebiet liegt, stimmt meistens auch hier.
+  tipp: Klappt das nicht, such dir eine Außenwand und lauf an ihr entlang. So kommst du sicher überall vorbei.
+- LOHNT | Wegpunkt oder Checkpoint?
+  tun: Ein Wegpunkt ist zum Reisen: große blaue Steinplatte. Geh nah heran, dann ist er für immer freigeschaltet und du kannst von jedem anderen Wegpunkt hierher.
+  weg: Ein Checkpoint ist nur der Ort, an dem du nach dem Tod wieder aufwachst. Er schaltet sich im Vorbeilaufen ein und füllt dabei deine Flaschen.
+  tipp: Klick auf der Karte im Spiel auf einen Checkpoint oder Wegpunkt im selben Gebiet, dann springst du zwischen ihnen hin und her.
+- LOHNT | Was heißt Muss, Lohnt sich, Kann weg, Liga?
+  tun: Muss ist die Hauptquest, ohne sie geht es nicht weiter. Lohnt sich gibt etwas Dauerhaftes oder spart dir später Weg.
+  weg: Kann weg ist nette Beute. Liga gehört zur Saison mit Varric und ist für die Story egal.
+  tipp: Die Zahl am Reiter sagt, wie viele Schritte darunter in der Liste noch offen sind.
+- LOHNT | Skillpunkte verteilen
+  tun: Taste P drücken und einen Punkt anklicken, der an deine leuchtende Linie anschließt.
+  weg: Mit einem importierten Build zeigt dir das Spiel den Weg im Baum an. Wie das geht, steht im Reiter „Build“.
+  tipp: Verklickt? Beim Hooded One in der Stadt nimmst du Punkte gegen Gold zurück.
+- LOHNT | Ich sterbe ständig
+  tun: Prüf im Charakterfenster (Taste C) die Resistenzen gegen Feuer, Kälte und Blitz. 75 % ist das Ziel.
+  weg: Dein Level sollte höchstens 3 unter dem Gebiet liegen. Beides steht oben in diesem Fenster.
+  tipp: Nach jedem Akt verlierst du 10 % auf alle drei. Schwere optionale Bosse darfst du auslassen und später holen.
+- LOHNT | Was bedeuten die Farben?
+  punkt: Boss | Orange, zum Beispiel The Crowbell.
+  punkt: Gebiet | Gold, zum Beispiel Ogham Farmlands.
+  punkt: Person | Lila, zum Beispiel Renly.
+  punkt: Quest | Grün: Dinge zum Einsammeln oder Anklicken, zum Beispiel Una's Lute.
+  punkt: Schaden | Feuer rot, Kälte blau, Blitz gelb, Chaos und Gift violett.
+- LOHNT | Wie lese ich die Karte?
+  tun: Sie zeigt ungefähr, wo etwas liegt. Dein Gebiet kann gedreht oder gespiegelt sein. Such zuerst deinen Eingang.
+  weg: Der große goldene Ring ist der Ausgang, zu dem die Hauptquest will. Ein grüner Stern ist ein dauerhafter Bonus.
+  tipp: Passt die Karte gar nicht, blätter zur nächsten Fassung. Über „Bearbeiten“ setzt du eigene Markierungen.

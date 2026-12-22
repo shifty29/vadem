@@ -1,0 +1,666 @@
+# Kartenskizzen: ungefähre Lage der wichtigen Orte.
+# Daten aus Qutm (https://github.com/Vyary/qutm), Copyright der Qutm-Autoren, Apache-Lizenz 2.0,
+# siehe lizenzen/Qutm-Apache-2.0.txt. Geändert: anderes Format, Schreibfehler berichtigt, deutsche
+# Bezeichnungen, eigene Symbole statt der Bilder.
+#
+# == Gebiets-ID | Nummer der Fassung
+#   art | Name | x y (0 bis 1000, links oben ist 0 0)      + hinter der Art = dauerhafter Bonus
+#   weg: 0-1 1-2   Verbindungslinien nach Reihenfolge der Einträge
+
+== G1_1 | 1
+start |  | 917 908
+boss | The Bloated Miller | 300 183
+eingang | Clearfell Encampment | 196 71
+weg: 0-1 1-2
+
+== G1_1 | 2
+start |  | 62 758
+boss | The Bloated Miller | 658 367
+eingang | Clearfell Encampment | 804 229
+weg: 0-1 1-2
+
+== G1_11 | 1
+eingang | Friedhof | 96 396
+boss+ | The Crowbell | 717 121
+eingang | Freythorn | 917 504
+eingang | Ogham Farmlands | 642 804
+altar | Dryadic Ritual | 833 633
+altar | Altar | 583 521
+
+== G1_12 | 1
+eingang | Hunting Grounds | 158 321
+wegpunkt |  | 154 433
+boss+ | King in the Mists | 779 588
+altar | kleiner Altar | 317 446
+altar | kleiner Altar | 908 388
+altar | kleiner Altar | 417 675
+
+== G1_13_1 | 1
+eingang | Hunting Grounds | 383 121
+wegpunkt |  | 462 221
+bonus | Una's Lute | 658 325
+beute | Crop Circle | 688 696
+eingang | Ogham Village | 454 883
+weg: 4-2 2-0
+
+== G1_13_2 | 1
+eingang | Ogham Farmlands | 833 842
+eingang | The Manor Ramparts | 796 83
+boss | The Executioner | 688 229
+beute | Blacksmith's Chest | 225 767
+quest | Smithing Tools | 250 650
+wegpunkt |  | 742 858
+weg: 0-4 4-2 2-1
+
+== G1_14 | 1
+wegpunkt |  | 750 825
+beute | The Gallows | 879 271
+eingang | Ogham Manor | 142 575
+weg: 0-1 1-2
+
+== G1_15 | 1
+notiz: Drei Stockwerke hintereinander gezeichnet.
+eingang | The Manor Ramparts | 717 121
+eingang | Treppe | 171 642
+boss+ | Candlemass | 304 504
+eingang | Treppe 2 | 792 396
+boss | Count Geonor | 583 621
+weg: 0-2 2-1 1-3 3-4
+
+== G1_2 | 1
+eingang | Clearfell Encampment | 333 879
+beute | Mysterious Campsite | 867 500
+boss+ | Beira | 550 312
+wegpunkt |  | 208 375
+eingang | The Grelwood | 854 279
+eingang | Mud Burrow | 117 354
+weg: 0-1 1-2 2-4
+
+== G1_2 | 2
+eingang | Clearfell Encampment | 908 604
+beute | Mysterious Campsite | 483 183
+boss+ | Beira | 571 333
+wegpunkt |  | 83 492
+eingang | The Grelwood | 162 829
+eingang | Mud Burrow | 108 362
+weg: 0-1 1-2 2-4
+
+== G1_2 | 3
+eingang | Clearfell Encampment | 83 538
+beute | Mysterious Campsite | 925 342
+boss+ | Beira | 638 754
+wegpunkt |  | 817 667
+eingang | The Grelwood | 617 138
+eingang | Mud Burrow | 896 600
+weg: 0-1 1-2 2-4
+
+== G1_2 | 4
+eingang | Clearfell Encampment | 333 879
+beute | Mysterious Campsite | 871 529
+boss+ | Beira | 550 312
+wegpunkt |  | 208 375
+eingang | The Grelwood | 854 279
+eingang | Mud Burrow | 117 354
+weg: 0-3 3-2 1-2 1-4
+
+== G1_3 | 1
+eingang | Clearfell | 167 162
+boss | The Devourer | 804 812
+weg: 0-1
+
+== G1_4 | 1
+notiz: Die vier Checkpoints sind die Ecken der Raute: Tree of Souls, The Grim Tangle, Areagne's Hut und Gerung. Welcher wo liegt, wechselt.
+eingang | Clearfell | 92 517
+checkpoint |  | 567 729
+checkpoint |  | 842 500
+checkpoint |  | 246 521
+checkpoint |  | 425 350
+eingang | The Red Vale | 867 700
+weg: 0-5
+
+== G1_4 | 2
+notiz: Die vier Checkpoints sind die Ecken der Raute: Tree of Souls, The Grim Tangle, Areagne's Hut und Gerung. Welcher wo liegt, wechselt.
+eingang | Clearfell | 450 888
+checkpoint |  | 642 262
+checkpoint |  | 842 500
+checkpoint |  | 221 504
+checkpoint |  | 517 725
+eingang | The Red Vale | 321 75
+weg: 0-5
+
+== G1_4 | 3
+notiz: Die vier Checkpoints sind die Ecken der Raute: Tree of Souls, The Grim Tangle, Areagne's Hut und Gerung. Welcher wo liegt, wechselt.
+eingang | Clearfell | 596 67
+checkpoint |  | 596 342
+checkpoint |  | 829 575
+checkpoint |  | 238 529
+checkpoint |  | 521 746
+eingang | The Red Vale | 758 883
+weg: 0-5
+
+== G1_5 | 1
+eingang | The Grelwood | 875 246
+wegpunkt |  | 817 350
+quest | Obelisk | 325 254
+quest | Obelisk | 692 621
+quest | Obelisk | 225 625
+
+== G1_5 | 2
+eingang | The Grelwood | 912 600
+wegpunkt |  | 821 638
+quest | Obelisk | 450 725
+quest | Obelisk | 425 442
+quest | Obelisk | 233 229
+
+== G1_5 | 3
+eingang | The Grelwood | 83 325
+wegpunkt |  | 179 383
+quest | Obelisk | 746 717
+quest | Obelisk | 554 512
+quest | Obelisk | 758 375
+
+== G1_6 | 1
+eingang | The Grelwood | 133 483
+wegpunkt |  | 233 525
+eingang | Friedhof | 667 283
+boss | Ervig | 621 704
+punkt |  | 825 467
+weg: 0-4 4-2
+
+== G1_6 | 2
+eingang | The Grelwood | 500 767
+wegpunkt |  | 446 858
+boss | Ervig | 167 683
+eingang | Friedhof | 862 325
+beute | Runes | 446 183
+weg: 0-2 2-4 4-3
+
+== G1_6 | 3
+eingang | The Grelwood | 912 358
+wegpunkt |  | 838 425
+boss | Ervig | 562 725
+eingang | Friedhof | 258 283
+beute | Runes | 96 575
+weg: 0-4 4-3
+
+== G1_7 | 1
+eingang | The Grim Tangle | 750 621
+wegpunkt |  | 662 671
+eingang | Tomb of the Consort | 208 521
+eingang | Mausoleum of the Praetor | 346 825
+beute | Sarkophag | 912 362
+eingang | Memorial Gate | 779 762
+
+== G1_7 | 2
+eingang | The Grim Tangle | 462 796
+wegpunkt |  | 558 838
+eingang | Tomb of the Consort | 429 238
+eingang | Mausoleum of the Praetor | 242 562
+beute | Sarkophag | 896 542
+eingang | Memorial Gate | 529 954
+
+== G1_8 | 1
+eingang | Friedhof | 188 662
+beute | Schatz | 896 475
+boss | Draven | 633 696
+weg: 0-2
+
+== G1_9 | 1
+eingang | Friedhof | 850 154
+beute | Schatz | 429 217
+boss | Asinia | 279 850
+weg: 0-2
+
+== G1_town | 1
+eingang | The Riverbank | 162 775
+wegpunkt |  | 592 729
+eingang | Clearfell | 846 162
+weg: 0-2
+
+== G2_1 | 1
+eingang | The Ardura Caravan | 171 912
+beute | Lager | 404 79
+boss | Rathbreaker | 846 421
+punkt |  | 454 458
+punkt |  | 562 275
+wegpunkt |  | 204 788
+weg: 0-3 3-4 4-2
+
+== G2_1 | 2
+eingang | The Ardura Caravan | 342 83
+beute | Lager | 217 892
+boss | Rathbreaker | 850 525
+punkt |  | 71 338
+punkt |  | 433 721
+weg: 0-3 3-4 4-2
+
+== G2_10_1 | 1
+eingang | The Ardura Caravan | 475 92
+wegpunkt |  | 583 196
+beute | War Cache | 400 638
+eingang | Mawdun Mine | 133 738
+punkt |  | 896 388
+punkt |  | 392 938
+weg: 0-4 4-5 5-3
+
+== G2_10_2 | 1
+eingang | Mawdun Quarry | 808 762
+wegpunkt |  | 842 871
+boss | Rudja | 467 150
+person | Risu | 354 71
+weg: 0-2
+
+== G2_12 | 1
+wegpunkt |  | 838 854
+boss | Jamanra | 179 167
+weg: 0-1
+
+== G2_13 | 1
+wegpunkt |  | 221 842
+bonus |  | 529 508
+weg: 0-1
+
+== G2_2 | 1
+eingang | The Ardura Caravan | 908 88
+wegpunkt |  | 896 204
+beute | Bell Chest | 708 367
+boss | Balbala | 129 554
+eingang | The Halani Gates | 312 900
+weg: 0-4
+
+== G2_3 | 1
+eingang | The Ardura Caravan | 167 817
+wegpunkt |  | 250 846
+boss | Jamanra | 921 138
+punkt |  | 333 921
+punkt |  | 629 592
+punkt |  | 700 167
+punkt |  | 821 250
+punkt |  | 425 450
+weg: 0-3 3-4 4-7 7-5 5-6 6-2
+
+== G2_4_1 | 1
+eingang | The Ardura Caravan | 271 879
+wegpunkt |  | 354 900
+eingang | The Lost City | 767 67
+boss+ | Kabala | 850 604
+beute | The Shrine of Hotak | 483 171
+weg: 0-2
+
+== G2_4_2 | 1
+eingang | Keth | 933 825
+beute | Golden Tomb | 871 467
+eingang | Buried Shrines | 138 138
+wegpunkt |  | 854 842
+weg: 0-2
+
+== G2_4_3 | 1
+eingang | The Lost City | 538 921
+wegpunkt |  | 462 925
+beute | Sarkophag | 654 733
+beute | Elemental Offering | 133 688
+eingang | The Heart of Keth | 725 388
+eingang |  | 817 275
+boss | Azarian | 917 150
+quest | Wassergöttin | 804 71
+weg: 5-6 0-4 6-7
+
+== G2_5_1 | 1
+eingang | The Ardura Caravan | 171 667
+spalte | Abyss | 483 338
+beute | Fossilised Memorial | 379 92
+eingang | Lightless Passage | 846 367
+eingang | The Bone Pits | 792 896
+wegpunkt |  | 242 683
+weg: 0-4
+
+== G2_5_2 | 1
+eingang | Mastodon Badlands | 808 88
+wegpunkt |  | 758 179
+boss | Iktab | 150 846
+boss | Ekbab | 229 883
+weg: 1-3
+
+== G2_6 | 1
+eingang | The Titan Grotto | 396 662
+eingang | The Ardura Caravan | 362 912
+wegpunkt |  | 438 925
+quest | Ancient Seal | 125 492
+quest | Ancient Seal | 500 117
+quest | Ancient Seal | 875 504
+spalte | Abyss | 458 375
+bonus | Relic Altar | 729 458
+punkt |  | 825 658
+punkt |  | 104 638
+weg: 3-9 9-0 0-8 8-7 8-5 0-4 0-1
+
+== G2_7 | 1
+eingang | Valley of the Titans | 171 342
+beute | Titan's Sword | 392 679
+boss | Zalmarath | 892 104
+wegpunkt |  | 162 479
+punkt |  | 825 788
+weg: 0-3 3-4 4-2
+
+== G2_8 | 1
+bonus | Fallen Dekhara | 471 92
+boss | Watchful Twins | 533 75
+eingang | Path of Mourning | 162 83
+beute | The Forgotten Hollow | 800 575
+eingang | The Ardura Caravan | 800 929
+wegpunkt |  | 725 921
+weg: 4-2
+
+== G2_9_1 | 1
+eingang | The Spires of Deshar | 375 83
+eingang | Deshar | 262 900
+beute | Hushed Urn | 754 429
+weg: 1-2 2-0
+
+== G2_9_2 | 1
+eingang | Path of Mourning | 162 533
+boss | Tor Gul | 517 108
+bonus | Sisters of Garukhan | 517 542
+punkt |  | 904 429
+weg: 2-3 0-2 3-1
+
+== G2_town | 1
+quest | Desert Map | 825 162
+start |  | 229 825
+wegpunkt |  | 521 762
+weg: 1-0
+
+== G3_1 | 1
+boss | Rootdredge | 467 262
+beute | Orok Campfire | 142 475
+beute | Hanging Tree | 646 592
+eingang | Ziggurat Encampment | 208 812
+wegpunkt |  | 883 171
+weg: 4-3
+
+== G3_10_Airlock | 1
+wegpunkt |  | 238 817
+quest |  | 533 488
+weg: 0-1
+
+== G3_11 | 1
+eingang | The Drowned City | 550 904
+wegpunkt |  | 658 817
+boss | The Queen of Filth | 175 146
+punkt |  | 908 621
+punkt |  | 438 196
+punkt |  | 325 296
+weg: 0-1 1-3 3-4 4-5 5-2
+
+== G3_12 | 1
+notiz: Drei Stockwerke hintereinander gezeichnet.
+eingang | Ziggurat Encampment | 775 833
+eingang | Treppe | 150 192
+eingang | Treppe 2 | 212 875
+boss | Ketzuli | 550 492
+weg: 0-1 1-2 2-3
+
+== G3_14 | 1
+eingang | Aggorat | 917 121
+eingang | Seitentür | 488 412
+eingang | Seitentür | 733 733
+eingang | Seitentür | 633 558
+boss | Viper Napuatzi | 838 362
+wegpunkt |  | 96 467
+eingang | Ziggurat Encampment | 42 371
+weg: 5-4 4-0 5-6
+
+== G3_16 | 1
+eingang | Utzaal | 583 892
+wegpunkt |  | 425 783
+eingang | The Black Chambers | 800 79
+bonus | Altar für das Herz | 517 271
+weg: 0-1 1-3 3-2
+
+== G3_17 | 1
+eingang | Aggorat | 912 796
+boss | Doryani | 138 121
+wegpunkt |  | 796 708
+weg: 0-2 2-1
+
+== G3_2_1 | 1
+eingang | Jungle Ruins | 883 629
+beute | Lager | 462 762
+eingang | Chimeral Wetlands | 175 208
+wegpunkt |  | 908 742
+weg: 0-2
+
+== G3_2_2 | 1
+quest | Canal Mechanism | 829 67
+eingang | The Azak Bog | 129 275
+person | Servi | 225 362
+beute | Hütte | 425 608
+eingang | Jungle Ruins | 292 925
+wegpunkt |  | 279 408
+weg: 4-2 2-1 2-0
+
+== G3_3 | 1
+eingang | The Venom Crypts | 554 621
+eingang | Infested Barrens | 150 171
+wegpunkt |  | 767 733
+boss+ | Mighty Silverfist | 200 608
+eingang | Ziggurat Encampment | 329 908
+beute | Lager | 612 158
+eingang | The Matlan Waterways | 888 742
+weg: 4-2 2-0 0-1
+
+== G3_4 | 1
+eingang | Jungle Ruins | 783 838
+eingang | Jungle Ruins | 862 108
+spalte | Abyss | 338 683
+quest | Leiche | 767 229
+weg: 0-2 2-3 3-1
+
+== G3_5 | 1
+boss | Xyclucian | 167 271
+wegpunkt |  | 783 588
+eingang | Jiquani's Machinarium | 46 221
+beute | Lager | 571 504
+eingang | The Temple of Chaos | 725 217
+eingang | Infested Barrens | 858 567
+weg: 5-0 0-2
+
+== G3_6_1 | 1
+quest | Stone Altar | 200 658
+quest | Stone Altar | 900 446
+wegpunkt |  | 83 767
+boss+ | Blackjaw | 604 171
+eingang | Jiquani's Sanctum | 829 533
+quest | Stone Altar | 733 258
+weg: 2-0 0-5 5-3 5-1 1-4
+
+== G3_6_2 | 1
+eingang | Jiquani's Machinarium | 850 742
+wegpunkt |  | 679 867
+boss | Zicoatl | 596 654
+quest | Generator | 104 583
+quest | Generator | 604 200
+weg: 1-3 3-4 4-2 0-1
+
+== G3_7 | 1
+eingang | The Matlan Waterways | 767 88
+wegpunkt |  | 762 196
+boss+ | Ignagduk | 142 896
+weg: 0-2
+
+== G3_8 | 1
+eingang | Ziggurat Encampment | 46 500
+wegpunkt |  | 142 592
+beute | Foul Quarters | 642 912
+eingang | The Molten Vault | 842 692
+eingang | Apex of Filth | 821 67
+punkt |  | 325 462
+weg: 0-1 1-5 3-5 3-4
+
+== G3_9 | 1
+eingang | The Drowned City | 617 900
+wegpunkt |  | 538 904
+punkt |  | 96 558
+punkt |  | 529 112
+boss | Mektul | 912 362
+weg: 0-2 2-3 4-3
+
+== G3_town | 1
+eingang | Jungle Ruins | 350 67
+wegpunkt |  | 733 146
+eingang | Sandswept Marsh | 171 371
+eingang | Temple of Kopec | 712 771
+eingang | The Drowned City | 842 912
+weg: 2-0
+
+== G4_1_1 | 1
+checkpoint |  | 938 596
+boss | The Blind Beast | 346 271
+beute | Fossilised Formation | 488 742
+eingang | Volcanic Warrens | 175 396
+gegner | Beast Pen | 488 421
+weg: 0-3
+
+== G4_1_2 | 1
+eingang | Isle of Kin | 479 900
+wegpunkt |  | 579 908
+boss | Krutog | 312 75
+gegner | Volcanic Nest | 846 642
+weg: 0-2
+
+== G4_10 | 1
+wegpunkt |  | 833 850
+boss | Benedictus | 304 267
+quest | Schmiede | 150 104
+weg: 0-1 1-2
+
+== G4_11_1b | 1
+checkpoint |  | 204 862
+eingang | Heart of the Tribe | 821 83
+spalte | Abyss | 529 262
+gegner | Mad Butcher | 429 662
+weg: 0-1
+
+== G4_11_2 | 1
+eingang | Ngakanu | 217 854
+boss | Tavakai | 825 179
+weg: 0-1
+
+== G4_13 | 1
+eingang | Deserted Post | 342 412
+checkpoint |  | 175 92
+person | Dannig | 308 146
+person | Farrow | 396 196
+weg: 1-0
+
+== G4_2_1 | 1
+checkpoint |  | 100 150
+eingang | Journey's End | 850 879
+weg: 0-1
+
+== G4_2_2 | 1
+eingang | Kedge Bay | 167 888
+wegpunkt |  | 279 904
+boss | Captain Hartlin | 858 75
+person | Tujen | 296 654
+person | Freya | 404 638
+weg: 0-2
+
+== G4_3_1 | 1
+checkpoint |  | 796 875
+gegner | Crabshell Cavern | 812 192
+eingang | Singing Caverns | 829 433
+punkt |  | 188 717
+punkt |  | 558 467
+boss+ | Great White One | 258 596
+weg: 0-3 3-4 4-1 4-2
+
+== G4_3_2 | 1
+eingang | Whakapanu Island | 196 88
+wegpunkt |  | 283 133
+boss | Diamora | 496 433
+beute | Beckoning Clam | 846 379
+punkt |  | 196 712
+punkt |  | 492 704
+weg: 4-0 4-5 5-2
+
+== G4_4_1 | 1
+wegpunkt |  | 917 650
+eingang | Passageway | 800 754
+person | Matiki | 604 892
+quest | Maata Trial | 233 171
+quest | Kaom Trial | 142 721
+quest | Rakiata Trial | 712 179
+beute | Shrouded Falls | 504 308
+person | Navali | 933 333
+eingang | Halls of the Dead | 725 546
+weg: 0-1 1-2 2-4 4-3 3-6 6-5 5-7 8-7
+
+== G4_4_2 | 1
+eingang | Eye of Hinekora | 862 775
+wegpunkt |  | 796 908
+bonus | Tawhoa's Test | 850 350
+bonus | Tasalio's Test | 312 250
+bonus | Ngamahu's Test | 196 667
+boss+ | Yama the White | 546 671
+punkt |  | 529 833
+eingang | Trial of the Ancestors | 562 504
+weg: 0-1 1-2 2-3 3-4 6-4 6-5 5-7
+
+== G4_4_3 | 1
+eingang | Halls of the Dead | 504 892
+wegpunkt |  | 500 812
+person | Navali | 504 146
+weg: 0-2
+
+== G4_5_1 | 1
+wegpunkt |  | 192 892
+eingang | Solitary Confinement | 738 800
+bonus | Chapel | 200 283
+punkt |  | 925 533
+weg: 0-2 3-2 3-1
+
+== G4_5_2 | 1
+eingang | Abandoned Prison | 804 79
+wegpunkt |  | 733 171
+boss | The Prisoner | 221 879
+weg: 0-2
+
+== G4_7 | 1
+boss | Scourge of the Skies | 471 562
+checkpoint |  | 175 854
+punkt |  | 138 529
+punkt |  | 462 158
+punkt |  | 929 521
+punkt |  | 692 767
+weg: 1-2 2-3 4-3 5-4 5-0
+
+== G4_8b | 1
+person | Missionary Lorandis | 696 662
+wegpunkt |  | 896 688
+beute | Morning Bell | 238 179
+beute | Evening Bell | 450 342
+boss | Torvian | 296 767
+eingang | The Excavation | 150 671
+punkt |  | 671 58
+weg: 1-0 0-6 6-2 2-3 3-4 4-5
+
+== G4_town | 1
+person | Doryani | 154 821
+person | Alva | 296 646
+person | Makoru | 842 688
+person | The Hooded One | 483 458
+wegpunkt |  | 738 479
+person | Dannig | 708 212
+person | Farrow | 800 262
+person | Kaimana | 479 858
+person | Tavakai | 662 821
+weg: 0-1 1-2
+
+== G_Endgame_Town | 1
+wegpunkt |  | 558 650
+person | The Hooded One | 846 500
+person | Farrow | 825 742
+person | Doryani | 375 421
+quest | Map Device | 225 329
+weg: 0-1 1-2 2-3 3-4

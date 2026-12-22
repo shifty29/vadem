@@ -1,0 +1,33 @@
+# Nach der Kampagne. Quelle: domistae/poe2-leveling (MIT, Stand 1.0) und PoE2-Wiki, in eigenen Worten.
+
+== ENDGAME | Nach der Kampagne
+- LOHNT | Zuerst Resistenzen auf 75 % bringen
+  tun: In Karten fehlen dir 60 % auf Feuer, Kälte und Blitz. Gleich das mit Ringen und Ausrüstung aus.
+  warum: Das ist der häufigste Grund, warum die ersten Karten schwer sind.
+  ende: Im Charakterfenster (Taste C) steht dreimal 75 %.
+- LOHNT | Erste Karte starten
+  tun: Doryani in The Ziggurat Refuge gibt dir den ersten Waystone. Leg ihn in das Map Device und wähl eine Karte.
+  weg: Waystone Stufe 1 entspricht Gebiet 65. Jede Stufe ist ein Level mehr.
+  ende: Der Kartenboss ist tot.
+- LOHNT | Mit Doryani und Farrow reden
+  tun: Nach der ersten Karte haben beide neue Quests für dich.
+- LOHNT | Hilda's Campsite besuchen
+  tun: Hilda jagt mit dir ihr erstes Great Beast. Nimm danach „Mighty Prey“.
+  weg: Auf dem Atlas knapp südwestlich vom Start.
+  warum: Damit werden manche Kartenbosse stärker (Powerful). Nur die lassen Waystones fallen, die eine Stufe höher sind.
+- LOHNT | Den ersten Precursor Tower schaffen
+  tun: Danach taucht die Fortress auf. Das ist die Hauptgeschichte im Endgame.
+  warum: Die Karten der Fortress mit Symbol geben dir Punkte für den Atlas-Baum.
+- LOHNT | Höhere Waystones bekommen
+  tun: Spiel deine höchste Stufe auf Karten mit Powerful Boss. Oder mach an der Forgemaster's Bench aus drei gleichen einen höheren.
+  tipp: Keine mehr da? Doryani verkauft welche, eine Stufe unter deiner besten Karte. Nach einem Levelaufstieg hat er neue.
+- LOHNT | Aufpassen: Zeilen auf dem Waystone kosten Leben
+  tun: Jede Zeile auf dem Waystone nimmt dir einen Versuch. Bei sechs Zeilen endet die Karte beim ersten Tod.
+  tipp: In Patriarch Halls, Matriarch Halls, Sealed Vault, Jade Isles, Sacred Reservoir und Derelict Mansion hast du immer nur einen Versuch.
+- LOHNT | Fortress bis zum Arbiter of Ash
+  tun: Zuerst Ancient Gateway, dann Burning Monolith. Danach auf beiden Seiten Gateway und Enigma Chamber, am Ende zurück zum Burning Monolith.
+  tipp: Zu schwer? Mach eine Pause und hol dir erst bessere Ausrüstung über eine andere Mechanik.
+- LOHNT | Bei Stufe 11 bleiben und Ausrüstung sammeln
+  tun: Lauf nicht direkt zu Stufe 15. Stufe 11 entspricht Gebiet 75, das reicht für fast alles, was du brauchst.
+- KANN | Eine Mechanik aussuchen, die dir Spaß macht
+  tun: Du musst nicht alles machen. Abyss (Osten) gilt als einfachster Anfang für Währung, Breach (Süden) gibt Schmuck, Ritual (Westen) gibt Uniques.

@@ -1,0 +1,347 @@
+package vadem;
+
+import java.awt.Color;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * Baut die Website aus denselben Textdateien wie das Programm. Eine weitere Sprache braucht einen Ordner wie
+ * website/de, eine übersetzte Anleitung und eine Zeile in {@link #main}.
+ */
+public final class Seite {
+  /** Die erste Sprache liegt direkt unter /, weitere in einem eigenen Ordner wie /en/. */
+  record Language(String code, String root, Path guide) {}
+
+  private static final Path SITE = Path.of("website");
+  private static final Path OUT = SITE.resolve("out");
+  /** Name und Anschrift für das Impressum, eine Angabe pro Zeile. Die Datei liegt nur auf dem Server, nicht bei GitHub. */
+  private static final Path ADDRESS = SITE.resolve("anschrift.txt");
+  private static final Map<Color, String> COLORS = Map.of(Theme.BOSS, "boss", Theme.ZONE, "gebiet", Theme.PERSON, "person", Theme.QUEST, "ding",
+      Theme.FIRE, "feuer", Theme.COLD, "kaelte", Theme.LIGHTNING, "blitz", Theme.CHAOS, "chaos");
+  /** Was in der Vorführung auf der Startseite passiert: Beschriftung des Knopfs und die Meldungen des Spiels. */
+  private static final List<String[]> DEMO = List.of(
+      new String[] {"", ": Talvi (Ranger) is now level 4", "Generating level 4 area \"G1_4\" with seed 7"},
+      new String[] {"demo.redvale", "Generating level 5 area \"G1_5\" with seed 8"},
+      new String[] {"demo.boss", "The Rust King: Interloper!", ": Talvi (Ranger) is now level 5"},
+      new String[] {"demo.stadt", "Generating level 1 area \"G1_town\" with seed 1"},
+      new String[] {"demo.wald", "Generating level 4 area \"G1_4\" with seed 7"});
+
+  private final Language language;
+  private final Map<String, String> texts = new LinkedHashMap<>();
+  private final Guide guide;
+  private final Names names;
+  private final Maps maps;
+  private final Route neutral;
+
+  public static void main(String[] args) throws IOException {
+    for (var language : List.of(new Language("de", "/", Path.of("programm/anleitung")))) new Seite(language).write();
+    try (var files = Files.list(SITE.resolve("statisch"))) {
+      for (Path file : files.toList()) copy(file, OUT.resolve("statisch").resolve(file.getFileName()));
+    }
+    copy(SITE.resolve("statisch/logo.svg"), OUT.resolve("favicon.svg"));
+  }
+
+  private Seite(Language language) throws IOException {
+    this.language = language;
+    for (String line : Files.readAllLines(folder().resolve("texte.txt"))) {
+      if (line.isBlank() || line.startsWith("#")) continue;
+      int colon = line.indexOf(": ");
+      texts.put(line.substring(0, colon), line.substring(colon + 2).strip());
+    }
+    guide = Guide.load(language.guide());
+    names = new Names(Path.of("programm/daten/namen.txt"), guide);
+    maps = new Maps(Path.of("programm/daten/karten.txt"));
+    neutral = new Route(guide, new Progress(guide));
+  }
+
+  private Path folder() {
+    return SITE.resolve(language.code());
+  }
+
+  private String text(String key) {
+    String text = texts.get(key);
+    if (text == null) throw new IllegalArgumentException("In texte.txt fehlt " + key);
+    return text;
+  }
+
+  private void write() throws IOException {
+    page("", "start", Map.of("vorfuehrung", demo()));
+    page("kampagne/", "kampagne", Map.of("akte", acts(), "zeichen", signs()));
+    for (int act = 1; act <= 6; act++) act(act);
+    page("handbuch/", "handbuch", Map.of("handbuch", questions(Guide.MANUAL), "endgame", questions(Guide.ENDGAME)));
+    page("hilfe/", "hilfe", Map.of("hilfe", questions(Guide.HELP)));
+    page("impressum/", "impressum", Map.of());
+    page("datenschutz/", "datenschutz", Map.of());
+    page("404.html", "fehlt", Map.of());
+    Files.writeString(OUT.resolve(language.root().substring(1) + "suche.json"), search());
+  }
+
+  // ---------- Rahmen ----------
+
+  private void page(String address, String template, Map<String, String> parts) throws IOException {
+    render(address, template, Files.readString(folder().resolve(template + ".html")), parts);
+  }
+
+  private void render(String address, String name, String body, Map<String, String> parts) throws IOException {
+    for (var part : parts.entrySet()) body = body.replace("{{" + part.getKey() + "}}", part.getValue());
+    int end = body.indexOf("-->");
+    var head = new LinkedHashMap<String, String>();
+    for (String line : body.substring(4, end).strip().split("\n")) head.put(line.substring(0, line.indexOf(':')).strip(), line.substring(line.indexOf(':') + 1).strip());
+    String html = Files.readString(SITE.resolve("rahmen.html"))
+        .replace("{{inhalt}}", body.substring(end + 3).strip())
+        .replace("{{titel}}", escape(head.get("titel")))
+        .replace("{{beschreibung}}", escape(head.getOrDefault("beschreibung", "")))
+        .replace("{{robots}}", head.containsKey("verborgen") ? "<meta name=\"robots\" content=\"noindex\">" : "")
+        .replace("{{seite}}", name)
+        .replace("{{sprache}}", language.code())
+        .replace("{{wurzel}}", language.root())
+        .replace("{{adresse}}", App.WEBSITE + language.root() + address)
+        .replace("{{anschrift}}", Files.exists(ADDRESS) ? escape(Files.readString(ADDRESS).strip()).replace("\n", "<br>") : "website/anschrift.txt fehlt")
+        .replace("{{version}}", App.VERSION)
+        .replace("{{pflichthinweis}}", GuideWindow.AFFILIATION);
+    for (var text : texts.entrySet()) html = html.replace("{{" + text.getKey() + "}}", text.getValue());
+    if (html.contains("{{")) throw new IOException(name + ": Platzhalter übrig bei " + html.substring(html.indexOf("{{"), html.indexOf("{{") + 40));
+    Path file = OUT.resolve(language.root().substring(1) + address + (address.endsWith(".html") ? "" : "index.html"));
+    Files.createDirectories(file.toAbsolutePath().getParent());
+    Files.writeString(file, html);
+  }
+
+  private static void copy(Path from, Path to) throws IOException {
+    Files.createDirectories(to.getParent());
+    Files.write(to, Files.readAllBytes(from));
+  }
+
+  // ---------- Kampagne ----------
+
+  private String acts() {
+    var out = new StringBuilder();
+    for (int act = 1; act <= 6; act++) {
+      var sections = sections(act);
+      long must = sections.stream().flatMap(s -> s.steps().stream()).filter(Guide.Step::isMust).count();
+      long zones = sections.stream().filter(s -> !s.isTown()).map(Guide.Section::id).distinct().count();
+      out.append("<li><a href=\"").append(language.root()).append("kampagne/akt-").append(act).append("/\"><span class=\"titel\">").append(text("akt")).append(' ').append(act)
+          .append("</span><span>").append(escape(sections.getFirst().name())).append(' ').append(text("bis")).append(' ').append(escape(sections.stream().filter(s -> !s.isTown() && s.hasMust()).toList().getLast().name()))
+          .append("</span><span class=\"leise\" data-stand=\"").append(text("stand").replace("{alle}", "" + must)).append("\">").append(zones).append(' ').append(text("gebiete")).append(", ").append(must).append(' ').append(text("mussschritte")).append("</span></a></li>\n");
+    }
+    return out.toString();
+  }
+
+  private List<Guide.Section> sections(int act) {
+    return guide.sections().stream().filter(s -> s.isPlace() && s.act() == act && !s.steps().isEmpty()).toList();
+  }
+
+  private void act(int act) throws IOException {
+    var body = new StringBuilder("<!--\ntitel: " + text("akt") + " " + act + "\nbeschreibung: " + text("akt.beschreibung").replace("{akt}", "" + act) + "\n-->\n");
+    var list = new StringBuilder();
+    var zones = new StringBuilder();
+    var seen = new HashSet<String>();
+    for (var section : sections(act)) {
+      String id = anchor(section);
+      list.append("<li><a href=\"#").append(id).append("\"").append(section.hasMust() ? "" : " class=\"nebenweg\"").append(">").append(escape(section.name())).append("</a></li>\n");
+      zones.append("<section class=\"gebiet").append(section.hasMust() ? "" : " nebenweg").append("\" id=\"").append(id).append("\">\n<header><h2>").append(escape(section.name())).append("</h2>");
+      if (section.level() > 0) zones.append("<p class=\"leise\">").append(text("gebietslevel")).append(' ').append(section.level()).append("</p>");
+      zones.append("</header>\n");
+      if (seen.add(section.id())) zones.append(sketches(section));
+      zones.append("<ul class=\"schritte\">\n");
+      for (var step : section.steps()) zones.append(step(step, true, false));
+      zones.append("</ul>\n</section>\n");
+    }
+    String next = act < 6 ? "<a class=\"weiter\" href=\"" + language.root() + "kampagne/akt-" + (act + 1) + "/\">" + text("weiter") + " " + text("akt") + " " + (act + 1) + "</a>"
+        : "<a class=\"weiter\" href=\"" + language.root() + "handbuch/#endgame\">" + text("weiter.endgame") + "</a>";
+    render("kampagne/akt-" + act + "/", "akt", body + Files.readString(folder().resolve("akt.html")), Map.of("akt.nummer", "" + act, "liste", list.toString(), "gebiete.inhalt", zones.toString(), "naechster", next));
+  }
+
+  private static String anchor(Guide.Section section) {
+    return section.id().toLowerCase().replace('_', '-') + "-" + section.index();
+  }
+
+  private static String anchor(Guide.Step step) {
+    return anchor(step.section()) + "-" + (step.section().steps().indexOf(step) + 1);
+  }
+
+  /** Ein Schritt zum Aufklappen. Mit Kästchen auf den Seiten der Kampagne, ohne in der Vorführung. */
+  private String step(Guide.Step step, boolean tickable, boolean open) {
+    String kind = step.kind().name().toLowerCase();
+    var out = new StringBuilder("<li class=\"schritt " + kind + "\"" + (tickable ? " id=\"" + anchor(step) + "\"" : "") + ">");
+    if (tickable) out.append("<input type=\"checkbox\" data-schritt=\"").append(escape(step.key())).append("\" aria-label=\"").append(text("erledigt")).append(": ").append(escape(step.title())).append("\">");
+    out.append("<details").append(open ? " open" : "").append("><summary><span>").append(rich(step.title())).append("</span>");
+    if (!step.isMust()) out.append("<small>").append(text("art." + kind)).append("</small>");
+    out.append("</summary>\n").append(body(step, tickable)).append("</details></li>\n");
+    return out.toString();
+  }
+
+  /** Auf den Seiten zum Abhaken fehlt der Hinweis, dass sich ein Schritt selbst abhakt. Das kann nur das Programm. */
+  private String body(Guide.Step step, boolean tickable) {
+    var out = new StringBuilder();
+    boolean place = step.section().isPlace();
+    var parts = new LinkedHashMap<String, String>();
+    parts.put(text("feld.gibt"), step.get("lohn"));
+    if (place) parts.put(text("feld.weg"), step.get("weg"));
+    parts.put(text("feld.boss"), step.get("boss"));
+    if (!step.section().id().equals(Guide.MANUAL) && !step.section().id().equals(Guide.HELP)) parts.put(text("feld.fertig"), place ? tickable ? neutral.finish(step).replace(" Das hakt sich selbst ab.", "") : neutral.finish(step) : step.get("ende"));
+    parts.put(text("feld.tipp"), step.get("tipp"));
+    parts.put(text("feld.warum"), step.get("warum"));
+    if (!step.get("tun").isEmpty()) out.append("<p>").append(rich(step.get("tun"))).append("</p>\n");
+    if (!place && !step.get("weg").isEmpty()) out.append("<p>").append(rich(step.get("weg"))).append("</p>\n");
+    var rows = new StringBuilder();
+    for (String line : step.get("punkt").split("\n")) if (!line.isEmpty()) {
+      String[] point = line.split("\\|", 2);
+      rows.append(row(point[0].strip(), point[1].strip(), "punkt"));
+    }
+    parts.forEach((name, value) -> {
+      if (!value.isEmpty()) rows.append(row(name, value, "feld"));
+    });
+    if (!rows.isEmpty()) out.append("<dl>\n").append(rows).append("</dl>\n");
+    return out.toString();
+  }
+
+  private String row(String name, String value, String kind) {
+    return "<div class=\"" + kind + "\"><dt>" + escape(name) + "</dt><dd>" + rich(value) + "</dd></div>\n";
+  }
+
+  private String questions(String id) {
+    return guide.pages(id).stream().map(s -> "<li class=\"schritt frage\"><details><summary><span>" + escape(s.title()) + "</span></summary>\n" + body(s, false) + "</details></li>\n")
+        .collect(Collectors.joining("", "<ul class=\"schritte\">\n", "</ul>\n"));
+  }
+
+  private String search() {
+    var out = new ArrayList<String>();
+    for (int act = 1; act <= 6; act++) for (var section : sections(act)) {
+      String page = language.root() + "kampagne/akt-" + act + "/#";
+      for (var step : section.steps())
+        out.add("[" + quote(step.title()) + "," + quote(section.name() + ", " + text("akt") + " " + act) + "," + quote(page + anchor(step)) + "," + quote(step.get("quest") + " " + step.get("lohn")) + "]");
+    }
+    return "[" + String.join(",\n", out) + "]\n";
+  }
+
+  private static String quote(String text) {
+    return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+  }
+
+  // ---------- Vorführung ----------
+
+  /** Spielt die Meldungen aus DEMO durch das echte Programm und hält fest, was das Fenster jeweils zeigt. */
+  private String demo() {
+    var roster = new Roster(guide);
+    var out = new StringBuilder();
+    feed(roster, "Generating level 1 area \"G1_1\" with seed 3", ": Talvi (Ranger) is now level 2", "Generating level 1 area \"G1_town\" with seed 1", "Generating level 2 area \"G1_2\" with seed 5");
+    for (int i = 0; i < DEMO.size(); i++) {
+      String[] scene = DEMO.get(i);
+      feed(roster, List.of(scene).subList(1, scene.length).toArray(String[]::new));
+      var hero = roster.current();
+      var route = new Route(guide, hero.progress());
+      var zone = guide.sections().stream().filter(s -> s.id().equals(hero.progress().zone)).findFirst().orElseThrow();
+      var must = new ArrayList<>(route.here(true));
+      if (must.isEmpty()) must.addAll(route.elsewhere());
+      var side = route.here(false);
+      var first = must.getFirst();
+      String next = i + 1 < DEMO.size() ? text(DEMO.get(i + 1)[0]) : text("demo.anfang");
+      out.append("<div class=\"szene\"").append(i > 0 ? " hidden" : "").append(" data-weiter=\"").append(next).append("\">\n<div class=\"fenster\">\n<p class=\"ort\">").append(escape(zone.name()))
+          .append("</p>\n<p class=\"leise\">").append(hero.name()).append(", Level ").append(hero.level()).append(zone.level() > 0 ? ", " + text("gebietslevel") + " " + zone.level() : "").append("</p>\n")
+          .append("<div class=\"reiter\" role=\"group\" aria-label=\"").append(text("demo.reiter")).append("\"><button type=\"button\" aria-pressed=\"true\" data-reiter=\"muss\">").append(text("art.muss")).append(' ').append(must.size())
+          .append("</button><button type=\"button\" aria-pressed=\"false\" data-reiter=\"optional\">").append(text("demo.optional")).append(' ').append(side.size()).append("</button></div>\n<ul class=\"schritte\" data-liste=\"muss\">\n");
+      for (var step : must) out.append(step(step, false, step == first));
+      out.append("</ul>\n<ul class=\"schritte\" data-liste=\"optional\" hidden>\n");
+      for (var step : side) out.append(step(step, false, step == side.getFirst()));
+      out.append("</ul>\n</div>\n");
+      var sketches = maps.of(zone.id());
+      if (!sketches.isEmpty()) {
+        var sketch = sketches.getFirst();
+        var goals = first.section().id().equals(zone.id()) ? route.targets(first, sketch) : route.wayTo(first, sketch);
+        out.append("<figure class=\"skizze\">").append(drawing(zone.name(), sketch, goals)).append("</figure>\n");
+      }
+      out.append("</div>\n");
+    }
+    return out.toString();
+  }
+
+  private static void feed(Roster roster, String... messages) {
+    for (String message : messages) roster.accept(new Entry("2026/12/22 12:00:00", message));
+  }
+
+  // ---------- Karten ----------
+
+  private String sketches(Guide.Section section) {
+    var all = maps.of(section.id());
+    if (all.isEmpty()) return "";
+    var goal = section.steps().stream().filter(Guide.Step::isMust).findFirst();
+    var out = new StringBuilder("<div class=\"skizzen\">\n");
+    for (int i = 0; i < all.size(); i++) {
+      var sketch = all.get(i);
+      out.append("<figure class=\"skizze\"").append(i > 0 ? " hidden" : "").append(">").append(drawing(section.name(), sketch, goal.map(g -> neutral.targets(g, sketch)).orElse(java.util.Set.of()))).append("</figure>\n");
+    }
+    if (all.size() > 1) out.append("<button type=\"button\" class=\"blaettern\" data-text=\"").append(text("fassung")).append("\">").append(text("fassung").replace("{n}", "1").replace("{alle}", "" + all.size())).append("</button>\n");
+    return out.append("</div>\n").toString();
+  }
+
+  private String drawing(String zone, Maps.Sketch sketch, java.util.Collection<Maps.Place> goals) {
+    var out = new StringBuilder();
+    var places = sketch.places();
+    for (int[] path : sketch.paths()) {
+      var a = places.get(path[0]);
+      var b = places.get(path[1]);
+      out.append("<path class=\"pfad\" d=\"M").append(a.x()).append(' ').append(a.y()).append('L').append(b.x()).append(' ').append(b.y()).append("\"/>");
+    }
+    var taken = new ArrayList<int[]>();
+    for (var place : places) taken.add(new int[] {place.x() - 40, place.y() - 40, place.x() + 40, place.y() + 40});
+    for (var place : places) {
+      boolean goal = goals.contains(place);
+      if (goal) out.append("<circle class=\"ziel\" cx=\"").append(place.x()).append("\" cy=\"").append(place.y()).append("\" r=\"62\"/>");
+      out.append("<use href=\"/statisch/zeichen.svg#").append(place.type().replace("+", "-bonus")).append("\" x=\"").append(place.x() - 40).append("\" y=\"").append(place.y() - 40).append("\" width=\"80\" height=\"80\"/>");
+      if (!place.name().isEmpty()) out.append(label(place, goal, taken));
+    }
+    int left = taken.stream().mapToInt(b -> b[0]).min().orElse(0);
+    int top = taken.stream().mapToInt(b -> b[1]).min().orElse(0);
+    int width = taken.stream().mapToInt(b -> b[2]).max().orElse(0) - left;
+    int height = taken.stream().mapToInt(b -> b[3]).max().orElse(0) - top;
+    int full = Math.max(width + 120, 900);
+    int tall = Math.max(height + 120, 560);
+    return "<svg viewBox=\"" + (left - (full - width) / 2) + " " + (top - (tall - height) / 2) + " " + full + " " + tall + "\" role=\"img\" aria-label=\"" + escape(text("karte") + " " + zone) + "\">" + out + "</svg>";
+  }
+
+  /** Setzt die Beschriftung unter das Zeichen, oder darüber, wenn unten schon etwas steht. */
+  private static String label(Maps.Place place, boolean goal, List<int[]> taken) {
+    int width = place.name().length() * 23;
+    int left = Math.clamp(place.x() - width / 2, -120, Math.max(-120, 1120 - width));
+    int gap = goal ? 72 : 46;
+    int below = place.y() + gap;
+    int above = place.y() - gap - 48;
+    int top = overlap(taken, left, below, width) <= overlap(taken, left, above, width) && below < 1060 ? below : above;
+    taken.add(new int[] {left, top, left + width, top + 48});
+    return "<text x=\"" + (left + width / 2) + "\" y=\"" + (top + 38) + "\"" + (goal ? " class=\"ziel\"" : "") + ">" + escape(place.name()) + "</text>";
+  }
+
+  private static int overlap(List<int[]> taken, int left, int top, int width) {
+    int sum = 0;
+    for (int[] box : taken) sum += Math.max(0, Math.min(box[2], left + width) - Math.max(box[0], left)) * Math.max(0, Math.min(box[3], top + 48) - Math.max(box[1], top));
+    return sum;
+  }
+
+  private String signs() {
+    return MapWindow.SIGNS.stream().map(s -> "<li><svg viewBox=\"0 0 80 80\" aria-hidden=\"true\"><use href=\"/statisch/zeichen.svg#" + s.type().replace("+", "-bonus") + "\" width=\"80\" height=\"80\"/></svg>" + text("zeichen." + s.type()) + "</li>\n")
+        .collect(Collectors.joining());
+  }
+
+  // ---------- Text ----------
+
+  private String rich(String text) {
+    var out = new StringBuilder();
+    int at = 0;
+    for (var span : names.find(text).stream().sorted(java.util.Comparator.comparingInt(Names.Span::from)).toList()) {
+      out.append(escape(text.substring(at, span.from()))).append("<b class=\"").append(COLORS.get(span.color())).append("\">").append(escape(text.substring(span.from(), span.to()))).append("</b>");
+      at = span.to();
+    }
+    return out.append(escape(text.substring(at))).toString();
+  }
+
+  private static String escape(String text) {
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+  }
+}

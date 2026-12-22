@@ -1,0 +1,14 @@
+<div class="akt">
+  <aside>
+    <h1>Akt {{akt.nummer}}</h1>
+    <label class="schalter"><input type="checkbox" id="nurmuss"> Nur Muss zeigen</label>
+    <details class="sprungliste" open><summary>Gebiete</summary>
+      <ol>
+{{liste}}      </ol>
+    </details>
+  </aside>
+  <div class="gebiete">
+{{gebiete.inhalt}}
+    <p>{{naechster}}</p>
+  </div>
+</div>

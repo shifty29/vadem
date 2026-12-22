@@ -1,0 +1,304 @@
+package vadem;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/** Der Spielstand eines Charakters, abgeleitet aus Meldungen des Spiels und eigenen Haken. */
+final class Progress {
+  static final String FIRST_ZONE = "G1_1";
+  static final Pattern AREA = Pattern.compile("^Generating level (\\d+) area \"([^\"]+)\" with seed (\\d+)");
+  static final Pattern LEVEL = Pattern.compile("^: (\\S+) \\(([^)]+)\\) is now level (\\d+)");
+  private static final Pattern PASSIVE = Pattern.compile("^Successfully (allocated|\\S*(?:unallocated|deallocated|refunded)) passive skill id: ([^,]+)");
+  private static final Pattern POINTS = Pattern.compile("^: You have received (\\d+) Passive Skill Points?");
+  private static final Pattern SLAIN = Pattern.compile("^: (\\S+) has been slain");
+  private static final Pattern COUNT = Pattern.compile("^(\\d+)x (.+)$");
+
+  private record Event(String zone, String text) {}
+
+  /** Eine eigene Markierung auf der Karte, Lage von 0 bis 1000. */
+  record Marker(String type, int x, int y) {}
+
+  private final List<Event> events = new ArrayList<>();
+  private final Set<String> passives = new LinkedHashSet<>();
+  private final Set<String> ticked = new HashSet<>();
+  private final Set<String> reopened = new HashSet<>();
+  private final Map<Guide.Step, Boolean> doneCache = new HashMap<>();
+  private final Set<Integer> entered = new HashSet<>();
+  private final Guide guide;
+  private final Map<String, Integer> mapChoice = new HashMap<>();
+  private final Map<String, List<Marker>> markers = new HashMap<>();
+  private final Set<String> reported = new HashSet<>();
+  private boolean fromStart;
+  private int questPoints;
+  private int maxAct;
+  private int reached;
+  String zone = "";
+  int zoneLevel;
+  int level;
+  int deathsHere;
+
+  Progress(Guide guide) {
+    this.guide = guide;
+  }
+
+  /** Zählt diese Meldung für den Spielstand? Gesprochenes nur, wenn die Anleitung danach fragt. */
+  static boolean isRelevant(String text, Guide guide) {
+    if (text.startsWith("!")) return true;
+    return Stream.of(AREA, LEVEL, PASSIVE, POINTS, SLAIN).anyMatch(p -> p.matcher(text).find())
+        || guide.signals().stream().anyMatch(text::contains);
+  }
+
+  void accept(String text, String ownName) {
+    if (text.startsWith("!")) {
+      own(text.substring(1));
+      return;
+    }
+    var area = AREA.matcher(text);
+    if (area.find()) {
+      String id = area.group(2);
+      if (id.toLowerCase().contains("hideout")) return;
+      if (events.isEmpty() && id.equals(FIRST_ZONE)) fromStart = true;
+      if (!id.equals(zone)) deathsHere = 0;
+      zone = id;
+      zoneLevel = Integer.parseInt(area.group(1));
+      events.add(new Event(id, "@" + id));
+      doneCache.clear();
+      enter(id);
+      return;
+    }
+    var passive = PASSIVE.matcher(text);
+    if (passive.find()) {
+      if (passive.group(1).equals("allocated")) passives.add(passive.group(2));
+      else passives.remove(passive.group(2));
+      return;
+    }
+    var slain = SLAIN.matcher(text);
+    if (slain.find()) {
+      if (slain.group(1).equals(ownName)) deathsHere++;
+      return;
+    }
+    if (LEVEL.matcher(text).find()) return;
+    var points = POINTS.matcher(text);
+    if (points.find()) questPoints += Integer.parseInt(points.group(1));
+    events.add(new Event(zone, text));
+    doneCache.clear();
+  }
+
+  /** Ein betretenes Gebiet zählt als Fortschritt, wenn dort die Hauptquest weitergeht. */
+  private void enter(String id) {
+    Guide.Section section = null;
+    for (var s : guide.sections()) if (s.id().equals(id) && isVisible(s)) section = s;
+    if (section == null) return;
+    if (section.act() > maxAct) {
+      maxAct = section.act();
+      for (var s : guide.sections()) if (s.act() == maxAct) {
+        reached = Math.max(reached, s.index());
+        break;
+      }
+    }
+    boolean counts = section.hasMust() && !section.isTown() && !isSide(section)
+        && (section.get("zaehlt").isEmpty() || matches(section.id(), section.get("zaehlt")));
+    if (!counts) return;
+    entered.add(section.index());
+    reached = Math.max(reached, section.index());
+  }
+
+  static boolean isSide(Guide.Section section) {
+    return section.get("seite").equals("ja");
+  }
+
+  private boolean isPassed(Guide.Section section) {
+    if (section.act() > 0 && section.act() < maxAct) return true;
+    for (int i : entered) {
+      if (i <= section.index()) continue;
+      String group = guide.sections().get(i).get("gruppe");
+      if (group.isEmpty() || !group.equals(section.get("gruppe"))) return true;
+    }
+    return false;
+  }
+
+  boolean isDone(Guide.Step step) {
+    if (reopened.contains(step.key())) return false;
+    if (ticked.contains(step.key())) return true;
+    return doneCache.computeIfAbsent(step, this::isDoneByLog);
+  }
+
+  private boolean isDoneByLog(Guide.Step step) {
+    var section = step.section();
+    String signals = step.get("fertig");
+    if (!signals.isEmpty() && matches(section.id(), signals)) return true;
+    if (step.isMust()) {
+      if (step.get("bleibt").equals("ja")) return false;
+      if (isPassed(section)) return true;
+      return signals.isEmpty() && !section.get("weiter").isEmpty() && !section.get("weiter").endsWith("_town")
+          && wasIn(section.get("weiter"), section);
+    }
+    return signals.isEmpty() && section.isTown() && visitedAndLeft(step);
+  }
+
+  /** War das Gebiet nach dem Beginn dieses Abschnitts dran? */
+  private boolean wasIn(String id, Guide.Section section) {
+    int from = start(section);
+    return from >= 0 && after(from, "gebiet " + id, section.id()) >= 0;
+  }
+
+  /** Tipps in der Stadt gelten als gesehen, sobald man danach wieder woanders war. */
+  private boolean visitedAndLeft(Guide.Step step) {
+    int from = start(step.section());
+    if (from >= 0 && !step.get("wenn").isEmpty()) from = end(step.section().id(), step.get("wenn"));
+    if (from < 0) return false;
+    boolean there = false;
+    for (int i = Math.max(0, from - 1); i < events.size(); i++) {
+      var event = events.get(i);
+      if (event.zone().equals(step.section().id())) there = true;
+      else if (there) return true;
+    }
+    return false;
+  }
+
+  private int start(Guide.Section section) {
+    return section.get("wenn").isEmpty() ? 0 : end(section.id(), section.get("wenn"));
+  }
+
+  boolean isVisible(Guide.Section section) {
+    return section.get("wenn").isEmpty() || matches(section.id(), section.get("wenn"));
+  }
+
+  boolean isVisible(Guide.Step step) {
+    return isVisible(step.section()) && (step.get("wenn").isEmpty() || matches(step.section().id(), step.get("wenn")));
+  }
+
+  boolean isOpen(Guide.Step step) {
+    return isVisible(step) && !isDone(step);
+  }
+
+  boolean wasVisited(String id) {
+    return events.stream().anyMatch(e -> e.text().equals("@" + id));
+  }
+
+  private void own(String command) {
+    int space = command.indexOf(' ');
+    String rest = command.substring(space + 1);
+    String[] words = rest.split(" ");
+    switch (space < 0 ? command : command.substring(0, space)) {
+      case "haken" -> tick(rest);
+      case "offen" -> reopen(rest);
+      case "gemeldet" -> reported.add(rest);
+      case "karte" -> mapChoice.put(words[0], Integer.parseInt(words[1]));
+      case "marke" -> markersOf(words[0]).add(new Marker(words[1], Integer.parseInt(words[2]), Integer.parseInt(words[3])));
+      case "marke-weg" -> markersOf(words[0]).remove(Integer.parseInt(words[1]));
+      default -> { }
+    }
+  }
+
+  List<Marker> markersOf(String zone) {
+    return markers.computeIfAbsent(zone, z -> new ArrayList<>());
+  }
+
+  int mapChoice(String zone) {
+    return mapChoice.getOrDefault(zone, 0);
+  }
+
+  boolean isReported(Guide.Step step) {
+    return reported.contains(step.key());
+  }
+
+  private void tick(String key) {
+    reopened.remove(key);
+    ticked.add(key);
+  }
+
+  private void reopen(String key) {
+    ticked.remove(key);
+    reopened.add(key);
+  }
+
+  boolean isFromStart() {
+    return fromStart;
+  }
+
+  /** Abschnitt, bis zu dem die Hauptquest sicher gekommen ist. */
+  int reached() {
+    return reached;
+  }
+
+  /** Die letzten Meldungen, damit sich ein gemeldeter Fehler nachvollziehen lässt. */
+  String recent(int count) {
+    var tail = events.subList(Math.max(0, events.size() - count), events.size());
+    return String.join(" / ", tail.stream().map(e -> e.text().startsWith("@") ? e.text() : e.zone() + ": " + e.text()).toList());
+  }
+
+  Set<String> passives() {
+    return passives;
+  }
+
+  /** Freie Skillpunkte oder -1, wenn das Log den Charakter nicht von Anfang an kennt. */
+  int freePoints() {
+    if (!fromStart || level == 0) return -1;
+    long spent = passives.stream().filter(id -> !id.startsWith("Ascendancy")).count();
+    return (int) Math.max(0, level - 1 + questPoints - spent);
+  }
+
+  int count(Guide.Step step, String signal) {
+    int n = 0;
+    for (int from = after(0, signal, step.section().id()); from >= 0; from = after(from, signal, step.section().id())) n++;
+    return n;
+  }
+
+  /**
+   * Signale: || heißt oder, && heißt und, -> heißt danach. Ein Signal ist "gebiet ID" (auch mehrere mit
+   * Komma), "TEXT", "hier TEXT" (nur in diesem Gebiet) oder "in ID TEXT" (nur in jenem Gebiet). "2x " davor
+   * heißt zweimal.
+   */
+  private boolean matches(String here, String signals) {
+    return end(here, signals) >= 0;
+  }
+
+  private int end(String here, String signals) {
+    int best = -1;
+    for (String way : signals.split("\\|\\|")) {
+      int all = 0;
+      for (String part : way.split("&&")) {
+        int from = 0;
+        for (String signal : part.split("->")) if (from >= 0) from = after(from, signal.strip(), here);
+        all = all < 0 || from < 0 ? -1 : Math.max(all, from);
+      }
+      if (all > 0 && (best < 0 || all < best)) best = all;
+    }
+    return best;
+  }
+
+  /** Position hinter dem gesuchten Ereignis oder -1. */
+  private int after(int from, String signal, String here) {
+    String only = "";
+    if (signal.startsWith("hier ")) {
+      only = here;
+      signal = signal.substring(5);
+    } else if (signal.startsWith("in ")) {
+      String[] parts = signal.split(" ", 3);
+      only = parts[1];
+      signal = parts[2];
+    }
+    int needed = 1;
+    var count = COUNT.matcher(signal);
+    if (count.matches()) {
+      needed = Integer.parseInt(count.group(1));
+      signal = count.group(2);
+    }
+    List<String> zones = signal.startsWith("gebiet ") ? List.of(signal.substring(7).split(",")) : List.of();
+    for (int i = from; i < events.size(); i++) {
+      var event = events.get(i);
+      boolean hit = zones.isEmpty() ? event.text().contains(signal)
+          : event.text().startsWith("@") && zones.contains(event.zone());
+      if (hit && (only.isEmpty() || event.zone().equals(only)) && --needed == 0) return i + 1;
+    }
+    return -1;
+  }
+}

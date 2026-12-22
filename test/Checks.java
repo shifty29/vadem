@@ -1,0 +1,154 @@
+package vadem;
+
+import java.nio.file.*;
+import java.util.*;
+
+/** Prüft Regeln, die für jede Anleitung gelten müssen, und Sonderfälle beim Lesen. */
+public final class Checks {
+  static void check(boolean ok, String what) {
+    if (!ok) throw new AssertionError(what);
+    System.out.println("ok  " + what);
+  }
+
+  static String line(String t) { return "2026/12/22 12:00:00 1 abc [INFO Client 1] " + t; }
+  static final Path SAMPLE = Path.of("test/beispiel-log.txt");
+  static String zone(String id, int seed) { return "2026/12/22 12:00:00 1 abc [DEBUG Client 1] Generating level 5 area \"" + id + "\" with seed " + seed; }
+  static Guide.Step first(Guide g) { return g.sections().getFirst().steps().getFirst(); }
+  static void feed(Roster r, String... lines) {
+    for (String l : lines) {
+      var e = Entry.fromLog(l);
+      if (e != null) r.accept(e);
+    }
+  }
+
+  public static void main(String[] a) throws Exception {
+    var g = Guide.load(Path.of("programm/anleitung"));
+    var fields = Set.of("tun", "weg", "ende", "boss", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "karte", "punkt");
+    var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "level");
+    var ids = new HashSet<String>();
+    g.sections().forEach(s -> ids.add(s.id()));
+    var bad = new ArrayList<String>();
+    int steps = 0;
+    var keys = new HashMap<String, String>();
+    for (var s : g.sections()) {
+      for (var k : s.fields().keySet()) if (!zoneFields.contains(k)) bad.add(s.id() + " Feld " + k);
+      for (var k : List.of("von", "weiter")) if (!s.get(k).isEmpty() && !ids.contains(s.get(k))) bad.add(s.id() + " " + k + " " + s.get(k));
+      for (var x : s.steps()) {
+        steps++;
+        for (var k : x.fields().keySet()) if (!fields.contains(k)) bad.add(x.key() + " Feld " + k);
+        if (x.get("tun").isEmpty() && x.get("punkt").isEmpty()) bad.add(x.key() + " ohne tun");
+        if (keys.put(x.key(), "") != null) bad.add("doppelt " + x.key());
+        for (var f : x.fields().values()) if (f.contains("—") || f.contains("–")) bad.add("Strich " + x.key());
+        for (var sig : (x.get("fertig") + " || " + x.get("wenn") + " || " + s.get("wenn") + " || " + s.get("zaehlt")).split("\\|\\||&&|->"))
+          if (sig.contains("gebiet ")) for (var id : sig.strip().replaceFirst("^.*gebiet ", "").split(","))
+            if (!ids.contains(id) && !Set.of("G4_13", "G3_10_Airlock", "Abyss_Intro").contains(id)) bad.add(x.key() + " Gebiet " + id);
+      }
+    }
+    check(bad.isEmpty(), steps + " Schritte in " + g.sections().size() + " Abschnitten geprüft " + bad);
+
+    var r = new Roster(g);
+    feed(r, zone("G1_1", 77));
+    check(Entry.fromLog(line("#Fremder: The Rust King: hallo")) == null && Entry.fromLog(line("%Freund: hi")) == null && Entry.fromLog(line("@From X: hi")) == null, "Chat wird verworfen");
+    check(!r.accept(Entry.fromLog(line("Fremder: hallo zusammen"))), "Gespräche ohne Bezug zur Anleitung zählen nicht");
+    feed(r, line(": ICH (Ranger) is now level 5"), line(": KUMPEL (Sorceress) is now level 9"));
+    check(r.current().name().equals("ICH") && r.current().level() == 5, "Level nur vom eigenen Charakter");
+    feed(r, line(": You have received 2 Passive Skill Points."), line(": You have received 2 Weapon Set Passive Skill Points."),
+        line("Successfully allocated passive skill id: dexterity17, name: Attribute"), line("Successfully allocated passive skill id: AscendancyRanger1Notable, name: X"));
+    check(r.current().progress().freePoints() == 5, "Freie Punkte: 4 + 2 - 1, Aufstieg zählt nicht");
+    feed(r, line("Successfully unallocated passive skill id: dexterity17, name: Attribute"));
+    check(r.current().progress().freePoints() == 6, "Zurückgenommener Punkt zählt wieder als frei");
+    for (int i = 0; i < 3; i++) feed(r, line(": ICH has been slain."), line(": KUMPEL has been slain."));
+    check(r.current().progress().deathsHere == 3, "Nur eigene Tode gezählt");
+    feed(r, zone("G1_2", 78));
+    check(r.current().progress().deathsHere == 0, "Tode beginnen im neuen Gebiet neu");
+
+    // Kumpel steigt zuerst auf, wird später als Mitspieler erkannt
+    var m = new Roster(g);
+    feed(m, zone("G1_1", 5), line(": KUMPEL (Monk) is now level 2"), line(": ICH (Ranger) is now level 2"), line(": KUMPEL has left the area."));
+    check(m.current().name().equals("ICH"), "Mitspieler wird nicht für mich gehalten");
+
+    // Zwei Charaktere
+    String login = line("Async connecting to fra.login.pathofexile2.com:21267");
+    feed(r, login, zone("G1_1", 99), line(": ZWEI (Monk) is now level 2"));
+    check(r.current().name().equals("ZWEI") && r.current().progress().isOpen(first(g)) && r.current().progress().freePoints() == 1, "Neuer Charakter fängt bei null an");
+    feed(r, login, zone("G1_2", 78));
+    check(r.current().name().equals("ICH") && r.current().level() == 5, "Alter Charakter am Gebiet wiedererkannt");
+    feed(r, login, zone("G1_1", 99));
+    check(r.current().name().equals("ZWEI"), "Zweiter Charakter am Gebiet wiedererkannt");
+    feed(r, zone("G1_town", 1), login, zone("G1_2", 78), zone("G1_town", 1), login, zone("G1_town", 1));
+    check(r.current().name().equals("ICH"), "In der Stadt: zuletzt gespielter Charakter");
+    feed(r, zone("G1_4", 500), line(": ZWEI (Monk) is now level 3"));
+    check(r.current().name().equals("ZWEI") && r.current().progress().zone.equals("G1_4"), "Levelaufstieg korrigiert die Zuordnung");
+    feed(r, login, zone("G1_town", 1));
+    check(r.current().name().equals("ICH") && !r.current().knowsArea("G1_4", "500"), "Der andere Charakter bekam nichts davon ab");
+    r.accept(new Entry("2026/12/22 12:00:00", "!charakter ZWEI"));
+    check(r.current().name().equals("ZWEI") && r.named().size() == 2, "Von Hand gewechselt");
+
+    // Beispiel aus einem Spielabend zu zweit
+    var sample = new Roster(g);
+    for (String l : Files.readAllLines(SAMPLE)) feed(sample, l);
+    sample.named().forEach(h -> System.out.println("    " + h.name() + " (" + h.type() + ") Level " + h.level() + " in " + g.nameOf(h.progress().zone) + ", frei " + h.progress().freePoints()));
+    check(sample.current().name().equals("Talvi") && sample.named().size() == 2, "Beispiel-Log: beide Charaktere getrennt");
+
+    var tree = new Tree(Path.of("programm/daten/baum.txt"));
+    check(tree.nextPath(Set.of(), Set.of("projectiles15")).size() == 1, "Erster Punkt ab Klassenstart gefunden");
+    check(tree.nextPath(Set.of("projectiles15"), Set.of("gibtsnicht")).isEmpty(), "Unbekannte Punkte stören nicht");
+    System.out.println(Json.parse("{\"a\":[1,-2.5e3,\"\\u00e4\\n\",null,true,{}],\"b\":[]}"));
+    for (String s : List.of("", "{", "{\"a\":}", "[1,]", "{\"a\":1}x")) {
+      boolean thrown = false;
+      try { Json.parse(s); } catch (IllegalArgumentException e) { thrown = true; }
+      check(thrown, "Kaputtes JSON abgelehnt: " + s);
+    }
+    // Karten
+    var maps = new Maps(Path.of("programm/daten/karten.txt"));
+    var types = new HashSet<String>();
+    MapWindow.SIGNS.forEach(s -> types.add(s.type()));
+    for (var s : g.sections()) for (var sketch : maps.of(s.id())) {
+      for (var p : sketch.places()) if (!types.contains(p.type()) || p.x() < 0 || p.x() > 1000 || p.y() < 0 || p.y() > 1000) bad.add(s.id() + " " + p);
+      for (int[] way : sketch.paths()) if (way[0] >= sketch.places().size() || way[1] >= sketch.places().size()) bad.add(s.id() + " Weg");
+      for (var x : s.steps()) if (!x.get("karte").isEmpty() && !x.get("karte").equals("-") && new Route(g, new Progress(g)).targets(x, sketch).isEmpty()) bad.add("karte: " + x.key());
+    }
+    for (var s : g.sections()) if (s.act() > 0 && !s.isTown() && s.level() == 0) System.out.println("    ohne Level: " + s.id() + " " + s.name());
+    check(bad.isEmpty(), "Karten passen zur Anleitung " + bad);
+    var names = new Names(Path.of("programm/daten/namen.txt"), g);
+    var all = new StringBuilder();
+    for (var s : g.sections()) for (var x : s.steps()) all.append(x.title()).append(' ').append(String.join(" ", x.fields().values())).append(' ');
+    var unused = new ArrayList<String>();
+    for (String l : Files.readAllLines(Path.of("programm/daten/namen.txt"))) if (l.matches("\\w+: .*"))
+      for (String n : l.substring(l.indexOf(':') + 1).split(", ")) if (!all.toString().contains(n.strip())) unused.add(n.strip());
+    System.out.println("    Namen ohne Vorkommen: " + unused);
+    var spans = names.find("Gerung, the Brambleghast bei Una's Lute Box, Feuer und Blitz");
+    check(spans.size() == 4 && spans.getFirst().to() == 24, "Namen gefunden, der längste gewinnt");
+    var tiers = new Tiers(Path.of("programm/daten/stufen.txt"));
+    System.out.println("    " + tiers.flask(12) + " " + tiers.weapon("Ranger", 12) + " " + tiers.boots(12) + " neu 9 bis 12: " + tiers.news("Ranger", 9, 12));
+    check(tiers.news("Ranger", 12, 12).isEmpty() && tiers.news("Ranger", 9, 12).equals(List.of("Bogen", "Flaschen")) && tiers.flask(100).endsWith("."), "Stufen");
+    for (var h : List.of("Witch", "Ranger", "Duelist", "Shadow", "Warrior", "Sorceress", "Huntress", "Mercenary", "Monk", "Druid")) if (tiers.weapon(h, 20).isEmpty()) System.out.println("    keine Waffe für " + h);
+
+    // Pause
+    var h = new Hero(g, new HashSet<>());
+    h.add(new Entry("2026/12/21 20:00:00", "Generating level 1 area \"G1_1\" with seed 5"));
+    var later = Hero.time("2026/12/22 10:00:00");
+    check(h.pauseSince(Hero.time("2026/12/21 21:00:00")).isEmpty() && h.pauseSince(later).equals("2026/12/21 20:00:00"), "Pause erkannt");
+    h.add(new Entry("2026/12/22 10:00:10", "Generating level 2 area \"G1_2\" with seed 6"));
+    check(h.pauseSince(later.plusMinutes(1)).equals("2026/12/21 20:00:00"), "Nach dem Einloggen steht sie noch da");
+    var h2 = new Hero(g, new HashSet<>());
+    for (String l : List.of("2026/12/21 20:00:00G1_1", "2026/12/22 10:00:10G1_2", "2026/12/22 10:01:10G1_3", "2026/12/22 10:02:10G1_2"))
+      h2.add(new Entry(l.substring(0, 19), "Generating level 2 area \"" + l.substring(19) + "\" with seed 6"));
+    check(h2.pauseSince(later.plusMinutes(9)).isEmpty(), "Nach zwei weiteren Gebieten verschwindet sie von selbst");
+    h.add(new Entry("2026/12/22 10:05:00", "!weiter"));
+    check(h.pauseSince(later.plusMinutes(9)).isEmpty(), "Weggeklickt bleibt weg");
+
+    // Großes Log
+    var big = Files.createTempFile("log", ".txt");
+    String noise = "2026/12/22 12:00:00 1 abc [DEBUG Client 1] [SCENE] Set Source [(null)]\r\n".repeat(20);
+    try (var out = Files.newBufferedWriter(big)) {
+      for (int i = 0; i < 700; i++) for (String l : Files.readAllLines(SAMPLE)) out.write(l + "\r\n" + noise);
+    }
+    long t = System.nanoTime();
+    var tail = new LogTail(big);
+    var q = new Roster(g);
+    for (var l = tail.readNewLines(); !l.isEmpty(); l = tail.readNewLines()) for (String s : l) feed(q, s);
+    System.out.println(Files.size(big) / 1_000_000 + " MB Log in " + (System.nanoTime() - t) / 1_000_000 + " ms");
+    Files.delete(big);
+  }
+}

@@ -1,0 +1,708 @@
+package vadem;
+
+import java.awt.Color;
+import java.awt.Point;
+import java.io.IOException;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/** Das Fenster mit der Anleitung. */
+final class GuideWindow {
+  private static final int WIDTH = 368;
+  private static final double SCREEN_SHARE = 0.82;
+  private static final Point START = new Point(8, 8);
+  private static final List<String> REASONS = List.of("Ist schon erledigt", "Weg stimmt nicht", "Reihenfolge stimmt nicht", "Text ist unklar", "Karte passt nicht");
+  static final String AFFILIATION = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
+
+  enum Tab { MUST, OPTIONAL, BUILD, MORE }
+
+  private final App app;
+  private final Board board;
+  private final Overlay window;
+  private Tab tab = Tab.MUST;
+  private String page = "";
+  private String openRow;
+  private String shown = "";
+  private String reporting = "";
+  private boolean settings;
+  private boolean details;
+  private boolean showDone;
+  private boolean showMissed;
+  private boolean showHeroes;
+  private boolean collapsed;
+
+  GuideWindow(App app) {
+    this.app = app;
+    this.board = new Board(p -> window().moveTo(p), () -> app.savePlace("anleitung", window()));
+    this.window = new Overlay(App.NAME, board);
+    placeAtStart();
+  }
+
+  Overlay window() {
+    return window;
+  }
+
+  Board board() {
+    return board;
+  }
+
+  void placeAtStart() {
+    window.place(app.setting("anleitung.x", -1), app.setting("anleitung.y", -1), START);
+  }
+
+  /** Neues Gebiet: wieder den passenden Reiter zeigen. */
+  void enterZone() {
+    var route = app.route();
+    tab = route.here(true).isEmpty() && !route.here(false).isEmpty() ? Tab.OPTIONAL : Tab.MUST;
+    settings = false;
+    reset();
+  }
+
+  private void reset() {
+    page = "";
+    openRow = null;
+    reporting = "";
+    details = false;
+    showDone = false;
+    showMissed = false;
+    showHeroes = false;
+  }
+
+  /** Der aufgeklappte Schritt, wenn er hier zu tun ist, sonst der nächste. Danach richtet sich die Karte. */
+  Guide.Step focus() {
+    var route = app.route();
+    return Stream.concat(route.here(true).stream(), route.here(false).stream()).filter(s -> s.key().equals(openRow)).findFirst().orElse(route.next());
+  }
+
+  void show(Tab tab, String page) {
+    settings = false;
+    this.tab = tab;
+    reset();
+    this.page = page;
+    app.refresh();
+  }
+
+  private Runnable then(Runnable change) {
+    return () -> {
+      change.run();
+      app.refresh();
+    };
+  }
+
+  // ---------- Aufbau ----------
+
+  void render() {
+    double solid = app.isAgreed() ? app.setting("anleitung.sichtbar", 88) / 100.0 : 1;
+    board.begin(Theme.px(WIDTH), solid, app.isColored() ? app.names()::find : t -> List.of());
+    if (!app.isAgreed()) welcome();
+    else if (collapsed) header();
+    else {
+      header();
+      heroLine();
+      board.gap(3);
+      board.divider();
+      board.gap(4);
+      if (settings) settings();
+      else body();
+    }
+    String now = settings + "/" + tab + "/" + page + "/" + app.progress().zone;
+    window.fit(board.end((int) (window.screenHeight() * SCREEN_SHARE), now.equals(shown)));
+    shown = now;
+  }
+
+  private void header() {
+    var route = app.route();
+    var next = route.next();
+    String zone = app.progress().zone;
+    String title = zone.isEmpty() ? "Warte auf das Spiel" : app.guide().nameOf(zone);
+    if (collapsed && next != null) title = next.title();
+    board.header(title, collapsed ? Theme.bold(13.5) : Theme.title(20), collapsed ? Theme.TEXT : Theme.GOLD, List.of(
+        new Board.Control("karte", app.isMapOn(), app::toggleMap),
+        new Board.Control("regler", settings, then(() -> {
+          settings = !settings;
+          collapsed = false;
+        })),
+        new Board.Control(collapsed ? "gross" : "klein", false, then(() -> collapsed = !collapsed)),
+        new Board.Control("zu", false, App::quit)));
+  }
+
+  /** Mit wem gespielt wird. Ein Klick zeigt die anderen Charaktere. */
+  private void heroLine() {
+    var hero = app.hero();
+    String line = hero.name().isEmpty() ? "Charakter noch ohne Namen" : hero.name();
+    if (hero.level() > 0) line += "  ·  Level " + hero.level();
+    if (!app.progress().zone.isEmpty() && !app.route().isInTown()) line += "  ·  Gebiet " + app.progress().zoneLevel;
+    board.text(line, 12.5, false, Theme.SOFT, then(() -> showHeroes = !showHeroes));
+    if (!showHeroes) return;
+    var others = app.roster().named().stream().filter(h -> h != hero).toList();
+    board.gap(4);
+    board.text(others.isEmpty() ? "Andere Charaktere erscheinen hier, sobald sie ein Level aufsteigen."
+        : "Falscher Charakter? Den richtigen anklicken.", 12.5, false, Theme.SOFT);
+    for (var other : others) {
+      board.gap(4);
+      board.row(other.name() + ", " + app.guide().nameOf(other.progress().zone), "Level " + other.level(), false, Theme.SOFT, then(() -> {
+        app.remember("charakter " + other.name());
+        showHeroes = false;
+      }));
+    }
+  }
+
+  private void body() {
+    var route = app.route();
+    var must = route.here(true);
+    var elsewhere = route.elsewhere();
+    var optional = route.here(false);
+    int missed = (int) route.bonuses().stream().filter(app.progress()::isDone).count();
+    board.tabs(List.of(
+        tab("Muss " + (must.size() + elsewhere.size()), Tab.MUST),
+        tab("Optional " + optional.size(), Tab.OPTIONAL),
+        tab("Build", Tab.BUILD),
+        tab("Mehr", Tab.MORE)));
+    board.gap(8);
+    board.startScrolling();
+    if (!app.problem().isEmpty()) {
+      board.notice(app.problem(), Theme.WARN, null);
+      board.gap(6);
+    }
+    if (tab == Tab.MUST || tab == Tab.OPTIONAL) hints();
+    switch (tab) {
+      case MUST -> mustTab(must, elsewhere);
+      case OPTIONAL -> optionalTab(optional, route.missedBonuses());
+      case BUILD -> buildTab();
+      case MORE -> moreTab(missed);
+    }
+  }
+
+  private Board.Choice tab(String name, Tab target) {
+    return new Board.Choice(name, tab == target, () -> show(target, ""));
+  }
+
+  private void hints() {
+    for (String hint : app.route().hints()) {
+      board.notice(hint, Theme.GOLD, null);
+      board.gap(6);
+    }
+    var hero = app.hero();
+    var news = app.tiers().news(hero.type(), hero.shoppedLevel(), hero.level());
+    if (app.route().isInTown() && !news.isEmpty()) {
+      var act = app.tiers().act(app.route().act());
+      board.notice("Seit deinem letzten Besuch gibt es bessere Ware: " + String.join(", ", news) + ". Schau bei " + act.smith() + " und " + act.mage() + " vorbei.",
+          Theme.TEXT, then(() -> app.remember("eingekauft")));
+      board.gap(6);
+    }
+  }
+
+  // ---------- Muss ----------
+
+  private void mustTab(List<Guide.Step> must, List<Guide.Step> elsewhere) {
+    var route = app.route();
+    if (app.progress().zone.isEmpty()) {
+      if (app.logFile() == null) {
+        board.text("Ich finde Path of Exile 2 nicht. Zeig mir die Datei „Client.txt“ im Ordner „logs“ des Spiels.", 13.5, false, Theme.TEXT);
+        board.gap(8);
+        board.buttons(0, List.of(new Board.Button("Client.txt auswählen", Board.Look.MAIN, app::chooseLog)));
+      } else board.text("Starte Path of Exile 2 und lade deinen Charakter. Danach geht es hier von selbst los.", 13.5, false, Theme.TEXT);
+      return;
+    }
+    var next = route.next();
+    comeback(next);
+    if (next == null) {
+      board.text("Die Hauptquest ist geschafft. So geht es danach weiter:", 13.5, false, Theme.TEXT);
+      board.gap(6);
+      stepRows(app.guide().pages(Guide.ENDGAME).stream().filter(s -> !app.progress().isDone(s)).toList(), true);
+      mapLine();
+      return;
+    }
+    if (openRow == null) openRow = next.key();
+    stepRows(must, false);
+    if (!elsewhere.isEmpty()) {
+      board.heading(must.isEmpty() ? "Hier geht die Hauptquest weiter" : "Noch offen? Sonst abhaken");
+      stepRows(elsewhere, false);
+    }
+    var all = new ArrayList<>(must);
+    all.addAll(elsewhere);
+    var parent = route.sideParent();
+    var after = parent == null ? route.after(all) : null;
+    if (parent != null) afterwards("zurück nach " + parent.name());
+    else if (after != null) afterwards(after.title() + (after.section().id().equals(app.progress().zone) ? "" : " (" + after.section().name() + ")"));
+    doneRows(route.doneHere(true));
+    mapLine();
+  }
+
+  private void afterwards(String text) {
+    board.gap(2);
+    board.text("Danach: " + text, 12.5, false, Theme.SOFT);
+  }
+
+  /** Nach einer längeren Pause: wo war ich, was kommt jetzt. */
+  private void comeback(Guide.Step next) {
+    String since = app.hero().pauseSince(LocalDateTime.now());
+    if (since.isEmpty()) return;
+    var last = app.route().lastDone();
+    var text = new StringBuilder("Willkommen zurück. Zuletzt gespielt: " + when(Hero.time(since)) + ".\n");
+    if (last != null) text.append("Geschafft hast du: ").append(last.title()).append(" (").append(last.section().name()).append(").\n");
+    if (next != null) text.append("Jetzt kommt: ").append(next.title()).append(next.section().id().equals(app.progress().zone) ? "." : " (" + next.section().name() + ").");
+    board.notice(text.toString().strip(), Theme.TEXT, then(() -> app.remember("weiter")));
+    board.gap(6);
+  }
+
+  static String when(LocalDateTime time) {
+    long days = Duration.between(time.toLocalDate().atStartOfDay(), LocalDate.now().atStartOfDay()).toDays();
+    String clock = time.format(DateTimeFormatter.ofPattern("HH:mm")) + " Uhr";
+    if (days == 0) return "heute, " + clock;
+    if (days == 1) return "gestern, " + clock;
+    return days < 14 ? "vor " + days + " Tagen" : "am " + time.format(DateTimeFormatter.ofPattern("d.M.yyyy"));
+  }
+
+  /** Andere Fassung der Karte wählen, oder ein Hinweis, wenn es keine gibt. */
+  private void mapLine() {
+    var progress = app.progress();
+    if (!app.isMapOn() || app.route().isInTown() || progress.zone.isEmpty()) return;
+    int count = app.maps().of(progress.zone).size();
+    if (count == 0 && progress.markersOf(progress.zone).isEmpty() && !app.mapWindow().isEditing()) {
+      board.gap(6);
+      board.text("Noch keine Kartenskizze für dieses Gebiet. Eigene anlegen", 12.5, false, Theme.SOFT, then(() -> app.mapWindow().setEditing(true)));
+    }
+    if (count < 2) return;
+    int now = Math.min(progress.mapChoice(progress.zone), count - 1);
+    board.gap(6);
+    board.text("Karte passt nicht? Fassung " + (now + 1) + " von " + count + ". Nächste zeigen", 12.5, false, Theme.SOFT,
+        then(() -> app.remember("karte " + progress.zone + " " + (now + 1) % count)));
+  }
+
+  // ---------- Optional ----------
+
+  private void optionalTab(List<Guide.Step> optional, List<Guide.Step> missed) {
+    if (optional.isEmpty()) board.text("Hier gibt es nichts Optionales mehr.", 13.5, false, Theme.SOFT);
+    else if (openRow == null) openRow = optional.getFirst().key();
+    for (var kind : List.of(Guide.Kind.LOHNT, Guide.Kind.KANN, Guide.Kind.LIGA)) {
+      var steps = optional.stream().filter(s -> s.kind() == kind).toList();
+      if (steps.isEmpty()) continue;
+      board.heading(switch (kind) {
+        case LOHNT -> "Lohnt sich";
+        case KANN -> "Kann weg";
+        default -> "Liga, kann weg";
+      });
+      stepRows(steps, false);
+    }
+    if (!missed.isEmpty()) {
+      board.gap(4);
+      board.row("Boni aus anderen Gebieten prüfen", "" + missed.size(), showMissed, Theme.SOFT, then(() -> showMissed = !showMissed));
+      if (showMissed) {
+        board.gap(5);
+        board.text("Schon geholt? Dann abhaken. Das Spiel meldet mir nicht jeden Bonus.", 12.5, false, Theme.SOFT);
+        board.gap(5);
+        stepRows(missed, true);
+      }
+    }
+    doneRows(app.route().doneHere(false));
+    mapLine();
+  }
+
+  // ---------- Schritte ----------
+
+  private void stepRows(List<Guide.Step> steps, boolean withZone) {
+    for (var step : steps) {
+      boolean open = step.key().equals(openRow);
+      String zone = withZone && step.section().isPlace() ? step.section().name() : "";
+      board.row(step.title(), RichText.clip(zone, Theme.text(12), Theme.px(120)), open, Theme.kind(step.kind()), then(() -> {
+        openRow = open ? "" : step.key();
+        reporting = "";
+        details = false;
+      }));
+      if (open) stepBody(step);
+      board.gap(5);
+    }
+  }
+
+  private void stepBody(Guide.Step step) {
+    var section = step.section();
+    var route = app.route();
+    var progress = app.progress();
+    boolean page = section.id().equals(Guide.HELP) || section.id().equals(Guide.MANUAL);
+    if (section.isPlace() && !section.id().equals(progress.zone)) board.part("Hin", route.travel(section));
+    board.part("Gibt", step.get("lohn"));
+    board.part("", step.get("tun"));
+    board.part(page ? "" : "Weg", step.get("weg"));
+    for (String line : step.get("punkt").split("\n")) if (!line.isEmpty()) {
+      String[] parts = line.split("\\|", 2);
+      board.point(parts[0].strip(), parts[1].strip());
+    }
+    if (!step.get("zaehler").isEmpty()) {
+      int count = progress.count(step, step.get("zaehler"));
+      if (count > 0) board.part("Gemeldet", count + ". Das Spiel meldet aber nicht jeden, zähl selbst mit.");
+    }
+    board.part("Boss", step.get("boss"));
+    if (!page) board.part("Fertig", route.finish(step));
+    if (page || details || !section.isPlace()) {
+      board.part("Tipp", step.get("tipp"));
+      board.part("Warum", step.get("warum"));
+      board.part("Quest", step.get("quest"));
+    }
+    board.gap(8);
+    if (page) return;
+    boolean more = section.isPlace() && List.of("tipp", "warum", "quest").stream().anyMatch(k -> !step.get(k).isEmpty());
+    boolean done = progress.isDone(step);
+    var buttons = new ArrayList<Board.Button>();
+    buttons.add(new Board.Button(done ? "Doch offen" : "Erledigt", done ? Board.Look.SECOND : Board.Look.MAIN, then(() -> {
+      app.remember((done ? "offen " : "haken ") + step.key());
+      openRow = null;
+      details = false;
+    })));
+    if (more) buttons.add(new Board.Button(details ? "Weniger" : "Mehr dazu", Board.Look.SECOND, then(() -> details = !details)));
+    if (progress.isReported(step)) buttons.add(new Board.Button("Gemeldet, danke", Board.Look.QUIET, then(() -> show(Tab.MORE, "meldungen"))));
+    else buttons.add(new Board.Button("Stimmt nicht", Board.Look.QUIET, then(() -> reporting = reporting.equals(step.key()) ? "" : step.key())));
+    board.buttons(12, buttons);
+    if (reporting.equals(step.key())) {
+      board.gap(7);
+      board.part("", "Was passt nicht?");
+      board.gap(6);
+      board.buttons(12, REASONS.stream().map(reason -> new Board.Button(reason, Board.Look.SECOND, then(() -> {
+        app.report(step, reason);
+        reporting = "";
+        if (reason.equals(REASONS.getFirst())) app.remember("haken " + step.key());
+      }))).toList());
+    }
+    board.gap(6);
+  }
+
+  /** Schon abgehakte Schritte dieses Gebiets lassen sich wieder öffnen. */
+  private void doneRows(List<Guide.Step> done) {
+    if (done.isEmpty()) return;
+    board.gap(6);
+    board.text(showDone ? "Erledigtes ausblenden" : "Erledigt: " + done.size() + ". Anzeigen", 12.5, false, Theme.SOFT, then(() -> showDone = !showDone));
+    if (!showDone) return;
+    board.gap(5);
+    stepRows(done, false);
+  }
+
+  // ---------- Build ----------
+
+  private void buildTab() {
+    var build = app.build();
+    int level = Math.max(1, app.hero().level());
+    if (openRow == null) openRow = build == null ? "import" : "baum";
+    if (!app.buildProblem().isEmpty()) {
+      board.notice(app.buildProblem(), Theme.WARN, null);
+      board.gap(6);
+    }
+    if (build != null) {
+      board.text(build.name(), 14.5, true, Theme.TEXT);
+      board.gap(6);
+      var planned = build.planned(level).stream().filter(id -> app.tree().isPoint(id)).collect(Collectors.toSet());
+      long have = planned.stream().filter(app.progress().passives()::contains).count();
+      section("baum", "Passivbaum", have + " von " + planned.size(), () -> treeBody(planned));
+      var skills = build.skills().stream().filter(s -> s.isFor(level)).toList();
+      if (!skills.isEmpty()) section("skills", "Skills für Level " + level, "" + skills.size(), () -> {
+        for (var skill : skills) {
+          board.part("", app.gem(skill.id()));
+          board.part("Support", skill.supports().stream().filter(s -> s.isFor(level)).map(s -> app.gem(s.id())).collect(Collectors.joining(", ")));
+        }
+      });
+      var gear = build.gear().stream().filter(g -> g.isFor(level) && !g.text().isEmpty()).toList();
+      if (!gear.isEmpty()) section("gear", "Ausrüstung aus dem Build", "" + gear.size(), () -> {
+        for (var slot : gear) board.part(slotName(slot.id()), slot.text());
+      });
+    }
+    section("tipps", "Worauf du bei Ausrüstung achtest", "Level " + level, () -> gearBody(level));
+    section("import", build == null ? "Build importieren" : "Anderen Build importieren", "", this::importBody);
+    if (app.buildCount() > 1) {
+      board.gap(3);
+      board.buttons(0, List.of(new Board.Button("Nächster Build (" + app.buildCount() + " gespeichert)", Board.Look.QUIET, then(() -> {
+        try {
+          app.nextBuild();
+        } catch (IOException e) {
+          throw new java.io.UncheckedIOException(e);
+        }
+      }))));
+    }
+  }
+
+  private void section(String key, String title, String right, Runnable body) {
+    boolean open = key.equals(openRow);
+    board.row(title, right, open, Theme.GOOD, then(() -> openRow = open ? "" : key));
+    if (open) {
+      body.run();
+      board.gap(5);
+    }
+    board.gap(5);
+  }
+
+  /** Was ein Teil auf diesem Level können sollte. */
+  private void gearBody(int level) {
+    var tiers = app.tiers();
+    var act = tiers.act(app.route().act());
+    board.part("Waffe", tiers.weapon(app.hero().type(), level));
+    board.part("", "Bei Angriffen zählt der Schaden auf der Waffe am meisten, bei Zaubern „+ Level aller Skills“ und Zauberschaden.");
+    board.part("Flaschen", tiers.flask(level));
+    board.part("Stiefel", tiers.boots(level));
+    board.part("Resistenz", act.resistance());
+    board.part("Rest", "Leben auf jedem Teil, dazu Feuer, Kälte und Blitz.");
+    board.part("Kaufen", "Waffen und Rüstung bei " + act.smith() + ", Flaschen und Schmuck bei " + act.mage() + ".");
+  }
+
+  private void treeBody(Set<String> planned) {
+    var owned = app.progress().passives();
+    var tree = app.tree();
+    var path = tree.nextPath(owned, planned);
+    int free = app.progress().freePoints();
+    if (free >= 0) board.part("Frei", free == 1 ? "1 Punkt" : free + " Punkte");
+    if (path.isEmpty()) board.part("", planned.isEmpty() ? "In diesem Build steht kein Passivbaum."
+        : "Alle geplanten Punkte sind verteilt oder hängen nicht an deinem Baum. Prüf im Spiel, ob der Build zu deiner Klasse passt.");
+    else {
+      var goal = path.getLast();
+      board.part("Ziel", goal.name() + (path.size() == 1 ? ", direkt daneben" : ", " + path.size() + " Punkte entfernt"));
+      board.part("Bringt", goal.stats());
+      board.part("Weg", path.stream().limit(6).map(Tree.Node::name).collect(Collectors.joining(" › ")) + (path.size() > 6 ? " › …" : ""));
+      if (path.stream().anyMatch(n -> n.name().equals("Attribute")))
+        board.part("", "Bei „Attribute“ suchst du dir Stärke, Geschick oder Intelligenz aus. Nimm, was deinen Skills oder Waffen fehlt.");
+    }
+    long extra = owned.stream().filter(id -> !planned.contains(id) && tree.node(id) != null).count();
+    if (extra > 0) board.part("Anders", extra + " deiner Punkte sind nicht im Build. Der Hooded One in der Stadt nimmt sie gegen Gold zurück.");
+  }
+
+  private void importBody() {
+    board.part("1", "Such dir einen Build mit „Build Planner Export“, zum Beispiel auf mobalytics.gg, und lade die Datei mit der Endung .build herunter.");
+    board.part("2", "Wähl sie hier aus. Dann siehst du dein nächstes Ziel im Baum, die Skills und die Ausrüstung.");
+    board.gap(6);
+    board.buttons(12, List.of(new Board.Button("Datei auswählen", Board.Look.MAIN, app::chooseBuild)));
+    board.part("3", "Damit auch das Spiel den Weg zeigt, legst du dieselbe Datei in seinen Ordner. Drück dann im Spiel P, klick oben links auf das blaue Symbol und wähl den Build.");
+    board.gap(6);
+    board.buttons(12, List.of(new Board.Button("Ordner des Spiels öffnen", Board.Look.SECOND, app::openGameBuilds)));
+  }
+
+  private static String slotName(String id) {
+    return switch (id.replaceAll("\\d+$", "")) {
+      case "Weapon" -> "Waffe";
+      case "Offhand" -> "Zweithand";
+      case "BodyArmour" -> "Brust";
+      case "Helm" -> "Helm";
+      case "Gloves" -> "Hände";
+      case "Boots" -> "Stiefel";
+      case "Belt" -> "Gürtel";
+      case "Ring" -> "Ring";
+      case "Amulet" -> "Amulett";
+      default -> id;
+    };
+  }
+
+  // ---------- Mehr ----------
+
+  private void moreTab(int bonusesDone) {
+    var bonuses = app.route().bonuses();
+    if (page.isEmpty()) {
+      link("gebiete", "Alle Gebiete", "Akt 1 bis 6");
+      link("boni", "Dauerhafte Boni", bonusesDone + " von " + bonuses.size());
+      link("handbuch", "Handbuch", "Händler, Währung, Skills");
+      link("endgame", "Nach der Kampagne", "erste Schritte");
+      link("hilfe", "Hilfe", "wenn es hakt");
+      link("meldungen", "Gemeldete Fehler", "" + app.reports().size());
+      link("ueber", "Über das Programm", "Regeln, Daten");
+      return;
+    }
+    String[] parts = page.split(" ");
+    board.text("‹ Zurück", 12.5, true, Theme.GOLD, () -> show(Tab.MORE, switch (parts[0]) {
+      case "akt" -> "gebiete";
+      case "gebiet" -> "akt " + app.guide().sections().get(Integer.parseInt(parts[1])).act();
+      default -> "";
+    }));
+    board.gap(2);
+    switch (parts[0]) {
+      case "gebiete" -> actsPage();
+      case "akt" -> actPage(Integer.parseInt(parts[1]));
+      case "gebiet" -> zonePage(app.guide().sections().get(Integer.parseInt(parts[1])));
+      case "boni" -> bonusPage(bonuses, bonusesDone);
+      case "handbuch" -> steps("Handbuch", Guide.MANUAL);
+      case "endgame" -> steps("Nach der Kampagne", Guide.ENDGAME);
+      case "hilfe" -> {
+        steps("Hilfe", Guide.HELP);
+        board.heading("Zeichen auf der Karte");
+        for (var sign : MapWindow.SIGNS) board.legend(sign.type(), sign.meaning());
+      }
+      case "meldungen" -> reportsPage();
+      default -> aboutPage();
+    }
+  }
+
+  private void link(String target, String title, String right) {
+    board.row(title, right, false, Theme.GOLD, () -> show(Tab.MORE, target));
+    board.gap(5);
+  }
+
+  private void steps(String title, String id) {
+    board.heading(title);
+    stepRows(app.guide().pages(id), false);
+  }
+
+  private void actsPage() {
+    board.heading("Alle Gebiete");
+    for (int act = 1; act <= 6; act++) {
+      int number = act;
+      var must = app.guide().sections().stream().filter(s -> s.act() == number).flatMap(s -> s.steps().stream()).filter(Guide.Step::isMust).toList();
+      long done = must.stream().filter(app.progress()::isDone).count();
+      link("akt " + act, "Akt " + act, done + " von " + must.size() + " erledigt");
+    }
+  }
+
+  /** Ein Gebiet steht hier nur einmal, auch wenn die Story mehrmals hindurchführt. */
+  private void actPage(int act) {
+    board.heading("Akt " + act);
+    var seen = new HashSet<String>();
+    for (var section : app.guide().sections()) {
+      if (section.act() != act || !seen.add(section.id())) continue;
+      var steps = app.guide().pages(section.id());
+      long open = steps.stream().filter(s -> !app.progress().isDone(s)).count();
+      String right = (section.level() > 0 ? "Level " + section.level() + "  ·  " : "") + (open == 0 ? "fertig" : open + " offen");
+      board.row(section.name(), right, false, steps.stream().anyMatch(Guide.Step::isMust) ? Theme.GOLD : Theme.GOOD, () -> show(Tab.MORE, "gebiet " + section.index()));
+      board.gap(5);
+    }
+  }
+
+  private void zonePage(Guide.Section section) {
+    board.heading(section.name());
+    if (section.level() > 0) {
+      board.text("Gebietslevel " + section.level(), 12.5, false, Theme.SOFT);
+      board.gap(5);
+    }
+    stepRows(app.guide().pages(section.id()), false);
+  }
+
+  private void bonusPage(List<Guide.Step> bonuses, int done) {
+    board.heading("Dauerhafte Boni");
+    board.text(done + " von " + bonuses.size() + " geholt", 13, false, Theme.TEXT);
+    board.bar(done, bonuses.size());
+    board.text("Das Spiel meldet mir nicht jeden. Schon geholt? Dann aufklappen und abhaken.", 12.5, false, Theme.SOFT);
+    int act = 0;
+    for (var step : bonuses) {
+      if (step.section().act() != act) {
+        act = step.section().act();
+        board.heading("Akt " + act);
+      }
+      boolean open = step.key().equals(openRow);
+      boolean got = app.progress().isDone(step);
+      board.row(step.get("lohn").isEmpty() ? step.title() : step.get("lohn"), got ? "geholt" : RichText.clip(step.section().name(), Theme.text(12), Theme.px(120)), open,
+          got ? Theme.SOFT : Theme.GOOD, then(() -> openRow = open ? "" : step.key()));
+      if (open) {
+        board.gap(3);
+        board.part("", step.title());
+        stepBody(step);
+      }
+      board.gap(5);
+    }
+  }
+
+  private void reportsPage() {
+    board.heading("Gemeldete Fehler");
+    var reports = app.reports();
+    if (reports.isEmpty()) {
+      board.text("Noch nichts gemeldet. Bei jedem Schritt gibt es dafür „Stimmt nicht“.", 13, false, Theme.TEXT);
+      return;
+    }
+    board.text("Die Liste liegt nur auf deinem PC. Damit ein Fehler für alle berichtigt wird, trag ihn auf GitHub ein.", 12.5, false, Theme.SOFT);
+    board.gap(4);
+    for (String report : reports.reversed()) {
+      String[] parts = report.split(" \\| ");
+      if (parts.length > 2) board.part("", parts[1] + ": " + parts[2].replace("/", ", "));
+    }
+    board.gap(8);
+    board.buttons(0, List.of(new Board.Button("Auf GitHub eintragen", Board.Look.MAIN, () -> app.openPage(App.REPORTS)),
+        new Board.Button("Ordner öffnen", Board.Look.SECOND, app::openOwnFolder)));
+  }
+
+  private void aboutPage() {
+    board.heading(App.NAME + " " + App.VERSION);
+    board.text(AFFILIATION, 13, true, Theme.TEXT);
+    board.part("Liest", "nur die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst. Chat wird sofort verworfen.");
+    board.part("Merkt", "sich Gebiete, Level, Quests und deine Haken in einem eigenen Ordner.");
+    board.part("Niemals", "etwas ins Spiel oder in seine Ordner schreiben, Speicher lesen, Bildschirm auslesen, Tasten oder Klicks senden, ins Internet gehen.");
+    board.part("Quellen", "Wege nach poe2-leveling von domistae (MIT) und Guides zu 1.0, in eigenen Worten. Kartenskizzen aus Qutm (Apache 2.0, geändert). "
+        + "Spieldaten aus Path of Building (MIT). Fakten zum Handbuch aus dem PoE2-Wiki. Alle Zeichen sind selbst gezeichnet, nichts stammt aus dem Spiel.");
+    board.gap(8);
+    board.buttons(0, List.of(new Board.Button("Meine Daten", Board.Look.SECOND, app::openOwnFolder),
+        new Board.Button("Website", Board.Look.SECOND, () -> app.openPage(App.WEBSITE)),
+        new Board.Button("Lizenzen", Board.Look.QUIET, app::openLicenses)));
+  }
+
+  // ---------- Einstellungen ----------
+
+  private void settings() {
+    board.startScrolling();
+    board.heading("Sichtbarkeit der Anleitung");
+    percent("Hintergrund", "anleitung.sichtbar", 88, 0, 100);
+    board.slider("Schriftgröße", app.setting("schrift", 100) + " %", app.setting("schrift", 100), 80, 150, v -> {
+      int step = Math.round(v / 5f) * 5;
+      if (step == app.setting("schrift", 100)) return;
+      app.setScale(step);
+      app.refresh();
+    });
+    board.toggle("Namen farbig markieren", app.isColored(), () -> app.toggle("farben"));
+    board.heading("Sichtbarkeit der Karte");
+    board.toggle("Karte anzeigen", app.isMapOn(), app::toggleMap);
+    percent("Hintergrund", "karte.sichtbar", 45, 0, 100);
+    percent("Linien, Zeichen", "karte.zeichen", 100, 20, 100);
+    board.slider("Größe", app.setting("karte.groesse", 260) + "", app.setting("karte.groesse", 260), MapWindow.SMALLEST, 480, v -> {
+      app.set("karte.groesse", Math.round(v / 10f) * 10);
+      app.refresh();
+    });
+    board.gap(3);
+    board.text("Klicks gehen durch die Karte hindurch ins Spiel. Zum Verschieben und Eintragen:", 12.5, false, Theme.SOFT);
+    board.gap(5);
+    boolean editing = app.mapWindow().isEditing();
+    board.buttons(0, List.of(new Board.Button(editing ? "Fertig" : "Karte bearbeiten", editing ? Board.Look.MAIN : Board.Look.SECOND, then(() -> app.mapWindow().setEditing(!editing)))));
+    board.heading("Tasten im Spiel");
+    key("Karte ein oder aus", "karte");
+    key("Anleitung ein oder aus", "anleitung");
+    board.gap(3);
+    board.text(app.areKeysRefused() ? "Windows gibt eine der Tasten nicht frei. Nimm eine andere."
+        : "Gelten nur, solange das Spiel vorn ist. Belegt das Spiel die Taste schon, nimm eine andere.", 12.5, false, app.areKeysRefused() ? Theme.WARN : Theme.SOFT);
+    board.heading("Programm");
+    board.toggle("Nur zeigen, wenn das Spiel vorn ist", app.isOnlyInGame(), () -> app.toggle("nurimspiel"));
+    board.gap(4);
+    board.text("Log: " + (app.logFile() == null ? "nicht gefunden" : app.logFile()), 12, false, Theme.SOFT);
+    board.gap(6);
+    board.buttons(0, List.of(new Board.Button("Fenster zurücksetzen", Board.Look.SECOND, app::resetWindows),
+        new Board.Button("Andere Logdatei", Board.Look.QUIET, app::chooseLog)));
+  }
+
+  private void percent(String name, String key, int standard, int min, int max) {
+    int value = app.setting(key, standard);
+    board.slider(name, value + " %", value, min, max, v -> {
+      app.set(key, v);
+      app.refresh();
+    });
+  }
+
+  private void key(String name, String action) {
+    int key = app.key(action);
+    board.stepper(name, key == 0 ? "keine" : "F" + key, () -> app.changeKey(action, -1), () -> app.changeKey(action, 1));
+    board.gap(3);
+  }
+
+  // ---------- Erster Start ----------
+
+  private void welcome() {
+    board.header(App.NAME, Theme.title(20), Theme.GOLD, List.of(new Board.Control("zu", false, App::quit)));
+    board.divider();
+    board.gap(6);
+    board.text("Bevor es losgeht", 14.5, true, Theme.TEXT);
+    board.part("Liest", "die Logdatei von Path of Exile 2 (Client.txt). Darin steht, welches Gebiet du betrittst, dein Level, Quests und verteilte Punkte. Auch Chat steht darin, der wird sofort verworfen.");
+    board.part("Merkt", "sich diese Meldungen und deine Haken in einem eigenen Ordner auf deinem PC. Beim Deinstallieren kannst du ihn mit löschen.");
+    board.part("Sendet", "nichts. Das Programm geht nicht ins Internet und schreibt nichts ins Spiel oder in seine Ordner.");
+    board.gap(8);
+    board.text(AFFILIATION, 12, false, Theme.SOFT);
+    if (app.logFile() == null) {
+      board.gap(6);
+      board.text("Die Logdatei habe ich nicht gefunden. Du kannst sie gleich selbst auswählen.", 12.5, false, Theme.WARN);
+    }
+    board.gap(10);
+    board.buttons(0, List.of(new Board.Button("Einverstanden", Board.Look.MAIN, app::agree), new Board.Button("Beenden", Board.Look.QUIET, App::quit)));
+  }
+}

@@ -1,0 +1,319 @@
+# Vadem, Akt 3. Aufbau siehe akt1.txt.
+
+== G3_1 | Sandswept Marsh
+level: 33
+von: G2_town
+weiter: G3_town
+wp: nein
+- MUSS | Das Ziggurat Encampment finden
+  tun: Quer durch den Sumpf zur neuen Stadt.
+  weg: Weg vom Eingang bis zur Wand gegenüber, dann an ihr entlang.
+  quest: Legacy of the Vaal
+  fertig: gebiet G3_town
+- KANN | Rootdredge töten
+  tun: Nebenboss, etwa auf halber Strecke.
+  lohn: Skill Gem
+- KANN | Orok Campfire
+  tun: Korb öffnen.
+  weg: Hütten mit großen grünen Blättern, links oder rechts vom Eingang zur Stadt.
+  lohn: Lesser Jeweller's Orb
+
+== G3_town | Ziggurat Encampment
+von: G3_1
+weiter: G3_3
+- MUSS | Alva, Oswald und Hooded One ansprechen
+  tun: Danach oben aus der Stadt zu den Jungle Ruins.
+  quest: Legacy of the Vaal
+- LOHNT | Resistenzen und Flaschen prüfen
+  tun: Seit Akt 2 fehlen dir weitere 10 %. In Akt 3 brauchst du vor allem Feuer. Ab Level 30 verkauft Servi bessere Flaschen.
+  fertig: gebiet G3_5
+
+== G3_3 | Jungle Ruins
+level: 34
+von: G3_town
+weiter: G3_2_1
+- MUSS | Ausgang zu Infested Barrens finden
+  tun: Großes Gebiet. Hilf den Forschern im Lager, sie zeigen dir den Ausgang auf der Minikarte.
+  weg: An einer Wand entlang bis zur Seite gegenüber vom Eingang, dann die obere Wand absuchen.
+  quest: Legacy of the Vaal
+- LOHNT | Mighty Silverfist töten
+  tun: Buch aufheben und mit rechts anklicken.
+  weg: Meist im oberen Drittel, manchmal in der Mitte.
+  boss: Seinen Säulenschlag zur Seite rollen, nicht nach hinten. Er kann dich sofort töten.
+  lohn: +2 Punkte im Passivbaum
+  bonus: ja
+  fertig: hier You have received 2 Passive Skill Points
+- LOHNT | The Venom Crypts: Schlangengift holen
+  tun: Hineingehen, siehe dort.
+  weg: Direkt neben dem Wegpunkt. Folge den Schlangen am Boden.
+  lohn: dauerhafter Bonus nach Wahl
+  quest: The Slithering Dead
+  fertig: gebiet G3_4
+- KANN | Händlerin Gwendolyn Albright
+  karte: Lager
+  tun: Truhe öffnen und Handschuhe ansehen.
+  weg: Troubled Camp.
+  lohn: seltene Handschuhe
+
+== G3_4 | The Venom Crypts
+level: 35
+von: G3_3
+wp: nein
+- LOHNT | Schlangengift holen (Corpse-snake Venom)
+  tun: Leiche anklicken, Gift nehmen, Portal in die Stadt, Servi geben.
+  weg: Folge den menschlichen Gegnern bis zum Raum „Den of the Serpent Priestess“.
+  lohn: dauerhafter Bonus nach Wahl
+  bonus: ja
+  quest: The Slithering Dead
+  fertig: gebiet G3_4 -> gebiet G3_town
+
+== G3_town | Ziggurat Encampment
+wenn: gebiet G3_4 -> gebiet G3_town
+- LOHNT | Gift zu Servi: Bonus wählen
+  tun: Eins von drei: 25 % Stun Threshold (schwerer zu betäuben), 30 % Elemental Ailment Threshold (schwerer zu verbrennen, schocken, einfrieren) oder 25 % Mana-Regeneration.
+  lohn: dauerhafter Bonus
+  quest: The Slithering Dead
+  warum: Die Wahl gilt für immer. Wenn du unsicher bist, nimm die Betäubungs-Schwelle (Stun Threshold), die wählen die meisten.
+  fertig: gebiet G3_6_1
+
+== G3_2_1 | Infested Barrens
+level: 35
+von: G3_3
+weiter: G3_5
+- MUSS | Ausgang zu Chimeral Wetlands finden
+  tun: Hilf dem Forscherlager, es zeigt dir den Ausgang auf der Karte.
+  weg: Die Checkpoints liegen außen. Lauf an der Außenwand entlang, nicht durch die Mitte.
+  quest: Legacy of the Vaal
+- KANN | Händler Sebastian Carroway
+  karte: Lager
+  tun: Seltene Stiefel ansehen, vielleicht mit Lauftempo.
+  weg: Troubled Camp.
+  lohn: seltene Stiefel
+
+== G3_5 | Chimeral Wetlands
+level: 36
+von: G3_2_1
+weiter: G3_6_1
+- MUSS | Xyclucian, the Chimera töten
+  tun: Danach den Schlüssel aufheben (Chimeral Inscribed Ultimatum) und durch die Arena in Jiquani's Machinarium.
+  weg: An der Außenwand entlang. Die Arena schaut immer nach links (Westen).
+  boss: Drei Köpfe: Mitte Feuer, links Blitz, rechts Eis. Hinter Säulen verstecken. Landet er auf einer Plattform, zerschlag sie, dann ist er betäubt.
+  quest: Legacy of the Vaal
+- LOHNT | The Temple of Chaos: Wegpunkt holen
+  tun: Hier kannst du die Aufstiegsprüfung machen, wenn du die in Akt 2 ausgelassen hast.
+  weg: Immer am oberen Rand der Karte.
+  lohn: Trial of Chaos
+  fertig: gebiet G3_10_Airlock
+- KANN | Ravaged Camp
+  karte: Lager
+  tun: Truhen öffnen.
+  lohn: seltene Rüstung
+
+== G3_6_1 | Jiquani's Machinarium
+level: 37
+von: G3_5
+weiter: G3_6_2
+- MUSS | Erste Tür mit einem Small Soul Core öffnen
+  karte: Stone Altar
+  tun: Kleinen Seelenkern finden, zum Steinaltar bei Alva tragen.
+  weg: Er liegt in einem der zwei Räume links und rechts vom Altar.
+  quest: Legacy of the Vaal
+  tipp: Kern verloren? Am Checkpoint neu starten (Esc), dann liegt er wieder da.
+- MUSS | Tür zu Jiquani's Sanctum öffnen
+  tun: Weitere kleine Kerne aus den Seitenräumen holen und einsetzen.
+  weg: Den großen Gang geradeaus bis ans Ende, der roten Linie nach.
+  quest: Legacy of the Vaal
+- LOHNT | Blackjaw, the Remnant töten
+  tun: Einen kleinen Kern in seine Tür setzen, Boss töten, Flame Core benutzen.
+  weg: Raum ganz links oder ganz rechts am Rand.
+  boss: Feuer. Kämpf hinter den Säulen.
+  lohn: +10 % Feuer-Resistenz
+  bonus: ja
+  fertig: has received +10% to [Resistances|Fire Resistance]
+
+== G3_6_2 | Jiquani's Sanctum
+level: 38
+von: G3_6_1
+- MUSS | Zwei Generatoren einschalten
+  tun: Zwei Medium Soul Cores finden, je einen in einen Generator setzen.
+  weg: Zwei Hälften wie ein U. Die Generatoren stehen jeweils ganz hinten.
+  ende: Alva sagt „The Soul Core is charged!“
+  quest: Legacy of the Vaal
+  tipp: Zweiter Kern fehlt? Beim Generator den Checkpoint holen, dann Esc und neu starten. Der Kern liegt oft gleich daneben. Vorher keinen Kern tragen.
+  fertig: The Soul Core is charged!
+- MUSS | Zicoatl töten, Large Soul Core nehmen
+  tun: Zurück zum Start, großen Kern anklicken, Boss töten, Kern aufheben. Dann Wegpunkt zu den Jungle Ruins.
+  boss: Blitz. Beim Dreieck-Schlag außen neben die Ecken stellen. Nicht zwischen leuchtenden Säulen stehen.
+  quest: Legacy of the Vaal
+
+== G3_3 | Jungle Ruins
+level: 34
+wenn: gebiet G3_6_2
+weiter: G3_2_2
+- MUSS | Large Soul Core in den Steinaltar setzen
+  tun: Altar anklicken. Der Eingang zu The Matlan Waterways taucht auf.
+  weg: Der Altar steht beim Wegpunkt.
+  quest: Legacy of the Vaal
+  tipp: Kein Altar beim Wegpunkt? Dann rechts in der Questliste nachsehen, welches Gebiet genannt wird.
+
+== G3_2_2 | The Matlan Waterways
+level: 39
+von: G3_3
+- MUSS | Bis zum großen Hebel am Ende laufen
+  karte: Canal Mechanism
+  tun: Über alle Druckplatten laufen, sie lassen das Wasser ab. Am Ende Hebel ziehen, Portal in die Stadt.
+  weg: Immer am Kanal entlang.
+  quest: Legacy of the Vaal
+- LOHNT | Eingang zu The Azak Bog finden
+  tun: Hineingehen, dort gibt es +30 Spirit.
+  weg: Etwa auf halber Strecke beim Wegpunkt.
+  lohn: dort +30 Spirit
+  fertig: gebiet G3_7
+- KANN | Ravaged Corpse: Servi rufen
+  tun: An der Leiche beim Eingang zum Azak Bog Servi rufen.
+  lohn: seltener Gürtel
+
+== G3_7 | The Azak Bog
+level: 40
+von: G3_2_2
+- LOHNT | Ignagduk, the Bog Witch töten
+  tun: Gemrot Skull aufheben und mit rechts anklicken. Den Speer später Servi geben.
+  weg: Meist oben rechts am Rand. Brennende Fackeln zeigen hin.
+  boss: Stell dich neben eine Knochenwand, dann prallt ihr Besen dagegen. Ab 75 % viel Feuer.
+  ende: Dein Spirit ist 30 höher.
+  lohn: +30 Spirit
+  bonus: ja
+  quest: Ignagduk's Ghastly Spear
+  fertig: hier has received +30 to [Spirit|Spirit]
+- KANN | Flameskin Ritual
+  tun: Vor dem Boss machen, gibt für eine Weile Feuer-Resistenz.
+  lohn: Feuer-Resistenz auf Zeit
+
+== G3_town | Ziggurat Encampment
+wenn: gebiet G3_2_2 -> gebiet G3_town
+weiter: G3_8
+- MUSS | Mit Alva reden, dann in The Drowned City
+  tun: Die Stadt liegt jetzt trocken.
+  weg: Treppe unten links (Südwesten) der Stadt.
+  quest: Legacy of the Vaal
+- LOHNT | Speer zu Servi
+  tun: Ignagduk's Ghastly Spear abgeben.
+  lohn: Charm
+  wenn: gebiet G3_7
+  fertig: gebiet G3_11
+
+== G3_8 | The Drowned City
+level: 40
+von: G3_town
+weiter: G3_11
+- MUSS | Eingang zu Apex of Filth finden
+  tun: Zwei große Blöcke, dazwischen eine Engstelle mit Überfall.
+  weg: Folge der Straße. Nach der Engstelle links oder rechts, dort ist der Eingang.
+  boss: Weg von den blaugrünen Kugeln. Bleibst du drin, stirbst du.
+  quest: Legacy of the Vaal
+- LOHNT | The Molten Vault: Wegpunkt holen
+  tun: Dort gibt es eine Werkbank.
+  weg: Untere Ecke im ersten Block oder rechte Seite im zweiten.
+  lohn: Forgemaster's Bench
+  fertig: gebiet G3_9
+
+== G3_9 | The Molten Vault
+level: 41
+von: G3_8
+- LOHNT | Mektul, the Forgemaster töten
+  tun: Hammer of Kamasa nehmen und Oswald in der Stadt geben.
+  weg: Hebel ziehen, dem Gold folgen, zweiter Hebel, dann mit dem Aufzug runter.
+  boss: Feuer. Du hast etwa vier Minuten, dann läuft die Arena mit Gold voll.
+  lohn: Forgemaster's Bench, Skill Gem
+  bonus: ja
+  warum: An der Bank machst du aus drei gleichen Gegenständen einen neuen.
+  fertig: gebiet G3_9 -> gebiet G3_town
+
+== G3_11 | Apex of Filth
+level: 41
+von: G3_8
+- MUSS | The Queen of Filth töten, Idol nehmen
+  tun: Temple Door Idol aufheben, Portal in die Stadt.
+  weg: Zur Plattform in der Mitte, durch den Bogen zum Checkpoint, dann über die kleine Brücke. Sie ist an der oberen Wand, ganz links oder rechts.
+  boss: Bleib nah dran, sonst rollt sie über dich. Pilze früh überlaufen, bevor sie dich einschließen.
+  quest: Legacy of the Vaal
+- KANN | Cauldron Keeper
+  tun: Drei Pilze finden und in den Kessel werfen.
+  lohn: verbesserte Flaschen
+
+== G3_town | Ziggurat Encampment
+wenn: gebiet G3_11 -> gebiet G3_town
+weiter: G3_12
+- MUSS | Idol zu Alva, dann in den Temple of Kopec
+  tun: Alva öffnet die Tür hinter ihr.
+  weg: Dieselbe Treppe unten links wie zur Drowned City.
+  quest: Legacy of the Vaal
+
+== G3_12 | Temple of Kopec
+level: 42
+von: G3_town
+wp: nein
+- MUSS | Ketzuli ganz oben töten
+  tun: Zwei Stockwerke hoch, Boss töten, Alva rufen und auf „Wait!“ warten.
+  weg: Jedes Stockwerk ist ein Dreieck, die Treppe ist in einer Ecke. Prüf zuerst die Ecke ganz hinten.
+  boss: Feuer. Bleib im Schatten, das Sonnenlicht verbrennt dich.
+  quest: Legacy of the Vaal
+
+== G3_town | Ziggurat Encampment
+wenn: gebiet G3_12
+weiter: G3_14
+- MUSS | Durchs Zeitportal nach Utzaal
+  tun: Portal anklicken, dann die Treppe hinunter.
+  quest: Legacy of the Vaal
+
+== G3_14 | Utzaal
+level: 43
+von: G3_town
+weiter: G3_16
+- MUSS | Viper Napuatzi töten
+  tun: Der schwerste Kampf im Akt. Vorher ein, zwei Level machen schadet nicht.
+  weg: Aufbau wie The Drowned City. Folge der gepflasterten Straße aus flachen Steinblöcken.
+  boss: Am Anfang auf die andere Seite der Schildwand. Kälte-Zauberer hier treffen hart.
+  quest: Legacy of the Vaal
+- MUSS | Eingang zu Aggorat finden
+  tun: Treppe hinter dem nächsten Checkpoint.
+  weg: Nach der Viper links oder rechts. Ist er dort nicht, die andere Seite.
+  quest: Legacy of the Vaal
+- LOHNT | Sacrificial Heart sammeln
+  tun: Die großen Vaal-Krieger (Goliaths) mit dem Behälter auf der Schulter töten, bis es fällt.
+  ende: Sacrificial Heart liegt im Inventar.
+  lohn: für +2 Punkte im nächsten Gebiet
+  fertig: gebiet G3_17
+
+== G3_16 | Aggorat
+level: 44
+von: G3_14
+weiter: G3_17
+- MUSS | Eingang zu The Black Chambers finden
+  tun: Über die große Plattform und durch den Bogen dahinter.
+  weg: Folge dem Ruf „Atziri, Atziri“ zur Plattform. Nach dem Checkpoint ist eine Seite eine Sackgasse, nimm die andere.
+  quest: Legacy of the Vaal
+- LOHNT | Herz opfern
+  karte: Altar für das Herz
+  tun: Sacrificial Heart auf den Altar legen und mit dem Dolch zustechen, Buch benutzen.
+  weg: Meist oben rechts, hinter der zugesperrten Seite.
+  lohn: +2 Punkte im Passivbaum
+  bonus: ja
+  tipp: Kein Herz? Die großen Krieger lassen es auch hier fallen.
+  fertig: hier You have received 2 Passive Skill Points
+
+== G3_17 | The Black Chambers
+level: 45
+von: G3_16
+- MUSS | Doryani töten
+  tun: Endboss von Akt 3. Danach Portal in die Stadt.
+  weg: Drei Bereiche mit Brücken. Bleib in der Mitte und lauf gegenüber vom Eingang, die Brücken bauen sich vor dir auf.
+  boss: Feuer und Blitz. In der Maschine rechts neben dem Laser stehen, er dreht im Uhrzeigersinn. Auf Blitzfallen achten.
+  quest: Legacy of the Vaal
+
+== G3_town | Ziggurat Encampment
+wenn: gebiet G3_17 -> gebiet G3_town
+weiter: G4_town
+- MUSS | Doryani, Hooded One und Alva ansprechen
+  tun: Doryani zweimal ansprechen. Alva bringt dich dann nach Kingsmarch.
+  tipp: Schau vorher unter „Optional“, ob noch ein dauerhafter Bonus fehlt.

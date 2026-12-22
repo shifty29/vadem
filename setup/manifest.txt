@@ -1,0 +1,2 @@
+Main-Class: vadem.App
+Enable-Native-Access: ALL-UNNAMED

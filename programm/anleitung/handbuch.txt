@@ -1,0 +1,47 @@
+# Der Bereich "Handbuch". Fakten: PoE2-Wiki (CC BY-NC-SA 3.0) und Guides zu 1.0, in eigenen Worten.
+
+== HANDBUCH | Handbuch
+- LOHNT | Zu wem muss ich in der Stadt?
+  tun: Geh nach jedem Levelaufstieg kurz zu den beiden Händlern. Ein Teil der Ware ist dann neu.
+  punkt: Waffen, Rüstung | Akt 1 Renly, Akt 2 Shambrin, Akt 3 Oswald, Akt 4 Dannig
+  punkt: Flaschen, Charms, Schmuck | Akt 1 Una, Akt 2 Zarka, Akt 3 Servi, Akt 4 Rog. Hier lässt du auch Ausrüstung in Währung zerlegen (Disenchant).
+  punkt: Glücksspiel | Akt 1 Finn, Akt 2 Risu, Akt 3 Alva, Akt 4 Tujen. Du siehst erst nach dem Kauf, was es ist. Zum Leveln nicht nötig.
+  punkt: Hooded One | Identifiziert dein ganzes Inventar und nimmt Skillpunkte gegen Gold zurück.
+  punkt: Akt 6 | Asala, Doryani und Tavakai verkaufen erst, wenn du sie befreit hast.
+- LOHNT | Was hebe ich auf?
+  punkt: Immer | Währung, ungeschliffene Gems (Uncut Gems), Uniques. Gold sammelst du von selbst ein.
+  punkt: Meistens | Gelbe (seltene) Sachen für Plätze, an denen du etwas Besseres brauchst.
+  punkt: Zum Zerlegen | Sachen mit Sockeln oder Qualität, sobald du die Salvage Bench hast.
+  punkt: Liegen lassen | Weiße und blaue Sachen, die du nie tragen wirst.
+  tipp: Eine gelbe Farbe macht noch kein gutes Teil. Es zählen die Zeilen darauf, zum Beispiel Leben und Resistenzen.
+- LOHNT | Welche Währung macht was?
+  tun: Rechtsklick auf die Währung, dann Linksklick auf das Teil, das du ändern willst.
+  punkt: Transmutation | Macht aus weiß blau.
+  punkt: Augmentation | Gibt einem blauen Teil eine zweite Zeile.
+  punkt: Regal | Macht aus blau gelb und fügt eine Zeile dazu.
+  punkt: Exalted | Gibt einem gelben Teil noch eine Zeile. Lieber aufheben.
+  punkt: Alchemy | Macht aus weiß oder blau sofort gelb.
+  punkt: Artificer's Orb | Macht einen Sockel für Runen.
+  punkt: Jeweller's Orb | Gibt einem Skill mehr Plätze für Support Gems.
+  punkt: Vaal Orb | Verändert ein Teil zufällig und endgültig. Nie auf deine guten Sachen.
+  tipp: Beim Leveln darfst du Transmutation und Augmentation frei benutzen, am besten auf eine neue Waffe. Die selteneren hebst du auf.
+- LOHNT | Skills, Support Gems und Spirit
+  punkt: Uncut Skill Gem | Damit lernst du einen neuen Skill oder machst einen alten stärker.
+  punkt: Uncut Support Gem | Kommt in einen Skill hinein und verändert ihn, zum Beispiel mehr Geschosse.
+  punkt: Spirit | Dein Vorrat für Skills, die dauerhaft laufen. Er wird belegt, nicht verbraucht. Die Kampagne gibt dir insgesamt 100.
+  punkt: Uncut Spirit Gem | Gibt so einen dauerhaften Skill. Danach musst du ihn noch einschalten.
+  tipp: Ein Gem ist grau? Dann fehlt dir Level, Stärke, Geschick oder Intelligenz.
+- LOHNT | Flaschen, Charms und Sterben
+  punkt: Flaschen | Füllen sich durch getötete Gegner, am Brunnen in der Stadt und wenn du an einem Checkpoint vorbeiläufst.
+  punkt: Charms | Lösen von selbst aus, zum Beispiel wenn du eingefroren wirst.
+  punkt: Tod in der Kampagne | Du wachst am letzten Checkpoint auf und verlierst nichts.
+  punkt: Tod in Karten | Kostet Erfahrung, aber nie ein Level.
+- LOHNT | Resistenzen
+  tun: 75 % gegen Feuer, Kälte und Blitz ist das Ziel und die normale Obergrenze. Du siehst sie im Charakterfenster (Taste C).
+  punkt: Abzug | Nach jedem Akt 10 % weniger. Akt 2: 10, Akt 3: 20, Akt 4: 30, Akt 5: 40, Akt 6: 50, Karten: 60.
+  punkt: Woher | Ringe, Amulett, Gürtel, Stiefel, Handschuhe, Helm und Brust. Dazu die drei Boni von Beira, den Sisters of Garukhan und Blackjaw.
+  tipp: Chaos-Resistenz wird erst in den Karten wichtig.
+- LOHNT | Wozu sind die Werkbänke da?
+  punkt: Salvage Bench | Ab Akt 1, wenn du Renly die Smithing Tools bringst. Zerlegt Sachen mit Sockeln oder Qualität in Material.
+  punkt: Forgemaster's Bench | Ab Akt 3 über The Molten Vault. Macht aus drei gleichen Gegenständen einen neuen, später auch aus drei Waystones einen höheren.
+  punkt: Verisium Anvil | Ab Akt 4 über die Quest The Runeseeker. Brauchst du erst im Endgame.

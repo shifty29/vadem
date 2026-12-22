@@ -1,0 +1,56 @@
+# Aufbau und Bauen
+
+- `src/vadem`: der Quelltext (Java 25, keine fremden Bibliotheken)
+- `programm`: was neben dem Programm liegt: Anleitung, Karten, Daten, Schriften, Lizenzen
+- `setup`: Bauskript, Installationsprogramm, Programmzeichen
+- `test`: Prüfungen, zum Beispiel `Rules` (GGG-Regeln), `Everyday` (Alltag mit Neustarts), `Campaign` (ganze Kampagne)
+- `website`: die Seite, entsteht aus denselben Textdateien wie das Programm
+- `GGG-PRUEFUNG.md`: welche Regel wie eingehalten wird
+
+Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
+
+## Wo was steht
+
+| Klasse | Aufgabe |
+|---|---|
+| `App` | Start, liest das Log alle 250 ms, hält alles zusammen |
+| `Storage` | der eigene Datenordner, einzige Klasse, die schreibt |
+| `LogTail`, `Entry` | neue Zeilen lesen, Chat verwerfen |
+| `Roster`, `Hero`, `Progress` | Charaktere auseinanderhalten, Stand aus den Meldungen ableiten |
+| `Guide`, `Route` | Anleitung einlesen, nächsten Schritt bestimmen |
+| `Maps`, `MapWindow` | Kartenskizzen und Kartenfenster |
+| `Board`, `RichText`, `Names`, `Icons`, `Theme` | Zeichnen, Farben, Symbole |
+| `GuideWindow` | Inhalt des Anleitungsfensters |
+| `Build`, `Tree`, `Tiers`, `Json` | Build-Datei, Passivbaum, Ausrüstungsstufen |
+| `Native` | sechs Windows-Funktionen für die eigenen Fenster und zwei Tasten |
+
+## Anleitung ändern
+
+Die Texte liegen in `programm/anleitung`. Wie eine Datei aufgebaut ist, steht oben in `akt1.txt`. `./test.sh Checks` meldet Tippfehler in Feldern, unbekannte Gebiete und Karten, die nicht passen.
+
+## Prüfen
+
+Unter Linux mit JDK 25 und `xvfb`:
+
+```
+./build.sh
+./test.sh Rules
+./test.sh Checks
+./test.sh Campaign test/route.txt
+test/alltag.sh
+./test.sh Shots          # Bilder aller Ansichten im Ordner bilder
+```
+
+## Setup-Datei bauen
+
+Unter Windows mit JDK 25 und NSIS (`winget install NSIS.NSIS`):
+
+```
+powershell -ExecutionPolicy Bypass -File setup\bauen.ps1
+```
+
+Die Versionsnummer steht nur in `App.java`. Für eine neue Version dort ändern, `docs/neuigkeiten.md` anpassen und ein Tag wie `v1.1.0` setzen. GitHub baut dann die Setup-Datei, installiert sie zur Probe und legt den Release an.
+
+## Website
+
+`website/bauen.sh` schreibt die fertige Seite nach `website/out`. Texte der Seiten liegen pro Sprache in einem Ordner, zum Beispiel `website/de`. Auf dem Server einmal `website/.env` mit `DOMAIN=...` und `website/anschrift.txt` für das Impressum anlegen, danach bringt `git pull && docker compose up -d --build` im Ordner `website` die neue Fassung online.

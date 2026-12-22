@@ -1,0 +1,48 @@
+<!--
+titel: Der nächste Schritt in Path of Exile 2
+beschreibung: Vadem ist ein kostenloses Fenster über Path of Exile 2. Es zeigt dir in der Kampagne, was du tun musst, wohin du läufst und woran du merkst, dass du fertig bist.
+-->
+<section class="auftakt">
+  <h1>Sagt dir in Path of Exile 2, was als Nächstes kommt</h1>
+  <p>Vadem ist ein kleines Fenster über dem Spiel. Es zeigt dir in der Kampagne, was du tun musst, wohin du läufst und woran du merkst, dass du fertig bist.</p>
+  <p class="wahl"><a class="knopf" href="https://github.com/shifty29/vadem/releases/latest/download/Vadem-Setup.exe">Für Windows herunterladen</a> <a href="{{wurzel}}kampagne/">Kampagne im Browser lesen</a></p>
+  <p class="leise">Version {{version}}, 18 MB, kostenlos und quelloffen</p>
+</section>
+
+<section class="vorfuehrung" aria-label="Vadem zum Ausprobieren">
+  <div class="buehne">
+{{vorfuehrung}}
+  </div>
+  <p class="spielen" hidden><button type="button" class="knopf still"></button> <span class="leise">So sieht es über dem Spiel aus. Mit dem Knopf spielst du ein Stück von Akt 1 weiter.</span></p>
+</section>
+
+<section class="reihen">
+  <h2>Was es dir abnimmt</h2>
+  <dl>
+    <div><dt>Muss oder optional</dt><dd>Die Hauptquest steht für sich. Dauerhafte Boni, Beute und alles aus der Liga liegen in einem eigenen Reiter und drängeln sich nicht dazwischen.</dd></div>
+    <div><dt>Abhaken</dt><dd>Betrittst du ein Gebiet oder ist ein Boss besiegt, schaltet Vadem weiter. Meldet das Spiel etwas nicht, hakst du es selbst ab.</dd></div>
+    <div><dt>Karte</dt><dd>Eine Skizze pro Gebiet zeigt Ausgang, Wegpunkt und Bosse. Wie groß und wie durchsichtig sie ist, stellst du ein. Deine Klicks gehen hindurch ins Spiel. Für Akt 5 und 6 gibt es noch keine Skizzen, dort kannst du eigene anlegen.</dd></div>
+    <div><dt>Pausen</dt><dd>Startest du Tage später wieder, steht da, was du zuletzt geschafft hast und wie es weitergeht. Auch mit mehreren Charakteren.</dd></div>
+    <div><dt>Build</dt><dd>Lies eine Build-Datei ein, und Vadem zeigt dir die nächsten Punkte im Passivbaum und die Skills für dein Level.</dd></div>
+  </dl>
+</section>
+
+<section class="reihen">
+  <h2>Was es darf</h2>
+  <dl>
+    <div><dt>Liest</dt><dd>nur die Logdatei des Spiels. Darin steht, welches Gebiet du betrittst, dein Level und deine Quests. Chat verwirft Vadem sofort.</dd></div>
+    <div><dt>Speichert</dt><dd>deinen Stand und deine Einstellungen in einem eigenen Ordner auf deinem PC.</dd></div>
+    <div><dt>Niemals</dt><dd>etwas ins Spiel oder in seine Ordner schreiben, Speicher oder Bildschirm auslesen, Tasten oder Klicks senden, ins Internet gehen.</dd></div>
+  </dl>
+  <p>Welche Regel von Grinding Gear Games wie eingehalten wird, steht <a href="https://github.com/shifty29/vadem/blob/main/GGG-PRUEFUNG.md">Punkt für Punkt auf GitHub</a>. Eine Garantie gibt GGG für kein Programm.</p>
+</section>
+
+<section class="reihen" id="installieren">
+  <h2>Installieren</h2>
+  <ol>
+    <li><strong>Setup-Datei laden und öffnen.</strong> Getestet unter Windows 11. Administratorrechte brauchst du nicht, Java auch nicht.</li>
+    <li><strong>Die Warnung von Windows bestätigen.</strong> „Der Computer wurde durch Windows geschützt“ erscheint, weil die Datei nicht mit einem gekauften Zertifikat signiert ist. Klick auf „Weitere Informationen“, dann auf „Trotzdem ausführen“. GitHub baut die Datei aus dem öffentlichen Quelltext, die Prüfsumme liegt <a href="https://github.com/shifty29/vadem/releases/latest">beim Download</a>.</li>
+    <li><strong>Das Spiel auf „Windowed Fullscreen“ stellen.</strong> Im echten Vollbild kann kein anderes Fenster darüber liegen.</li>
+    <li><strong>Vadem über das Startmenü starten.</strong> Beim ersten Mal fragt es, ob es die Logdatei lesen darf.</li>
+  </ol>
+</section>

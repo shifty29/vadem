@@ -1,0 +1,23 @@
+name: Etwas stimmt nicht
+description: Ein Schritt, ein Weg, eine Karte oder das Programm selbst ist falsch.
+title: "[Gebiet] "
+body:
+  - type: input
+    id: gebiet
+    attributes:
+      label: Gebiet und Schritt
+      description: So wie es im Fenster steht. Unter „Mehr, Gemeldete Fehler“ findest du deine Meldungen wieder.
+      placeholder: Ogham Farmlands, Eingang zu Ogham Village finden
+    validations:
+      required: true
+  - type: textarea
+    id: was
+    attributes:
+      label: Was passt nicht, und wie war es im Spiel?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version von Vadem
+      description: Steht unter „Mehr, Über das Programm“.

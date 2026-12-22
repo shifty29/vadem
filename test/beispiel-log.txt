@@ -1,0 +1,127 @@
+2026/11/24 07:34:28 1 abc [INFO Client 1] Async connecting to dal.login.pathofexile2.com:21262
+2026/11/24 07:34:40 1 abc [DEBUG Client 1] Generating level 32 area "G2_town" with seed 1
+2026/11/24 07:37:22 1 abc [DEBUG Client 1] Generating level 23 area "G2_4_3" with seed 1490851128
+2026/11/24 07:39:46 1 abc [INFO Client 1] Successfully allocated passive skill id: strength33_, name: Attribute
+2026/11/24 07:39:48 1 abc [INFO Client 1] Successfully allocated passive skill id: strength32, name: Attribute
+2026/11/24 07:40:03 1 abc [INFO Client 1] Successfully allocated passive skill id: strength31, name: Attribute
+2026/11/24 11:16:14 1 abc [INFO Client 1] Async connecting to dal.login.pathofexile2.com:21262
+2026/11/24 11:16:18 1 abc [DEBUG Client 1] Generating level 23 area "G2_4_3" with seed 1490851128
+2026/11/24 19:55:49 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/11/24 19:56:15 1 abc [DEBUG Client 1] Generating level 23 area "G2_4_3" with seed 1490851128
+2026/11/25 06:00:29 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/11/25 06:00:35 1 abc [DEBUG Client 1] Generating level 23 area "G2_4_3" with seed 1490851128
+2026/11/25 06:00:48 1 abc [INFO Client 1] : Korben (Witchhunter) is now level 26
+2026/11/25 06:03:43 1 abc [INFO Client 1] Azarian, the Forsaken Son: You left a child to die. He holds a new loyalty now.
+2026/11/25 06:04:37 1 abc [INFO Client 1] Azarian, the Forsaken Son: She didn't... want me...
+2026/11/25 06:05:09 1 abc [INFO Client 1] The Water Goddess: At last... death... Thank you...
+2026/11/26 13:35:44 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/11/26 13:35:49 1 abc [DEBUG Client 1] Generating level 23 area "G2_4_3" with seed 1490851128
+2026/11/29 09:04:29 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/11/29 09:04:41 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/11/29 09:04:47 1 abc [DEBUG Client 1] Generating level 23 area "G2_4_3" with seed 1490851128
+2026/11/29 09:07:01 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/11/29 09:07:13 1 abc [DEBUG Client 1] Generating level 1 area "G1_1" with seed 3627346212
+2026/12/08 13:51:08 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/08 13:58:15 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/08 13:59:33 1 abc [DEBUG Client 1] Generating level 1 area "G1_1" with seed 2401595691
+2026/12/12 17:42:59 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/12 17:43:53 1 abc [DEBUG Client 1] Generating level 1 area "G1_1" with seed 504285457
+2026/12/12 17:44:30 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/12 17:45:38 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/12 17:46:08 1 abc [DEBUG Client 1] Generating level 1 area "G1_1" with seed 1670621944
+2026/12/12 17:50:16 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/12 17:50:20 1 abc [DEBUG Client 1] Generating level 1 area "G1_1" with seed 1670621944
+2026/12/12 17:55:05 1 abc [INFO Client 1] : Talvi (Ranger) is now level 2
+2026/12/12 17:55:21 1 abc [INFO Client 1] Mortimer: Well done! Please come inside.
+2026/12/12 17:56:48 1 abc [INFO Client 1] Successfully allocated passive skill id: projectiles15, name: Projectile Damage
+2026/12/12 17:56:53 1 abc [DEBUG Client 1] Generating level 15 area "G1_town" with seed 1
+2026/12/12 18:00:56 1 abc [DEBUG Client 1] Generating level 2 area "G1_2" with seed 349103477
+2026/12/12 18:03:17 1 abc [INFO Client 1] Varric: Stay the course.
+2026/12/12 18:04:51 1 abc [INFO Client 1] : Talvi (Ranger) is now level 3
+2026/12/12 18:05:13 1 abc [INFO Client 1] : Funkenflug (Sorceress) is now level 3
+2026/12/12 18:05:32 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:05:32 1 abc [DEBUG Client 1] Generating level 4 area "G1_4" with seed 2279419893
+2026/12/12 18:06:13 1 abc [DEBUG Client 1] Generating level 6 area "G1_6" with seed 1022121676
+2026/12/12 18:06:15 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:06:15 1 abc [INFO Client 1] : Funkenflug has joined the area.
+2026/12/12 18:06:27 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:06:27 1 abc [DEBUG Client 1] Generating level 4 area "G1_4" with seed 2279419893
+2026/12/12 18:08:03 1 abc [INFO Client 1] : Talvi (Ranger) is now level 4
+2026/12/12 18:08:24 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:08:24 1 abc [DEBUG Client 1] Generating level 5 area "G1_5" with seed 469140570
+2026/12/12 18:10:46 1 abc [INFO Client 1] : Talvi (Ranger) is now level 5
+2026/12/12 18:13:44 1 abc [INFO Client 1] : Talvi (Ranger) is now level 6
+2026/12/12 18:14:30 1 abc [INFO Client 1] The Rust King: Interloper!
+2026/12/12 18:16:08 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:16:09 1 abc [DEBUG Client 1] Generating level 15 area "G1_town" with seed 1
+2026/12/12 18:16:29 1 abc [INFO Client 1] Varric: Ah. There ye are.
+2026/12/12 18:16:50 1 abc [DEBUG Client 1] Generating level 4 area "G1_4" with seed 2279419893
+2026/12/12 18:16:59 1 abc [INFO Client 1] Una: Good. Now the others!
+2026/12/12 18:18:27 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:18:55 1 abc [DEBUG Client 1] Generating level 6 area "G1_6" with seed 1896035739
+2026/12/12 18:19:08 1 abc [INFO Client 1] Una: The old magicks still thrive! The way is open. Please, hurry.
+2026/12/12 18:21:03 1 abc [INFO Client 1] Successfully allocated passive skill id: projectiles22, name: Projectile Damage
+2026/12/12 18:21:05 1 abc [INFO Client 1] Successfully allocated passive skill id: projectiles8, name: Projectile Damage
+2026/12/12 18:21:07 1 abc [INFO Client 1] Successfully allocated passive skill id: projectiles14, name: Projectile Damage
+2026/12/12 18:23:47 1 abc [INFO Client 1] : Talvi (Ranger) is now level 7
+2026/12/12 18:24:38 1 abc [DEBUG Client 1] Generating level 7 area "G1_7" with seed 400026767
+2026/12/12 18:24:39 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:24:39 1 abc [INFO Client 1] : Funkenflug has joined the area.
+2026/12/12 18:26:46 1 abc [DEBUG Client 1] Generating level 8 area "G1_8" with seed 1133639716
+2026/12/12 18:26:47 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:27:43 1 abc [INFO Client 1] : Talvi (Ranger) is now level 8
+2026/12/12 18:30:00 1 abc [INFO Client 1] Draven, the Eternal Praetor: You will have eternity to regret your intrusion here!
+2026/12/12 18:30:30 1 abc [INFO Client 1] Asinia, the Praetor's Consort: I am with you, Draven!
+2026/12/12 18:31:23 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:31:46 1 abc [DEBUG Client 1] Generating level 7 area "G1_7" with seed 400026767
+2026/12/12 18:32:10 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:32:10 1 abc [DEBUG Client 1] Generating level 9 area "G1_9" with seed 2466729934
+2026/12/12 18:33:03 1 abc [INFO Client 1] : Talvi (Ranger) is now level 9
+2026/12/12 18:34:43 1 abc [INFO Client 1] Asinia, the Praetor's Consort: You will never leave this place!
+2026/12/12 18:35:15 1 abc [INFO Client 1] Draven, the Eternal Praetor: Yes, my beloved...
+2026/12/12 18:35:40 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:35:54 1 abc [DEBUG Client 1] Generating level 7 area "G1_7" with seed 400026767
+2026/12/12 18:36:17 1 abc [INFO Client 1] Lachlann the Lost: At last! It's open! Praise the First Ones!
+2026/12/12 18:37:05 1 abc [INFO Client 1] : Talvi has been slain.
+2026/12/12 18:37:57 1 abc [INFO Client 1] Lachlann of Endless Lament: Together... at last...
+2026/12/12 18:38:53 1 abc [INFO Client 1] Successfully allocated passive skill id: dexterity17, name: Attribute
+2026/12/12 18:38:54 1 abc [INFO Client 1] Successfully allocated passive skill id: ranger_huntress_notable2, name: Honed Instincts
+2026/12/12 18:39:01 1 abc [INFO Client 1] Successfully allocated passive skill id: exploiting_elemental_ailments8, name: Ailment Chance
+2026/12/12 18:39:01 1 abc [INFO Client 1] Successfully allocated passive skill id: exploiting_elemental_ailments10, name: Vile Wounds
+2026/12/12 18:40:18 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:40:20 1 abc [DEBUG Client 1] Generating level 10 area "G1_11" with seed 353877686
+2026/12/12 18:41:31 1 abc [INFO Client 1] : Talvi (Ranger) is now level 10
+2026/12/12 18:44:31 1 abc [INFO Client 1] : You have received 2 Passive Skill Points.
+2026/12/12 18:44:44 1 abc [INFO Client 1] Successfully allocated passive skill id: exploiting_elemental_ailments9_, name: Ailment Chance
+2026/12/12 18:44:54 1 abc [INFO Client 1] Successfully allocated passive skill id: dexterity19, name: Attribute
+2026/12/12 18:45:47 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:45:48 1 abc [DEBUG Client 1] Generating level 12 area "G1_13_1" with seed 3651302831
+2026/12/12 18:45:56 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:46:00 1 abc [DEBUG Client 1] Generating level 10 area "G1_11" with seed 353877686
+2026/12/12 18:46:38 1 abc [INFO Client 1] : Funkenflug has left the area.
+2026/12/12 18:46:43 1 abc [DEBUG Client 1] Generating level 11 area "G1_12" with seed 631725347
+2026/12/13 08:29:19 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/13 08:30:38 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/13 08:30:42 1 abc [DEBUG Client 1] Generating level 11 area "G1_12" with seed 631725347
+2026/12/13 08:37:37 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/13 08:37:40 1 abc [DEBUG Client 1] Generating level 11 area "G1_12" with seed 631725347
+2026/12/13 08:40:54 1 abc [INFO Client 1] The King in the Mists: <i>{Ko leor}... traveller.
+2026/12/13 08:41:36 1 abc [INFO Client 1] : Talvi (Ranger) is now level 11
+2026/12/13 08:46:16 1 abc [INFO Client 1] : Talvi has been slain.
+2026/12/13 08:46:19 1 abc [DEBUG Client 1] Generating level 11 area "G1_12" with seed 631725347
+2026/12/13 08:56:12 1 abc [INFO Client 1] Async connecting to fra.login.pathofexile2.com:21267
+2026/12/13 08:56:19 1 abc [DEBUG Client 1] Generating level 11 area "G1_12" with seed 631725347
+2026/12/13 08:57:15 1 abc [INFO Client 1] : Talvi has been slain.
+2026/12/13 08:59:10 1 abc [DEBUG Client 1] Generating level 11 area "G1_12" with seed 631725347
+2026/12/13 09:00:01 1 abc [INFO Client 1] : Talvi has been slain.
+2026/12/13 09:00:08 1 abc [DEBUG Client 1] Generating level 11 area "G1_12" with seed 631725347
+2026/12/13 09:03:38 1 abc [INFO Client 1] : Talvi (Ranger) is now level 12
+2026/12/13 09:04:53 1 abc [INFO Client 1] : Talvi has been slain.
+2026/12/13 09:05:00 1 abc [DEBUG Client 1] Generating level 11 area "G1_12" with seed 631725347
+2026/12/13 09:07:25 1 abc [INFO Client 1] The King in the Mists: You have your audience, traveller!
+2026/12/13 09:08:23 1 abc [INFO Client 1] : Talvi has been slain.
+2026/12/13 09:08:31 1 abc [DEBUG Client 1] Generating level 11 area "G1_12" with seed 631725347
+2026/12/13 09:10:57 1 abc [INFO Client 1] The King in the Mists: We will meet again...
+2026/12/13 09:12:27 1 abc [DEBUG Client 1] Generating level 15 area "G1_town" with seed 1
+2026/12/13 09:15:00 1 abc [DEBUG Client 1] Generating level 12 area "G1_13_1" with seed 312984476
+2026/12/13 09:21:10 1 abc [INFO Client 1] : Talvi has been slain.

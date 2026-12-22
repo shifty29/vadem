@@ -1,0 +1,235 @@
+# Vadem, Akt 5. Aufbau siehe akt1.txt.
+# In Akt 5 gibt die Hauptquest keine dauerhaften Boni. Alle stecken in Nebengebieten.
+
+== G5_1 | Oriath Harbour
+level: 54
+von: G4_town
+weiter: G5_town
+- MUSS | Cedrus an der Stadtmauer befreien
+  tun: Mit dem Hooded One reden, dann den Gefangenen losmachen und mit ihm sprechen.
+  weg: Straße vom Hafen landeinwärts.
+  fertig: gebiet G5_town
+- MUSS | Odyg, the Watch Sergeant töten
+  tun: Danach die Treppe hoch ins Versteck, The Hideaway.
+  weg: Am Wasser entlang.
+  boss: Seinem Schildlauf zur Seite wegrollen, beim Flammenwerfer neben oder hinter ihn.
+  fertig: gebiet G5_town
+- KANN | The Fair Marylene
+  tun: Admiral Korvan im Bootshaus töten, mit seinem Schlüssel die Truhe auf dem Schiff öffnen.
+  lohn: drei Juwelen
+
+== G5_town | The Hideaway
+von: G5_1
+weiter: G5_2
+- MUSS | Cedrus und Hooded One ansprechen
+  tun: Danach zu den Slums of Theopolis.
+- LOHNT | Elwynian ansprechen: Restoring the Supply
+  tun: Unbedingt vor The Cisterns annehmen.
+  lohn: führt zu +5 % Leben
+  fertig: gebiet G5_3_1
+- LOHNT | Resistenzen prüfen
+  tun: Dir fehlen jetzt 40 % auf alles. Feuer zuerst, für den Endboss dann Blitz.
+  fertig: gebiet G5_3_1
+
+== G5_2 | Slums of Theopolis
+level: 54
+von: G5_town
+weiter: G5_3_1
+wp: nein
+- MUSS | Abstieg zu The Cisterns finden
+  tun: Hier gibt es keinen Wegpunkt. Lauf in einem Zug durch.
+  weg: Leiter oder Treppe nach unten, kurz hinter dem Waisenhaus (The Orphanage) am Rand.
+- KANN | Ursea im Waisenhaus
+  tun: Boss töten.
+  boss: Zuerst die explodierenden Kinder, dann weg von ihrem Scherenschlag.
+  lohn: Support Gem
+
+== G5_3_1 | The Cisterns
+level: 55
+von: G5_2
+weiter: G5_5
+- LOHNT | Nester am Wasserrad zerstören
+  tun: Alle Roach Nests am Waterwheel kaputt machen.
+  weg: Wasserrad in der Mitte, mit Checkpoint.
+  ende: Das Rad dreht sich wieder. Elwynian gibt dir dafür einen Trank.
+  lohn: +5 % Leben
+  bonus: ja
+  quest: Restoring the Supply
+  fertig: increased maximum Life
+- MUSS | The Vermin Lord töten
+  tun: Danach die Leiter hoch.
+  weg: Ganz am anderen Ende, direkt vor dem Ausgang.
+  boss: Er trifft fast nur nach vorn. Kämpf von der Seite, seinen Rollschlag wegrollen.
+
+== G5_5 | Plaza of Patrons
+level: 55
+von: G5_3_1
+weiter: G5_7
+- LOHNT | Kurz in die Stadt: Trank von Elwynian
+  tun: Wegpunkt holen, Portal, Mysterious Vial trinken.
+  lohn: +5 % Leben
+  quest: Restoring the Supply
+  fertig: increased maximum Life
+- LOHNT | The Grand Arena finden
+  tun: Am Tor Cedrus rufen, dann hinein.
+  weg: Folge den Statuen.
+  lohn: dort +2 Punkte
+  quest: Dear Veronica
+  fertig: gebiet G5_6
+- MUSS | Ausgang zum Eternal Pantheon finden
+  tun: Neben dem Brunnen Reverent Fountain.
+  weg: Folge den Statuen, der andere Abzweig führt zur Arena.
+
+== G5_6 | The Grand Arena
+level: 56
+von: G5_5
+- LOHNT | Thrax töten, Veronica mitnehmen
+  tun: Figur aufheben, in der Stadt Cedrus geben, Buch mit rechts anklicken.
+  boss: Rote Angriffe wegrollen. Später brennt seine Kugel, Feuer-Resistenz hilft.
+  lohn: +2 Punkte im Passivbaum
+  bonus: ja
+  quest: Dear Veronica
+  fertig: in G5_town You have received 2 Passive Skill Points
+- KANN | Cassius, the Wounded
+  tun: Der Mann an der Wand, nimm seine Ausrüstung.
+  lohn: ein ganzer Satz Ausrüstung
+
+== G5_7 | Eternal Pantheon
+level: 56
+von: G5_5
+weiter: G5_8_1
+- MUSS | Temple of Innocence öffnen
+  tun: Cedrus und Hooded One rufen, dann mit Innocence reden.
+  weg: Tor am Rand des Gebiets.
+- KANN | Ring of Statues
+  tun: Alle acht Stäbe heben. Jede Statue dreht sich und beide Nachbarn.
+  tipp: Drei gesenkte nebeneinander: die mittlere anklicken. Nur eine gesenkt: diese ist 1, dann im Uhrzeigersinn 1, 3, 4, 6, 7.
+  lohn: Unique-Schmuck
+
+== G5_8_1 | The Hallowed Tombs
+level: 56
+von: G5_7
+weiter: G5_9
+- MUSS | Ausgang zu Gardens of Cecilia finden
+  tun: Zuerst den Wegpunkt holen.
+- LOHNT | Blighted Crypt finden
+  tun: Nebengebiet für +40 Spirit.
+  weg: Treppe, die von Wurzeln überwachsen ist, neben einem Checkpoint.
+  lohn: dort +40 Spirit
+  fertig: gebiet G5_8_2
+
+== G5_8_2 | Blighted Crypt
+level: 58
+von: G5_8_1
+- LOHNT | Heart of the Blight zerstören
+  tun: Elwynian rufen, Wellen töten, Boss töten, Gemcrust Skull mit rechts anklicken.
+  weg: Plagued Core, am Rand.
+  boss: Das Herz greift nicht an, es schickt Gegner. Rücken an die Wand, erst die Kleinen, dann den Großen.
+  ende: Dein Spirit ist 40 höher.
+  lohn: +40 Spirit
+  bonus: ja
+  tipp: Zwei Level schwerer als die Gebiete daneben. Zu hart? Wegpunkt holen und später wiederkommen.
+  fertig: hier to [Spirit|Spirit]
+
+== G5_9 | Gardens of Cecilia
+level: 57
+von: G5_8_1
+weiter: G5_10
+- MUSS | Durch zu den Fallen Estates
+  tun: Hier gibt es keinen Boss.
+  weg: Der Ausgang liegt am Rand gegenüber.
+- KANN | Schachbrett (Unfinished Match)
+  tun: Zwei Truhen öffnen.
+  lohn: zwei Greater Runes
+
+== G5_10 | Fallen Estates
+level: 57
+von: G5_9
+weiter: G5_11
+- MUSS | Zum versiegelten Tor
+  tun: Cedrus und Elwynian rufen, sie öffnen das Estate of the High Templar.
+- LOHNT | Den of Pleasure finden
+  tun: Valora's Diary auf der Kommode lesen, dann zeigt die Karte den Eingang.
+  lohn: dort +2 Punkte
+  quest: Pleasure and Pain
+  fertig: gebiet G5_4
+
+== G5_4 | Den of Pleasure
+level: 59
+von: G5_10
+- LOHNT | Armando, the Showman töten
+  tun: Buch aufheben und mit rechts anklicken.
+  weg: Theater of Flesh, am Rand.
+  boss: Feuer. Klone ignorieren. Folgt dir der Scheinwerfer, bleib in Bewegung, der Schlag landet dort, wo er stehen bleibt.
+  lohn: +2 Punkte im Passivbaum
+  bonus: ja
+  quest: Pleasure and Pain
+  fertig: hier You have received 2 Passive Skill Points
+
+== G5_11 | Estate of the High Templar
+level: 58
+von: G5_10
+weiter: G5_12
+- MUSS | Vier Büsten sammeln
+  tun: Voll, Maxarius, Speratus und Gallio mitnehmen.
+  weg: Zwei auf jedem Stockwerk, auf der Minikarte markiert.
+  tipp: Maxarius lässt sich nicht nehmen? Gebiet verlassen und neu betreten.
+- MUSS | Büsten aufstellen, Siro töten
+  tun: Im Speisesaal (Dining Hall) neben dem Kamin auf die Sockel stellen.
+  boss: Nach seinem Kriegsschrei wird der nächste Angriff größer, also Abstand. Raus aus den Blutlachen.
+- KANN | Exhibit of Wealth
+  tun: Glaskasten so lange anklicken, bis er zerbricht.
+  lohn: Exalted, Regal und Alchemy Orb
+
+== G5_12 | The Undercroft
+level: 58
+von: G5_11
+weiter: G5_13
+- MUSS | Ausgang zu Cradle of the Nine finden
+  tun: Durch die Keller.
+- KANN | Rafe im Makeshift Prison
+  tun: Mit ihm reden. In The Cisterns ist dann beim Wegpunkt ein versteckter Wandschalter.
+  tipp: Die Quellen sind sich nicht einig. Tut der Schalter nichts, schau erst in Blighted Crypt und Den of Pleasure nach Hinweisen.
+  lohn: Spirit Gem
+
+== G5_13 | Cradle of the Nine
+level: 59
+von: G5_12
+weiter: G5_14
+- MUSS | Zeremonie ansehen, Paulius töten
+  tun: Danach den Sarkophag untersuchen und mit Innocence und dem Hooded One reden.
+  weg: Folge der Stimme.
+  boss: Lass dich nicht von seinen Barrieren einsperren. Holt er mit dem großen Kolben aus, raus aus dem Bereich.
+- KANN | Twilight Doctrine in der Bibliothek
+  tun: Buch aus einem unteren Regal nehmen und lesen.
+  lohn: viel Erfahrung
+
+== G5_14 | The Procession Hall
+level: 59
+von: G5_13
+weiter: G5_15
+- MUSS | Nero, Pontifex of Utopia töten
+  tun: Danach weiter zu den Noble Terraces.
+  weg: Eine gerade Halle.
+  boss: Weg von der Kugel, bevor sie dich ansaugt. Leuchtender Boden explodiert. Er ist fast immun gegen Blitz.
+
+== G5_15 | Noble Terraces
+level: 60
+von: G5_14
+weiter: G5_16
+- MUSS | Magnus töten, Hebel ziehen
+  tun: Erst die Rede am Sea Gate ansehen. Der Hebel öffnet das Tor.
+  boss: Kälte. Runter vom leuchtenden Boden, aus seinem Wirbel herausrollen.
+- KANN | Drei Glocken
+  tun: Alle drei anklicken.
+  lohn: Währung
+
+== G5_16 | Square of the Saviour
+level: 60
+von: G5_15
+weiter: G6_town
+- MUSS | Lumerius, the Saviour töten
+  tun: Endboss von Akt 5. Vorher mit dem Hooded One reden.
+  weg: Bis ans Ende des Platzes.
+  boss: Erst raus aus den markierten Kreisen. In Phase 2 Strahlen wegrollen und raus aus den Feuer- und Blitzringen. Blitz-Resistenz zuerst, dann Feuer.
+  tipp: Hol vorher alle Belohnungen im Hideaway ab: Trank, Buch und Skill Gem.

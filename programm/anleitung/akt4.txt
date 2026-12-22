@@ -1,0 +1,334 @@
+# Vadem, Akt 4. Aufbau siehe akt1.txt.
+# Die Hauptquest braucht drei Waffenteile. In 1.0 liegen sie auf Whakapanu, Shrike und im Prison.
+# Kedge Bay, Isle of Kin und Eye of Hinekora sind freiwillig, geben aber dauerhafte Boni.
+
+== G4_town | Kingsmarch
+von: G3_town
+weiter: G4_3_1
+- MUSS | Boat Charter holen und zu Makoru
+  tun: Doryani, Alva und Rog ansprechen. Den Boat Charter von Rog gibst du Makoru am Schiff, dann suchst du dir eine Insel aus.
+  quest: The Search
+  warum: Du brauchst drei Waffenteile. Sie liegen auf Whakapanu Island, Shrike Island und im Abandoned Prison.
+  tipp: Die Reihenfolge ist egal. Jede fertige Insel macht die übrigen ein Level schwerer.
+  fertig: gebiet G4_3_1 || gebiet G4_7 || gebiet G4_5_1 || gebiet G4_2_1 || gebiet G4_1_1
+- LOHNT | Insel Kedge Bay: +2 Punkte
+  tun: Mit Makoru hinsegeln. Dort Captain Hartlin töten und Freya befreien.
+  lohn: +2 Punkte im Passivbaum, Kartenstück
+  quest: Dark Mists
+  fertig: gebiet G4_2_1
+- LOHNT | Isle of Kin: Matiki befreien
+  tun: Mit Makoru hinsegeln. Hinter dem Boss der Volcanic Warrens sitzt Matiki im Käfig.
+  lohn: öffnet Eye of Hinekora, Kartenstück
+  quest: Land of the Kin
+  fertig: gebiet G4_1_1
+- LOHNT | Eye of Hinekora: +2 Punkte und mehr
+  tun: Mit Makoru hinsegeln, sobald Matiki frei ist.
+  lohn: +2 Punkte, +5 % Mana, drei Tattoos
+  quest: Trial of the Ancestors
+  wenn: gebiet G4_1_2
+  fertig: gebiet G4_4_1
+- LOHNT | Farrow ansprechen: The Runeseeker
+  tun: Quest annehmen. Dafür sammelst du vier Kartenstücke auf Whakapanu, Shrike, Kin und Kedge Bay.
+  lohn: später Verisium Anvil
+  quest: The Runeseeker
+  warum: Der Verisium Anvil wird im Endgame wichtig. Er lässt sich nur so freischalten.
+  fertig: gebiet G4_8b
+- LOHNT | Resistenzen prüfen
+  tun: Dir fehlen jetzt insgesamt 30 % auf Feuer, Kälte und Blitz. Gleich das aus, bevor du segelst.
+  fertig: gebiet G4_3_2 || gebiet G4_5_2 || gebiet G4_2_2 || gebiet G4_1_2
+
+== G4_3_1 | Whakapanu Island
+level: 48
+von: G4_town
+weiter: G4_3_2
+reise: Schiff in Kingsmarch, Makoru
+gruppe: Inseln
+- MUSS | Eingang zu Singing Caverns finden
+  tun: Das verwirrendste Gebiet der Kampagne.
+  weg: Eine Wand aussuchen, daran entlanglaufen und nicht umdrehen.
+  quest: Whakapanu Island
+- LOHNT | Great White One töten
+  tun: Shark Fin nehmen und später Kaimana geben. Sie steht in Ngakanu, nach Akt 4 am Hafen in Kingsmarch.
+  weg: Shark Pit.
+  boss: Er hinterlässt Becken mit Piranhas und wirft Wirbel aus Haien.
+  lohn: dauerhafter Bonus nach Wahl
+  bonus: ja
+  quest: Tribal Medicine
+  warum: Kaom's Lesson gibt 30 % mehr Rüstung, Ausweichen und Energieschild. Rakiata's Lesson ist für besondere Builds. Die Wahl gilt für immer.
+- LOHNT | Kartenstück beim Petrified Pirate
+  tun: Anklicken und mitnehmen.
+  weg: An der Küste.
+  lohn: Torn Map Piece, eins von vier
+
+== G4_3_2 | Singing Caverns
+level: 49
+von: G4_3_1
+gruppe: Inseln
+- MUSS | Diamora, Song of Death töten
+  tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
+  weg: Folge ihrem Gesang. Die Höhle ist ein Ring mit leerer Mitte. Geh zuerst nach oben (Norden).
+  boss: Kälte. Ihr Gesang und ihr Blick versteinern dich, ein Thawing Charm hilft.
+  ende: Die Questliste zählt ein Waffenteil mehr.
+  quest: The Search
+  fertig: gebiet G4_3_2 -> gebiet G4_town -> gebiet G4_7,G4_5_1,G4_2_1,G4_1_1,G4_4_1
+- KANN | Beckoning Clam
+  tun: Humming Pearl nehmen und Rog in der Stadt geben.
+  lohn: Amulett mit allen Resistenzen
+
+== G4_7 | Shrike Island
+level: 51
+von: G4_town
+reise: Schiff in Kingsmarch, Makoru
+gruppe: Inseln
+- MUSS | Scourge of the Skies töten
+  tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
+  weg: Die Insel ist eine Spirale. Außen entlang bis zum Ende.
+  boss: Immer in Bewegung bleiben, die kleinen Seuchenwesen zuerst töten.
+  ende: Die Questliste zählt ein Waffenteil mehr.
+  quest: The Search
+  fertig: gebiet G4_7 -> gebiet G4_town -> gebiet G4_3_1,G4_5_1,G4_2_1,G4_1_1,G4_4_1
+- LOHNT | Kartenstück im Corpse Nest
+  tun: Aufgespießten Karui (Impaled Karui) anklicken.
+  weg: Höhle mit einem Checkpoint davor.
+  lohn: Torn Map Piece, eins von vier
+
+== G4_5_1 | Abandoned Prison
+level: 47
+von: G4_town
+weiter: G4_5_2
+reise: Schiff in Kingsmarch, Makoru
+gruppe: Inseln
+- MUSS | Eingang zu Solitary Confinement finden
+  tun: Durch die Zellenblöcke.
+  weg: An einer Wand entlang.
+  quest: Abandoned Prison
+- LOHNT | Goddess of Justice
+  tun: Gegner töten, bis der Chapel Key fällt. Kapelle öffnen, Forael töten, Statue anklicken.
+  weg: Kapelle neben einem Checkpoint.
+  lohn: +30 % Leben oder Mana aus Flaschen
+  bonus: ja
+  tipp: Die Wahl kannst du hier später ändern.
+  fertig: Recovery from [Flask|Flasks]
+
+== G4_5_2 | Solitary Confinement
+level: 48
+von: G4_5_1
+gruppe: Inseln
+- MUSS | The Prisoner töten
+  tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
+  weg: Halte dich an die Wand, gegen die die Wellen schlagen.
+  boss: Bei etwa 50, 25 und 10 % heilt er sich. Schieß dann mit der Balliste am Rand auf ihn.
+  ende: Die Questliste zählt ein Waffenteil mehr.
+  quest: The Search
+  fertig: gebiet G4_5_2 -> gebiet G4_town -> gebiet G4_3_1,G4_7,G4_2_1,G4_1_1,G4_4_1
+
+== G4_2_1 | Kedge Bay
+level: 46
+von: G4_town
+reise: Schiff in Kingsmarch, Makoru
+- LOHNT | Eingang zu Journey's End finden
+  tun: Einmal quer durch.
+  weg: Am Strand entlang bis auf die andere Seite.
+  quest: Dark Mists
+  fertig: gebiet G4_2_2
+- LOHNT | Kartenstück in der Dead Man's Chest
+  tun: Truhe öffnen.
+  weg: Seitenbereich mit Checkpoint (Smuggler's Stash).
+  lohn: Torn Map Piece, eins von vier
+
+== G4_2_2 | Journey's End
+level: 47
+von: G4_2_1
+- LOHNT | Captain Hartlin töten, Verisium nehmen
+  tun: Erst mit Tujen reden, dann den Boss. Danach das Verisium in der Stadt Dannig geben.
+  weg: Lauf weg vom Eingang.
+  boss: Nach dem Geräusch kommt sein Geisteranker, ausweichen. Später Kanonenschüsse der Reihe nach im Halbkreis.
+  ende: Das Verisium liegt im Inventar.
+  quest: Dark Mists
+  fertig: Do not... believe his lies...
+- LOHNT | Freya befreien, Omniphobia töten
+  tun: Mit den Verisium Spikes von Dannig die Totems anklicken, Boss töten, dann in der Stadt mit Tujen reden.
+  lohn: +2 Punkte im Passivbaum, Skill Gem
+  bonus: ja
+  quest: Dark Mists
+  tipp: Hier ist ein Wegpunkt, nach dem Besuch bei Dannig bist du sofort zurück.
+  fertig: in G4_town You have received 2 Passive Skill Points
+
+== G4_1_1 | Isle of Kin
+level: 50
+von: G4_town
+reise: Schiff in Kingsmarch, Makoru
+- LOHNT | Eingang zu Volcanic Warrens finden
+  tun: Quer über die Insel.
+  weg: Vom Steg geradeaus weg, bis an die hinterste Wand.
+  quest: Land of the Kin
+  fertig: gebiet G4_1_2
+- LOHNT | Kartenstück beim Flayed Sailor
+  tun: Anklicken und mitnehmen.
+  weg: Am Strand, meist nah am Start.
+  lohn: Torn Map Piece, eins von vier
+- KANN | Beast Pen
+  tun: Mimok the Enslaved töten.
+  lohn: Support Gem
+- KANN | The Blind Beast
+  tun: Boss töten, die Rune bei Dannig eintauschen.
+  weg: Primal Arena.
+  lohn: Greater Rune
+
+== G4_1_2 | Volcanic Warrens
+level: 51
+von: G4_1_1
+- LOHNT | Krutog töten und Matiki befreien
+  tun: Nach dem Boss den Käfig mit Matiki anklicken, dann auf dem Schiff mit ihm reden.
+  weg: Folge der Lava gegen die Strömung.
+  boss: Nicht dort stehen, wo Leichen landen, sie explodieren. Seinem Atem seitlich ausweichen.
+  ende: Eye of Hinekora lässt sich mit dem Schiff ansteuern.
+  lohn: öffnet Eye of Hinekora
+  fertig: gebiet G4_4_1
+- KANN | Volcanic Nest
+  tun: Zwei Golems töten. Zuerst den Blitz-Golem gibt einen Ruby Ring, zuerst den Feuer-Golem einen Topaz Ring.
+  lohn: Resistenz-Ring
+
+== G4_4_1 | Eye of Hinekora
+level: 49
+von: G4_town
+reise: Schiff in Kingsmarch, Makoru
+- LOHNT | Drei Prüfungen bestehen
+  karte: Maata Trial, Kaom Trial, Rakiata Trial
+  tun: Matiki am Brunnen ansprechen, in den Brunnen schauen, drei Räume mit Gegnern schaffen.
+  weg: Immer geradeaus.
+  quest: Trial of the Ancestors
+  tipp: Insel lässt sich nicht ansteuern? Dann sitzt Matiki noch im Käfig in den Volcanic Warrens.
+  fertig: gebiet G4_4_2
+- LOHNT | The Silent Hall
+  tun: Am Altar „Pay Respects“, danach mit Navali reden.
+  weg: Seitenraum hinter einem Checkpoint, kurz vor dem Ende.
+  lohn: +5 % Mana
+  bonus: ja
+  fertig: increased maximum Mana
+- KANN | Truhe hinter dem Wasserfall
+  karte: Shrouded Falls
+  tun: Hinter den Wasserfall gehen und Truhe öffnen.
+  lohn: Spirit Gem
+
+== G4_4_2 | Halls of the Dead
+level: 50
+von: G4_4_1
+- LOHNT | Drei Tests für Tattoos
+  karte: Tawhoa's Test, Tasalio's Test, Ngamahu's Test
+  tun: Bei jedem Totem Test schaffen und Tattoo wählen: 5 % Resistenz oder 5 Attribut.
+  weg: Die Tests liegen in Seitenbereichen. An der linken Wand bleiben, dann kommst du an allen vorbei.
+  lohn: 3 dauerhafte Boni
+  bonus: ja
+  warum: Nimm die Resistenz, wenn du unter 75 % bist. Die Wahl gilt für immer. Tawhoa: Blitz, Tasalio: Kälte, Ngamahu: Feuer.
+- LOHNT | Yama the White besiegen
+  tun: Silbermünze (Silver Coin) aufheben, dann weiter zum Trial of the Ancestors.
+  weg: Am Rand des Gebiets entlang.
+  boss: Löst seine Klone auf, indem du hinläufst. Hält er die Zeit an, such die Kopie mit der sicheren Zone.
+  lohn: führt zu +2 Punkten
+  quest: Trial of the Ancestors
+  fertig: gebiet G4_4_3
+
+== G4_4_3 | Trial of the Ancestors
+level: 51
+von: G4_4_2
+- LOHNT | Silver Coin zu Navali
+  tun: Münze geben, Buch mit rechts anklicken, zurück zum Schiff.
+  lohn: +2 Punkte im Passivbaum
+  bonus: ja
+  quest: Trial of the Ancestors
+  fertig: hier You have received 2 Passive Skill Points
+
+== G4_town | Kingsmarch
+wenn: gebiet G4_2_2 -> gebiet G4_town
+- LOHNT | Verisium zu Dannig
+  tun: Er macht Verisium Spikes daraus. Damit zurück nach Journey's End.
+  quest: Dark Mists
+  fertig: Heh heh... thank you kindly || in G4_town You have received 2 Passive Skill Points
+- LOHNT | Omniphobia besiegt? Mit Tujen reden
+  tun: Buch nehmen und mit rechts anklicken.
+  lohn: +2 Punkte im Passivbaum
+  quest: Dark Mists
+  fertig: in G4_town You have received 2 Passive Skill Points
+
+== G4_town | Kingsmarch
+wenn: gebiet G4_3_2 || gebiet G4_7 || gebiet G4_5_2
+weiter: G4_8b
+- MUSS | Alle drei Waffenteile? Zum Hooded One, dann nach Arastas
+  tun: Mit dem Hooded One reden, danach fährt Makoru dich nach Arastas.
+  ende: Die Questliste sagt „Travel to Arastas“.
+  quest: The Search
+  tipp: Arastas fehlt auf der Karte? Dann fehlt noch ein Waffenteil. Die Questliste zählt mit.
+- LOHNT | Alle vier Kartenstücke? Zu Makoru: Plunder's Point
+  tun: Hinsegeln, Expedition mit Dannig machen, Deserted Post öffnen, Farrow rufen.
+  quest: The Runeseeker
+  lohn: Verisium Anvil
+  warum: Du hast dort nur einen Versuch. Stirbst du, ist er weg.
+  fertig: gebiet G4_13
+
+== G4_8b | Arastas
+level: 52
+von: G4_town
+weiter: G4_10
+reise: Schiff in Kingsmarch, Makoru
+- MUSS | Torvian, Hand of the Saviour töten
+  tun: Erst Missionary Lorandis ansprechen und ihm folgen, Schutzschild zerstören, dann durch die Stadt.
+  weg: Halte dich an die obere Wand: Stadt, Klippe, wieder Stadt.
+  boss: Lock seinen Steinwurf auf die zwei Priester über ihm. Sein Lichtstrahl macht viel Feuerschaden.
+  quest: The Search
+  fertig: Utopia demands...
+- LOHNT | Zwei Glocken läuten
+  tun: Evening Bell und Morning Bell anklicken.
+  weg: Beim Checkpoint an der Klippe, eine oben, eine unten.
+  lohn: 3 Exalted Orbs und 3 Regal Orbs
+
+== G4_10 | The Excavation
+level: 52
+von: G4_8b
+weiter: G4_11_1b
+- MUSS | Benedictus töten
+  tun: Danach weiter hinein, mit dem Hooded One reden, Portal in die Stadt.
+  weg: Nimm eine Wand und bleib daran.
+  boss: Bei der ersten Explosion direkt unter ihn stellen, dann durch die leuchtende Lücke aus jedem Steinring heraus.
+  quest: The Search
+
+== G4_town | Kingsmarch
+wenn: gebiet G4_10 -> gebiet G4_town
+weiter: G4_11_1b
+- MUSS | Mit Rhodri nach Ngakanu segeln
+  tun: Erst mit dem Hooded One reden, dann mit Rhodri.
+  quest: The Search
+
+== G4_11_1b | Ngakanu
+level: 53
+von: G4_town
+weiter: G4_11_2
+reise: Schiff in Kingsmarch, Rhodri
+- MUSS | Eingang zu Heart of the Tribe finden
+  tun: Durch das große Gebäude, dann durch das Tor im Zaun.
+  weg: Am Zaun am Rand entlang.
+  quest: The Search
+- LOHNT | Shark Fin zu Kaimana
+  tun: Sie steht hier. Nach dem Endboss findest du sie am Hafen in Kingsmarch.
+  lohn: dauerhafter Bonus nach Wahl
+  quest: Tribal Medicine
+
+== G4_11_2 | Heart of the Tribe
+level: 53
+von: G4_11_1b
+- MUSS | Tavakai, the Chieftain töten
+  tun: Endboss von Akt 4. Danach mit ihm reden und Portal.
+  weg: Nach Norden. Checkpoints an den Seiten sind Sackgassen.
+  boss: Drei Phasen mit fünf Elementen. Leuchtet Kitavas Zeichen, nicht mitschlagen, sonst heilt er sich. Hakenwurf ausweichen.
+  ende: Er sagt „What... what have I done?“
+  quest: The Search
+  tipp: Hol vorher die Truhen im Meeting House.
+  fertig: What... what have I done?
+
+== G4_town | Kingsmarch
+wenn: What... what have I done? || gebiet G4_11_2 -> gebiet G4_town
+weiter: G5_1
+- MUSS | Hooded One, dann mit Makoru nach Oriath
+  tun: Damit beginnt Akt 5.
+  quest: The Search
+  tipp: Schau vorher unter „Optional“, ob noch ein dauerhafter Bonus fehlt.

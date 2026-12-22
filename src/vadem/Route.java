@@ -1,0 +1,201 @@
+package vadem;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/** Was gerade ansteht: verbindet Anleitung und Spielstand. */
+record Route(Guide guide, Progress progress) {
+  private static final int MANY_DEATHS = 3;
+
+  /** Offene Schritte im Gebiet, in dem man steht. */
+  List<Guide.Step> here(boolean must) {
+    return sectionsHere().flatMap(s -> s.steps().stream()).filter(s -> s.isMust() == must && progress.isOpen(s)).toList();
+  }
+
+  List<Guide.Step> doneHere(boolean must) {
+    return sectionsHere().filter(progress::isVisible).flatMap(s -> s.steps().stream())
+        .filter(s -> s.isMust() == must && progress.isVisible(s) && progress.isDone(s)).toList();
+  }
+
+  private Stream<Guide.Section> sectionsHere() {
+    return guide.sections().stream().filter(s -> s.id().equals(progress.zone));
+  }
+
+  boolean isInTown() {
+    return progress.zone.toLowerCase().endsWith("_town");
+  }
+
+  int act() {
+    return new Guide.Section(0, progress.zone, "", Map.of(), List.of()).act();
+  }
+
+  /** Offene Schritte der Hauptquest in anderen Gebieten: Liegengebliebenes und der nächste Schritt. */
+  List<Guide.Step> elsewhere() {
+    var here = here(true);
+    var open = guide.sections().stream()
+        .filter(s -> !Progress.isSide(s) && !s.id().equals(progress.zone)).flatMap(s -> s.steps().stream())
+        .filter(s -> s.isMust() && progress.isOpen(s)).toList();
+    int end = here.isEmpty() ? -1 : here.getFirst().section().index() - 1;
+    var side = sideParent();
+    if (side != null) end = Math.min(end, side.index() - 1);
+    String group = "";
+    if (here.isEmpty())
+      for (var step : open) if (step.section().index() >= progress.reached()) {
+        end = step.section().index();
+        group = step.section().get("gruppe");
+        break;
+      }
+    var out = new ArrayList<Guide.Step>();
+    for (var step : open) {
+      var section = step.section();
+      boolean sameGroup = !group.isEmpty() && section.get("gruppe").equals(group)
+          && open.stream().noneMatch(o -> o.section().id().equals(section.get("von")) && o.section().get("gruppe").equals(section.get("gruppe")));
+      if (section.index() <= end && (group.isEmpty() || !section.get("gruppe").equals(group)) || sameGroup) out.add(step);
+    }
+    return out;
+  }
+
+  /** Der eine Schritt, der als Nächstes dran ist, oder null nach dem Ende der Kampagne. */
+  Guide.Step next() {
+    var here = here(true);
+    if (!here.isEmpty()) return here.getFirst();
+    var elsewhere = elsewhere();
+    return elsewhere.stream().filter(s -> s.section().index() >= progress.reached()).findFirst()
+        .orElse(elsewhere.isEmpty() ? null : elsewhere.getFirst());
+  }
+
+  /** In Nebengebieten der Hauptquest: der Abschnitt, in den man danach zurückgeht. */
+  Guide.Section sideParent() {
+    for (var section : guide.sections()) if (section.id().equals(progress.zone) && Progress.isSide(section))
+      for (var parent : guide.sections()) if (parent.id().equals(section.get("von"))) return parent;
+    return null;
+  }
+
+  /** Der nächste Schritt der Hauptquest, der noch nicht in der Liste steht. */
+  Guide.Step after(List<Guide.Step> shown) {
+    int last = shown.stream().mapToInt(s -> s.section().index()).max().orElse(0);
+    for (var section : guide.sections()) {
+      if (section.index() < last || Progress.isSide(section) || !section.isPlace()) continue;
+      for (var step : section.steps()) if (step.isMust() && !shown.contains(step) && !progress.isDone(step)) return step;
+    }
+    return null;
+  }
+
+  /** Der letzte geschaffte Schritt der Hauptquest. */
+  Guide.Step lastDone() {
+    Guide.Step last = null;
+    for (var section : guide.sections()) {
+      if (section.index() > progress.reached() || !section.isPlace()) continue;
+      for (var step : section.steps()) if (step.isMust() && progress.isVisible(step) && progress.isDone(step)) last = step;
+    }
+    return last;
+  }
+
+  List<Guide.Step> bonuses() {
+    return guide.sections().stream().flatMap(s -> s.steps().stream()).filter(Guide.Step::isBonus).toList();
+  }
+
+  /** Dauerhafte Boni aus Gebieten, die schon dran waren. */
+  List<Guide.Step> missedBonuses() {
+    return bonuses().stream().filter(step -> {
+      var section = step.section();
+      if (section.id().equals(progress.zone) || section.isTown() || !progress.isOpen(step)) return false;
+      return section.index() <= progress.reached() || progress.wasVisited(section.id());
+    }).toList();
+  }
+
+  List<String> hints() {
+    var hints = new ArrayList<String>();
+    int free = progress.freePoints();
+    if (free > 0) hints.add(free == 1 ? "1 Skillpunkt frei. Taste P." : free + " Skillpunkte frei. Taste P.");
+    boolean fight = !progress.zone.isEmpty() && !isInTown();
+    int behind = progress.zoneLevel - progress.level;
+    if (fight && progress.level > 0 && behind > 3)
+      hints.add("Du bist " + behind + " Level unter dem Gebiet. Töte unterwegs mehr Gegner oder hol erst Optionales nach.");
+    if (fight && progress.deathsHere >= MANY_DEATHS)
+      hints.add("Hier schon " + progress.deathsHere + "-mal gestorben. "
+          + (free > 0 ? "Verteil zuerst deine Punkte." : "Tipps dazu stehen unter „Mehr“ bei „Hilfe“."));
+    return hints;
+  }
+
+  /** Woran man merkt, dass der Schritt fertig ist. */
+  String finish(Guide.Step step) {
+    if (!step.get("ende").isEmpty()) return step.get("ende");
+    if (isWayOut(step)) return "Sobald du in " + guide.nameOf(step.section().get("weiter")) + " bist. Das hakt sich selbst ab.";
+    if (!step.get("quest").isEmpty()) return "Rechts in der Questliste steht bei „" + step.get("quest") + "“ ein neuer Satz.";
+    return step.isMust() ? "Rechts in der Questliste steht ein neuer Satz." : "";
+  }
+
+  private static boolean isWayOut(Guide.Step step) {
+    return step.title().matches(".*(Eingang|Ausgang|Weiter|Durch|Abstieg).*") && !step.section().get("weiter").isEmpty();
+  }
+
+  /** Wie man in das Gebiet kommt, je nachdem was schon besucht wurde. */
+  String travel(Guide.Section target) {
+    String name = target.name();
+    if (target.isTown()) return "Portal in die Stadt, nach " + name + ".";
+    String from = target.get("von");
+    if (progress.wasVisited(target.id()) && !target.get("wp").equals("nein"))
+      return "Wegpunkt „" + name + "“ auf der Weltkarte anklicken." + (from.isEmpty() ? "" : " Fehlt er dir, dann zu Fuß über " + guide.nameOf(from) + ".");
+    if (!target.get("reise").isEmpty()) return target.get("reise") + ", Ziel " + name + ".";
+    if (from.isEmpty()) return "Nach " + name + ".";
+    if (from.equals(progress.zone)) return "Von hier zu Fuß nach " + name + ".";
+    return "Wegpunkt „" + guide.nameOf(from) + "“, von dort zu Fuß nach " + name + ".";
+  }
+
+  /** Orte auf der Kartenskizze, um die es in diesem Schritt geht. */
+  Set<Maps.Place> targets(Guide.Step step, Maps.Sketch sketch) {
+    String fixed = step.get("karte");
+    if (!fixed.isEmpty()) {
+      var wanted = List.of(fixed.split(", "));
+      return sketch.places().stream().filter(p -> wanted.contains(p.name()) || wanted.contains(p.type())).collect(Collectors.toSet());
+    }
+    for (String text : List.of(step.title(), step.get("tun"), step.get("weg"))) {
+      var found = named(text, sketch);
+      if (!found.isEmpty()) return found;
+    }
+    return step.isMust() ? named(guide.nameOf(step.section().get("weiter")), sketch) : Set.of();
+  }
+
+  /** Geht es woanders weiter: der Ausgang dorthin, sonst der Wegpunkt. */
+  Set<Maps.Place> wayTo(Guide.Step step, Maps.Sketch sketch) {
+    if (step == null) return Set.of();
+    for (String name : List.of(step.section().name(), guide.nameOf(step.section().get("von")))) {
+      var found = named(name, sketch);
+      if (!found.isEmpty()) return found;
+    }
+    return sketch.places().stream().filter(p -> p.type().equals("wegpunkt")).collect(Collectors.toSet());
+  }
+
+  /** Auf der Skizze schon erledigt: jeder Schritt zu diesem Ort ist abgehakt. */
+  boolean isDone(Maps.Place place, Maps.Sketch sketch) {
+    if (Set.of("eingang", "start", "wegpunkt", "checkpoint").contains(place.type())) return false;
+    var steps = sectionsHere().filter(progress::isVisible).flatMap(s -> s.steps().stream()).filter(s -> targets(s, sketch).contains(place)).toList();
+    return !steps.isEmpty() && steps.stream().allMatch(progress::isDone);
+  }
+
+  /** Lange Namen zuerst, damit "Deshar" nicht in "The Spires of Deshar" gefunden wird. */
+  private static Set<Maps.Place> named(String text, Maps.Sketch sketch) {
+    var out = new HashSet<Maps.Place>();
+    String rest = text;
+    var names = sketch.places().stream().map(p -> core(p.name())).filter(n -> n.length() > 2).distinct()
+        .sorted(Comparator.comparingInt(String::length).reversed()).toList();
+    for (String name : names) {
+      if (!rest.contains(name)) continue;
+      rest = rest.replace(name, "");
+      for (var place : sketch.places()) if (core(place.name()).equals(name)) out.add(place);
+    }
+    return out;
+  }
+
+  /** Auch ohne "The" davor, weil die Anleitung das je nach Satz weglässt. */
+  private static String core(String name) {
+    return name.startsWith("The ") ? name.substring(4) : name;
+  }
+}

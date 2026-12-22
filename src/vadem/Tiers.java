@@ -1,0 +1,99 @@
+package vadem;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Ab welchem Level es beim Händler die nächste Stufe Flaschen, Waffen und Stiefel gibt. */
+final class Tiers {
+  private record Tier(int level, String name) {}
+
+  private record Weapon(List<String> classes, String name, List<Tier> tiers) {}
+
+  record Act(String smith, String mage, String resistance) {}
+
+  private final List<Tier> flasks = new ArrayList<>();
+  private final List<Tier> boots = new ArrayList<>();
+  private final List<Weapon> weapons = new ArrayList<>();
+  private final List<Act> acts = new ArrayList<>();
+
+  Tiers(Path file) throws IOException {
+    for (String line : Files.readAllLines(file)) {
+      if (line.isBlank() || line.startsWith("#")) continue;
+      String value = line.substring(line.indexOf(':') + 1).strip();
+      String[] parts = value.split("\\s*\\|\\s*");
+      switch (line.substring(0, line.indexOf(':'))) {
+        case "flaschen" -> flasks.addAll(named(value));
+        case "stiefel" -> boots.addAll(named(value));
+        case "waffe" -> weapons.add(new Weapon(List.of(parts[0].split(", ")), parts[1],
+            List.of(parts[2].split(" ")).stream().map(l -> new Tier(Integer.parseInt(l), "")).toList()));
+        case "akt" -> acts.add(new Act(parts[1], parts[2], parts[3]));
+        default -> throw new IOException("stufen.txt nicht verstanden: " + line);
+      }
+    }
+  }
+
+  private static List<Tier> named(String value) {
+    var out = new ArrayList<Tier>();
+    for (String part : value.split(", ")) {
+      int space = part.indexOf(' ');
+      out.add(new Tier(Integer.parseInt(part.substring(0, space)), part.substring(space + 1)));
+    }
+    return out;
+  }
+
+  Act act(int number) {
+    return acts.get(Math.clamp(number, 1, acts.size()) - 1);
+  }
+
+  private Weapon weapon(String type) {
+    return weapons.stream().filter(w -> w.classes().contains(type)).findFirst().orElse(null);
+  }
+
+  /** Was seit dem letzten Einkauf neu dazugekommen ist, leer wenn nichts. */
+  List<String> news(String type, int before, int now) {
+    var out = new ArrayList<String>();
+    var weapon = weapon(type);
+    if (weapon != null && weapon.tiers().stream().anyMatch(t -> t.level() > before && t.level() <= now)) out.add(weapon.name());
+    for (var tier : flasks) if (tier.level() > before && tier.level() <= now) {
+      out.add("Flaschen");
+      break;
+    }
+    for (var tier : boots) if (tier.level() > before && tier.level() <= now) {
+      out.add("Stiefel");
+      break;
+    }
+    return out;
+  }
+
+  String flask(int level) {
+    var now = best(flasks, level);
+    var next = next(flasks, level);
+    return now.name() + " Life und Mana Flask" + (now.level() > 1 ? " (ab Level " + now.level() + ")" : "")
+        + (next == null ? "." : ". Nächste Stufe " + next.name() + " ab Level " + next.level() + ".");
+  }
+
+  String weapon(String type, int level) {
+    var weapon = weapon(type);
+    if (weapon == null) return "";
+    var next = next(weapon.tiers(), level);
+    return weapon.name() + ": beste Stufe gerade die von Level " + best(weapon.tiers(), level).level()
+        + (next == null ? "." : ", die nächste ab Level " + next.level() + ".");
+  }
+
+  String boots(int level) {
+    var next = next(boots, level);
+    return "Lauftempo ist das Wichtigste. Möglich sind gerade bis " + best(boots, level).name()
+        + (next == null ? "." : ", ab Gegenstandslevel " + next.level() + " bis " + next.name() + ".");
+  }
+
+  private static Tier best(List<Tier> tiers, int level) {
+    return tiers.stream().filter(t -> t.level() <= level).reduce((a, b) -> b).orElse(tiers.getFirst());
+  }
+
+  private static Tier next(List<Tier> tiers, int level) {
+    return tiers.stream().filter(t -> t.level() > level).findFirst().orElse(null);
+  }
+}
