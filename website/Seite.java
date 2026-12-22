@@ -96,6 +96,7 @@ public final class Seite {
     for (String line : body.substring(4, end).strip().split("\n")) head.put(line.substring(0, line.indexOf(':')).strip(), line.substring(line.indexOf(':') + 1).strip());
     String html = Files.readString(SITE.resolve("rahmen.html"))
         .replace("{{inhalt}}", body.substring(end + 3).strip())
+        .replace("{{tab}}", name.equals("start") ? App.NAME : escape(head.get("titel")) + " | " + App.NAME)
         .replace("{{titel}}", escape(head.get("titel")))
         .replace("{{beschreibung}}", escape(head.getOrDefault("beschreibung", "")))
         .replace("{{robots}}", head.containsKey("verborgen") ? "<meta name=\"robots\" content=\"noindex\">" : "")
