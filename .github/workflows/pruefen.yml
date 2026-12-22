@@ -16,6 +16,11 @@ jobs:
           java-version: 25
       - run: sudo apt-get update && sudo apt-get install -y xvfb
       - run: ./build.sh
+      - name: Bilder und Dateien aus der README sind da
+        run: |
+          for datei in $(grep -oE '(\]\(|src="|srcset=")[^)"#]+' README.md | sed -E 's/^(\]\(|src="|srcset=")//' | grep -v '^http'); do
+            [ -e "$datei" ] || { echo "fehlt: $datei"; exit 1; }
+          done
       - name: GGG-Regeln
         run: ./test.sh Rules
       - name: Anleitung, Karten, Sonderfälle
