@@ -6,20 +6,20 @@ const haken = new Set(lesen('vadem.haken', []));
 
 for (const a of alle('.kopf nav a')) if (location.pathname.startsWith(new URL(a.href).pathname) && a.host === location.host) a.setAttribute('aria-current', 'page');
 
-// Kampagne: abhaken, nur Muss, Karten blättern
+// Kampagne: abhaken, nur Story, Karten blättern
 for (const kasten of alle('[data-schritt]')) {
   kasten.checked = haken.has(kasten.dataset.schritt);
   kasten.addEventListener('change', () => {
     kasten.checked ? haken.add(kasten.dataset.schritt) : haken.delete(kasten.dataset.schritt);
     merken('vadem.haken', [...haken]);
-    merken('vadem.stand', { ...lesen('vadem.stand', {}), [location.pathname]: alle('.muss > input:checked').length });
+    merken('vadem.stand', { ...lesen('vadem.stand', {}), [location.pathname]: alle('.story > input:checked').length });
   });
 }
-const nurMuss = document.querySelector('#nurmuss');
-if (nurMuss) {
-  const zeigen = () => document.body.classList.toggle('nur-muss', nurMuss.checked);
-  nurMuss.checked = lesen('vadem.nurmuss', false);
-  nurMuss.addEventListener('change', () => { merken('vadem.nurmuss', nurMuss.checked); zeigen(); });
+const nurStory = document.querySelector('#nurstory');
+if (nurStory) {
+  const zeigen = () => document.body.classList.toggle('nur-story', nurStory.checked);
+  nurStory.checked = lesen('vadem.nurstory', false);
+  nurStory.addEventListener('change', () => { merken('vadem.nurstory', nurStory.checked); zeigen(); });
   zeigen();
   if (matchMedia('(max-width: 52rem)').matches) document.querySelector('.sprungliste').open = false;
 }
@@ -45,7 +45,7 @@ for (const zeile of alle('.akte a')) {
 const aufklappen = () => {
   const ziel = document.getElementById(location.hash.slice(1));
   if (!ziel?.classList.contains('schritt')) return;
-  if (!ziel.classList.contains('muss') && nurMuss?.checked) nurMuss.click();
+  if (!ziel.classList.contains('story') && nurStory?.checked) nurStory.click();
   ziel.querySelector('details').open = true;
   ziel.scrollIntoView({ block: 'center' });
 };

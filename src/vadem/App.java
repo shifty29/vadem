@@ -32,7 +32,7 @@ import javax.swing.filechooser.FileSystemView;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.4.0";
+  static final String VERSION = "1.5.0";
   static final String DATE = "23.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
@@ -41,6 +41,10 @@ public final class App {
   private static final long LARGE_LOG = 20_000_000;
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
+  private static final int SKILLS_BACK = 3;
+
+  /** Name eines Gems, die Stufe, ab der ein Uncut Gem dafür reicht (0 heißt unbekannt), und dessen Art. */
+  private record Gem(String name, int tier, String type) {}
 
   private final Storage storage;
   private final Guide guide;
@@ -49,7 +53,7 @@ public final class App {
   private final GearCheck gearCheck;
   private final Names names;
   private final Maps maps;
-  private final Map<String, String> gems = new HashMap<>();
+  private final Map<String, Gem> gems = new HashMap<>();
   private final Path programFolder;
   private final Native keys;
   private final GuideWindow guideWindow;
@@ -81,8 +85,9 @@ public final class App {
     maps = new Maps(programFolder.resolve("daten/karten.txt"));
     names = new Names(programFolder.resolve("daten/namen.txt"), guide);
     for (String line : Files.readAllLines(programFolder.resolve("daten/gemmen.txt"))) {
-      String[] parts = line.split("\\|", 2);
-      if (parts.length == 2) gems.put(parts[0], parts[1]);
+      if (line.startsWith("#")) continue;
+      String[] parts = line.split("\\|");
+      if (parts.length == 4) gems.put(parts[0], new Gem(parts[1], Integer.parseInt(parts[2]), parts[3]));
     }
     roster = new Roster(guide);
     this.logFile = logFile != null ? logFile : savedLog();
@@ -422,6 +427,20 @@ public final class App {
     refresh();
   }
 
+  /** Bis zu diesem Level hat der Spieler die Skills des Builds schon gesehen. Am Anfang gilt ein kleiner Rückblick. */
+  int skillsSeen() {
+    return storage.get(skillsKey(), Math.max(1, hero().level() - SKILLS_BACK));
+  }
+
+  void seeSkills() {
+    set(skillsKey(), hero().level());
+    refresh();
+  }
+
+  private String skillsKey() {
+    return "skills." + hero().name() + "." + (build == null ? "" : build.file().getFileName().toString().replace('=', '-'));
+  }
+
   boolean isMapOn() {
     return storage.get("karte", 1) == 1;
   }
@@ -472,15 +491,8 @@ public final class App {
     refresh();
   }
 
-  /** Plätze, deren Teil für das jetzige Level nicht mehr reicht. */
-  List<GearCheck.Place> weakPlaces() {
-    var out = new ArrayList<GearCheck.Place>();
-    for (var place : GearCheck.Place.values()) {
-      var item = worn(place);
-      var base = item == null ? null : gearCheck.bases().of(item);
-      if (base != null && gearCheck.check(item, base, Math.max(1, hero().level())).verdict() == GearCheck.Verdict.BAD) out.add(place);
-    }
-    return out;
+  Advice advice() {
+    return new Advice(this);
   }
 
   GearCheck gearCheck() {
@@ -730,8 +742,22 @@ public final class App {
   }
 
   String gem(String id) {
-    String key = id.substring(id.lastIndexOf('/') + 1);
-    String name = gems.get(key);
-    return name != null ? name : key.replaceFirst("^(SkillGem|SupportGem)", "").replaceAll("(?<=[a-z])(?=[A-Z])", " ");
+    var gem = gems.get(gemKey(id));
+    return gem != null ? gem.name() : gemKey(id).replaceFirst("^(SkillGem|SupportGem)", "").replaceAll("(?<=[a-z])(?=[A-Z])", " ");
+  }
+
+  int gemTier(String id) {
+    var gem = gems.get(gemKey(id));
+    return gem == null ? 0 : gem.tier();
+  }
+
+  /** Woraus man ihn macht: Skill, Support oder Spirit. */
+  String gemType(String id) {
+    var gem = gems.get(gemKey(id));
+    return gem == null ? "Skill" : gem.type();
+  }
+
+  private static String gemKey(String id) {
+    return id.substring(id.lastIndexOf('/') + 1);
   }
 }

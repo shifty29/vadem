@@ -11,16 +11,17 @@ import java.util.stream.Stream;
 
 /** Was gerade ansteht: verbindet Anleitung und Spielstand. */
 record Route(Guide guide, Progress progress) {
-  private static final int MANY_DEATHS = 3;
+  private static final int MANY_DEATHS = 2;
+  private static final int FAR_BEHIND = 3;
 
   /** Offene Schritte im Gebiet, in dem man steht. */
-  List<Guide.Step> here(boolean must) {
-    return sectionsHere().flatMap(s -> s.steps().stream()).filter(s -> s.isMust() == must && progress.isOpen(s)).toList();
+  List<Guide.Step> here(boolean story) {
+    return sectionsHere().flatMap(s -> s.steps().stream()).filter(s -> s.isStory() == story && progress.isOpen(s)).toList();
   }
 
-  List<Guide.Step> doneHere(boolean must) {
+  List<Guide.Step> doneHere(boolean story) {
     return sectionsHere().filter(progress::isVisible).flatMap(s -> s.steps().stream())
-        .filter(s -> s.isMust() == must && progress.isVisible(s) && progress.isDone(s)).toList();
+        .filter(s -> s.isStory() == story && progress.isVisible(s) && progress.isDone(s)).toList();
   }
 
   private Stream<Guide.Section> sectionsHere() {
@@ -28,7 +29,7 @@ record Route(Guide guide, Progress progress) {
   }
 
   boolean isInTown() {
-    return progress.zone.toLowerCase().endsWith("_town");
+    return progress.isInTown();
   }
 
   int act() {
@@ -40,7 +41,7 @@ record Route(Guide guide, Progress progress) {
     var here = here(true);
     var open = guide.sections().stream()
         .filter(s -> !Progress.isSide(s) && !s.id().equals(progress.zone)).flatMap(s -> s.steps().stream())
-        .filter(s -> s.isMust() && progress.isOpen(s)).toList();
+        .filter(s -> s.isStory() && progress.isOpen(s)).toList();
     int end = here.isEmpty() ? -1 : here.getFirst().section().index() - 1;
     var side = sideParent();
     if (side != null) end = Math.min(end, side.index() - 1);
@@ -82,7 +83,7 @@ record Route(Guide guide, Progress progress) {
     int last = shown.stream().mapToInt(s -> s.section().index()).max().orElse(0);
     for (var section : guide.sections()) {
       if (section.index() < last || Progress.isSide(section) || !section.isPlace()) continue;
-      for (var step : section.steps()) if (step.isMust() && !shown.contains(step) && !progress.isDone(step)) return step;
+      for (var step : section.steps()) if (step.isStory() && !shown.contains(step) && !progress.isDone(step)) return step;
     }
     return null;
   }
@@ -92,7 +93,7 @@ record Route(Guide guide, Progress progress) {
     Guide.Step last = null;
     for (var section : guide.sections()) {
       if (section.index() > progress.reached() || !section.isPlace()) continue;
-      for (var step : section.steps()) if (step.isMust() && progress.isVisible(step) && progress.isDone(step)) last = step;
+      for (var step : section.steps()) if (step.isStory() && progress.isVisible(step) && progress.isDone(step)) last = step;
     }
     return last;
   }
@@ -110,17 +111,16 @@ record Route(Guide guide, Progress progress) {
     }).toList();
   }
 
-  List<String> hints() {
-    var hints = new ArrayList<String>();
-    int free = progress.freePoints();
-    boolean fight = !progress.zone.isEmpty() && !isInTown();
+  /** Das Gebiet, an dem man hängt, oder null. In der Stadt gilt das noch weiter, denn dort lässt sich etwas ändern. */
+  Guide.Section stuck() {
+    if (progress.deaths() < MANY_DEATHS) return null;
+    return guide.sections().stream().filter(s -> s.id().equals(progress.fightZone()) && progress.isVisible(s)).reduce((a, b) -> b).orElse(null);
+  }
+
+  /** So viele Level fehlen für das Gebiet, 0 wenn es passt. */
+  int levelsBehind() {
     int behind = progress.zoneLevel - progress.level;
-    if (fight && progress.level > 0 && behind > 3)
-      hints.add("Du bist " + behind + " Level unter dem Gebiet. Töte unterwegs mehr Gegner oder hol erst Optionales nach.");
-    if (fight && progress.deathsHere >= MANY_DEATHS)
-      hints.add("Hier schon " + progress.deathsHere + "-mal gestorben. "
-          + (free > 0 ? "Verteil zuerst deine Punkte." : "Tipps dazu stehen unter „Mehr“ bei „Hilfe“."));
-    return hints;
+    return progress.zone.isEmpty() || isInTown() || progress.level == 0 || behind <= FAR_BEHIND ? 0 : behind;
   }
 
   /** Woran man merkt, dass der Schritt fertig ist. */
@@ -128,7 +128,7 @@ record Route(Guide guide, Progress progress) {
     if (!step.get("ende").isEmpty()) return step.get("ende");
     if (isWayOut(step)) return "Sobald du in " + guide.nameOf(step.section().get("weiter")) + " bist. Das hakt sich selbst ab.";
     if (!step.get("quest").isEmpty()) return "Rechts in der Questliste steht bei „" + step.get("quest") + "“ ein neuer Satz.";
-    return step.isMust() ? "Rechts in der Questliste steht ein neuer Satz." : "";
+    return step.isStory() ? "Rechts in der Questliste steht ein neuer Satz." : "";
   }
 
   private static boolean isWayOut(Guide.Step step) {
@@ -159,7 +159,7 @@ record Route(Guide guide, Progress progress) {
       var found = named(text, sketch);
       if (!found.isEmpty()) return found;
     }
-    return step.isMust() ? named(guide.nameOf(step.section().get("weiter")), sketch) : Set.of();
+    return step.isStory() ? named(guide.nameOf(step.section().get("weiter")), sketch) : Set.of();
   }
 
   /** Geht es woanders weiter: der Ausgang dorthin, sonst der Wegpunkt. */

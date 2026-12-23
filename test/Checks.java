@@ -28,7 +28,7 @@ public final class Checks {
 
   public static void main(String[] a) throws Exception {
     var g = Guide.load(Path.of("programm/anleitung"));
-    var fields = Set.of("tun", "weg", "ende", "boss", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "karte", "punkt");
+    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "karte", "punkt");
     var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "level");
     var ids = new HashSet<String>();
     g.sections().forEach(s -> ids.add(s.id()));
@@ -63,9 +63,9 @@ public final class Checks {
     feed(r, line("Successfully unallocated passive skill id: dexterity17, name: Attribute"));
     check(r.current().progress().freePoints() == 6, "Zurückgenommener Punkt zählt wieder als frei");
     for (int i = 0; i < 3; i++) feed(r, line(": ICH has been slain."), line(": KUMPEL has been slain."));
-    check(r.current().progress().deathsHere == 3, "Nur eigene Tode gezählt");
+    check(r.current().progress().deaths() == 3, "Nur eigene Tode gezählt");
     feed(r, zone("G1_2", 78));
-    check(r.current().progress().deathsHere == 0, "Tode beginnen im neuen Gebiet neu");
+    check(r.current().progress().deaths() == 0, "Tode zählen je Gebiet");
 
     // Kumpel steigt zuerst auf, wird später als Mitspieler erkannt
     var m = new Roster(g);

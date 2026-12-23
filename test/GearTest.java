@@ -173,7 +173,7 @@ public class GearTest {
         rig.click("Schließen");
         app.wear(GearCheck.Place.WEAPON, new Item(OLD_CROSSBOW));
         rig.zone("G1_town", 15, 1);
-        rig.has(true, "Zu schwach für Level 12: Waffe");
+        rig.has(true, "Deine hat 20. Bei Renly.");
         var again = new Rig(folder.resolve("daten2"), log, true);
         Checks.check(again.app.worn(GearCheck.Place.WEAPON) == null, "Neuer Datenordner ist leer");
         Files.createDirectories(folder.resolve("daten3"));

@@ -100,12 +100,14 @@ public class Everyday {
             rig.has(true, "5 Punkte frei (P)");
             rig.click("5 Punkte frei");
             rig.has(true, "Build importieren");
-            rig.click("Muss");
+            rig.click("Story");
             rig.line(": Talvi (Ranger) is now level 16");
             rig.zone("G1_town", 15, 1);
-            rig.has(true, "Seit deinem letzten Besuch gibt es bessere Ware: Bow, Flaschen, Stiefel. Schau bei Renly und Una vorbei.");
-            rig.click("Seit deinem letzten");
-            rig.has(false, "bessere Ware");
+            rig.has(true, "Bow Seit deinem letzten Einkauf gibt es eine bessere Stufe. Bei Renly.");
+            rig.has(true, "Flaschen Grand Life und Mana Flask. Bei Una.");
+            rig.has(true, "Stiefel Mit Lauftempo, jetzt sind bis 15 % möglich. Bei Renly.");
+            rig.click("Eingekauft, ausblenden");
+            rig.has(false, "Einkaufszettel");
             rig.zone("G1_13_1", 12, 77);
           }
           case "3" -> {

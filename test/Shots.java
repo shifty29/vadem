@@ -86,7 +86,8 @@ public class Shots {
         var app = app(folder.resolve("daten").toString(), log.toString());
         save(shot(app, false), "1-start");
         app.agree();
-        save(shot(app, true), "2-muss");
+        app.allowUpdates(false);
+        save(shot(app, true), "2-story");
         app.guideWindow().show(GuideWindow.Tab.valueOf("OPTIONAL"), "");
         save(shot(app, true), "3-optional");
         app.guideWindow().show(GuideWindow.Tab.valueOf("BUILD"), "");
@@ -98,7 +99,7 @@ public class Shots {
         app.guideWindow().show(GuideWindow.Tab.MORE, "handbuch");
         tap(app, "Welche Währung macht was?");
         save(shot(app, false), "6-handbuch-offen");
-        app.guideWindow().show(GuideWindow.Tab.MUST, "");
+        app.guideWindow().show(GuideWindow.Tab.STORY, "");
         tap(app, "regler");
         save(shot(app, true), "7-regler");
         tap(app, "regler");

@@ -42,7 +42,9 @@ final class Progress {
   String zone = "";
   int zoneLevel;
   int level;
-  int deathsHere;
+  /** Tode je Stelle. Eine Stelle ist ein Gebiet und der Schritt der Story, der dort gerade offen ist. */
+  private final Map<String, Integer> deaths = new HashMap<>();
+  private String deathZone = "";
 
   Progress(Guide guide) {
     this.guide = guide;
@@ -65,8 +67,8 @@ final class Progress {
       String id = area.group(2);
       if (id.toLowerCase().contains("hideout")) return;
       if (events.isEmpty() && id.equals(FIRST_ZONE)) fromStart = true;
-      if (!id.equals(zone)) deathsHere = 0;
       zone = id;
+      if (!isInTown() && !id.equals(deathZone)) deathZone = "";
       zoneLevel = Integer.parseInt(area.group(1));
       events.add(new Event(id, "@" + id));
       doneCache.clear();
@@ -81,7 +83,10 @@ final class Progress {
     }
     var slain = SLAIN.matcher(text);
     if (slain.find()) {
-      if (slain.group(1).equals(ownName)) deathsHere++;
+      if (slain.group(1).equals(ownName)) {
+        deathZone = zone;
+        deaths.merge(spot(zone), 1, Integer::sum);
+      }
       return;
     }
     if (LEVEL.matcher(text).find()) return;
@@ -89,6 +94,25 @@ final class Progress {
     if (points.find()) questPoints += Integer.parseInt(points.group(1));
     events.add(new Event(zone, text));
     doneCache.clear();
+  }
+
+  boolean isInTown() {
+    return zone.toLowerCase().endsWith("_town");
+  }
+
+  /** Gebiet, um das es bei der Hilfe geht: das jetzige, in der Stadt das, in dem man zuletzt gestorben ist. */
+  String fightZone() {
+    return isInTown() ? deathZone : zone;
+  }
+
+  /** Wie oft man dort schon gestorben ist, seit sich etwas getan hat. Mit jedem geschafften Schritt fängt es neu an. */
+  int deaths() {
+    return deaths.getOrDefault(spot(fightZone()), 0);
+  }
+
+  private String spot(String zone) {
+    return zone + "/" + guide.sections().stream().filter(s -> s.id().equals(zone)).flatMap(s -> s.steps().stream())
+        .filter(s -> s.isStory() && isOpen(s)).map(Guide.Step::title).findFirst().orElse("");
   }
 
   /** Ein betretenes Gebiet zählt als Fortschritt, wenn dort die Hauptquest weitergeht. */
@@ -103,7 +127,7 @@ final class Progress {
         break;
       }
     }
-    boolean counts = section.hasMust() && !section.isTown() && !isSide(section)
+    boolean counts = section.hasStory() && !section.isTown() && !isSide(section)
         && (section.get("zaehlt").isEmpty() || matches(section.id(), section.get("zaehlt")));
     if (!counts) return;
     entered.add(section.index());
@@ -134,7 +158,7 @@ final class Progress {
     var section = step.section();
     String signals = step.get("fertig");
     if (!signals.isEmpty() && matches(section.id(), signals)) return true;
-    if (step.isMust()) {
+    if (step.isStory()) {
       if (step.get("bleibt").equals("ja")) return false;
       if (isPassed(section)) return true;
       return signals.isEmpty() && !section.get("weiter").isEmpty() && !section.get("weiter").endsWith("_town")
@@ -199,6 +223,7 @@ final class Progress {
       case "haken" -> tick(rest);
       case "offen" -> reopen(rest);
       case "gemeldet" -> reported.add(rest);
+      case "hilfe-aus" -> deaths.remove(spot(rest));
       case "karte" -> mapChoice.put(words[0], Integer.parseInt(words[1]));
       case "marke" -> markersOf(words[0]).add(new Marker(words[1], Integer.parseInt(words[2]), Integer.parseInt(words[3])));
       case "marke-weg" -> markersOf(words[0]).remove(Integer.parseInt(words[1]));

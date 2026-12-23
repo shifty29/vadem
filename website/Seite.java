@@ -135,11 +135,11 @@ public final class Seite {
     var out = new StringBuilder();
     for (int act = 1; act <= 6; act++) {
       var sections = sections(act);
-      long must = sections.stream().flatMap(s -> s.steps().stream()).filter(Guide.Step::isMust).count();
+      long story = sections.stream().flatMap(s -> s.steps().stream()).filter(Guide.Step::isStory).count();
       long zones = sections.stream().filter(s -> !s.isTown()).map(Guide.Section::id).distinct().count();
       out.append("<li><a href=\"").append(language.root()).append("kampagne/akt-").append(act).append("/\"><span class=\"titel\">").append(text("akt")).append(' ').append(act)
-          .append("</span><span>").append(escape(sections.getFirst().name())).append(' ').append(text("bis")).append(' ').append(escape(sections.stream().filter(s -> !s.isTown() && s.hasMust()).toList().getLast().name()))
-          .append("</span><span class=\"leise\" data-stand=\"").append(text("stand").replace("{alle}", "" + must)).append("\">").append(zones).append(' ').append(text("gebiete")).append(", ").append(must).append(' ').append(text("mussschritte")).append("</span></a></li>\n");
+          .append("</span><span>").append(escape(sections.getFirst().name())).append(' ').append(text("bis")).append(' ').append(escape(sections.stream().filter(s -> !s.isTown() && s.hasStory()).toList().getLast().name()))
+          .append("</span><span class=\"leise\" data-stand=\"").append(text("stand").replace("{alle}", "" + story)).append("\">").append(zones).append(' ').append(text("gebiete")).append(", ").append(story).append(' ').append(text("storyschritte")).append("</span></a></li>\n");
     }
     return out.toString();
   }
@@ -155,8 +155,8 @@ public final class Seite {
     var seen = new HashSet<String>();
     for (var section : sections(act)) {
       String id = anchor(section);
-      list.append("<li><a href=\"#").append(id).append("\"").append(section.hasMust() ? "" : " class=\"nebenweg\"").append(">").append(escape(section.name())).append("</a></li>\n");
-      zones.append("<section class=\"gebiet").append(section.hasMust() ? "" : " nebenweg").append("\" id=\"").append(id).append("\">\n<header><h2>").append(escape(section.name())).append("</h2>");
+      list.append("<li><a href=\"#").append(id).append("\"").append(section.hasStory() ? "" : " class=\"nebenweg\"").append(">").append(escape(section.name())).append("</a></li>\n");
+      zones.append("<section class=\"gebiet").append(section.hasStory() ? "" : " nebenweg").append("\" id=\"").append(id).append("\">\n<header><h2>").append(escape(section.name())).append("</h2>");
       if (section.level() > 0) zones.append("<p class=\"leise\">").append(text("gebietslevel")).append(' ').append(section.level()).append("</p>");
       zones.append("</header>\n");
       if (seen.add(section.id())) zones.append(sketches(section));
@@ -183,7 +183,7 @@ public final class Seite {
     var out = new StringBuilder("<li class=\"schritt " + kind + "\"" + (tickable ? " id=\"" + anchor(step) + "\"" : "") + ">");
     if (tickable) out.append("<input type=\"checkbox\" data-schritt=\"").append(escape(step.key())).append("\" aria-label=\"").append(text("erledigt")).append(": ").append(escape(step.title())).append("\">");
     out.append("<details").append(open ? " open" : "").append("><summary><span>").append(rich(step.title())).append("</span>");
-    if (!step.isMust()) out.append("<small>").append(text("art." + kind)).append("</small>");
+    if (!step.isStory()) out.append("<small>").append(text("art." + kind)).append("</small>");
     out.append("</summary>\n").append(body(step, tickable)).append("</details></li>\n");
     return out.toString();
   }
@@ -252,16 +252,16 @@ public final class Seite {
       var hero = roster.current();
       var route = new Route(guide, hero.progress());
       var zone = guide.sections().stream().filter(s -> s.id().equals(hero.progress().zone)).findFirst().orElseThrow();
-      var must = new ArrayList<>(route.here(true));
-      if (must.isEmpty()) must.addAll(route.elsewhere());
+      var story = new ArrayList<>(route.here(true));
+      if (story.isEmpty()) story.addAll(route.elsewhere());
       var side = route.here(false);
-      var first = must.getFirst();
+      var first = story.getFirst();
       String next = i + 1 < DEMO.size() ? text(DEMO.get(i + 1)[0]) : text("demo.anfang");
       out.append("<div class=\"szene\"").append(i > 0 ? " hidden" : "").append(" data-weiter=\"").append(next).append("\">\n<div class=\"fenster\">\n<p class=\"ort\">").append(escape(zone.name()))
           .append("</p>\n<p class=\"leise\">").append(hero.name()).append(", Level ").append(hero.level()).append(zone.level() > 0 ? ", " + text("gebietslevel") + " " + zone.level() : "").append("</p>\n")
-          .append("<div class=\"reiter\" role=\"group\" aria-label=\"").append(text("demo.reiter")).append("\"><button type=\"button\" aria-pressed=\"true\" data-reiter=\"muss\">").append(text("art.muss")).append(' ').append(must.size())
+          .append("<div class=\"reiter\" role=\"group\" aria-label=\"").append(text("demo.reiter")).append("\"><button type=\"button\" aria-pressed=\"true\" data-reiter=\"story\">").append(text("art.story")).append(' ').append(story.size())
           .append("</button><button type=\"button\" aria-pressed=\"false\" data-reiter=\"optional\">").append(text("demo.optional")).append(' ').append(side.size()).append("</button></div>\n<ul class=\"schritte\" data-liste=\"muss\">\n");
-      for (var step : must) out.append(step(step, false, step == first));
+      for (var step : story) out.append(step(step, false, step == first));
       out.append("</ul>\n<ul class=\"schritte\" data-liste=\"optional\" hidden>\n");
       for (var step : side) out.append(step(step, false, step == side.getFirst()));
       if (side.isEmpty()) out.append("<li class=\"leise\">").append(text("demo.nichts")).append("</li>\n");
@@ -286,7 +286,7 @@ public final class Seite {
   private String sketches(Guide.Section section) {
     var all = maps.of(section.id());
     if (all.isEmpty()) return "";
-    var goal = section.steps().stream().filter(Guide.Step::isMust).findFirst();
+    var goal = section.steps().stream().filter(Guide.Step::isStory).findFirst();
     var out = new StringBuilder("<div class=\"skizzen\">\n");
     for (int i = 0; i < all.size(); i++) {
       var sketch = all.get(i);

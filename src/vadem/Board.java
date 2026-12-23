@@ -212,6 +212,25 @@ final class Board extends JComponent {
     y += h;
   }
 
+  /** Eine Zeile einer Prüfliste: Bild, Stichwort fett, Befund dahinter und am Rand das Zeichen für das Urteil. */
+  void check(String icon, String title, String text, Color color, String sign) {
+    int left = px(PAD + 12);
+    int right = width - px(PAD + 4) - px(15);
+    gap(6);
+    String line = title + "  " + text;
+    var spans = new ArrayList<>(coloring.apply(line));
+    spans.add(new Names.Span(0, title.length(), Theme.TEXT, true));
+    var rich = new RichText(line, Theme.text(13), Theme.bold(13), color, right - left - px(32), spans);
+    int top = y;
+    int h = Math.max(rich.height(), px(17));
+    add(title + " " + text, new Rectangle(left, y, inner(), h), (g, hot) -> {
+      Pictures.draw(g, icon, left, top + px(1), px(16));
+      rich.paint(g, left + px(24), top, outline());
+      Pictures.draw(g, sign, right, top + px(1), px(15));
+    }, null, null);
+    y += h;
+  }
+
   record Value(String icon, String text, String name, Color color) {}
 
   /** Bilder mit einer Zahl dahinter, bei Platzmangel in der nächsten Zeile. */

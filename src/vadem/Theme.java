@@ -106,7 +106,7 @@ final class Theme {
 
   static Color kind(Guide.Kind kind) {
     return switch (kind) {
-      case MUSS -> GOLD;
+      case STORY -> GOLD;
       case LOHNT -> GOOD;
       case KANN -> SOFT;
       case LIGA -> LEAGUE;

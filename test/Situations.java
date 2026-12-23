@@ -20,7 +20,7 @@ public class Situations {
         rig.click("Talvi");
         Shots.save(Shots.shot(rig.app, true), "wechseln");
         rig.click("Talvi");
-        rig.click("Muss");
+        rig.click("Story");
         rig.line(": Talvi (Ranger) is now level 16");
         rig.zone("G1_town", 15, 1);
         Shots.save(Shots.shot(rig.app, true), "stadt");

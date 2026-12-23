@@ -16,8 +16,8 @@
   tun: Ein Wegpunkt ist zum Reisen: große blaue Steinplatte. Geh nah heran, dann ist er für immer freigeschaltet und du kannst von jedem anderen Wegpunkt hierher.
   weg: Ein Checkpoint ist nur der Ort, an dem du nach dem Tod wieder aufwachst. Er schaltet sich im Vorbeilaufen ein und füllt dabei deine Flaschen.
   tipp: Klick auf der Karte im Spiel auf einen Checkpoint oder Wegpunkt im selben Gebiet, dann springst du zwischen ihnen hin und her.
-- LOHNT | Was heißt Muss, Lohnt sich, Kann weg, Liga?
-  tun: Muss ist die Hauptquest, ohne sie geht es nicht weiter. Lohnt sich gibt etwas Dauerhaftes oder spart dir später Weg.
+- LOHNT | Was heißt Story, Lohnt sich, Kann weg, Liga?
+  tun: Story ist die Hauptquest, ohne sie geht es nicht weiter. Lohnt sich gibt etwas Dauerhaftes oder spart dir später Weg.
   weg: Kann weg ist nette Beute. Liga gehört zur Saison mit Varric und ist für die Story egal.
   tipp: Die Zahl am Reiter sagt, wie viele Schritte darunter in der Liste noch offen sind.
 - LOHNT | Skillpunkte verteilen
@@ -28,6 +28,14 @@
   tun: Prüf im Charakterfenster (Taste C) die Resistenzen gegen Feuer, Kälte und Blitz. 75 % ist das Ziel.
   weg: Dein Level sollte höchstens 3 unter dem Gebiet liegen. Beides steht oben in diesem Fenster.
   tipp: Nach jedem Akt verlierst du 10 % auf alle drei. Schwere optionale Bosse darfst du auslassen und später holen.
+- LOHNT | Was prüft der Boss-Check?
+  tun: Er steht vor jedem Endboss und sieht sechs Dinge an: Level, freie Punkte, Waffe, Flaschen, die passende Resistenz und liegen gebliebene Boni.
+  weg: Haken heißt gut, Lupe heißt geht noch, Kreuz heißt erst nachhelfen. Steht kein Zeichen da, hast du mir das Teil noch nicht gezeigt.
+  tipp: Das sind Faustregeln, keine Garantie. Resistenzen schätze ich aus deinen Teilen, dem Passivbaum und den Boni. Den genauen Wert zeigt das Spiel mit Taste C.
+- LOHNT | Woher kommt der Einkaufszettel?
+  tun: Er erscheint in der Stadt und im Reiter „Ausrüstung“ und nennt höchstens drei Käufe, das Wichtigste zuerst.
+  weg: Je mehr Teile du mir zeigst, desto genauer wird er. Kenne ich deine Ausrüstung nicht, nenne ich nur, was der Händler seit deinem letzten Besuch neu hat.
+  tipp: „Eingekauft, ausblenden“ räumt ihn weg, bis du wieder ein Level aufsteigst.
 - LOHNT | Was bedeuten die Farben?
   punkt: Boss | Orange, zum Beispiel The Crowbell.
   punkt: Gebiet | Gold, zum Beispiel Ogham Farmlands.

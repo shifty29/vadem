@@ -93,7 +93,7 @@ code { font: inherit; color: var(--gold); }
 .schritt summary > span { flex: 1; min-width: 0; }
 .schritt summary:hover { background: var(--karte-offen); }
 .schritt small { flex: none; font-weight: 400; font-size: .88rem; color: var(--leise); }
-.schritt.muss summary, .schritt.frage summary { box-shadow: inset 4px 0 0 -1px var(--gold); }
+.schritt.story summary, .schritt.frage summary { box-shadow: inset 4px 0 0 -1px var(--gold); }
 .schritt.lohnt summary { box-shadow: inset 4px 0 0 -1px var(--gut); }
 .schritt.liga summary { box-shadow: inset 4px 0 0 -1px #7fb2e5; }
 .schritt details > :not(summary) { padding-inline: .85rem; }
@@ -162,7 +162,7 @@ section.gebiet:has(.skizzen) .schritte { grid-column: 1; grid-row: 2; }
 .skizzen .skizze { margin: 0; border-radius: 14px; background: var(--gelaende) url(hoehenlinien.svg) 30% 40% / 220%; }
 .blaettern { margin-top: .4rem; padding: .3rem 0; border: 0; background: none; color: var(--leise); font: inherit; font-size: .95rem; text-align: left; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .blaettern:hover { color: var(--schrift); }
-.nur-muss .schritt:not(.muss), .nur-muss .nebenweg { display: none; }
+.nur-story .schritt:not(.story), .nur-story .nebenweg { display: none; }
 :target > details > summary { outline: 2px solid var(--gold); }
 .schritt:target { scroll-margin-top: 1.5rem; }
 

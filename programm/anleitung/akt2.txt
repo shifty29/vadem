@@ -5,13 +5,13 @@ level: 16
 von: G1_town
 weiter: G2_town
 wp: nein
-- MUSS | Rathbreaker töten
+- STORY | Rathbreaker töten
   tun: Kurz mit dem Hooded One reden, dann den Hyänen-Anführer suchen.
   weg: Halte dich an eine Wand. Reihen aus Speeren zeigen zu einem engen Durchgang aus Knochen, dahinter ist er.
   boss: Bleib weg vom Rand, von den Klippen fliegen Speere. Ab etwa 60 % kommen Hyänen dazu.
   quest: Earning Passage
   fertig: gebiet G2_town
-- MUSS | Mit Zarka reden, dann in die Karawane
+- STORY | Mit Zarka reden, dann in die Karawane
   tun: Portal nehmen oder zurücklaufen. Zarka steht am Eingang.
   lohn: Skill Gem
   quest: Earning Passage
@@ -23,7 +23,7 @@ wp: nein
 == G2_town | The Ardura Caravan
 von: G2_1
 weiter: G2_10_1
-- MUSS | Hooded One und Sekhema Asala ansprechen
+- STORY | Hooded One und Sekhema Asala ansprechen
   tun: Danach kannst du die Desert Map vorn am Wagen benutzen.
   weg: Reiseziele auf der Desert Map: Das goldene Zeichen ist immer deine Quest.
   ende: Reise nach Mawdun Quarry.
@@ -38,7 +38,7 @@ level: 17
 von: G2_town
 reise: Desert Map vorn am Wagen
 weiter: G2_10_2
-- MUSS | Eingang zu Mawdun Mine finden
+- STORY | Eingang zu Mawdun Mine finden
   tun: Zwei große Flächen, dazwischen eine Brücke.
   weg: Halte dich an eine Wand und nimm die Brücken. Kurz vor dem Eingang kommt ein Checkpoint.
   quest: The Trail of Corruption
@@ -51,20 +51,20 @@ weiter: G2_10_2
 == G2_10_2 | Mawdun Mine
 level: 18
 von: G2_10_1
-- MUSS | Rudja, the Dread Engineer töten
+- STORY | Rudja, the Dread Engineer töten
   tun: Sie bewacht die Gefangene Risu.
   weg: Die Mine ist eine Raute, Rudja sitzt am anderen Ende, meist ganz oben. Folge den verbundenen Schienen.
   boss: Feuer. Raus aus Giftgas und Öl, denn ihr Flammenwerfer zündet das Öl an.
   quest: The Trail of Corruption
   warum: Ein Ruby Charm oder Feuer-Resistenz hilft hier sehr.
-- MUSS | Risu im Käfig ansprechen, dann in die Stadt
+- STORY | Risu im Käfig ansprechen, dann in die Stadt
   tun: Käfig neben dem Boss, danach Portal.
   quest: The Trail of Corruption
 
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_10_2 -> gebiet G2_town
 weiter: G2_2
-- MUSS | Risu und Asala ansprechen
+- STORY | Risu und Asala ansprechen
   tun: Dann auf der Desert Map nach Traitor's Passage reisen.
   quest: The Trail of Corruption
 
@@ -73,7 +73,7 @@ level: 19
 von: G2_town
 reise: Desert Map vorn am Wagen
 weiter: G2_3
-- MUSS | Ausgang zu The Halani Gates finden
+- STORY | Ausgang zu The Halani Gates finden
   tun: Durch die Gänge und die Treppe hinauf.
   weg: Lauf weg vom Eingang. An der großen Kreuzung nimm den Gang ohne gelbes Papier an den Wänden.
   quest: The Trail of Corruption
@@ -91,7 +91,7 @@ weiter: G2_3
 == G2_3 | The Halani Gates
 level: 20
 von: G2_2
-- MUSS | Asala rufen und drei Tore öffnen
+- STORY | Asala rufen und drei Tore öffnen
   karte: Jamanra
   tun: Asala zieht die Hebel, du hältst die Gegner auf.
   weg: Immer geradeaus, das Gebiet ist ein Schlauch.
@@ -99,7 +99,7 @@ von: G2_2
   quest: The Trail of Corruption
   tipp: Asala hängt fest? Am Checkpoint neu starten (Esc), dann steht sie wieder bei dir.
   fertig: We will finish this, but not today.
-- MUSS | Jamanra, the Risen King besiegen
+- STORY | Jamanra, the Risen King besiegen
   tun: Mit wenig Leben flieht er in den Sandsturm. Das gehört so.
   boss: Blitz. Raus aus dem dunklen Wirbel, bevor er platzt. Wirft er sein Schwert, stell dich in den kleinen Kreis daneben.
   ende: Er sagt „We will finish this, but not today.“ Danach Treppe runter und Portal in die Stadt.
@@ -109,7 +109,7 @@ von: G2_2
 == G2_town | The Ardura Caravan
 wenn: We will finish this, but not today. || gebiet G2_3 -> gebiet G2_town
 weiter: G2_5_1
-- MUSS | Zarka und Asala ansprechen
+- STORY | Zarka und Asala ansprechen
   tun: Asala schaltet drei Ziele frei. Reise zuerst zu den Mastodon Badlands.
   lohn: Skill Gem
   quest: The Trail of Corruption
@@ -129,7 +129,7 @@ von: G2_town
 gruppe: Horn
 reise: Desert Map vorn am Wagen
 weiter: G2_5_2
-- MUSS | Eingang zu The Bone Pits finden
+- STORY | Eingang zu The Bone Pits finden
   tun: Quer durch die Wüste.
   weg: Kein festes Muster. Nimm die Wand gegenüber vom Wegpunkt und folge ihr.
   quest: A Theft of Ivory
@@ -145,7 +145,7 @@ weiter: G2_5_2
 level: 25
 von: G2_5_1
 gruppe: Horn
-- MUSS | Iktab und Ekbab töten, Stoßzähne nehmen
+- STORY | Iktab und Ekbab töten, Stoßzähne nehmen
   tun: Mastodon Tusks aufheben, dann Portal in die Stadt.
   weg: Durch den Knochenbogen und geradeaus bis zur gegenüberliegenden Wand.
   boss: Iktab zuerst. Er wirft Blitze und Meteore. Wer übrig bleibt, wird stärker.
@@ -162,7 +162,7 @@ gruppe: Horn
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_5_2 -> gebiet G2_town
 weiter: G2_4_1
-- MUSS | Stoßzähne zu Zarka, dann nach Keth
+- STORY | Stoßzähne zu Zarka, dann nach Keth
   tun: Belohnung nehmen und auf der Desert Map nach Keth reisen.
   lohn: Support Gem
   quest: A Theft of Ivory
@@ -173,7 +173,7 @@ von: G2_town
 gruppe: Horn
 reise: Desert Map vorn am Wagen
 weiter: G2_4_2
-- MUSS | Eingang zu The Lost City finden
+- STORY | Eingang zu The Lost City finden
   tun: Quer durch die Ruinen.
   weg: Gegenüber vom Eingang. Wird der Sand zu rotem Stein, bist du nah dran.
   quest: The City of Seven Waters
@@ -199,7 +199,7 @@ level: 22
 von: G2_4_1
 gruppe: Horn
 weiter: G2_4_3
-- MUSS | Eingang zu Buried Shrines finden
+- STORY | Eingang zu Buried Shrines finden
   tun: Zwei große Blöcke, verbunden durch eine V-förmige Brücke.
   weg: Geradeaus bis zur Wand, dann links oder rechts zur Brücke. Kommt der Kartenrand, ist sie auf der anderen Seite. Danach an der Außenwand entlang.
   quest: The City of Seven Waters
@@ -212,18 +212,18 @@ weiter: G2_4_3
 level: 23
 von: G2_4_2
 gruppe: Horn
-- MUSS | The Heart of Keth finden
+- STORY | The Heart of Keth finden
   tun: Dort wartet Azarian.
   weg: Folge dem ersten Gang vom Eingang. Nach jeder Brücke an der Außenwand entlang bis ans Ende.
   quest: The City of Seven Waters
   fertig: Azarian, the Forsaken Son: || She didn't... want me...
-- MUSS | Azarian töten
+- STORY | Azarian töten
   tun: Danach mit der Wassergöttin reden.
   boss: Feuer. Die vier großen Töpfe in den Ecken nicht zerschlagen, sonst brennt der Boden.
   ende: Er sagt „She didn't... want me...“
   quest: The City of Seven Waters
   fertig: She didn't... want me...
-- MUSS | Göttin anzünden, Essence of Water nehmen
+- STORY | Göttin anzünden, Essence of Water nehmen
   karte: Wassergöttin
   tun: Everburning Cinders nehmen, die Göttin damit anzünden, Essenz aufheben, Portal in die Stadt.
   ende: Sie sagt „At last... death... Thank you...“ Das ist richtig so, sie bittet dich darum.
@@ -241,7 +241,7 @@ gruppe: Horn
 == G2_town | The Ardura Caravan
 wenn: At last... death... Thank you... || gebiet G2_4_3 -> gebiet G2_town
 weiter: G2_6
-- MUSS | Essence of Water zu Zarka, dann ins Valley of the Titans
+- STORY | Essence of Water zu Zarka, dann ins Valley of the Titans
   tun: Belohnung nehmen, Desert Map.
   lohn: Support Gem
   quest: The City of Seven Waters
@@ -252,7 +252,7 @@ von: G2_town
 gruppe: Horn
 reise: Desert Map vorn am Wagen
 weiter: G2_7
-- MUSS | Drei Ancient Seals anklicken
+- STORY | Drei Ancient Seals anklicken
   tun: Am Ende jeder Schlucht steht ein Siegel.
   weg: Die riesigen Titanenköpfe siehst du sofort. Neben jedem beginnt eine kurze Schlucht.
   ende: Nach dem dritten öffnet sich der Eingang zu The Titan Grotto, meist geradeaus vom Eingang.
@@ -270,7 +270,7 @@ weiter: G2_7
 level: 27
 von: G2_6
 gruppe: Horn
-- MUSS | Zalmarath töten, Flame Ruby nehmen
+- STORY | Zalmarath töten, Flame Ruby nehmen
   tun: Danach Portal in die Stadt.
   weg: Enge Gänge. Lauf weg vom Eingang bis zur Wand gegenüber, dort führt eine Treppe zum Boss.
   boss: Triff seine Hand, wenn du den Körper nicht erreichst. Beim Strahl hinter dem Dolch verstecken. Fliegende Steine zerstören.
@@ -280,11 +280,11 @@ gruppe: Horn
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_7 -> gebiet G2_town
 weiter: G2_8
-- MUSS | Flame Ruby zu Zarka, Horn nehmen
+- STORY | Flame Ruby zu Zarka, Horn nehmen
   tun: Sie baut das Horn of the Vastiri.
   lohn: Support Gem
   quest: The Trail of Corruption
-- MUSS | Horn am Sandsturm blasen
+- STORY | Horn am Sandsturm blasen
   tun: Auf der Desert Map zum goldenen Zeichen am Sandsturm reisen (bei The Halani Gates). Nicht hineingehen, sondern oben vorn auf dem Wagen das Horn benutzen.
   ende: Der Sturm verschwindet. Mit Asala reden, dann nach Deshar reisen.
   quest: The Trail of Corruption
@@ -294,7 +294,7 @@ level: 28
 von: G2_town
 reise: Desert Map vorn am Wagen
 weiter: G2_9_1
-- MUSS | Ausgang zu Path of Mourning finden
+- STORY | Ausgang zu Path of Mourning finden
   tun: Zwei Bereiche: erst leer, dann mit großen Türmen.
   weg: Weg vom Eingang. Der Ausgang liegt am hinteren Rand bei den Türmen und hat brennende Laternen.
   quest: The Trail of Corruption
@@ -317,7 +317,7 @@ weiter: G2_9_1
 level: 29
 von: G2_8
 weiter: G2_9_2
-- MUSS | Durch zu The Spires of Deshar
+- STORY | Durch zu The Spires of Deshar
   tun: Runde Türme, verbunden durch schmale Brücken.
   weg: Weltkarte (Taste U): Die Richtung dort stimmt hier. Lauf auf die andere Seite.
   quest: The Trail of Corruption
@@ -328,7 +328,7 @@ weiter: G2_9_2
 == G2_9_2 | The Spires of Deshar
 level: 30
 von: G2_9_1
-- MUSS | Tor Gul, the Defiler töten
+- STORY | Tor Gul, the Defiler töten
   tun: Danach Portal in die Stadt.
   weg: Schnurgerade gegenüber vom Eingang, mit eigenem Checkpoint.
   boss: Steh auf der Seite, in die er nicht atmet. Gift lässt Skelette aufstehen. Unter der Hälfte kommen Feuerwirbel.
@@ -345,7 +345,7 @@ von: G2_9_1
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_9_2 -> gebiet G2_town
 weiter: G2_12
-- MUSS | Mit Asala reden, dann zum Dreadnought
+- STORY | Mit Asala reden, dann zum Dreadnought
   tun: Desert Map, goldenes Zeichen.
   quest: The Trail of Corruption
 - LOHNT | Final Letter dabei? Zu Shambrin
@@ -361,20 +361,21 @@ weiter: G2_12
 level: 31
 von: G2_town
 reise: Desert Map vorn am Wagen
-- MUSS | Jamanra, the Abomination töten
+- STORY | Jamanra, the Abomination töten
   tun: Endboss von Akt 2. Danach mit Asala reden und Portal.
   weg: Schnurgerade nach vorn.
   boss: Beim großen Sturm ist nur die Stelle direkt hinter Asalas Schild sicher. Teilen Portale die Arena, bleib im größten Stück. Flaschen für den Schluss sparen.
+  check: Blitz
   quest: The Trail of Corruption
 
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_12 -> gebiet G2_town
 weiter: G3_1
-- MUSS | Mit dem Hooded One im Schrein reden
+- STORY | Mit dem Hooded One im Schrein reden
   tun: Aus der Karawane hinauslaufen und kurz zusehen.
   weg: Schrein oben links (Nordwesten) von der Karawane, zu Fuß.
   quest: The Trail of Corruption
-- MUSS | Mit Asala reden und nach Akt 3 reisen
+- STORY | Mit Asala reden und nach Akt 3 reisen
   tun: „Travel to the Sandswept Marsh“ auswählen.
   tipp: Schau vorher unter „Optional“, ob noch ein dauerhafter Bonus fehlt.
   quest: The Trail of Corruption

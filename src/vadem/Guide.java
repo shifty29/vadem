@@ -15,7 +15,7 @@ record Guide(List<Section> sections, List<String> signals) {
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
 
-  enum Kind { MUSS, LOHNT, KANN, LIGA }
+  enum Kind { STORY, LOHNT, KANN, LIGA }
 
   record Section(int index, String id, String name, Map<String, String> fields, List<Step> steps) {
     String get(String key) {
@@ -40,8 +40,8 @@ record Guide(List<Section> sections, List<String> signals) {
       return id.startsWith("G");
     }
 
-    boolean hasMust() {
-      return steps.stream().anyMatch(s -> s.kind() == Kind.MUSS);
+    boolean hasStory() {
+      return steps.stream().anyMatch(s -> s.kind() == Kind.STORY);
     }
   }
 
@@ -54,8 +54,8 @@ record Guide(List<Section> sections, List<String> signals) {
       return section.id() + "/" + title;
     }
 
-    boolean isMust() {
-      return kind == Kind.MUSS;
+    boolean isStory() {
+      return kind == Kind.STORY;
     }
 
     boolean isBonus() {

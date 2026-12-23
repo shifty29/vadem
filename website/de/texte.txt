@@ -11,15 +11,15 @@ akt: Akt
 akt.beschreibung: Alle Schritte in Akt {akt} von Path of Exile 2 mit Weg, Kartenskizze und dem Zeichen, an dem du merkst, dass du fertig bist.
 bis: bis
 gebiete: Gebiete
-mussschritte: Muss-Schritte
-stand: {n} von {alle} Muss-Schritten erledigt
+storyschritte: Story-Schritte
+stand: {n} von {alle} Story-Schritten erledigt
 gebietslevel: Gebietslevel
 weiter: Weiter mit
 weiter.endgame: Weiter: Nach der Kampagne
 karte: Kartenskizze
 fassung: Passt nicht? Fassung {n} von {alle}, nächste zeigen
 erledigt: Erledigt
-art.muss: Muss
+art.story: Story
 art.lohnt: Lohnt sich
 art.kann: Kann weg
 art.liga: Liga

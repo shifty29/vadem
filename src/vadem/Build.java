@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Ein Build im offiziellen Format des Spiels (*.build). */
 record Build(Path file, String name, String author, List<Entry> passives, List<Entry> skills, List<Entry> gear) {
@@ -19,6 +20,7 @@ record Build(Path file, String name, String author, List<Entry> passives, List<E
   }
 
   private static final long MAX_SIZE = 5_000_000;
+  private static final int MAX_LEVEL = 100;
 
   static Build load(Path file) throws IOException {
     if (Files.size(file) > MAX_SIZE) throw new IllegalArgumentException("Zu groß für einen Build");
@@ -34,6 +36,38 @@ record Build(Path file, String name, String author, List<Entry> passives, List<E
     var ids = new HashSet<String>();
     for (var entry : passives) if (entry.isFor(level)) ids.add(entry.id());
     return ids;
+  }
+
+  /** Was sich an einem Skill ändert. Ein neuer Skill hat nur dazu, ein wegfallender nur weg. */
+  record Change(String id, boolean isNew, boolean isGone, List<String> more, List<String> less) {}
+
+  /** Der Unterschied zwischen den Skills auf zwei Leveln, in der Reihenfolge des Builds. */
+  List<Change> changes(int before, int now) {
+    var out = new ArrayList<Change>();
+    for (String id : skills.stream().map(Entry::id).distinct().toList()) {
+      var old = supports(id, before);
+      var next = supports(id, now);
+      boolean had = has(id, before);
+      boolean has = has(id, now);
+      var more = next.stream().filter(s -> !old.contains(s)).toList();
+      var less = old.stream().filter(s -> !next.contains(s)).toList();
+      if (had != has || has && !(more.isEmpty() && less.isEmpty())) out.add(new Change(id, has && !had, had && !has, more, less));
+    }
+    return out;
+  }
+
+  /** Das nächste Level, auf dem sich an den Skills etwas ändert, oder 0. */
+  int nextChange(int level) {
+    return skills.stream().flatMap(s -> Stream.concat(Stream.of(s), s.supports().stream())).flatMap(e -> Stream.of(e.from(), e.to() == Integer.MAX_VALUE ? 0 : e.to() + 1))
+        .filter(l -> l > level && l <= MAX_LEVEL && !changes(level, l).isEmpty()).min(Integer::compare).orElse(0);
+  }
+
+  private boolean has(String id, int level) {
+    return skills.stream().anyMatch(s -> s.id().equals(id) && s.isFor(level));
+  }
+
+  private List<String> supports(String id, int level) {
+    return skills.stream().filter(s -> s.id().equals(id) && s.isFor(level)).flatMap(s -> s.supports().stream()).filter(s -> s.isFor(level)).map(Entry::id).distinct().toList();
   }
 
   private static List<Entry> entries(Object value, String key) {

@@ -12,7 +12,8 @@ final class Tiers {
 
   private record Weapon(List<String> classes, String name, List<Tier> tiers) {}
 
-  record Act(String smith, String mage, String resistance) {}
+  /** wanted ist die Resistenz in Prozent, die für den Endboss gut ist. */
+  record Act(String smith, String mage, String resistance, int wanted) {}
 
   private final List<Tier> flasks = new ArrayList<>();
   private final List<Tier> boots = new ArrayList<>();
@@ -29,7 +30,7 @@ final class Tiers {
         case "stiefel" -> boots.addAll(named(value));
         case "waffe" -> weapons.add(new Weapon(List.of(parts[0].split(", ")), parts[1],
             List.of(parts[2].split(" ")).stream().map(l -> new Tier(Integer.parseInt(l), "")).toList()));
-        case "akt" -> acts.add(new Act(parts[1], parts[2], parts[3]));
+        case "akt" -> acts.add(new Act(parts[1], parts[2], parts[3], Integer.parseInt(parts[4])));
         default -> throw new IOException("stufen.txt nicht verstanden: " + line);
       }
     }

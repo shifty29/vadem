@@ -27,6 +27,7 @@ final class Hero {
   private String pause = "";
   private int zonesSincePause;
   private int shoppedLevel = 1;
+  private int listClosed;
 
   Hero(Guide guide, Set<String> strangers) {
     this.guide = guide;
@@ -53,7 +54,8 @@ final class Hero {
     if (travels) zonesSincePause++;
     if (entry.text().equals("!weiter") || zonesSincePause > 2) pause = "";
     lastTime = entry.time();
-    if (travels && progress.zone.toLowerCase().endsWith("_town") || entry.text().equals("!eingekauft")) shoppedLevel = level();
+    if (travels && progress.isInTown() || entry.text().equals("!eingekauft")) shoppedLevel = level();
+    if (entry.text().equals("!eingekauft")) listClosed = level();
     if (travels && !area.group(3).equals("1")) seeds.add(area.group(2) + area.group(3));
     var up = Progress.LEVEL.matcher(entry.text());
     if (up.find()) names.put(up.group(1), new Rank(up.group(2), Integer.parseInt(up.group(3))));
@@ -79,6 +81,11 @@ final class Hero {
     return shoppedLevel;
   }
 
+  /** Der Einkaufszettel bleibt zu, bis man wieder ein Level aufsteigt. */
+  boolean isListClosed() {
+    return listClosed > 0 && listClosed == level();
+  }
+
   int size() {
     return entries.size();
   }
@@ -94,6 +101,7 @@ final class Hero {
     pause = "";
     zonesSincePause = 0;
     shoppedLevel = 1;
+    listClosed = 0;
     progress = new Progress(guide);
     entries.forEach(this::apply);
     return removed;

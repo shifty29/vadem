@@ -19,7 +19,7 @@ public class Targets {
       progress.accept("Generating level 1 area \"" + section.id() + "\" with seed 5", "");
       for (var step : section.steps()) {
         var hits = new Route(guide, progress).targets(step, sketches.getFirst()).stream().map(Maps.Place::name).toList();
-        System.out.println("   " + (hits.isEmpty() && step.isMust() ? "!! " : "") + step.kind() + " " + step.title() + " -> " + hits);
+        System.out.println("   " + (hits.isEmpty() && step.isStory() ? "!! " : "") + step.kind() + " " + step.title() + " -> " + hits);
       }
     }
   }

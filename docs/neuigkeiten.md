@@ -1,5 +1,10 @@
+- Boss-Check vor jedem Endboss: Level, freie Punkte, Waffe, Flaschen, passende Resistenz und vergessene Boni, jeweils mit Haken oder Kreuz
+- Zweimal an derselben Stelle gestorben? Dann steht da, was jetzt am meisten hilft, auch noch in der Stadt
+- Einkaufszettel in der Stadt: die drei wichtigsten Käufe und bei welchem Händler
+- Sieht dein Build auf einem neuen Level andere Skills oder Supports vor, sagt Vadem es dir, mit der Stufe, die der Uncut Gem dafür braucht
+- Der Reiter „Muss“ heißt jetzt „Story“
+- Hakt sich ein Schritt selbst ab, klappt gleich der nächste auf
 - Neuer Reiter „Ausrüstung“: Gegenstand im Spiel mit Strg+C kopieren, F6 drücken, und Vadem sagt dir, was er taugt, was die Währung macht und ob er besser ist als dein jetziges Teil. Schaltest du selbst ein
-- In der Stadt sagt Vadem, welche deiner Teile für dein Level zu schwach sind
 - Auf Wunsch sieht Vadem beim Start nach, ob es eine neue Version gibt, und sagt es dir. Laden und installieren tust du selbst
 - Der Build-Reiter zeigt den Passivbaum als Bild: wo du bist, der Weg zum nächsten Punkt nummeriert, dazu eine Wegbeschreibung
 - Andere geplante Punkte lassen sich als Ziel anklicken

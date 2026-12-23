@@ -30,7 +30,7 @@ public class Campaign {
             var found = next != null && next.section().id().equals(rig.app.progress().zone) ? route.targets(next, sketches.getFirst()) : route.wayTo(next, sketches.getFirst());
             targets = "   Karte " + found.stream().map(p -> p.name().isEmpty() ? p.type() : p.name()).sorted().toList();
           }
-          System.out.println((zone ? "\n" + line + " " + rig.app.guide().nameOf(line) : "  > " + line) + "\n     Muss " + shown.size() + " Optional " + route.here(false).size()
+          System.out.println((zone ? "\n" + line + " " + rig.app.guide().nameOf(line) : "  > " + line) + "\n     Story " + shown.size() + " Optional " + route.here(false).size()
               + "  " + String.join(" | ", shown.stream().map(Guide.Step::title).toList()) + (after == null ? "" : "   [Danach: " + after.title() + "]") + targets);
         }
       } catch (Exception e) {

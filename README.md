@@ -5,7 +5,7 @@
 
 Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne den nächsten Schritt zeigt: was du tun musst, wohin du läufst und woran du merkst, dass du fertig bist.
 
-![Vadem zeigt den nächsten Schritt und eine Kartenskizze](docs/bilder/muss.png)
+![Vadem zeigt den nächsten Schritt und eine Kartenskizze](docs/bilder/story.png)
 
 **[Herunterladen für Windows](https://github.com/shifty29/vadem/releases/latest/download/Vadem-Setup.exe)** oder die Kampagne ohne Programm im Browser lesen: [vadem.marvinlorek.de](https://vadem.marvinlorek.de)
 
@@ -13,12 +13,14 @@ Vadem is in German for now and reads the English version of the game. An English
 
 ## Was es kann
 
-- **Muss und Optional getrennt.** Die Hauptquest steht für sich, dauerhafte Boni und Beute in einem eigenen Reiter.
+- **Story und Optional getrennt.** Die Hauptquest steht für sich, dauerhafte Boni und Beute in einem eigenen Reiter.
 - **Prüft deine Ausrüstung.** Gegenstand im Spiel mit Strg+C kopieren, F6 drücken: Vadem sagt, was er macht, ob er zu deinem Level passt und ob er besser ist als das, was du trägst.
+- **Sagt dir, ob du bereit bist.** Vor jedem Endboss ein Boss-Check: Level, Punkte, Waffe, Flaschen, Resistenz, vergessene Boni. Stirbst du zweimal an derselben Stelle, steht da, was jetzt am meisten hilft.
+- **Einkaufszettel in der Stadt:** die drei wichtigsten Käufe und bei wem es sie gibt.
 - **Schaltet von selbst weiter.** Vadem liest in der Logdatei mit, welches Gebiet du betrittst und was du geschafft hast.
 - **Kartenskizze pro Gebiet** mit Ausgang, Wegpunkt und Bossen. Durchsichtigkeit und Größe stellst du ein, Klicks gehen hindurch.
 - **Weiß nach einer Pause, wo du warst**, auch mit mehreren Charakteren.
-- **Build einlesen:** ein Bild vom Passivbaum mit dem Weg zum nächsten Punkt, dazu Skills und Ausrüstung passend zu deinem Level.
+- **Build einlesen:** ein Bild vom Passivbaum mit dem Weg zum nächsten Punkt, dazu Skills und Ausrüstung passend zu deinem Level. Ändert der Build einen Skill, sagt Vadem es dir.
 - **Handbuch** für Währungen, Händler, Resistenzen und die ersten Schritte nach der Kampagne.
 
 ![Der Reiter Optional](docs/bilder/optional.png)

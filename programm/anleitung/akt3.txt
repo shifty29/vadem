@@ -5,7 +5,7 @@ level: 33
 von: G2_town
 weiter: G3_town
 wp: nein
-- MUSS | Das Ziggurat Encampment finden
+- STORY | Das Ziggurat Encampment finden
   tun: Quer durch den Sumpf zur neuen Stadt.
   weg: Weg vom Eingang bis zur Wand gegenüber, dann an ihr entlang.
   quest: Legacy of the Vaal
@@ -21,7 +21,7 @@ wp: nein
 == G3_town | Ziggurat Encampment
 von: G3_1
 weiter: G3_3
-- MUSS | Alva, Oswald und Hooded One ansprechen
+- STORY | Alva, Oswald und Hooded One ansprechen
   tun: Danach oben aus der Stadt zu den Jungle Ruins.
   quest: Legacy of the Vaal
 - LOHNT | Resistenzen und Flaschen prüfen
@@ -32,7 +32,7 @@ weiter: G3_3
 level: 34
 von: G3_town
 weiter: G3_2_1
-- MUSS | Ausgang zu Infested Barrens finden
+- STORY | Ausgang zu Infested Barrens finden
   tun: Großes Gebiet. Hilf den Forschern im Lager, sie zeigen dir den Ausgang auf der Minikarte.
   weg: An einer Wand entlang bis zur Seite gegenüber vom Eingang, dann die obere Wand absuchen.
   quest: Legacy of the Vaal
@@ -80,7 +80,7 @@ wenn: gebiet G3_4 -> gebiet G3_town
 level: 35
 von: G3_3
 weiter: G3_5
-- MUSS | Ausgang zu Chimeral Wetlands finden
+- STORY | Ausgang zu Chimeral Wetlands finden
   tun: Hilf dem Forscherlager, es zeigt dir den Ausgang auf der Karte.
   weg: Die Checkpoints liegen außen. Lauf an der Außenwand entlang, nicht durch die Mitte.
   quest: Legacy of the Vaal
@@ -94,7 +94,7 @@ weiter: G3_5
 level: 36
 von: G3_2_1
 weiter: G3_6_1
-- MUSS | Xyclucian, the Chimera töten
+- STORY | Xyclucian, the Chimera töten
   tun: Danach den Schlüssel aufheben (Chimeral Inscribed Ultimatum) und durch die Arena in Jiquani's Machinarium.
   weg: An der Außenwand entlang. Die Arena schaut immer nach links (Westen).
   boss: Drei Köpfe: Mitte Feuer, links Blitz, rechts Eis. Hinter Säulen verstecken. Landet er auf einer Plattform, zerschlag sie, dann ist er betäubt.
@@ -113,13 +113,13 @@ weiter: G3_6_1
 level: 37
 von: G3_5
 weiter: G3_6_2
-- MUSS | Erste Tür mit einem Small Soul Core öffnen
+- STORY | Erste Tür mit einem Small Soul Core öffnen
   karte: Stone Altar
   tun: Kleinen Seelenkern finden, zum Steinaltar bei Alva tragen.
   weg: Er liegt in einem der zwei Räume links und rechts vom Altar.
   quest: Legacy of the Vaal
   tipp: Kern verloren? Am Checkpoint neu starten (Esc), dann liegt er wieder da.
-- MUSS | Tür zu Jiquani's Sanctum öffnen
+- STORY | Tür zu Jiquani's Sanctum öffnen
   tun: Weitere kleine Kerne aus den Seitenräumen holen und einsetzen.
   weg: Den großen Gang geradeaus bis ans Ende, der roten Linie nach.
   quest: Legacy of the Vaal
@@ -134,14 +134,14 @@ weiter: G3_6_2
 == G3_6_2 | Jiquani's Sanctum
 level: 38
 von: G3_6_1
-- MUSS | Zwei Generatoren einschalten
+- STORY | Zwei Generatoren einschalten
   tun: Zwei Medium Soul Cores finden, je einen in einen Generator setzen.
   weg: Zwei Hälften wie ein U. Die Generatoren stehen jeweils ganz hinten.
   ende: Alva sagt „The Soul Core is charged!“
   quest: Legacy of the Vaal
   tipp: Zweiter Kern fehlt? Beim Generator den Checkpoint holen, dann Esc und neu starten. Der Kern liegt oft gleich daneben. Vorher keinen Kern tragen.
   fertig: The Soul Core is charged!
-- MUSS | Zicoatl töten, Large Soul Core nehmen
+- STORY | Zicoatl töten, Large Soul Core nehmen
   tun: Zurück zum Start, großen Kern anklicken, Boss töten, Kern aufheben. Dann Wegpunkt zu den Jungle Ruins.
   boss: Blitz. Beim Dreieck-Schlag außen neben die Ecken stellen. Nicht zwischen leuchtenden Säulen stehen.
   quest: Legacy of the Vaal
@@ -150,7 +150,7 @@ von: G3_6_1
 level: 34
 wenn: gebiet G3_6_2
 weiter: G3_2_2
-- MUSS | Large Soul Core in den Steinaltar setzen
+- STORY | Large Soul Core in den Steinaltar setzen
   tun: Altar anklicken. Der Eingang zu The Matlan Waterways taucht auf.
   weg: Der Altar steht beim Wegpunkt.
   quest: Legacy of the Vaal
@@ -159,7 +159,7 @@ weiter: G3_2_2
 == G3_2_2 | The Matlan Waterways
 level: 39
 von: G3_3
-- MUSS | Bis zum großen Hebel am Ende laufen
+- STORY | Bis zum großen Hebel am Ende laufen
   karte: Canal Mechanism
   tun: Über alle Druckplatten laufen, sie lassen das Wasser ab. Am Ende Hebel ziehen, Portal in die Stadt.
   weg: Immer am Kanal entlang.
@@ -192,7 +192,7 @@ von: G3_2_2
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_2_2 -> gebiet G3_town
 weiter: G3_8
-- MUSS | Mit Alva reden, dann in The Drowned City
+- STORY | Mit Alva reden, dann in The Drowned City
   tun: Die Stadt liegt jetzt trocken.
   weg: Treppe unten links (Südwesten) der Stadt.
   quest: Legacy of the Vaal
@@ -206,7 +206,7 @@ weiter: G3_8
 level: 40
 von: G3_town
 weiter: G3_11
-- MUSS | Eingang zu Apex of Filth finden
+- STORY | Eingang zu Apex of Filth finden
   tun: Zwei große Blöcke, dazwischen eine Engstelle mit Überfall.
   weg: Folge der Straße. Nach der Engstelle links oder rechts, dort ist der Eingang.
   boss: Weg von den blaugrünen Kugeln. Bleibst du drin, stirbst du.
@@ -232,7 +232,7 @@ von: G3_8
 == G3_11 | Apex of Filth
 level: 41
 von: G3_8
-- MUSS | The Queen of Filth töten, Idol nehmen
+- STORY | The Queen of Filth töten, Idol nehmen
   tun: Temple Door Idol aufheben, Portal in die Stadt.
   weg: Zur Plattform in der Mitte, durch den Bogen zum Checkpoint, dann über die kleine Brücke. Sie ist an der oberen Wand, ganz links oder rechts.
   boss: Bleib nah dran, sonst rollt sie über dich. Pilze früh überlaufen, bevor sie dich einschließen.
@@ -244,7 +244,7 @@ von: G3_8
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_11 -> gebiet G3_town
 weiter: G3_12
-- MUSS | Idol zu Alva, dann in den Temple of Kopec
+- STORY | Idol zu Alva, dann in den Temple of Kopec
   tun: Alva öffnet die Tür hinter ihr.
   weg: Dieselbe Treppe unten links wie zur Drowned City.
   quest: Legacy of the Vaal
@@ -253,7 +253,7 @@ weiter: G3_12
 level: 42
 von: G3_town
 wp: nein
-- MUSS | Ketzuli ganz oben töten
+- STORY | Ketzuli ganz oben töten
   tun: Zwei Stockwerke hoch, Boss töten, Alva rufen und auf „Wait!“ warten.
   weg: Jedes Stockwerk ist ein Dreieck, die Treppe ist in einer Ecke. Prüf zuerst die Ecke ganz hinten.
   boss: Feuer. Bleib im Schatten, das Sonnenlicht verbrennt dich.
@@ -262,7 +262,7 @@ wp: nein
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_12
 weiter: G3_14
-- MUSS | Durchs Zeitportal nach Utzaal
+- STORY | Durchs Zeitportal nach Utzaal
   tun: Portal anklicken, dann die Treppe hinunter.
   quest: Legacy of the Vaal
 
@@ -270,12 +270,12 @@ weiter: G3_14
 level: 43
 von: G3_town
 weiter: G3_16
-- MUSS | Viper Napuatzi töten
+- STORY | Viper Napuatzi töten
   tun: Der schwerste Kampf im Akt. Vorher ein, zwei Level machen schadet nicht.
   weg: Aufbau wie The Drowned City. Folge der gepflasterten Straße aus flachen Steinblöcken.
   boss: Am Anfang auf die andere Seite der Schildwand. Kälte-Zauberer hier treffen hart.
   quest: Legacy of the Vaal
-- MUSS | Eingang zu Aggorat finden
+- STORY | Eingang zu Aggorat finden
   tun: Treppe hinter dem nächsten Checkpoint.
   weg: Nach der Viper links oder rechts. Ist er dort nicht, die andere Seite.
   quest: Legacy of the Vaal
@@ -289,7 +289,7 @@ weiter: G3_16
 level: 44
 von: G3_14
 weiter: G3_17
-- MUSS | Eingang zu The Black Chambers finden
+- STORY | Eingang zu The Black Chambers finden
   tun: Über die große Plattform und durch den Bogen dahinter.
   weg: Folge dem Ruf „Atziri, Atziri“ zur Plattform. Nach dem Checkpoint ist eine Seite eine Sackgasse, nimm die andere.
   quest: Legacy of the Vaal
@@ -305,15 +305,16 @@ weiter: G3_17
 == G3_17 | The Black Chambers
 level: 45
 von: G3_16
-- MUSS | Doryani töten
+- STORY | Doryani töten
   tun: Endboss von Akt 3. Danach Portal in die Stadt.
   weg: Drei Bereiche mit Brücken. Bleib in der Mitte und lauf gegenüber vom Eingang, die Brücken bauen sich vor dir auf.
   boss: Feuer und Blitz. In der Maschine rechts neben dem Laser stehen, er dreht im Uhrzeigersinn. Auf Blitzfallen achten.
+  check: Feuer, Blitz
   quest: Legacy of the Vaal
 
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_17 -> gebiet G3_town
 weiter: G4_town
-- MUSS | Doryani, Hooded One und Alva ansprechen
+- STORY | Doryani, Hooded One und Alva ansprechen
   tun: Doryani zweimal ansprechen. Alva bringt dich dann nach Kingsmarch.
   tipp: Schau vorher unter „Optional“, ob noch ein dauerhafter Bonus fehlt.

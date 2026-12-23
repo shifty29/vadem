@@ -3,7 +3,7 @@
 == G6_town | All That Remains
 von: G5_16
 weiter: G6_1
-- MUSS | Mit dem Hooded One reden
+- STORY | Mit dem Hooded One reden
   tun: Öffne auch die Truhe Lumerius's Loot, darin liegt die Beute vom letzten Boss.
 - LOHNT | Resistenzen prüfen
   tun: Dir fehlen jetzt 50 % auf alles. Für den letzten Boss brauchst du Feuer, Kälte und Blitz.
@@ -12,14 +12,14 @@ weiter: G6_1
 == G6_1 | Corrupted Expanse
 level: 61
 von: G6_town
-- MUSS | Asala's Dream machen
+- STORY | Asala's Dream machen
   tun: Eingang finden und hinein.
   weg: Alle Träume gehen von hier ab. Die Reihenfolge ist egal.
   fertig: gebiet G6_2 -> gebiet G6_1
-- MUSS | Doryani's Dream machen
+- STORY | Doryani's Dream machen
   tun: Eingang finden und hinein.
   fertig: gebiet G6_3 -> gebiet G6_1
-- MUSS | Tavakai's Dream machen
+- STORY | Tavakai's Dream machen
   tun: Eingang finden und hinein. Gilt als der schwerste der drei.
   fertig: gebiet G6_4 -> gebiet G6_1
 
@@ -27,7 +27,7 @@ von: G6_town
 level: 61
 von: G6_1
 seite: ja
-- MUSS | Asala töten, Kokon öffnen
+- STORY | Asala töten, Kokon öffnen
   tun: Danach mit ihr reden und zurück.
   weg: Ganz im Norden, Dream of Worship.
   boss: Kälte. Weg von den Eiswänden, bevor sie platzen. Dem Pfeilregen ausweichen.
@@ -40,7 +40,7 @@ seite: ja
 level: 61
 von: G6_1
 seite: ja
-- MUSS | Doryani töten, Kokon öffnen
+- STORY | Doryani töten, Kokon öffnen
   tun: Danach mit ihm reden und zurück.
   weg: Dream of Eternity.
   boss: Erst Blitz, dann Feuer. Laser und Flammenwerfer wegrollen, weg von Kristallen und Säulen.
@@ -49,7 +49,7 @@ seite: ja
 level: 61
 von: G6_1
 seite: ja
-- MUSS | Tavakai töten, Kokon öffnen
+- STORY | Tavakai töten, Kokon öffnen
   tun: Danach mit ihm reden und zurück.
   weg: Dream of Legacy.
   boss: Runter von der Jade am Boden, sie explodiert. Nach seinem Sprung wegrollen.
@@ -58,7 +58,7 @@ seite: ja
 level: 61
 wenn: gebiet G6_2 && gebiet G6_3 && gebiet G6_4
 weiter: G6_5
-- MUSS | Nach allen drei Träumen: Oriana's Dream
+- STORY | Nach allen drei Träumen: Oriana's Dream
   tun: Mit dem Hooded One reden, dann hinein.
   weg: Direkt neben dem Wegpunkt.
 
@@ -66,20 +66,20 @@ weiter: G6_5
 level: 63
 von: G6_1
 weiter: G6_6_1
-- MUSS | Oriana, the Fractured töten
+- STORY | Oriana, the Fractured töten
   tun: Warte ihre Rede ab, erst dann fällt das Buch. Mit rechts anklicken.
   weg: Church of the Fractured, ganz am Ende.
   boss: Achte auf die Portale, ihre Schwerter kommen auch dort heraus. Aus der markierten Linie am Boden herausrollen.
   lohn: +2 Punkte im Passivbaum
   fertig: hier You have received 2 Passive Skill Points
-- MUSS | Weiter zum Domain of the Beast
+- STORY | Weiter zum Domain of the Beast
   tun: Durch die kaputte Kirchenwand.
 
 == G6_6_1 | Domain of the Beast
 level: 64
 von: G6_5
 weiter: G6_6_2
-- MUSS | Bis zum Nexus of Nightmare
+- STORY | Bis zum Nexus of Nightmare
   tun: Am Ende die Loose Membrane öffnen.
   tipp: Seltene Gegner hier haben extrem viel Leben. Lauf vorbei.
 
@@ -87,16 +87,17 @@ weiter: G6_6_2
 level: 64
 von: G6_6_1
 weiter: G_Endgame_Town
-- MUSS | The Beast töten
+- STORY | The Beast töten
   tun: Der letzte Boss der Kampagne. Danach The Beast's Loot öffnen und mit Doryani reden.
   boss: Drei Formen, immer in Bewegung bleiben. Form 1 macht normalen Schaden, ab Form 2 kommen Feuer, Kälte und Blitz dazu. Resistenzen vorher auf 75 %.
+  check: Feuer, Kälte, Blitz
 - KANN | Strongboxes
   tun: Vor dem Kampf öffnen.
   lohn: Beute
 
 == G_Endgame_Town | The Ziggurat Refuge
 von: G6_6_2
-- MUSS | Mit Doryani reden und Buch benutzen
+- STORY | Mit Doryani reden und Buch benutzen
   tun: Ansprechen, ihm die Treppe runter folgen, nochmal ansprechen. Buch mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum
   warum: Die letzten zwei Punkte übersieht man leicht. Danach ist die Kampagne geschafft und das Endgame beginnt.

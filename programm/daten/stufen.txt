@@ -10,10 +10,10 @@ waffe: Monk, Martial Artist, Invoker, Acolyte of Chayula | Quarterstaff | 1 11 1
 waffe: Duelist, Master at Arms, Knight | Sword | 1 5 10 16 22 27 33 37 45 48 51 54 57 61
 waffe: Shadow, Assassin, Infiltrator | Dagger | 1 5 10 16 20 27 33 39 45 49 54 58 61
 waffe: Witch, Infernalist, Blood Mage, Lich, Abyssal Lich, Sorceress, Stormweaver, Chronomancer, Disciple of Varashta | Wand | 1 11 16 25 33 38 45 49 54 57 61
-# Akt | Waffen und Rüstung | Flaschen, Charms, Schmuck | Resistenz zuerst
-akt: 1 | Renly | Una | Kälte. Der Endboss macht viel Kälteschaden.
-akt: 2 | Shambrin | Zarka | Feuer, gegen Ende dann Blitz für Jamanra.
-akt: 3 | Oswald | Servi | Feuer, für Doryani auch Blitz.
-akt: 4 | Dannig | Rog | Alle drei gleichmäßig.
-akt: 5 | dem Waffenhändler | dem Zauberhändler | Feuer, für Lumerius dann Blitz.
-akt: 6 | Tavakai, sobald er befreit ist | Doryani, sobald er befreit ist | Alle drei auf 75 %.
+# Akt | Waffen und Rüstung | Flaschen, Charms, Schmuck | Resistenz zuerst | so viel Prozent sind für den Endboss gut (Faustregel)
+akt: 1 | Renly | Una | Kälte. Der Endboss macht viel Kälteschaden. | 25
+akt: 2 | Shambrin | Zarka | Feuer, gegen Ende dann Blitz für Jamanra. | 40
+akt: 3 | Oswald | Servi | Feuer, für Doryani auch Blitz. | 50
+akt: 4 | Dannig | Rog | Alle drei gleichmäßig. | 60
+akt: 5 | dem Waffenhändler | dem Zauberhändler | Feuer, für Lumerius dann Blitz. | 70
+akt: 6 | Tavakai, sobald er befreit ist | Doryani, sobald er befreit ist | Alle drei auf 75 %. | 75

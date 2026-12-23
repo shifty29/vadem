@@ -7,9 +7,10 @@
 #     wenn: Abschnitt erst zeigen, wenn das im Log stand
 #     zaehlt: Betreten gilt erst danach als Fortschritt     seite: ja = gilt nie als Fortschritt
 #     gruppe: Gebiete, deren Reihenfolge egal ist           reise: eigener Hinweis zum Hinkommen
-#   - ART | Titel               ART: MUSS, LOHNT, KANN, LIGA
+#   - ART | Titel               ART: STORY, LOHNT, KANN, LIGA
 #     tun, weg, ende, boss      immer sichtbar        warum, tipp, quest   unter "Mehr dazu"
 #     lohn: Belohnung           bonus: ja = dauerhafter Bonus, wird später noch erinnert
+#     check: Kälte, Feuer       Endboss: zeigt den Boss-Check mit diesen Resistenzen
 #     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist
 #     karte: Name, Name         Orte oder Zeichen auf der Kartenskizze, falls sie sich nicht aus dem Titel ergeben
 #     wenn / fertig:            Signale aus dem Log, mit || als "oder" und -> als "danach"
@@ -23,21 +24,21 @@
 level: 1
 weiter: G1_town
 wp: nein
-- MUSS | The Bloated Miller töten
+- STORY | The Bloated Miller töten
   tun: Waffe aus den Truhen nehmen und ausrüsten, dann den Müller töten.
   weg: Immer am Fluss entlang. Er steht direkt vor dem Tor zum Lager.
   boss: Er holt weit mit der Axt aus. Zur Seite rollen, dann angreifen.
   ende: Eine Stimme am Tor sagt „Well done! Please come inside.“
   quest: Reaching Clearfell
   fertig: Well done! Please come inside. || gebiet G1_town
-- MUSS | Durch das Tor ins Lager
+- STORY | Durch das Tor ins Lager
   tun: Hinter dem Müller durch das Tor. Das Clearfell Encampment ist deine Stadt für ganz Akt 1.
   fertig: gebiet G1_town
   quest: Reaching Clearfell
 
 == G1_town | Clearfell Encampment
 weiter: G1_2
-- MUSS | Mit Renly reden, dann nach Clearfell
+- STORY | Mit Renly reden, dann nach Clearfell
   tun: Renly ist der Schmied. Nimm seinen Skill Gem, setz ihn ein und verlass das Lager.
   quest: Reaching Clearfell
 
@@ -45,7 +46,7 @@ weiter: G1_2
 level: 2
 von: G1_town
 weiter: G1_4
-- MUSS | Ausgang zu The Grelwood finden
+- STORY | Ausgang zu The Grelwood finden
   tun: Nimm unterwegs den Wegpunkt mit: Geh nah an die blau leuchtende Steinplatte, dann ist er freigeschaltet.
   weg: Lauf nach oben. Der Ausgang liegt meistens oben rechts, hinter einer Brücke.
   quest: Secrets in the Dark
@@ -93,7 +94,7 @@ wp: nein
 level: 4
 von: G1_2
 weiter: G1_5
-- MUSS | Eingang zu The Red Vale finden
+- STORY | Eingang zu The Red Vale finden
   tun: Dort holst du drei Runen für Renly.
   weg: Folge dem Fluss gegen die Strömung. Er führt immer zu The Red Vale.
   quest: Secrets in the Dark
@@ -131,14 +132,14 @@ weiter: G1_5
 == G1_5 | The Red Vale
 level: 5
 von: G1_4
-- MUSS | Drei Obelisks of Rust erledigen
+- STORY | Drei Obelisks of Rust erledigen
   tun: Rostige Säule anklicken, Gegner töten, Rune aufheben. Das Ganze dreimal.
   weg: Lauf eine große Runde durch das Gebiet. Eine Säule kann in der Mitte am Fluss stehen.
   ende: Du hast Runed Girdle, Runed Guard und Runed Skull Cap. An der dritten Säule kommt der Boss.
   quest: Secrets in the Dark
   tipp: Rechts in der Questliste steht, wie viele Runen noch fehlen.
   fertig: The Rust King:
-- MUSS | The Rust King töten, dann in die Stadt
+- STORY | The Rust King töten, dann in die Stadt
   tun: Letzte Rune aufheben, Portal in die Stadt, zu Renly.
   boss: Nach zwei Peitschenhieben kommt eine Salve, dazu Ringe aus Schwertern. Seine Krieger zuerst töten.
   ende: In der Questliste steht, dass du die Runen zu Renly bringen sollst.
@@ -152,7 +153,7 @@ von: G1_4
 
 == G1_town | Clearfell Encampment
 wenn: The Rust King:
-- MUSS | Runen zu Renly bringen
+- STORY | Runen zu Renly bringen
   tun: Renly schmiedet daraus die Runed Spikes. Nimm sie und reise per Wegpunkt nach The Grelwood.
   ende: Die Stacheln liegen im Inventar.
   quest: Secrets in the Dark
@@ -161,7 +162,7 @@ wenn: The Rust King:
 == G1_4 | The Grelwood
 level: 4
 wenn: The Rust King: -> gebiet G1_town
-- MUSS | Drei Siegel am Tree of Souls zerstören
+- STORY | Drei Siegel am Tree of Souls zerstören
   karte: checkpoint
   tun: Die drei Runic Seals direkt am Baum anklicken, dann mit Una reden.
   weg: Leuchtenden Wurzeln folgen oder per Wegpunkt direkt hin.
@@ -169,7 +170,7 @@ wenn: The Rust King: -> gebiet G1_town
   quest: Secrets in the Dark
   tipp: Lässt sich nichts anklicken? Dann hast du die Stacheln noch nicht bei Renly geholt.
   fertig: Una: Good. Now the others! -> gebiet G1_6 || Una: The old magicks still thrive!
-- MUSS | Weiter zu The Grim Tangle
+- STORY | Weiter zu The Grim Tangle
   karte: checkpoint
   tun: Du musst vorher nicht in die Stadt. Una kommt direkt dorthin.
   weg: Per Wegpunkt, falls du ihn schon hast. Sonst den Pilzen am Boden nach.
@@ -182,7 +183,7 @@ level: 6
 von: G1_4
 weiter: G1_7
 zaehlt: Una: Good. Now the others!
-- MUSS | Una rufen, damit sie die Wurzeln wegräumt
+- STORY | Una rufen, damit sie die Wurzeln wegräumt
   tun: Bei den Wurzeln Una herbeirufen und ansprechen.
   weg: Die Wurzeln versperren dir gleich am Anfang den Weg.
   ende: Una sagt „The way is open. Please, hurry.“
@@ -190,7 +191,7 @@ zaehlt: Una: Good. Now the others!
   tipp: Una lässt sich nicht rufen? Dann ist der Hooded One in The Grelwood noch nicht frei.
   wenn: Una: Good. Now the others! || Una: The old magicks || 2x gebiet G1_6
   fertig: Una: The old magicks still thrive!
-- MUSS | Ausgang zum Friedhof finden
+- STORY | Ausgang zum Friedhof finden
   tun: Er heißt Cemetery of the Eternals.
   weg: Weg vom Eingang, dorthin, wo es offen wird. Folge den Särgen am Wegrand.
   wenn: Una: Good. Now the others! || Una: The old magicks || 2x gebiet G1_6
@@ -209,30 +210,30 @@ zaehlt: Una: Good. Now the others!
 level: 7
 von: G1_6
 weiter: G1_11
-- MUSS | Wegpunkt holen und mit Lachlann reden
+- STORY | Wegpunkt holen und mit Lachlann reden
   tun: Der Geist steht am großen verschlossenen Tor, dem Memorial Gate.
   weg: Tor und Wegpunkt liegen nah beieinander.
   ende: Neue Quest: Sorrow Among Stones.
   fertig: gebiet G1_8 || gebiet G1_9
-- MUSS | Gruft 1: Mausoleum of the Praetor
+- STORY | Gruft 1: Mausoleum of the Praetor
   tun: Hinein und Draven töten. Er hat ein Schlüsselteil.
   weg: Lauf zuerst an der Wand entlang, an der auch das Tor liegt. Danach die andere Seite.
   quest: Sorrow Among Stones
   tipp: Findest du zuerst die andere Gruft, nimm die. Die Reihenfolge ist egal.
   fertig: gebiet G1_8
-- MUSS | Gruft 2: Tomb of the Consort
+- STORY | Gruft 2: Tomb of the Consort
   tun: Hinein und Asinia töten. Sie hat das andere Schlüsselteil.
   weg: Meist auf der anderen Seite als die erste Gruft.
   quest: Sorrow Among Stones
   fertig: gebiet G1_9
-- MUSS | Memorial Gate öffnen
+- STORY | Memorial Gate öffnen
   tun: Mit beiden Schlüsselteilen das große Tor beim Wegpunkt anklicken.
   ende: Lachlann sagt „At last! It's open!“ und läuft voraus. Ihm nach.
   quest: Sorrow Among Stones
   tipp: Tor bleibt zu? Dann liegt noch ein Schlüsselteil bei Draven oder Asinia am Boden.
   wenn: gebiet G1_8 || gebiet G1_9
   fertig: At last! It's open!
-- MUSS | Lachlann töten und Ring aufheben
+- STORY | Lachlann töten und Ring aufheben
   karte: Memorial Gate
   tun: Den Ring (Count Lachlann's Ring) unbedingt mitnehmen, Una braucht ihn.
   boss: Der große Kegel nach vorn kann dich sofort töten, immer zur Seite rollen. Weg vom Geist, bevor er aus dem Boden bricht.
@@ -240,7 +241,7 @@ weiter: G1_11
   quest: Sorrow Among Stones
   wenn: At last! It's open!
   fertig: Together... at last...
-- MUSS | Weiter in die Hunting Grounds
+- STORY | Weiter in die Hunting Grounds
   karte: Memorial Gate
   tun: Dort sofort den Wegpunkt holen, dann mit Portal in die Stadt zu Una.
   weg: Der Ausgang liegt hinter dem Tor.
@@ -259,13 +260,13 @@ weiter: G1_11
 level: 8
 von: G1_7
 seite: ja
-- MUSS | Draven finden
+- STORY | Draven finden
   tun: Quer durch die Gruft.
   weg: Vom Eingang gerade durch den runden Raum in der Mitte, dann bis ans andere Ende.
   quest: Sorrow Among Stones
   tipp: Dort nicht? Dann lauf an der langen Wand entlang, an der auch der Eingang liegt.
   fertig: hier Draven, the Eternal Praetor:
-- MUSS | Draven töten, Schlüsselteil aufheben
+- STORY | Draven töten, Schlüsselteil aufheben
   tun: Danach zurück zum Friedhof.
   boss: Sein Stampfer wird immer breiter, weich nach dem Geräusch aus. Tritt nicht auf Geister, die auf Gräbern stehen.
   quest: Sorrow Among Stones
@@ -284,12 +285,12 @@ seite: ja
 level: 9
 von: G1_7
 seite: ja
-- MUSS | Asinia finden
+- STORY | Asinia finden
   tun: Den Gängen folgen.
   weg: Meist oben auf der Karte. Geh Richtung Mitte und dann nach oben.
   quest: Sorrow Among Stones
   fertig: hier Asinia, the Praetor's Consort:
-- MUSS | Asinia töten, Schlüsselteil aufheben
+- STORY | Asinia töten, Schlüsselteil aufheben
   tun: Danach zurück zum Friedhof.
   boss: Vier Todesrunen am Boden, bleib in Bewegung. Ihre Knochenwand schnell zerstören.
   quest: Sorrow Among Stones
@@ -301,7 +302,7 @@ seite: ja
 
 == G1_town | Clearfell Encampment
 wenn: Together... at last...
-- MUSS | Una den Ring von Lachlann geben
+- STORY | Una den Ring von Lachlann geben
   tun: Una ansprechen, Ring geben, kurz zusehen.
   ende: Der Hooded One steht wieder auf. Er kann dir jetzt Gegenstände identifizieren.
   quest: The Mysterious Shade
@@ -318,7 +319,7 @@ wenn: Together... at last...
 == G1_11 | Hunting Grounds
 level: 10
 von: G1_7
-- MUSS | Ausgang zu Ogham Farmlands finden
+- STORY | Ausgang zu Ogham Farmlands finden
   tun: Nimm den Wegpunkt hier und gleich dahinter in Ogham Farmlands mit.
   weg: Such ein Wegweiser-Schild an der Straße, es zeigt hin. Der Ausgang liegt am Rand, die Mitte kannst du auslassen.
   quest: The Trail of Corruption
@@ -388,7 +389,7 @@ wenn: in G1_12 We will meet again
 level: 12
 von: G1_11
 weiter: G1_13_2
-- MUSS | Eingang zu Ogham Village finden
+- STORY | Eingang zu Ogham Village finden
   tun: Folge dem Feldweg. Versperren Wagen die Straße, geh durchs Kornfeld daran vorbei und zurück auf den Weg.
   weg: Der Ausgang liegt an der Wand gegenüber vom Eingang. Welche Ecke, zeigt meist die Weltkarte (Taste U): Lauf dahin, wo dort Ogham Village liegt.
   ende: Du stehst an einer Kreuzung zwischen Kornfeldern. Dahinter geht es ins Dorf.
@@ -419,18 +420,18 @@ wenn: gebiet G1_13_1 -> gebiet G1_town
 level: 13
 von: G1_13_1
 weiter: G1_14
-- MUSS | The Executioner töten
+- STORY | The Executioner töten
   tun: Der Henker, der dich am Anfang hängen wollte.
   weg: Immer im Norden. Halte dich vom Eingang an die rechte Wand und lauf nach oben.
   boss: Leuchtet seine Axt rot, kommt eine Explosion. Aus den Schlägen herausrollen, Soldaten sofort töten.
   quest: The Trail of Corruption
-- MUSS | Hebel ziehen und Leitis befreien
+- STORY | Hebel ziehen und Leitis befreien
   tun: Treppe hoch, Hebel ziehen, mit ihr reden.
   weg: Auf der Plattform direkt beim Boss.
   ende: Leitis steht danach in der Stadt.
   quest: The Trail of Corruption
   tipp: Rede hier mit ihr. Sonst kommt sie nicht in die Stadt.
-- MUSS | Weiter zu The Manor Ramparts
+- STORY | Weiter zu The Manor Ramparts
   tun: Dort gleich den Wegpunkt holen.
   weg: Der Ausgang liegt in der Nähe des Bosses.
 - LOHNT | Smithing Tools für Renly holen
@@ -445,7 +446,7 @@ weiter: G1_14
 level: 14
 von: G1_13_2
 weiter: G1_15
-- MUSS | Eingang zu Ogham Manor finden
+- STORY | Eingang zu Ogham Manor finden
   tun: Halte dich an eine Wand.
   weg: Das Gebiet ist ein U. Lauf den ganzen Bogen, der Eingang liegt oben am anderen Ende.
   quest: The Mad Wolf of Ogham
@@ -465,14 +466,16 @@ weiter: G1_15
 level: 15
 von: G1_14
 weiter: G2_1
-- MUSS | Durch zwei Stockwerke nach unten
+- STORY | Durch zwei Stockwerke nach unten
   tun: In jedem Stockwerk über die Brücke und zur nächsten Treppe.
   weg: Lauf immer weg von der Seite, auf der du reingekommen bist. Das nächste Stockwerk geht in die Gegenrichtung.
+  ende: Du bist im dritten Stockwerk und siehst den Aufzug.
   quest: The Mad Wolf of Ogham
   fertig: hier Count Geonor
-- MUSS | Count Geonor töten
+- STORY | Count Geonor töten
   tun: Im dritten Stockwerk mit dem Aufzug nach unten. Vorher Flaschen auffüllen.
   boss: Durch die zwei Eiswände hindurchrollen, nicht weg davon. Im Nebel springt er nach jedem Satz auf dich zu. Danach kommt er als Wolf wieder.
+  check: Kälte
   ende: Akt 1 ist fast geschafft: Portal in die Stadt.
   quest: The Mad Wolf of Ogham
   warum: Im Nebel kommen normale Gegner. Die füllen deine Flaschen wieder auf.
@@ -488,7 +491,7 @@ weiter: G2_1
 
 == G1_town | Clearfell Encampment
 wenn: gebiet G1_15 -> gebiet G1_town
-- MUSS | Mit dem Hooded One reden und abreisen
+- STORY | Mit dem Hooded One reden und abreisen
   tun: Er bringt dich nach Akt 2. Rede vorher mit allen anderen, einige haben noch Belohnungen.
   quest: The Mad Wolf of Ogham
   tipp: Schau vorher unter „Optional“, ob noch ein dauerhafter Bonus fehlt.

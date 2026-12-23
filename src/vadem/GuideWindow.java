@@ -22,18 +22,19 @@ final class GuideWindow {
   private static final List<String> REASONS = List.of("Ist schon erledigt", "Weg stimmt nicht", "Reihenfolge stimmt nicht", "Text ist unklar", "Karte passt nicht");
   static final String AFFILIATION = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
 
-  enum Tab { MUST, OPTIONAL, BUILD, GEAR, MORE }
+  enum Tab { STORY, OPTIONAL, BUILD, GEAR, MORE }
 
   private final App app;
   private final Board board;
   private final Overlay window;
-  private Tab tab = Tab.MUST;
+  private Tab tab = Tab.STORY;
   private String page = "";
   private String openRow;
   private String shown = "";
   private String reporting = "";
   private boolean settings;
   private boolean details;
+  private boolean checkOpen = true;
   private boolean showDone;
   private boolean showMissed;
   private boolean showHeroes;
@@ -62,7 +63,7 @@ final class GuideWindow {
   /** Neues Gebiet: wieder den passenden Reiter zeigen. */
   void enterZone() {
     var route = app.route();
-    tab = route.here(true).isEmpty() && !route.here(false).isEmpty() ? Tab.OPTIONAL : Tab.MUST;
+    tab = route.here(true).isEmpty() && !route.here(false).isEmpty() ? Tab.OPTIONAL : Tab.STORY;
     settings = false;
     reset();
   }
@@ -161,12 +162,12 @@ final class GuideWindow {
 
   private void body() {
     var route = app.route();
-    var must = route.here(true);
+    var story = route.here(true);
     var elsewhere = route.elsewhere();
     var optional = route.here(false);
     int missed = (int) route.bonuses().stream().filter(app.progress()::isDone).count();
     board.tabs(List.of(
-        tab("Muss " + (must.size() + elsewhere.size()), Tab.MUST),
+        tab("Story " + (story.size() + elsewhere.size()), Tab.STORY),
         tab("Optional " + optional.size(), Tab.OPTIONAL),
         tab("Build", Tab.BUILD),
         tab("Ausrüstung", Tab.GEAR),
@@ -177,10 +178,10 @@ final class GuideWindow {
       board.notice(app.problem(), Theme.WARN, null);
       board.gap(6);
     }
-    if (tab == Tab.MUST) update();
-    if (tab == Tab.MUST || tab == Tab.OPTIONAL) hints();
+    if (tab == Tab.STORY) update();
+    if (tab == Tab.STORY || tab == Tab.OPTIONAL) hints();
     switch (tab) {
-      case MUST -> mustTab(must, elsewhere);
+      case STORY -> storyTab(story, elsewhere);
       case OPTIONAL -> optionalTab(optional, route.missedBonuses());
       case BUILD -> buildTab();
       case GEAR -> gearTab();
@@ -210,33 +211,89 @@ final class GuideWindow {
   }
 
   private void hints() {
-    for (String hint : app.route().hints()) {
-      board.notice(hint, Theme.GOLD, null);
+    var route = app.route();
+    int behind = route.levelsBehind();
+    if (behind > 0 && route.stuck() == null) {
+      board.notice("Du bist " + behind + " Level unter dem Gebiet. Töte unterwegs mehr Gegner oder hol erst Optionales nach.", Theme.GOLD, null);
       board.gap(6);
     }
-    var hero = app.hero();
-    if (hero.isForeign() && app.setting("sprachhinweis", 1) == 1) {
+    if (app.hero().isForeign() && app.setting("sprachhinweis", 1) == 1) {
       board.notice("Ich sehe dein Level nicht. Läuft das Spiel auf Deutsch? Level, Punkte und Bosse erkenne ich nur in der englischen Fassung. Gebiete gehen immer.",
           Theme.TEXT, then(() -> app.set("sprachhinweis", 0)));
       board.gap(6);
     }
-    var news = app.tiers().news(app.weapon(), hero.shoppedLevel(), hero.level());
-    if (app.route().isInTown() && !news.isEmpty()) {
-      var act = app.tiers().act(app.route().act());
-      board.notice("Seit deinem letzten Besuch gibt es bessere Ware: " + String.join(", ", news) + ". Schau bei " + act.smith() + " und " + act.mage() + " vorbei.",
-          Theme.TEXT, then(() -> app.remember("eingekauft")));
-      board.gap(6);
-    }
-    var weak = app.route().isInTown() ? app.weakPlaces() : List.<GearCheck.Place>of();
-    if (!weak.isEmpty()) {
-      board.notice("Zu schwach für Level " + hero.level() + ": " + weak.stream().map(p -> p.title).collect(Collectors.joining(", ")) + ". Hier in der Stadt findest du Ersatz.", Theme.WARN, null);
-      board.gap(6);
+    stuck(route);
+    if (route.isInTown() && !app.hero().isListClosed()) shoppingList(app.advice().shopping());
+    skillChange();
+  }
+
+  /** Nach mehreren Toden an derselben Stelle: was am meisten hilft. */
+  private void stuck(Route route) {
+    var place = route.stuck();
+    if (place == null) return;
+    int times = app.progress().deaths();
+    board.heading(route.isInTown() ? "Hilfe für " + place.name() : "Hier hängt es gerade");
+    board.text("Schon " + times + "-mal" + (route.isInTown() ? "" : " hier") + " gestorben. Das hilft jetzt am meisten:", 13, false, Theme.TEXT);
+    points(app.advice().help(place));
+    board.gap(6);
+    board.text("Hinweis ausblenden", 12.5, false, Theme.SOFT, then(() -> app.remember("hilfe-aus " + place.id())));
+    board.gap(6);
+  }
+
+  /** Was noch unbekannt ist, steht blasser da und ohne Zeichen. */
+  private void points(List<Advice.Point> points) {
+    for (var point : points) board.check(point.icon(), point.title(), point.text(), point.verdict() == null ? Theme.SOFT : Theme.TEXT, sign(point.verdict()));
+  }
+
+  private void shoppingList(List<Advice.Purchase> list) {
+    if (list.isEmpty()) return;
+    board.heading("Einkaufszettel");
+    purchases(list);
+    board.gap(6);
+    board.text("Eingekauft, ausblenden", 12.5, false, Theme.SOFT, then(() -> app.remember("eingekauft")));
+    board.gap(6);
+  }
+
+  private void purchases(List<Advice.Purchase> list) {
+    for (var purchase : list) board.check(purchase.icon(), purchase.title(), purchase.text() + " Bei " + purchase.from() + ".", Theme.TEXT, "");
+  }
+
+  /** Der Build sieht auf diesem Level andere Skills oder Supports vor als beim letzten Mal. */
+  private void skillChange() {
+    var build = app.build();
+    int level = app.hero().level();
+    if (build == null || level == 0) return;
+    var changes = build.changes(app.skillsSeen(), level);
+    if (changes.isEmpty()) return;
+    board.heading("Dein Build ändert sich");
+    changes(changes);
+    board.gap(6);
+    board.text("Umgebaut, ausblenden", 12.5, false, Theme.SOFT, app::seeSkills);
+    board.gap(6);
+  }
+
+  private void changes(List<Build.Change> changes) {
+    for (var change : changes) {
+      String name = app.gem(change.id());
+      if (change.isGone()) board.check("skill-gem", name, "Brauchst du nicht mehr.", Theme.SOFT, "");
+      else {
+        var parts = new ArrayList<String>();
+        if (change.isNew()) parts.add("Neu, aus einem Uncut " + app.gemType(change.id()) + " Gem" + tier(change.id()) + ".");
+        if (!change.more().isEmpty()) parts.add((change.isNew() ? "Support: " : "Dazu: ") + change.more().stream().map(id -> app.gem(id) + tier(id)).collect(Collectors.joining(", ")) + ".");
+        if (!change.less().isEmpty()) parts.add("Raus: " + change.less().stream().map(app::gem).collect(Collectors.joining(", ")) + ".");
+        board.check("skill-gem", name, String.join(" ", parts), Theme.TEXT, "");
+      }
     }
   }
 
-  // ---------- Muss ----------
+  private String tier(String id) {
+    int tier = app.gemTier(id);
+    return tier > 0 ? " (ab Level " + tier + ")" : "";
+  }
 
-  private void mustTab(List<Guide.Step> must, List<Guide.Step> elsewhere) {
+  // ---------- Story ----------
+
+  private void storyTab(List<Guide.Step> story, List<Guide.Step> elsewhere) {
     var route = app.route();
     if (app.progress().zone.isEmpty()) {
       if (app.logFile() == null) {
@@ -255,13 +312,13 @@ final class GuideWindow {
       mapLine();
       return;
     }
-    if (openRow == null) openRow = next.key();
-    stepRows(must, false);
+    if (openRow == null || !showDone && isGone(Stream.concat(story.stream(), elsewhere.stream()))) openRow = next.key();
+    stepRows(story, false);
     if (!elsewhere.isEmpty()) {
-      board.heading(must.isEmpty() ? "Hier geht die Hauptquest weiter" : "Noch offen? Sonst abhaken");
+      board.heading(story.isEmpty() ? "Hier geht die Hauptquest weiter" : "Noch offen? Sonst abhaken");
       stepRows(elsewhere, false);
     }
-    var all = new ArrayList<>(must);
+    var all = new ArrayList<>(story);
     all.addAll(elsewhere);
     var parent = route.sideParent();
     var after = parent == null ? route.after(all) : null;
@@ -269,6 +326,11 @@ final class GuideWindow {
     else if (after != null) afterwards(after.title() + (after.section().id().equals(app.progress().zone) ? "" : " (" + after.section().name() + ")"));
     doneRows(route.doneHere(true));
     mapLine();
+  }
+
+  /** Der aufgeklappte Schritt hat sich gerade selbst abgehakt. Dann klappt der nächste auf. Selbst Zugeklapptes bleibt zu. */
+  private boolean isGone(Stream<Guide.Step> open) {
+    return !openRow.isEmpty() && open.noneMatch(s -> s.key().equals(openRow));
   }
 
   private void afterwards(String text) {
@@ -315,7 +377,7 @@ final class GuideWindow {
 
   private void optionalTab(List<Guide.Step> optional, List<Guide.Step> missed) {
     if (optional.isEmpty()) board.text("Hier gibt es nichts Optionales mehr.", 13.5, false, Theme.SOFT);
-    else if (openRow == null) openRow = optional.getFirst().key();
+    else if (openRow == null || !showDone && !showMissed && isGone(optional.stream())) openRow = optional.getFirst().key();
     for (var kind : List.of(Guide.Kind.LOHNT, Guide.Kind.KANN, Guide.Kind.LIGA)) {
       var steps = optional.stream().filter(s -> s.kind() == kind).toList();
       if (steps.isEmpty()) continue;
@@ -374,8 +436,10 @@ final class GuideWindow {
       if (count > 0) board.part("Gemeldet", count + ". Das Spiel meldet aber nicht jeden, zähl selbst mit.");
     }
     board.part("Boss", step.get("boss"));
+    if (!step.get("check").isEmpty() && !progress.isDone(step)) bossCheck(step);
     if (!page) board.part("Fertig", route.finish(step));
-    if (page || details || !section.isPlace()) {
+    boolean stuckHere = route.stuck() != null && route.stuck().id().equals(section.id());
+    if (page || details || stuckHere || !section.isPlace()) {
       board.part("Tipp", step.get("tipp"));
       board.part("Warum", step.get("warum"));
       board.part("Quest", step.get("quest"));
@@ -405,6 +469,22 @@ final class GuideWindow {
       }))).toList());
     }
     board.gap(6);
+  }
+
+  /** Vor einem Endboss: ist der Charakter so weit? */
+  private void bossCheck(Guide.Step step) {
+    var points = app.advice().bossCheck(step);
+    var verdict = Advice.overall(points);
+    board.gap(8);
+    board.item(sign(verdict), "Boss-Check", switch (verdict) {
+      case GOOD -> "du bist bereit";
+      case CHECK -> "geht, aber sieh hin";
+      case BAD -> "erst noch nachhelfen";
+    }, "", checkOpen, color(verdict), then(() -> checkOpen = !checkOpen));
+    if (!checkOpen) return;
+    points(points);
+    if (points.stream().anyMatch(p -> p.verdict() == null)) board.part("", app.mayReadItems() ? "Zeigen geht im Spiel: Maus auf das Teil, Strg+C, dann F" + app.key("gegenstand") + "." : "Einschalten kannst du das im Reiter „Ausrüstung“.");
+    board.gap(3);
   }
 
   /** Schon abgehakte Schritte dieses Gebiets lassen sich wieder öffnen. */
@@ -440,6 +520,8 @@ final class GuideWindow {
           board.part("Support", skill.supports().stream().filter(s -> s.isFor(level)).map(s -> app.gem(s.id())).collect(Collectors.joining(", ")));
         }
       });
+      int next = build.nextChange(level);
+      if (next > 0) section("wechsel", "Nächster Umbau der Skills", "ab Level " + next, () -> changes(build.changes(level, next)));
       var gear = build.gear().stream().filter(g -> g.isFor(level) && !g.text().isEmpty()).toList();
       if (!gear.isEmpty()) section("gear", "Ausrüstung aus dem Build", "" + gear.size(), () -> {
         for (var slot : gear) board.part(slotName(slot.id()), slot.text());
@@ -598,6 +680,11 @@ final class GuideWindow {
       mana += item.mana();
       for (int i = 0; i < resistances.length; i++) resistances[i] += item.resistance(GearCheck.ELEMENTS[i][0]);
     }
+    var list = app.advice().shopping();
+    if (!list.isEmpty()) {
+      board.heading("Einkaufszettel");
+      purchases(list);
+    }
     if (!worn.isEmpty()) board.heading("Was du trägst");
     for (var place : worn) wornRow(place, level);
     if (!missing.isEmpty()) {
@@ -722,7 +809,9 @@ final class GuideWindow {
     if (!planned.isEmpty()) board.part("Dein Build", planned + ". In dieser Reihenfolge zuerst.");
   }
 
+  /** Das Zeichen zum Urteil, leer solange es keins gibt. */
   private static String sign(GearCheck.Verdict verdict) {
+    if (verdict == null) return "";
     return switch (verdict) {
       case GOOD -> "gut";
       case CHECK -> "pruefen";
@@ -790,9 +879,9 @@ final class GuideWindow {
     board.heading("Alle Gebiete");
     for (int act = 1; act <= 6; act++) {
       int number = act;
-      var must = app.guide().sections().stream().filter(s -> s.act() == number).flatMap(s -> s.steps().stream()).filter(Guide.Step::isMust).toList();
-      long done = must.stream().filter(app.progress()::isDone).count();
-      link("akt " + act, "Akt " + act, done + " von " + must.size() + " erledigt");
+      var story = app.guide().sections().stream().filter(s -> s.act() == number).flatMap(s -> s.steps().stream()).filter(Guide.Step::isStory).toList();
+      long done = story.stream().filter(app.progress()::isDone).count();
+      link("akt " + act, "Akt " + act, done + " von " + story.size() + " erledigt");
     }
   }
 
@@ -805,7 +894,7 @@ final class GuideWindow {
       var steps = app.guide().pages(section.id());
       long open = steps.stream().filter(s -> !app.progress().isDone(s)).count();
       String right = (section.level() > 0 ? "Level " + section.level() + "  ·  " : "") + (open == 0 ? "fertig" : open + " offen");
-      board.row(section.name(), right, false, steps.stream().anyMatch(Guide.Step::isMust) ? Theme.GOLD : Theme.GOOD, () -> show(Tab.MORE, "gebiet " + section.index()));
+      board.row(section.name(), right, false, steps.stream().anyMatch(Guide.Step::isStory) ? Theme.GOLD : Theme.GOOD, () -> show(Tab.MORE, "gebiet " + section.index()));
       board.gap(5);
     }
   }

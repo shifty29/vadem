@@ -5,7 +5,7 @@
 == G4_town | Kingsmarch
 von: G3_town
 weiter: G4_3_1
-- MUSS | Boat Charter holen und zu Makoru
+- STORY | Boat Charter holen und zu Makoru
   tun: Doryani, Alva und Rog ansprechen. Den Boat Charter von Rog gibst du Makoru am Schiff, dann suchst du dir eine Insel aus.
   quest: The Search
   warum: Du brauchst drei Waffenteile. Sie liegen auf Whakapanu Island, Shrike Island und im Abandoned Prison.
@@ -43,7 +43,7 @@ von: G4_town
 weiter: G4_3_2
 reise: Schiff in Kingsmarch, Makoru
 gruppe: Inseln
-- MUSS | Eingang zu Singing Caverns finden
+- STORY | Eingang zu Singing Caverns finden
   tun: Das verwirrendste Gebiet der Kampagne.
   weg: Eine Wand aussuchen, daran entlanglaufen und nicht umdrehen.
   quest: Whakapanu Island
@@ -64,7 +64,7 @@ gruppe: Inseln
 level: 49
 von: G4_3_1
 gruppe: Inseln
-- MUSS | Diamora, Song of Death töten
+- STORY | Diamora, Song of Death töten
   tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
   weg: Folge ihrem Gesang. Die Höhle ist ein Ring mit leerer Mitte. Geh zuerst nach oben (Norden).
   boss: Kälte. Ihr Gesang und ihr Blick versteinern dich, ein Thawing Charm hilft.
@@ -80,7 +80,7 @@ level: 51
 von: G4_town
 reise: Schiff in Kingsmarch, Makoru
 gruppe: Inseln
-- MUSS | Scourge of the Skies töten
+- STORY | Scourge of the Skies töten
   tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
   weg: Die Insel ist eine Spirale. Außen entlang bis zum Ende.
   boss: Immer in Bewegung bleiben, die kleinen Seuchenwesen zuerst töten.
@@ -98,7 +98,7 @@ von: G4_town
 weiter: G4_5_2
 reise: Schiff in Kingsmarch, Makoru
 gruppe: Inseln
-- MUSS | Eingang zu Solitary Confinement finden
+- STORY | Eingang zu Solitary Confinement finden
   tun: Durch die Zellenblöcke.
   weg: An einer Wand entlang.
   quest: Abandoned Prison
@@ -114,7 +114,7 @@ gruppe: Inseln
 level: 48
 von: G4_5_1
 gruppe: Inseln
-- MUSS | The Prisoner töten
+- STORY | The Prisoner töten
   tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
   weg: Halte dich an die Wand, gegen die die Wellen schlagen.
   boss: Bei etwa 50, 25 und 10 % heilt er sich. Schieß dann mit der Balliste am Rand auf ihn.
@@ -254,7 +254,7 @@ wenn: gebiet G4_2_2 -> gebiet G4_town
 == G4_town | Kingsmarch
 wenn: gebiet G4_3_2 || gebiet G4_7 || gebiet G4_5_2
 weiter: G4_8b
-- MUSS | Alle drei Waffenteile? Zum Hooded One, dann nach Arastas
+- STORY | Alle drei Waffenteile? Zum Hooded One, dann nach Arastas
   tun: Mit dem Hooded One reden, danach fährt Makoru dich nach Arastas.
   ende: Die Questliste sagt „Travel to Arastas“.
   quest: The Search
@@ -271,7 +271,7 @@ level: 52
 von: G4_town
 weiter: G4_10
 reise: Schiff in Kingsmarch, Makoru
-- MUSS | Torvian, Hand of the Saviour töten
+- STORY | Torvian, Hand of the Saviour töten
   tun: Erst Missionary Lorandis ansprechen und ihm folgen, Schutzschild zerstören, dann durch die Stadt.
   weg: Halte dich an die obere Wand: Stadt, Klippe, wieder Stadt.
   boss: Lock seinen Steinwurf auf die zwei Priester über ihm. Sein Lichtstrahl macht viel Feuerschaden.
@@ -286,7 +286,7 @@ reise: Schiff in Kingsmarch, Makoru
 level: 52
 von: G4_8b
 weiter: G4_11_1b
-- MUSS | Benedictus töten
+- STORY | Benedictus töten
   tun: Danach weiter hinein, mit dem Hooded One reden, Portal in die Stadt.
   weg: Nimm eine Wand und bleib daran.
   boss: Bei der ersten Explosion direkt unter ihn stellen, dann durch die leuchtende Lücke aus jedem Steinring heraus.
@@ -295,7 +295,7 @@ weiter: G4_11_1b
 == G4_town | Kingsmarch
 wenn: gebiet G4_10 -> gebiet G4_town
 weiter: G4_11_1b
-- MUSS | Mit Rhodri nach Ngakanu segeln
+- STORY | Mit Rhodri nach Ngakanu segeln
   tun: Erst mit dem Hooded One reden, dann mit Rhodri.
   quest: The Search
 
@@ -304,7 +304,7 @@ level: 53
 von: G4_town
 weiter: G4_11_2
 reise: Schiff in Kingsmarch, Rhodri
-- MUSS | Eingang zu Heart of the Tribe finden
+- STORY | Eingang zu Heart of the Tribe finden
   tun: Durch das große Gebäude, dann durch das Tor im Zaun.
   weg: Am Zaun am Rand entlang.
   quest: The Search
@@ -316,10 +316,11 @@ reise: Schiff in Kingsmarch, Rhodri
 == G4_11_2 | Heart of the Tribe
 level: 53
 von: G4_11_1b
-- MUSS | Tavakai, the Chieftain töten
+- STORY | Tavakai, the Chieftain töten
   tun: Endboss von Akt 4. Danach mit ihm reden und Portal.
   weg: Nach Norden. Checkpoints an den Seiten sind Sackgassen.
   boss: Drei Phasen mit fünf Elementen. Leuchtet Kitavas Zeichen, nicht mitschlagen, sonst heilt er sich. Hakenwurf ausweichen.
+  check: Feuer, Kälte, Blitz
   ende: Er sagt „What... what have I done?“
   quest: The Search
   tipp: Hol vorher die Truhen im Meeting House.
@@ -328,7 +329,7 @@ von: G4_11_1b
 == G4_town | Kingsmarch
 wenn: What... what have I done? || gebiet G4_11_2 -> gebiet G4_town
 weiter: G5_1
-- MUSS | Hooded One, dann mit Makoru nach Oriath
+- STORY | Hooded One, dann mit Makoru nach Oriath
   tun: Damit beginnt Akt 5.
   quest: The Search
   tipp: Schau vorher unter „Optional“, ob noch ein dauerhafter Bonus fehlt.

@@ -30,6 +30,8 @@ jobs:
         run: mkdir -p bilder && ./test.sh UpdateCheck
       - name: Ausrüstung
         run: ./test.sh GearTest
+      - name: Boss-Check, Hilfe und Einkaufszettel
+        run: ./test.sh AdviceTest
       - name: Kaputte Dateien, fehlendes und riesiges Log
         run: ./test.sh Damage
       - name: Alltag mit Neustarts
