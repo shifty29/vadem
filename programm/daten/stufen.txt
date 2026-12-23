@@ -1,15 +1,15 @@
 # Ab welchem Level es beim Händler die nächste Stufe gibt. Quelle: Spieldaten 1.0 aus Path of Building (0.27.0).
 flaschen: 1 Lesser, 4 Medium, 10 Greater, 16 Grand, 23 Giant, 30 Colossal, 40 Gargantuan, 50 Transcendent, 60 Ultimate
 stiefel: 1 10 %, 16 15 %, 33 20 %, 46 25 %, 65 30 %
-# Klasse und ihre Aufstiegsklassen | übliche Waffe | Stufen
-waffe: Ranger, Deadeye, Pathfinder | Bogen | 1 5 11 16 22 28 33 39 45 50 54 58 61
-waffe: Huntress, Amazon, Spirit Walker, Ritualist | Speer | 1 5 10 16 21 26 33 40 45 51 54 58 61
-waffe: Warrior, Titan, Warbringer, Smith of Kitava | Streitkolben | 1 11 16 22 28 33 38 45 50 54 58 61
-waffe: Mercenary, Tactician, Witchhunter, Gemling Legionnaire | Armbrust | 1 5 10 16 20 26 33 38 45 50 54 57 61
-waffe: Monk, Martial Artist, Invoker, Acolyte of Chayula | Kampfstab | 1 11 16 20 28 33 37 45 49 54 58 61
-waffe: Duelist, Master at Arms, Knight | Schwert | 1 5 10 16 22 27 33 37 45 48 51 54 57 61
-waffe: Shadow, Assassin, Infiltrator | Dolch | 1 5 10 16 20 27 33 39 45 49 54 58 61
-waffe: Witch, Infernalist, Blood Mage, Lich, Abyssal Lich, Sorceress, Stormweaver, Chronomancer, Disciple of Varashta | Zauberstab | 1 11 16 25 33 38 45 49 54 57 61
+# Klasse und ihre Aufstiegsklassen | übliche Waffe, Name wie im Spiel | Stufen
+waffe: Ranger, Deadeye, Pathfinder | Bow | 1 5 11 16 22 28 33 39 45 50 54 58 61
+waffe: Huntress, Amazon, Spirit Walker, Ritualist | Spear | 1 5 10 16 21 26 33 40 45 51 54 58 61
+waffe: Warrior, Titan, Warbringer, Smith of Kitava | Mace | 1 11 16 22 28 33 38 45 50 54 58 61
+waffe: Mercenary, Tactician, Witchhunter, Gemling Legionnaire | Crossbow | 1 5 10 16 20 26 33 38 45 50 54 57 61
+waffe: Monk, Martial Artist, Invoker, Acolyte of Chayula | Quarterstaff | 1 11 16 20 28 33 37 45 49 54 58 61
+waffe: Duelist, Master at Arms, Knight | Sword | 1 5 10 16 22 27 33 37 45 48 51 54 57 61
+waffe: Shadow, Assassin, Infiltrator | Dagger | 1 5 10 16 20 27 33 39 45 49 54 58 61
+waffe: Witch, Infernalist, Blood Mage, Lich, Abyssal Lich, Sorceress, Stormweaver, Chronomancer, Disciple of Varashta | Wand | 1 11 16 25 33 38 45 49 54 57 61
 # Akt | Waffen und Rüstung | Flaschen, Charms, Schmuck | Resistenz zuerst
 akt: 1 | Renly | Una | Kälte. Der Endboss macht viel Kälteschaden.
 akt: 2 | Shambrin | Zarka | Feuer, gegen Ende dann Blitz für Jamanra.

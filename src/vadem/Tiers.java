@@ -48,14 +48,23 @@ final class Tiers {
     return acts.get(Math.clamp(number, 1, acts.size()) - 1);
   }
 
-  private Weapon weapon(String type) {
-    return weapons.stream().filter(w -> w.classes().contains(type)).findFirst().orElse(null);
+  List<String> weapons() {
+    return weapons.stream().map(Weapon::name).toList();
+  }
+
+  /** Die übliche Waffe einer Klasse, leer wenn die Klasse unbekannt ist. */
+  String usual(String type) {
+    return weapons.stream().filter(w -> w.classes().contains(type)).map(Weapon::name).findFirst().orElse("");
+  }
+
+  private Weapon weapon(String name) {
+    return weapons.stream().filter(w -> w.name().equals(name)).findFirst().orElse(null);
   }
 
   /** Was seit dem letzten Einkauf neu dazugekommen ist, leer wenn nichts. */
-  List<String> news(String type, int before, int now) {
+  List<String> news(String weaponName, int before, int now) {
     var out = new ArrayList<String>();
-    var weapon = weapon(type);
+    var weapon = weapon(weaponName);
     if (weapon != null && weapon.tiers().stream().anyMatch(t -> t.level() > before && t.level() <= now)) out.add(weapon.name());
     for (var tier : flasks) if (tier.level() > before && tier.level() <= now) {
       out.add("Flaschen");
@@ -75,11 +84,11 @@ final class Tiers {
         + (next == null ? "." : ". Nächste Stufe " + next.name() + " ab Level " + next.level() + ".");
   }
 
-  String weapon(String type, int level) {
-    var weapon = weapon(type);
+  String weapon(String name, int level) {
+    var weapon = weapon(name);
     if (weapon == null) return "";
     var next = next(weapon.tiers(), level);
-    return weapon.name() + ": beste Stufe gerade die von Level " + best(weapon.tiers(), level).level()
+    return "Beste Stufe gerade die von Level " + best(weapon.tiers(), level).level()
         + (next == null ? "." : ", die nächste ab Level " + next.level() + ".");
   }
 

@@ -198,7 +198,7 @@ final class GuideWindow {
           Theme.TEXT, then(() -> app.set("sprachhinweis", 0)));
       board.gap(6);
     }
-    var news = app.tiers().news(hero.type(), hero.shoppedLevel(), hero.level());
+    var news = app.tiers().news(app.weapon(), hero.shoppedLevel(), hero.level());
     if (app.route().isInTown() && !news.isEmpty()) {
       var act = app.tiers().act(app.route().act());
       board.notice("Seit deinem letzten Besuch gibt es bessere Ware: " + String.join(", ", news) + ". Schau bei " + act.smith() + " und " + act.mage() + " vorbei.",
@@ -446,7 +446,11 @@ final class GuideWindow {
   private void gearBody(int level) {
     var tiers = app.tiers();
     var act = tiers.act(app.route().act());
-    board.part("Waffe", tiers.weapon(app.hero().type(), level));
+    if (!app.weapon().isEmpty()) {
+      board.gap(5);
+      board.stepper("Deine Waffe", app.weapon(), () -> app.changeWeapon(-1), () -> app.changeWeapon(1));
+      board.part("Waffe", tiers.weapon(app.weapon(), level));
+    }
     board.part("", "Bei Angriffen zählt der Schaden auf der Waffe am meisten, bei Zaubern „+ Level aller Skills“ und Zauberschaden.");
     board.part("Flaschen", tiers.flask(level));
     board.part("Stiefel", tiers.boots(level));
@@ -458,21 +462,46 @@ final class GuideWindow {
   private void treeBody(Set<String> planned) {
     var owned = app.progress().passives();
     var tree = app.tree();
-    var path = tree.nextPath(owned, planned);
+    var paths = tree.paths(owned, planned, Integer.MAX_VALUE);
     int free = app.progress().freePoints();
-    if (free >= 0) board.part("Frei", free == 1 ? "1 Punkt" : free + " Punkte");
-    if (path.isEmpty()) board.part("", planned.isEmpty() ? "In diesem Build steht kein Passivbaum."
-        : "Alle geplanten Punkte sind verteilt oder hängen nicht an deinem Baum. Prüf im Spiel, ob der Build zu deiner Klasse passt.");
-    else {
-      var goal = path.getLast();
-      board.part("Ziel", goal.name() + (path.size() == 1 ? ", direkt daneben" : ", " + path.size() + " Punkte entfernt"));
-      board.part("Bringt", goal.stats());
-      board.part("Weg", path.stream().limit(6).map(Tree.Node::name).collect(Collectors.joining(" › ")) + (path.size() > 6 ? " › …" : ""));
-      if (path.stream().anyMatch(n -> n.name().equals("Attribute")))
-        board.part("", "Bei „Attribute“ suchst du dir Stärke, Geschick oder Intelligenz aus. Nimm, was deinen Skills oder Waffen fehlt.");
+    if (paths.isEmpty()) {
+      board.part("", planned.isEmpty() ? "In diesem Build steht kein Passivbaum."
+          : "Alle geplanten Punkte sind verteilt oder hängen nicht an deinem Baum. Prüf im Spiel, ob der Build zu deiner Klasse passt.");
+      return;
     }
-    long extra = owned.stream().filter(id -> !planned.contains(id) && tree.node(id) != null).count();
-    if (extra > 0) board.part("Anders", extra + " deiner Punkte sind nicht im Build. Der Hooded One in der Stadt nimmt sie gegen Gold zurück.");
+    var path = paths.stream().filter(p -> p.getLast().id().equals(app.goal())).findFirst().orElse(paths.getFirst());
+    var goal = path.getLast();
+    var view = new TreeView(tree, owned, planned, path, app::setGoal);
+    board.gap(6);
+    board.picture(TreeView.HEIGHT, view);
+    board.part("Ziel", goal.name() + (path.size() == 1 ? ", direkt daneben" : ", " + path.size() + " Punkte entfernt"));
+    board.part("Bringt", goal.stats());
+    board.part("Hin", view.directions());
+    if (free > 0) board.part("Frei", (free == 1 ? "1 Punkt" : free + " Punkte") + (free >= path.size() ? ", das reicht bis zum Ziel." : ", damit kommst du bis zur " + free + "."));
+    pathParts(path);
+    if (path.stream().anyMatch(n -> n.name().equals("Attribute")))
+      board.part("", "Bei „Attribute“ wählst du Strength (Stärke), Dexterity (Geschick) oder Intelligence (Intelligenz). Nimm, was deinen Skills oder Waffen fehlt.");
+    var extra = owned.stream().filter(id -> !planned.contains(id) && tree.node(id) != null).map(id -> tree.node(id).name()).toList();
+    if (!extra.isEmpty()) board.part("Anders", "Nicht im Build: " + String.join(", ", extra) + ". Der Hooded One in der Stadt nimmt solche Punkte gegen Gold zurück.");
+    var others = paths.stream().filter(p -> p != path).limit(4).toList();
+    if (others.isEmpty()) return;
+    board.gap(8);
+    board.text("Lieber ein anderes Ziel? Anklicken, auch oben im Bild.", 12.5, false, Theme.SOFT);
+    for (var other : others) {
+      board.gap(4);
+      board.row(other.getLast().name(), other.size() + (other.size() == 1 ? " Punkt" : " Punkte"), false, Theme.GOLD, () -> app.setGoal(other.getLast().id()));
+    }
+  }
+
+  /** Die Punkte des Wegs vor dem Ziel. Gleiche hintereinander stehen in einer Zeile. */
+  private void pathParts(List<Tree.Node> path) {
+    int last = path.size() - 1;
+    for (int from = 0, to; from < last; from = to) {
+      var node = path.get(from);
+      to = from + 1;
+      while (to < last && path.get(to).name().equals(node.name()) && path.get(to).stats().equals(node.stats())) to++;
+      board.part(to == from + 1 ? "" + to : (from + 1) + " bis " + to, node.name() + ": " + node.stats());
+    }
   }
 
   private void importBody() {
@@ -650,6 +679,7 @@ final class GuideWindow {
       app.setScale(step);
       app.refresh();
     });
+    board.stepper("Schriftdicke", Theme.weightName(app.setting("schriftdicke", 0)), () -> app.changeWeight(-1), () -> app.changeWeight(1));
     board.toggle("Namen farbig markieren", app.isColored(), () -> app.toggle("farben"));
     board.heading("Sichtbarkeit der Karte");
     board.toggle("Karte anzeigen", app.isMapOn(), app::toggleMap);

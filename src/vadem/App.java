@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
 import javax.swing.filechooser.FileSystemView;
@@ -31,8 +32,8 @@ import javax.swing.filechooser.FileSystemView;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.1.1";
-  static final String DATE = "22.12.2026";
+  static final String VERSION = "1.2.0";
+  static final String DATE = "23.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
 
@@ -67,6 +68,7 @@ public final class App {
     this.storage = storage;
     Theme.load(programFolder.resolve("schriften"));
     Theme.setScale(storage.get("schrift", 100));
+    Theme.setWeight(storage.get("schriftdicke", 0));
     guide = Guide.load(programFolder.resolve("anleitung"));
     tree = new Tree(programFolder.resolve("daten/baum.txt"));
     tiers = new Tiers(programFolder.resolve("daten/stufen.txt"));
@@ -350,6 +352,37 @@ public final class App {
   void setScale(int percent) {
     set("schrift", percent);
     Theme.setScale(percent);
+  }
+
+  /** Eine Stufe dünner oder kräftiger, nach der letzten geht es von vorn los. */
+  void changeWeight(int step) {
+    int next = Math.floorMod(setting("schriftdicke", 0) + step, Theme.weights());
+    set("schriftdicke", next);
+    Theme.setWeight(next);
+    refresh();
+  }
+
+  /** Die Waffe, für die es Kauftipps gibt: selbst gewählt, sonst aus dem Build, sonst die übliche der Klasse. */
+  String weapon() {
+    String planned = build == null ? "" : build.gear().stream().filter(g -> g.id().startsWith("Weapon"))
+        .flatMap(g -> tiers.weapons().stream().filter(w -> Pattern.compile("\\b" + w + "\\b").matcher(g.text()).find())).findFirst().orElse("");
+    return storage.get("waffe." + hero().name(), planned.isEmpty() ? tiers.usual(hero().type()) : planned);
+  }
+
+  void changeWeapon(int step) {
+    var names = tiers.weapons();
+    set("waffe." + hero().name(), names.get(Math.floorMod(names.indexOf(weapon()) + step, names.size())));
+    refresh();
+  }
+
+  /** Das selbst gewählte Ziel im Passivbaum, leer wenn das nächste gelten soll. */
+  String goal() {
+    return storage.get("ziel." + hero().name(), "");
+  }
+
+  void setGoal(String id) {
+    set("ziel." + hero().name(), id);
+    refresh();
   }
 
   boolean isMapOn() {

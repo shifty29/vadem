@@ -102,6 +102,9 @@ public final class Checks {
     var tree = new Tree(Path.of("programm/daten/baum.txt"));
     check(tree.nextPath(Set.of(), Set.of("projectiles15")).size() == 1, "Erster Punkt ab Klassenstart gefunden");
     check(tree.nextPath(Set.of("projectiles15"), Set.of("gibtsnicht")).isEmpty(), "Unbekannte Punkte stören nicht");
+    var near = tree.paths(Set.of("projectiles15"), Set.of("projectiles8", "projectiles14", "projectiles22", "dexterity17", "ranger_huntress_notable2", "exploiting_elemental_ailments8", "exploiting_elemental_ailments10"), 9);
+    check(near.size() == 2 && near.get(0).size() <= near.get(1).size(), "Alle Ziele gefunden, das nächste zuerst: " + near.stream().map(w -> w.getLast().name()).toList());
+    check(tree.nodes().stream().filter(n -> n.neighbours().length > 0).allMatch(n -> n.x() != 0 || n.y() != 0), "Jeder Punkt hat einen Ort im Baum");
     System.out.println(Json.parse("{\"a\":[1,-2.5e3,\"\\u00e4\\n\",null,true,{}],\"b\":[]}"));
     for (String s : List.of("", "{", "{\"a\":}", "[1,]", "{\"a\":1}x")) {
       boolean thrown = false;
@@ -130,7 +133,7 @@ public final class Checks {
     check(spans.size() == 4 && spans.getFirst().to() == 24, "Namen gefunden, der längste gewinnt");
     var tiers = new Tiers(Path.of("programm/daten/stufen.txt"));
     System.out.println("    " + tiers.flask(12) + " " + tiers.weapon("Ranger", 12) + " " + tiers.boots(12) + " neu 9 bis 12: " + tiers.news("Ranger", 9, 12));
-    check(tiers.news("Ranger", 12, 12).isEmpty() && tiers.news("Ranger", 9, 12).equals(List.of("Bogen", "Flaschen")) && tiers.flask(100).endsWith("."), "Stufen");
+    check(tiers.news("Bow", 12, 12).isEmpty() && tiers.news("Bow", 9, 12).equals(List.of("Bow", "Flaschen")) && tiers.flask(100).endsWith("."), "Stufen");
     for (var h : List.of("Witch", "Ranger", "Duelist", "Shadow", "Warrior", "Sorceress", "Huntress", "Mercenary", "Monk", "Druid")) if (tiers.weapon(h, 20).isEmpty()) System.out.println("    keine Waffe für " + h);
 
     // Pause

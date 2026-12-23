@@ -21,7 +21,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `Maps`, `MapWindow` | Kartenskizzen und Kartenfenster |
 | `Board`, `RichText`, `Names`, `Icons`, `Theme` | Zeichnen, Farben, Symbole |
 | `GuideWindow` | Inhalt des Anleitungsfensters |
-| `Build`, `Tree`, `Tiers`, `Json` | Build-Datei, Passivbaum, Ausrüstungsstufen |
+| `Build`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Passivbaum und sein Bild, Ausrüstungsstufen |
 | `Native` | sechs Windows-Funktionen für die eigenen Fenster und zwei Tasten |
 
 ## Anleitung ändern

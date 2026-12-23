@@ -103,7 +103,7 @@ public class Everyday {
             rig.click("Muss");
             rig.line(": Talvi (Ranger) is now level 16");
             rig.zone("G1_town", 15, 1);
-            rig.has(true, "Seit deinem letzten Besuch gibt es bessere Ware: Bogen, Flaschen, Stiefel. Schau bei Renly und Una vorbei.");
+            rig.has(true, "Seit deinem letzten Besuch gibt es bessere Ware: Bow, Flaschen, Stiefel. Schau bei Renly und Una vorbei.");
             rig.click("Seit deinem letzten");
             rig.has(false, "bessere Ware");
             rig.zone("G1_13_1", 12, 77);

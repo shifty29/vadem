@@ -17,7 +17,7 @@ Vadem is in German for now and reads the English version of the game. An English
 - **Schaltet von selbst weiter.** Vadem liest in der Logdatei mit, welches Gebiet du betrittst und was du geschafft hast.
 - **Kartenskizze pro Gebiet** mit Ausgang, Wegpunkt und Bossen. Durchsichtigkeit und Größe stellst du ein, Klicks gehen hindurch.
 - **Weiß nach einer Pause, wo du warst**, auch mit mehreren Charakteren.
-- **Build einlesen:** die nächsten Passivpunkte, Skills und Ausrüstung passend zu deinem Level.
+- **Build einlesen:** ein Bild vom Passivbaum mit dem Weg zum nächsten Punkt, dazu Skills und Ausrüstung passend zu deinem Level.
 - **Handbuch** für Währungen, Händler, Resistenzen und die ersten Schritte nach der Kampagne.
 
 ![Der Reiter Optional](docs/bilder/optional.png)

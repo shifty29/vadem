@@ -443,6 +443,52 @@ final class Board extends JComponent {
     y += px(14);
   }
 
+  /** Ein Bild über die ganze Breite. Der Maler bekommt die linke obere Ecke und die Größe. */
+  void picture(int height, Picture picture) {
+    int x = px(PAD);
+    int top = y;
+    int w = inner();
+    int h = px(height);
+    add("", new Rectangle(x, y, w, h), (g, hot) -> {
+      card(g, x, top, w, h, Theme.CARD, Theme.EDGE);
+      var own = (Graphics2D) g.create();
+      own.clip(new RoundRectangle2D.Double(x + 1, top + 1, w - 2, h - 2, px(12), px(12)));
+      own.translate(x, top);
+      picture.paint(own, w, h);
+      own.dispose();
+    }, null, null);
+    for (var spot : picture.spots(w, h)) {
+      var area = spot.area();
+      add(spot.name(), new Rectangle(x + area.x, top + area.y, area.width, area.height), (g, hot) -> {
+        if (hot) hint(g, spot.name(), x + area.x + area.width / 2.0, top + area.y, x, w);
+      }, spot.click(), null);
+    }
+    y += h;
+  }
+
+  interface Picture {
+    void paint(Graphics2D g, int width, int height);
+
+    List<Spot> spots(int width, int height);
+  }
+
+  /** Anklickbare Stelle in einem Bild. Der Name erscheint, solange die Maus darüber steht. */
+  record Spot(String name, Rectangle area, Runnable click) {}
+
+  private void hint(Graphics2D g, String text, double middle, int bottom, int left, int room) {
+    var label = RichText.plain(text, Theme.bold(12), Theme.TEXT, room);
+    double w = label.widest() + px(14);
+    int h = label.height() + px(5);
+    double x = Math.clamp(middle - w / 2, left + 2, Math.max(left + 2, left + room - w - 2));
+    int top = Math.max(px(2), bottom - h - px(3));
+    g.setColor(Theme.BACK);
+    g.fill(new RoundRectangle2D.Double(x, top, w, h, px(8), px(8)));
+    g.setColor(Theme.GOLD);
+    g.setStroke(new BasicStroke(1f));
+    g.draw(new RoundRectangle2D.Double(x, top, w, h, px(8), px(8)));
+    label.paint(g, (float) x + px(7), top + px(2), 0);
+  }
+
   /** Kartenzeichen mit Erklärung. */
   void legend(String type, String meaning) {
     int x = px(PAD + 8);

@@ -8,6 +8,8 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Farben, Schriften und Größe an einer Stelle. */
 final class Theme {
@@ -32,6 +34,11 @@ final class Theme {
   static final Color LIGHTNING = new Color(0xF2DE5E);
   static final Color CHAOS = new Color(0xC08BE8);
 
+  /** Schriftdicken von dünn nach kräftig: Name, Datei für den Text, Datei für Hervorgehobenes. */
+  private static final String[][] WEIGHTS = {{"normal", "text-regular", "text-bold"}, {"kräftiger", "text-medium", "text-bold"},
+      {"fett", "text-semibold", "text-extrabold"}};
+
+  private static final Map<String, Font> FONTS = new HashMap<>();
   private static Font text = new Font(Font.SANS_SERIF, Font.PLAIN, 13);
   private static Font bold = text.deriveFont(Font.BOLD);
   private static Font title = text;
@@ -41,12 +48,27 @@ final class Theme {
 
   static void load(Path folder) throws IOException {
     try {
-      text = Font.createFont(Font.TRUETYPE_FONT, folder.resolve("text-regular.ttf").toFile());
-      bold = Font.createFont(Font.TRUETYPE_FONT, folder.resolve("text-bold.ttf").toFile());
+      for (String[] weight : WEIGHTS)
+        for (int i = 1; i < weight.length; i++) FONTS.put(weight[i], Font.createFont(Font.TRUETYPE_FONT, folder.resolve(weight[i] + ".ttf").toFile()));
       title = Font.createFont(Font.TRUETYPE_FONT, folder.resolve("titel.ttf").toFile());
     } catch (FontFormatException e) {
       throw new IOException("Schrift beschädigt", e);
     }
+    setWeight(0);
+  }
+
+  static int weights() {
+    return WEIGHTS.length;
+  }
+
+  static String weightName(int weight) {
+    return WEIGHTS[Math.clamp(weight, 0, WEIGHTS.length - 1)][0];
+  }
+
+  static void setWeight(int weight) {
+    String[] files = WEIGHTS[Math.clamp(weight, 0, WEIGHTS.length - 1)];
+    text = FONTS.get(files[1]);
+    bold = FONTS.get(files[2]);
   }
 
   static void setScale(int percent) {
