@@ -28,6 +28,8 @@ jobs:
         run: ./test.sh Checks
       - name: Update-Prüfung
         run: mkdir -p bilder && ./test.sh UpdateCheck
+      - name: Ausrüstung
+        run: ./test.sh GearTest
       - name: Kaputte Dateien, fehlendes und riesiges Log
         run: ./test.sh Damage
       - name: Alltag mit Neustarts

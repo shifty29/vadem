@@ -13,7 +13,7 @@ import java.util.function.IntConsumer;
 
 /**
  * Zwei Dinge, die Java unter Windows nicht selbst kann, beide nur für die eigenen Fenster: Mausklicks durch
- * die eigene Karte hindurchlassen und zwei Tasten zum Ein- und Ausblenden anmelden. Es werden nie Tasten oder
+ * die eigene Karte hindurchlassen und bis zu drei Tasten für das eigene Fenster anmelden. Es werden nie Tasten oder
  * Klicks erzeugt, und fremde Fenster werden nicht angefasst.
  */
 final class Native {

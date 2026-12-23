@@ -11,12 +11,13 @@ Was es macht
   Level, Punkte und Bosse erkennt Vadem bisher nur in der englischen Fassung.
 
 Was es liest
-  Nur die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst.
+  Die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst. Wenn du es im Reiter
+  Ausrüstung einschaltest, auch einen Gegenstand aus der Zwischenablage, einmal pro Tastendruck.
 
 Was es speichert
   In %APPDATA%\Vadem:
     verlauf.txt         Meldungen des Spiels zu Gebieten, Level, Quests und Punkten, dazu deine Haken
-    einstellungen.txt   Regler, Tasten, Fensterplatz
+    einstellungen.txt   Regler, Tasten, Fensterplatz, Ausrüstung, die du gezeigt hast
     stimmt-nicht.txt    was du über "Stimmt nicht" gemeldet hast
     Builds              Kopien deiner Build-Dateien
   Chat wird nie gespeichert. Über dich und dein Spiel wird nichts verschickt und nichts ins Spiel oder in

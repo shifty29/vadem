@@ -24,6 +24,7 @@
   punkt: Artificer's Orb | Macht einen Sockel für Runen.
   punkt: Jeweller's Orb | Gibt einem Skill mehr Plätze für Support Gems.
   punkt: Vaal Orb | Verändert ein Teil zufällig und endgültig. Nie auf deine guten Sachen.
+  punkt: Etwas anderes | Kopier es im Spiel mit Strg+C und drück F6. Im Reiter Ausrüstung steht dann, was es macht.
   tipp: Beim Leveln darfst du Transmutation und Augmentation frei benutzen, am besten auf eine neue Waffe. Die selteneren hebst du auf.
 - LOHNT | Skills, Support Gems und Spirit
   punkt: Uncut Skill Gem | Damit lernst du einen neuen Skill oder machst einen alten stärker.

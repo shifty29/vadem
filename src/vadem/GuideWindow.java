@@ -22,7 +22,7 @@ final class GuideWindow {
   private static final List<String> REASONS = List.of("Ist schon erledigt", "Weg stimmt nicht", "Reihenfolge stimmt nicht", "Text ist unklar", "Karte passt nicht");
   static final String AFFILIATION = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
 
-  enum Tab { MUST, OPTIONAL, BUILD, MORE }
+  enum Tab { MUST, OPTIONAL, BUILD, GEAR, MORE }
 
   private final App app;
   private final Board board;
@@ -38,6 +38,7 @@ final class GuideWindow {
   private boolean showMissed;
   private boolean showHeroes;
   private boolean collapsed;
+  private String copied;
 
   GuideWindow(App app) {
     this.app = app;
@@ -74,6 +75,7 @@ final class GuideWindow {
     showDone = false;
     showMissed = false;
     showHeroes = false;
+    copied = null;
   }
 
   /** Der aufgeklappte Schritt, wenn er hier zu tun ist, sonst der nächste. Danach richtet sich die Karte. */
@@ -167,6 +169,7 @@ final class GuideWindow {
         tab("Muss " + (must.size() + elsewhere.size()), Tab.MUST),
         tab("Optional " + optional.size(), Tab.OPTIONAL),
         tab("Build", Tab.BUILD),
+        tab("Ausrüstung", Tab.GEAR),
         tab("Mehr", Tab.MORE)));
     board.gap(8);
     board.startScrolling();
@@ -174,12 +177,13 @@ final class GuideWindow {
       board.notice(app.problem(), Theme.WARN, null);
       board.gap(6);
     }
-    update();
+    if (tab == Tab.MUST) update();
     if (tab == Tab.MUST || tab == Tab.OPTIONAL) hints();
     switch (tab) {
       case MUST -> mustTab(must, elsewhere);
       case OPTIONAL -> optionalTab(optional, route.missedBonuses());
       case BUILD -> buildTab();
+      case GEAR -> gearTab();
       case MORE -> moreTab(missed);
     }
   }
@@ -221,6 +225,11 @@ final class GuideWindow {
       var act = app.tiers().act(app.route().act());
       board.notice("Seit deinem letzten Besuch gibt es bessere Ware: " + String.join(", ", news) + ". Schau bei " + act.smith() + " und " + act.mage() + " vorbei.",
           Theme.TEXT, then(() -> app.remember("eingekauft")));
+      board.gap(6);
+    }
+    var weak = app.route().isInTown() ? app.weakPlaces() : List.<GearCheck.Place>of();
+    if (!weak.isEmpty()) {
+      board.notice("Zu schwach für Level " + hero.level() + ": " + weak.stream().map(p -> p.title).collect(Collectors.joining(", ")) + ". Hier in der Stadt findest du Ersatz.", Theme.WARN, null);
       board.gap(6);
     }
   }
@@ -547,6 +556,188 @@ final class GuideWindow {
     };
   }
 
+  // ---------- Ausrüstung ----------
+
+  /** Kommt von der Taste im Spiel. Leer heißt, in der Zwischenablage lag kein Gegenstand. */
+  void showItem(String text) {
+    collapsed = false;
+    show(Tab.GEAR, "");
+    copied = text;
+    app.refresh();
+  }
+
+  private void gearTab() {
+    if (!app.mayReadItems()) {
+      gearQuestion();
+      return;
+    }
+    int number = app.key("gegenstand");
+    if (copied != null) {
+      copiedBody();
+      return;
+    }
+    board.text(number == 0 ? "Wähl in den Einstellungen eine Taste, um Gegenstände zu prüfen."
+        : "Im Spiel: Maus auf einen Gegenstand, Strg+C, dann F" + number + ". Dann sage ich dir, was er taugt.", 13, false, Theme.TEXT);
+    int level = Math.max(1, app.hero().level());
+    var weapon = app.worn(GearCheck.Place.WEAPON);
+    var weaponBase = weapon == null ? null : app.gearCheck().bases().of(weapon);
+    int life = 0;
+    int mana = 0;
+    int[] resistances = new int[GearCheck.ELEMENTS.length];
+    var missing = new ArrayList<Board.Value>();
+    var worn = new ArrayList<GearCheck.Place>();
+    for (var place : GearCheck.Place.values()) {
+      if (place == GearCheck.Place.OFFHAND && weaponBase != null && GearCheck.isTwoHanded(weaponBase)) continue;
+      var item = app.worn(place);
+      if (item == null || app.gearCheck().bases().of(item) == null) {
+        missing.add(new Board.Value(place.icon, place.title, "Fehlt", Theme.SOFT));
+        continue;
+      }
+      worn.add(place);
+      life += item.life();
+      mana += item.mana();
+      for (int i = 0; i < resistances.length; i++) resistances[i] += item.resistance(GearCheck.ELEMENTS[i][0]);
+    }
+    if (!worn.isEmpty()) board.heading("Was du trägst");
+    for (var place : worn) wornRow(place, level);
+    if (!missing.isEmpty()) {
+      board.heading(worn.isEmpty() ? "Zeig mir der Reihe nach, was du trägst" : "Noch nicht gezeigt");
+      board.values(missing);
+    }
+    if (worn.isEmpty()) return;
+    board.heading("Zusammen von der Ausrüstung");
+    var values = new ArrayList<Board.Value>();
+    values.add(new Board.Value("leben", "+" + life, "Leben", Theme.TEXT));
+    values.add(new Board.Value("mana", "+" + mana, "Mana", Theme.TEXT));
+    for (int i = 0; i < resistances.length; i++) if (i < 3 || resistances[i] != 0) values.add(new Board.Value(GearCheck.ELEMENTS[i][2], resistances[i] + " %", GearCheck.ELEMENTS[i][1], Theme.TEXT));
+    board.values(values);
+    board.gap(3);
+    board.text("Dazu kommen Passivbaum und Boni. Nach jedem Akt zieht das Spiel 10 % Resistenz ab. Den Endwert zeigt es mit Taste C.", 12.5, false, Theme.SOFT);
+  }
+
+  private void gearQuestion() {
+    board.text("Ich kann dir sagen, was ein Gegenstand macht und ob deine Ausrüstung noch zu deinem Level passt.", 13.5, false, Theme.TEXT);
+    board.part("Ablauf", "Du kopierst einen Gegenstand im Spiel mit Strg+C und drückst dann meine Taste. Erst dann sehe ich einmal in die Zwischenablage.");
+    board.part("Liest", "nur bei diesem Tastendruck. Liegt dort etwas anderes als ein Gegenstand, vergesse ich es sofort.");
+    board.part("Merkt", "sich nur Teile, bei denen du auf „Trage ich“ klickst, und nur auf deinem PC.");
+    board.gap(8);
+    board.buttons(0, List.of(new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowItems(true))));
+  }
+
+  private void wornRow(GearCheck.Place place, int level) {
+    var item = app.worn(place);
+    var base = app.gearCheck().bases().of(item);
+    var result = app.gearCheck().check(item, base, level);
+    boolean open = place.name().equals(openRow);
+    board.item(place.icon, base.name(), result.summary(), sign(result.verdict()), open, color(result.verdict()), then(() -> openRow = open ? "" : place.name()));
+    if (open) {
+      board.part("Platz", place.title);
+      findings(result);
+      board.gap(7);
+      board.buttons(12, List.of(new Board.Button("Trage ich nicht mehr", Board.Look.QUIET, () -> app.wear(place, null))));
+      board.gap(4);
+    }
+    board.gap(4);
+  }
+
+  private void findings(GearCheck.Result result) {
+    for (var finding : result.findings()) board.fact(finding.icon(), finding.text(), finding.verdict() == GearCheck.Verdict.BAD ? Theme.WARN : Theme.TEXT);
+  }
+
+  private void copiedBody() {
+    if (copied.isEmpty()) {
+      board.notice("In der Zwischenablage liegt kein Gegenstand. Halte im Spiel die Maus auf einen, drück Strg+C und dann F" + app.key("gegenstand") + ".", Theme.WARN, then(() -> copied = null));
+      return;
+    }
+    if (Item.isForeign(copied)) {
+      board.notice("Gegenstände verstehe ich nur, wenn das Spiel auf Englisch läuft.", Theme.WARN, then(() -> copied = null));
+      return;
+    }
+    var item = new Item(copied);
+    var base = app.gearCheck().bases().of(item);
+    if (base == null) thingBody(item);
+    else pieceBody(item, base);
+  }
+
+  /** Ein Ausrüstungsteil: Urteil, Vergleich mit dem getragenen und die Frage, ob es jetzt getragen wird. */
+  private void pieceBody(Item item, Bases.Base base) {
+    int level = Math.max(1, app.hero().level());
+    var result = app.gearCheck().check(item, base, level);
+    var places = GearCheck.places(base);
+    board.item(base.place(), item.name(), result.summary(), sign(result.verdict()), true, color(result.verdict()), null);
+    findings(result);
+    for (var place : places) {
+      var now = app.worn(place);
+      if (now == null) continue;
+      if (now.text().equals(item.text())) {
+        board.part("", "Das trägst du gerade" + (places.size() > 1 ? " (" + place.title + ")." : "."));
+        continue;
+      }
+      var changes = GearCheck.compare(now, item);
+      long better = changes.stream().filter(GearCheck.Change::better).count();
+      board.gap(3);
+      board.part("", (places.size() > 1 ? place.title + ": " : "") + (changes.isEmpty() ? "Bei den Werten, die ich kenne, genauso gut wie dein jetziges Teil."
+          : better == changes.size() ? "Besser als dein jetziges Teil:" : better == 0 ? "Schlechter als dein jetziges Teil:" : "Mal besser, mal schlechter als dein jetziges Teil:"));
+      for (var change : changes) board.fact(change.icon(), change.text(), change.better() ? Theme.GOOD : Theme.WARN);
+    }
+    board.gap(8);
+    var buttons = new ArrayList<Board.Button>();
+    for (var place : places)
+      buttons.add(new Board.Button(places.size() == 1 ? "Trage ich" : "Trage ich, " + place.title.toLowerCase().replace("ring ", ""), Board.Look.MAIN, () -> {
+        copied = null;
+        app.wear(place, item);
+      }));
+    buttons.add(new Board.Button("Schließen", Board.Look.QUIET, then(() -> copied = null)));
+    board.buttons(12, buttons);
+    board.gap(4);
+  }
+
+  /** Währung, Gems und alles andere. */
+  private void thingBody(Item item) {
+    var thing = app.gearCheck().bases().thing(item);
+    board.item(thing == null ? item.rarity().equals("Gem") ? "skill-gem" : "questgegenstand" : thing.icon(), item.name(), "", "", true, Theme.GOLD, null);
+    if (thing == null) {
+      board.part("", item.rarity().equals("Gem") ? "Ein fertiger Skill oder Support. Zieh ihn im Skillfenster in einen Platz."
+          : "Dazu habe ich noch keine Erklärung.");
+      String own = item.description();
+      if (!own.isEmpty()) board.part("Im Spiel", own);
+    } else {
+      board.part("Macht", thing.does());
+      board.part("Jetzt", thing.now());
+      board.part("Nicht", thing.never());
+      if (thing.name().equals("Uncut Skill Gem")) skillAdvice(item.gemLevel());
+    }
+    board.gap(8);
+    board.buttons(12, List.of(new Board.Button("Schließen", Board.Look.QUIET, then(() -> copied = null))));
+    board.gap(4);
+  }
+
+  /** Welche Skills der Build gerade vorsieht. Auf die gehört ein gutes Gem zuerst. */
+  private void skillAdvice(int gemLevel) {
+    var build = app.build();
+    if (gemLevel > 0) board.part("Level", "Dieses hier geht bis Level " + gemLevel + ". Es lohnt sich für Skills, die darunter liegen.");
+    if (build == null) return;
+    int level = Math.max(1, app.hero().level());
+    String planned = build.skills().stream().filter(s -> s.isFor(level)).map(s -> app.gem(s.id())).distinct().collect(Collectors.joining(", "));
+    if (!planned.isEmpty()) board.part("Dein Build", planned + ". In dieser Reihenfolge zuerst.");
+  }
+
+  private static String sign(GearCheck.Verdict verdict) {
+    return switch (verdict) {
+      case GOOD -> "gut";
+      case CHECK -> "pruefen";
+      case BAD -> "schlecht";
+    };
+  }
+
+  private static Color color(GearCheck.Verdict verdict) {
+    return switch (verdict) {
+      case GOOD -> Theme.GOOD;
+      case CHECK -> Theme.GOLD;
+      case BAD -> Theme.WARN;
+    };
+  }
+
   // ---------- Mehr ----------
 
   private void moreTab(int bonusesDone) {
@@ -673,13 +864,13 @@ final class GuideWindow {
   private void aboutPage() {
     board.heading(App.NAME + " " + App.VERSION);
     board.text(AFFILIATION, 13, true, Theme.TEXT);
-    board.part("Liest", "nur die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst. Chat wird sofort verworfen.");
-    board.part("Merkt", "sich Gebiete, Level, Quests und deine Haken in einem eigenen Ordner.");
+    board.part("Liest", "die Logdatei des Spiels (Client.txt), Build-Dateien, die du auswählst, und auf Wunsch einen kopierten Gegenstand aus der Zwischenablage, einmal pro Tastendruck. Sonst nichts. Chat wird sofort verworfen.");
+    board.part("Merkt", "sich Gebiete, Level, Quests, deine Haken und Teile, die du trägst, in einem eigenen Ordner.");
     board.part("Niemals", "etwas ins Spiel oder in seine Ordner schreiben, Speicher lesen, Bildschirm auslesen, Tasten oder Klicks senden, Daten über dich oder dein Spiel verschicken.");
     board.part("Internet", "nur für die Frage nach einer neuen Version bei GitHub, und nur wenn du sie in den Einstellungen erlaubst.");
     board.part("Stand", "Path of Exile 2 1.0, " + App.DATE + ".");
     board.part("Quellen", "Wege nach poe2-leveling von domistae (MIT) und Guides zu 1.0, in eigenen Worten. Kartenskizzen aus Qutm (Apache 2.0, geändert). "
-        + "Spieldaten aus Path of Building (MIT). Fakten zum Handbuch aus dem PoE2-Wiki. Alle Zeichen sind selbst gezeichnet, nichts stammt aus dem Spiel.");
+        + "Spieldaten aus Path of Building (MIT). Fakten zum Handbuch aus dem PoE2-Wiki. Alle Zeichen und Bilder sind selbst gestaltet, nichts stammt aus dem Spiel.");
     board.gap(8);
     board.buttons(0, List.of(new Board.Button("Meine Daten", Board.Look.SECOND, app::openOwnFolder),
         new Board.Button("Website", Board.Look.SECOND, () -> app.openPage(App.WEBSITE)),
@@ -716,10 +907,13 @@ final class GuideWindow {
     board.heading("Tasten im Spiel");
     key("Karte ein oder aus", "karte");
     key("Anleitung ein oder aus", "anleitung");
+    if (app.mayReadItems()) key("Gegenstand prüfen", "gegenstand");
     board.gap(3);
     board.text(app.areKeysRefused() ? "Windows gibt eine der Tasten nicht frei. Nimm eine andere."
         : "Gelten nur, solange das Spiel vorn ist. Belegt das Spiel die Taste schon, nimm eine andere.", 12.5, false, app.areKeysRefused() ? Theme.WARN : Theme.SOFT);
     board.heading("Programm");
+    board.toggle("Gegenstände auf Tastendruck prüfen", app.mayReadItems(), () -> app.allowItems(!app.mayReadItems()));
+    board.gap(3);
     board.toggle("Beim Start nach Updates sehen", app.mayLookForUpdates(), () -> app.allowUpdates(!app.mayLookForUpdates()));
     board.gap(3);
     board.toggle("Nur zeigen, wenn das Spiel vorn ist", app.isOnlyInGame(), () -> app.toggle("nurimspiel"));

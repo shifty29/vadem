@@ -1,0 +1,1830 @@
+# Grundtypen der Ausrüstung: Platz|Art|ab Level|Name|Wert ohne Zusätze (Waffen: Schaden je Sekunde, Rüstung: Rüstung + Ausweichen + doppelter Energieschild).
+# Ein Strich heißt: zählt nicht als Vergleich. Quelle: Spieldaten 1.0 aus Path of Building (0.27.0).
+amulett|Amulet|0|Azure Amulet|-
+amulett|Amulet|0|Crimson Amulet|-
+amulett|Amulet|0|Distorted Amulet|-
+amulett|Amulet|0|Dusk Amulet|-
+amulett|Amulet|0|Gloam Amulet|-
+amulett|Amulet|0|Penumbra Amulet|-
+amulett|Amulet|0|Tenebrous Amulet|-
+amulett|Amulet|0|Twisted Amulet|-
+amulett|Amulet|8|Amber Amulet|-
+amulett|Amulet|8|Jade Amulet|-
+amulett|Amulet|8|Lapis Amulet|-
+amulett|Amulet|14|Lunar Amulet|-
+amulett|Amulet|18|Bloodstone Amulet|-
+amulett|Amulet|18|Runemastered Veridical Chain|-
+amulett|Amulet|18|Veridical Chain|-
+amulett|Amulet|24|Stellar Amulet|-
+amulett|Amulet|30|Pearlescent Amulet|-
+amulett|Amulet|30|Solar Amulet|-
+amulett|Amulet|35|Gold Amulet|-
+amulett|Amulet|40|Corona Amulet|-
+amulett|Amulet|42|Lament Amulet|-
+amulett|Amulet|42|Portent Amulet|-
+amulett|Amulet|50|Absent Amulet|-
+amulett|Amulet|60|Scarlet Pendant|-
+brust|Body Armour|0|Golden Plate|-
+brust|Body Armour|20|Golden Mantle|551.0
+brust|Body Armour Armour|0|Fur Plate|66.0
+brust|Body Armour Armour|0|Runeforged Fur Plate|-
+brust|Body Armour Armour|0|Runeforged Rusted Cuirass|-
+brust|Body Armour Armour|0|Rusted Cuirass|45.0
+brust|Body Armour Armour|11|Iron Cuirass|115.0
+brust|Body Armour Armour|11|Runeforged Iron Cuirass|-
+brust|Body Armour Armour|16|Raider Plate|150.0
+brust|Body Armour Armour|16|Runeforged Raider Plate|-
+brust|Body Armour Armour|20|Maraketh Cuirass|178.0
+brust|Body Armour Armour|20|Runeforged Maraketh Cuirass|-
+brust|Body Armour Armour|27|Runeforged Steel Plate|-
+brust|Body Armour Armour|27|Steel Plate|228.0
+brust|Body Armour Armour|33|Full Plate|270.0
+brust|Body Armour Armour|33|Runeforged Full Plate|-
+brust|Body Armour Armour|37|Runeforged Vaal Cuirass|-
+brust|Body Armour Armour|37|Vaal Cuirass|298.0
+brust|Body Armour Armour|38|Runemastered Iron Cuirass|-
+brust|Body Armour Armour|38|Runemastered Maraketh Cuirass|-
+brust|Body Armour Armour|38|Runemastered Raider Plate|-
+brust|Body Armour Armour|38|Runemastered Rusted Cuirass|-
+brust|Body Armour Armour|40|Runemastered Steel Plate|-
+brust|Body Armour Armour|45|Barbarian Plate|355.0
+brust|Body Armour Armour|45|Juggernaut Plate|355.0
+brust|Body Armour Armour|45|Runeforged Juggernaut Plate|-
+brust|Body Armour Armour|45|Runemastered Full Plate|-
+brust|Body Armour Armour|48|Rugged Cuirass|376.0
+brust|Body Armour Armour|50|Chieftain Cuirass|390.0
+brust|Body Armour Armour|50|Runeforged Chieftain Cuirass|-
+brust|Body Armour Armour|51|Sandsworn Cuirass|397.0
+brust|Body Armour Armour|54|Colosseum Plate|418.0
+brust|Body Armour Armour|54|Elegant Plate|418.0
+brust|Body Armour Armour|54|Runeforged Colosseum Plate|-
+brust|Body Armour Armour|54|Runeforged Elegant Plate|-
+brust|Body Armour Armour|55|Runemastered Vaal Cuirass|-
+brust|Body Armour Armour|58|Champion Cuirass|446.0
+brust|Body Armour Armour|58|Runeforged Champion Cuirass|-
+brust|Body Armour Armour|59|Heavy Plate|453.0
+brust|Body Armour Armour|59|Runeforged Heavy Plate|-
+brust|Body Armour Armour|61|Glorious Plate|467.0
+brust|Body Armour Armour|61|Runeforged Glorious Plate|-
+brust|Body Armour Armour|62|Runeforged Stone Cuirass|-
+brust|Body Armour Armour|62|Stone Cuirass|474.0
+brust|Body Armour Armour|65|Runeforged Soldier Cuirass|-
+brust|Body Armour Armour|65|Soldier Cuirass|496.0
+brust|Body Armour Armour|67|Conqueror Plate|496.0
+brust|Body Armour Armour|67|Runeforged Conqueror Plate|-
+brust|Body Armour Armour|70|Ornate Plate|496.0
+brust|Body Armour Armour|70|Runeforged Ornate Plate|-
+brust|Body Armour Armour|73|Abyssal Cuirass|570.0
+brust|Body Armour Armour|73|Runeforged Abyssal Cuirass|-
+brust|Body Armour Armour|75|Runeforged Utzaal Cuirass|-
+brust|Body Armour Armour|75|Utzaal Cuirass|496.0
+brust|Body Armour Armour|80|Runeforged Warlord Cuirass|-
+brust|Body Armour Armour|80|Warlord Cuirass|496.0
+brust|Body Armour Armour/Energy Shield|0|Pilgrim Vestments|57.0
+brust|Body Armour Armour/Energy Shield|0|Runeforged Pilgrim Vestments|-
+brust|Body Armour Armour/Energy Shield|10|Pelt Mantle|107.0
+brust|Body Armour Armour/Energy Shield|10|Runeforged Pelt Mantle|-
+brust|Body Armour Armour/Energy Shield|16|Mail Vestments|143.0
+brust|Body Armour Armour/Energy Shield|16|Runeforged Mail Vestments|-
+brust|Body Armour Armour/Energy Shield|28|Runeforged Shaman Mantle|-
+brust|Body Armour Armour/Energy Shield|28|Shaman Mantle|211.0
+brust|Body Armour Armour/Energy Shield|33|Ironclad Vestments|241.0
+brust|Body Armour Armour/Energy Shield|33|Runeforged Ironclad Vestments|-
+brust|Body Armour Armour/Energy Shield|36|Runeforged Sacrificial Mantle|-
+brust|Body Armour Armour/Energy Shield|36|Sacrificial Mantle|256.0
+brust|Body Armour Armour/Energy Shield|38|Runemastered Mail Vestments|-
+brust|Body Armour Armour/Energy Shield|38|Runemastered Pilgrim Vestments|-
+brust|Body Armour Armour/Energy Shield|38|Runemastered Shaman Mantle|-
+brust|Body Armour Armour/Energy Shield|43|Ornate Ringmail|-
+brust|Body Armour Armour/Energy Shield|45|Cleric Vestments|309.0
+brust|Body Armour Armour/Energy Shield|45|Runeforged Cleric Vestments|-
+brust|Body Armour Armour/Energy Shield|45|Templar Vestments|309.0
+brust|Body Armour Armour/Energy Shield|48|Bearskin Mantle|327.0
+brust|Body Armour Armour/Energy Shield|51|Chain Vestments|344.0
+brust|Body Armour Armour/Energy Shield|51|Runeforged Tideseer Mantle|-
+brust|Body Armour Armour/Energy Shield|51|Tideseer Mantle|344.0
+brust|Body Armour Armour/Energy Shield|54|Gilded Vestments|360.0
+brust|Body Armour Armour/Energy Shield|54|Occultist Mantle|360.0
+brust|Body Armour Armour/Energy Shield|54|Runeforged Gilded Vestments|-
+brust|Body Armour Armour/Energy Shield|54|Runeforged Occultist Mantle|-
+brust|Body Armour Armour/Energy Shield|55|Runemastered Cleric Vestments|-
+brust|Body Armour Armour/Energy Shield|55|Runemastered Ironclad Vestments|-
+brust|Body Armour Armour/Energy Shield|55|Runemastered Ornate Ringmail|-
+brust|Body Armour Armour/Energy Shield|55|Runemastered Sacrificial Mantle|-
+brust|Body Armour Armour/Energy Shield|57|Venerated Mantle|378.0
+brust|Body Armour Armour/Energy Shield|58|Runeforged Venerated Mantle|-
+brust|Body Armour Armour/Energy Shield|59|Plated Vestments|389.0
+brust|Body Armour Armour/Energy Shield|59|Runeforged Plated Vestments|-
+brust|Body Armour Armour/Energy Shield|61|Revered Vestments|401.0
+brust|Body Armour Armour/Energy Shield|61|Runeforged Revered Vestments|-
+brust|Body Armour Armour/Energy Shield|62|Heartcarver Mantle|407.0
+brust|Body Armour Armour/Energy Shield|62|Runeforged Heartcarver Mantle|-
+brust|Body Armour Armour/Energy Shield|65|Runeforged Wolfskin Mantle|-
+brust|Body Armour Armour/Energy Shield|65|Runemastered Gilded Vestments|-
+brust|Body Armour Armour/Energy Shield|65|Runemastered Tideseer Mantle|-
+brust|Body Armour Armour/Energy Shield|65|Wolfskin Mantle|425.0
+brust|Body Armour Armour/Energy Shield|67|Corvus Mantle|425.0
+brust|Body Armour Armour/Energy Shield|67|Runeforged Corvus Mantle|-
+brust|Body Armour Armour/Energy Shield|70|Ancient Mail|-
+brust|Body Armour Armour/Energy Shield|70|Conjurer Mantle|425.0
+brust|Body Armour Armour/Energy Shield|70|Runeforged Conjurer Mantle|-
+brust|Body Armour Armour/Energy Shield|70|Runemastered Ancient Mail|-
+brust|Body Armour Armour/Energy Shield|70|Runemastered Corvus Mantle|-
+brust|Body Armour Armour/Energy Shield|70|Runemastered Revered Vestments|-
+brust|Body Armour Armour/Energy Shield|73|Runeforged Zenith Vestments|-
+brust|Body Armour Armour/Energy Shield|73|Zenith Vestments|487.0
+brust|Body Armour Armour/Energy Shield|75|Death Mantle|425.0
+brust|Body Armour Armour/Energy Shield|75|Runeforged Death Mantle|-
+brust|Body Armour Armour/Energy Shield|80|Runeforged Seastorm Mantle|-
+brust|Body Armour Armour/Energy Shield|80|Seastorm Mantle|425.0
+brust|Body Armour Armour/Evasion|0|Chain Mail|41.0
+brust|Body Armour Armour/Evasion|0|Runeforged Chain Mail|-
+brust|Body Armour Armour/Evasion|11|Rogue Armour|116.0
+brust|Body Armour Armour/Evasion|11|Runeforged Rogue Armour|-
+brust|Body Armour Armour/Evasion|16|Runeforged Vagabond Armour|-
+brust|Body Armour Armour/Evasion|16|Vagabond Armour|154.0
+brust|Body Armour Armour/Evasion|26|Cloaked Mail|228.0
+brust|Body Armour Armour/Evasion|26|Runeforged Cloaked Mail|-
+brust|Body Armour Armour/Evasion|33|Explorer Armour|281.0
+brust|Body Armour Armour/Evasion|33|Runeforged Explorer Armour|-
+brust|Body Armour Armour/Evasion|37|Runeforged Scale Mail|-
+brust|Body Armour Armour/Evasion|37|Scale Mail|311.0
+brust|Body Armour Armour/Evasion|38|Runemastered Chain Mail|-
+brust|Body Armour Armour/Evasion|38|Runemastered Rogue Armour|-
+brust|Body Armour Armour/Evasion|38|Runemastered Vagabond Armour|-
+brust|Body Armour Armour/Evasion|40|Runemastered Cloaked Mail|-
+brust|Body Armour Armour/Evasion|45|Knight Armour|371.0
+brust|Body Armour Armour/Evasion|45|Ring Mail|371.0
+brust|Body Armour Armour/Evasion|45|Runeforged Knight Armour|-
+brust|Body Armour Armour/Evasion|48|Scoundrel Armour|394.0
+brust|Body Armour Armour/Evasion|50|Ancestral Mail|408.0
+brust|Body Armour Armour/Evasion|50|Runeforged Ancestral Mail|-
+brust|Body Armour Armour/Evasion|51|Wanderer Armour|415.0
+brust|Body Armour Armour/Evasion|54|Lamellar Mail|438.0
+brust|Body Armour Armour/Evasion|54|Mantled Mail|438.0
+brust|Body Armour Armour/Evasion|54|Runeforged Lamellar Mail|-
+brust|Body Armour Armour/Evasion|54|Runeforged Mantled Mail|-
+brust|Body Armour Armour/Evasion|55|Runemastered Explorer Armour|-
+brust|Body Armour Armour/Evasion|55|Runemastered Knight Armour|-
+brust|Body Armour Armour/Evasion|55|Runemastered Scale Mail|-
+brust|Body Armour Armour/Evasion|58|Gladiator Armour|468.0
+brust|Body Armour Armour/Evasion|58|Runeforged Gladiator Armour|-
+brust|Body Armour Armour/Evasion|59|Runeforged Trailblazer Armour|-
+brust|Body Armour Armour/Evasion|59|Trailblazer Armour|475.0
+brust|Body Armour Armour/Evasion|61|Heroic Armour|491.0
+brust|Body Armour Armour/Evasion|61|Runeforged Heroic Armour|-
+brust|Body Armour Armour/Evasion|62|Golden Mail|498.0
+brust|Body Armour Armour/Evasion|62|Runeforged Golden Mail|-
+brust|Body Armour Armour/Evasion|65|Dastard Armour|579.0
+brust|Body Armour Armour/Evasion|65|Maji Platemail|-
+brust|Body Armour Armour/Evasion|65|Runeforged Dastard Armour|-
+brust|Body Armour Armour/Evasion|65|Runemastered Ancestral Mail|-
+brust|Body Armour Armour/Evasion|65|Runemastered Heroic Armour|-
+brust|Body Armour Armour/Evasion|67|Runeforged Tournament Mail|-
+brust|Body Armour Armour/Evasion|67|Tournament Mail|521.0
+brust|Body Armour Armour/Evasion|70|Runeforged Shrouded Mail|-
+brust|Body Armour Armour/Evasion|70|Shrouded Mail|521.0
+brust|Body Armour Armour/Evasion|73|Overclad Armour|521.0
+brust|Body Armour Armour/Evasion|73|Runeforged Overclad Armour|-
+brust|Body Armour Armour/Evasion|75|Death Mail|598.0
+brust|Body Armour Armour/Evasion|75|Runeforged Death Mail|-
+brust|Body Armour Armour/Evasion|80|Runeforged Thane Mail|-
+brust|Body Armour Armour/Evasion|80|Thane Mail|521.0
+brust|Body Armour Armour/Evasion/Energy Shield|0|Garment|-
+brust|Body Armour Armour/Evasion/Energy Shield|0|Runeforged Garment|-
+brust|Body Armour Armour/Evasion/Energy Shield|38|Runemastered Garment|-
+brust|Body Armour Armour/Evasion/Energy Shield|65|Grand Regalia|447.0
+brust|Body Armour Armour/Evasion/Energy Shield|65|Grasping Mail|447.0
+brust|Body Armour Armour/Evasion/Energy Shield|65|Runefather's Grasping Mail|-
+brust|Body Armour Armour/Evasion/Energy Shield|65|Runeforged Grand Regalia|-
+brust|Body Armour Armour/Evasion/Energy Shield|65|Runeforged Grasping Mail|-
+brust|Body Armour Armour/Evasion/Energy Shield|65|Runeforged Sacrificial Regalia|-
+brust|Body Armour Armour/Evasion/Energy Shield|65|Runemastered Grand Regalia|-
+brust|Body Armour Armour/Evasion/Energy Shield|65|Runemastered Grasping Mail|-
+brust|Body Armour Armour/Evasion/Energy Shield|65|Runemastered Sacrificial Regalia|-
+brust|Body Armour Armour/Evasion/Energy Shield|65|Sacrificial Regalia|673.0
+brust|Body Armour Energy Shield|0|Runeforged Tattered Robe|-
+brust|Body Armour Energy Shield|0|Tattered Robe|56.0
+brust|Body Armour Energy Shield|5|Feathered Robe|70.0
+brust|Body Armour Energy Shield|5|Runeforged Feathered Robe|-
+brust|Body Armour Energy Shield|11|Hexer's Robe|90.0
+brust|Body Armour Energy Shield|11|Runeforged Hexer's Robe|-
+brust|Body Armour Energy Shield|16|Bone Raiment|108.0
+brust|Body Armour Energy Shield|16|Runeforged Bone Raiment|-
+brust|Body Armour Energy Shield|22|Runeforged Silk Robe|-
+brust|Body Armour Energy Shield|22|Silk Robe|128.0
+brust|Body Armour Energy Shield|28|Keth Raiment|148.0
+brust|Body Armour Energy Shield|28|Runeforged Keth Raiment|-
+brust|Body Armour Energy Shield|33|Runeforged Votive Raiment|-
+brust|Body Armour Energy Shield|33|Votive Raiment|166.0
+brust|Body Armour Energy Shield|38|Runemastered Bone Raiment|-
+brust|Body Armour Energy Shield|38|Runemastered Feathered Robe|-
+brust|Body Armour Energy Shield|38|Runemastered Hexer's Robe|-
+brust|Body Armour Energy Shield|38|Runemastered Keth Raiment|-
+brust|Body Armour Energy Shield|38|Runemastered Silk Robe|-
+brust|Body Armour Energy Shield|38|Runemastered Tattered Robe|-
+brust|Body Armour Energy Shield|40|Altar Robe|190.0
+brust|Body Armour Energy Shield|40|Runeforged Altar Robe|-
+brust|Body Armour Energy Shield|45|Avian Robe|206.0
+brust|Body Armour Energy Shield|45|Elementalist Robe|206.0
+brust|Body Armour Energy Shield|45|Runeforged Elementalist Robe|-
+brust|Body Armour Energy Shield|48|Cursespeaker's Robe|218.0
+brust|Body Armour Energy Shield|49|Mystic Raiment|220.0
+brust|Body Armour Energy Shield|49|Runeforged Mystic Raiment|-
+brust|Body Armour Energy Shield|51|Luxurious Robe|228.0
+brust|Body Armour Energy Shield|54|Imperial Robe|238.0
+brust|Body Armour Energy Shield|54|River Raiment|238.0
+brust|Body Armour Energy Shield|54|Runeforged Imperial Robe|-
+brust|Body Armour Energy Shield|54|Runeforged River Raiment|-
+brust|Body Armour Energy Shield|55|Runemastered Altar Robe|-
+brust|Body Armour Energy Shield|55|Runemastered Elementalist Robe|-
+brust|Body Armour Energy Shield|55|Runemastered Votive Raiment|-
+brust|Body Armour Energy Shield|58|Runeforged Scholar's Raiment|-
+brust|Body Armour Energy Shield|58|Scholar's Raiment|252.0
+brust|Body Armour Energy Shield|59|Adherent's Raiment|254.0
+brust|Body Armour Energy Shield|59|Runeforged Adherent's Raiment|-
+brust|Body Armour Energy Shield|61|Havoc Raiment|262.0
+brust|Body Armour Energy Shield|61|Runeforged Havoc Raiment|-
+brust|Body Armour Energy Shield|62|Ceremonial Robe|264.0
+brust|Body Armour Energy Shield|62|Runeforged Ceremonial Robe|-
+brust|Body Armour Energy Shield|65|Runeforged Vile Robe|-
+brust|Body Armour Energy Shield|65|Runemastered Scholar's Raiment|-
+brust|Body Armour Energy Shield|65|Vile Robe|342.0
+brust|Body Armour Energy Shield|67|Arcane Raiment|276.0
+brust|Body Armour Energy Shield|67|Runeforged Arcane Raiment|-
+brust|Body Armour Energy Shield|70|Flowing Raiment|306.0
+brust|Body Armour Energy Shield|70|Runeforged Flowing Raiment|-
+brust|Body Armour Energy Shield|70|Runemastered Havoc Raiment|-
+brust|Body Armour Energy Shield|73|Enlightened Robe|276.0
+brust|Body Armour Energy Shield|73|Runeforged Enlightened Robe|-
+brust|Body Armour Energy Shield|75|Runeforged Sacramental Robe|-
+brust|Body Armour Energy Shield|75|Runemastered Arcane Raiment|-
+brust|Body Armour Energy Shield|75|Sacramental Robe|306.0
+brust|Body Armour Energy Shield|80|Feathered Raiment|306.0
+brust|Body Armour Energy Shield|80|Runeforged Feathered Raiment|-
+brust|Body Armour Evasion|0|Leather Vest|30.0
+brust|Body Armour Evasion|0|Quilted Vest|49.0
+brust|Body Armour Evasion|0|Runeforged Leather Vest|-
+brust|Body Armour Evasion|0|Runeforged Quilted Vest|-
+brust|Body Armour Evasion|11|Pathfinder Coat|96.0
+brust|Body Armour Evasion|11|Runeforged Pathfinder Coat|-
+brust|Body Armour Evasion|16|Runeforged Shrouded Vest|-
+brust|Body Armour Evasion|16|Shrouded Vest|128.0
+brust|Body Armour Evasion|22|Rhoahide Coat|168.0
+brust|Body Armour Evasion|22|Runeforged Rhoahide Coat|-
+brust|Body Armour Evasion|26|Runeforged Studded Vest|-
+brust|Body Armour Evasion|26|Studded Vest|194.0
+brust|Body Armour Evasion|33|Runeforged Scout's Vest|-
+brust|Body Armour Evasion|33|Scout's Vest|240.0
+brust|Body Armour Evasion|36|Runeforged Serpentscale Coat|-
+brust|Body Armour Evasion|36|Serpentscale Coat|260.0
+brust|Body Armour Evasion|38|Runemastered Leather Vest|-
+brust|Body Armour Evasion|38|Runemastered Pathfinder Coat|-
+brust|Body Armour Evasion|38|Runemastered Quilted Vest|-
+brust|Body Armour Evasion|38|Runemastered Rhoahide Coat|-
+brust|Body Armour Evasion|38|Runemastered Shrouded Vest|-
+brust|Body Armour Evasion|40|Runemastered Studded Vest|-
+brust|Body Armour Evasion|45|Corsair Vest|320.0
+brust|Body Armour Evasion|45|Patchwork Vest|320.0
+brust|Body Armour Evasion|45|Runeforged Corsair Vest|-
+brust|Body Armour Evasion|48|Hunting Coat|339.0
+brust|Body Armour Evasion|51|Riding Coat|359.0
+brust|Body Armour Evasion|51|Runeforged Smuggler Coat|-
+brust|Body Armour Evasion|51|Smuggler Coat|359.0
+brust|Body Armour Evasion|54|Layered Vest|379.0
+brust|Body Armour Evasion|54|Runeforged Layered Vest|-
+brust|Body Armour Evasion|54|Runeforged Strider Vest|-
+brust|Body Armour Evasion|54|Strider Vest|379.0
+brust|Body Armour Evasion|55|Runemastered Scout's Vest|-
+brust|Body Armour Evasion|55|Runemastered Serpentscale Coat|-
+brust|Body Armour Evasion|58|Hardleather Coat|405.0
+brust|Body Armour Evasion|58|Runeforged Hardleather Coat|-
+brust|Body Armour Evasion|59|Runeforged Runner Vest|-
+brust|Body Armour Evasion|59|Runner Vest|412.0
+brust|Body Armour Evasion|61|Exquisite Vest|425.0
+brust|Body Armour Evasion|61|Runeforged Exquisite Vest|-
+brust|Body Armour Evasion|62|Lizardscale Coat|432.0
+brust|Body Armour Evasion|62|Runeforged Lizardscale Coat|-
+brust|Body Armour Evasion|65|Runeforged Swiftstalker Coat|-
+brust|Body Armour Evasion|65|Runemastered Smuggler Coat|-
+brust|Body Armour Evasion|65|Swiftstalker Coat|451.0
+brust|Body Armour Evasion|67|Belted Coat|451.0
+brust|Body Armour Evasion|67|Runeforged Belted Coat|-
+brust|Body Armour Evasion|70|Runeforged Slipstrike Vest|-
+brust|Body Armour Evasion|70|Runemastered Exquisite Vest|-
+brust|Body Armour Evasion|70|Runemastered Strider Vest|-
+brust|Body Armour Evasion|70|Slipstrike Vest|519.0
+brust|Body Armour Evasion|73|Adorned Coat|451.0
+brust|Body Armour Evasion|73|Runeforged Adorned Coat|-
+brust|Body Armour Evasion|75|Runeforged Wyrmscale Coat|-
+brust|Body Armour Evasion|75|Wyrmscale Coat|451.0
+brust|Body Armour Evasion|80|Corsair Coat|451.0
+brust|Body Armour Evasion|80|Runeforged Corsair Coat|-
+brust|Body Armour Evasion|80|Runemastered Adorned Coat|-
+brust|Body Armour Evasion/Energy Shield|0|Hermit Garb|48.0
+brust|Body Armour Evasion/Energy Shield|0|Runeforged Hermit Garb|-
+brust|Body Armour Evasion/Energy Shield|11|Runeforged Waxed Jacket|-
+brust|Body Armour Evasion/Energy Shield|11|Waxed Jacket|103.0
+brust|Body Armour Evasion/Energy Shield|16|Marabout Garb|131.0
+brust|Body Armour Evasion/Energy Shield|16|Runeforged Marabout Garb|-
+brust|Body Armour Evasion/Energy Shield|28|Runeforged Wayfarer Jacket|-
+brust|Body Armour Evasion/Energy Shield|28|Wayfarer Jacket|196.0
+brust|Body Armour Evasion/Energy Shield|33|Anchorite Garb|224.0
+brust|Body Armour Evasion/Energy Shield|33|Runeforged Anchorite Garb|-
+brust|Body Armour Evasion/Energy Shield|38|Runemastered Hermit Garb|-
+brust|Body Armour Evasion/Energy Shield|38|Runemastered Marabout Garb|-
+brust|Body Armour Evasion/Energy Shield|38|Runemastered Waxed Jacket|-
+brust|Body Armour Evasion/Energy Shield|39|Runeforged Scalper's Jacket|-
+brust|Body Armour Evasion/Energy Shield|39|Scalper's Jacket|256.0
+brust|Body Armour Evasion/Energy Shield|40|Runemastered Wayfarer Jacket|-
+brust|Body Armour Evasion/Energy Shield|45|Runeforged Scoundrel Jacket|-
+brust|Body Armour Evasion/Energy Shield|45|Scoundrel Jacket|290.0
+brust|Body Armour Evasion/Energy Shield|48|Oiled Jacket|307.0
+brust|Body Armour Evasion/Energy Shield|51|Ascetic Garb|323.0
+brust|Body Armour Evasion/Energy Shield|51|Evangelist Garb|323.0
+brust|Body Armour Evasion/Energy Shield|51|Runeforged Ascetic Garb|-
+brust|Body Armour Evasion/Energy Shield|54|Clandestine Jacket|338.0
+brust|Body Armour Evasion/Energy Shield|54|Itinerant Jacket|338.0
+brust|Body Armour Evasion/Energy Shield|54|Runeforged Clandestine Jacket|-
+brust|Body Armour Evasion/Energy Shield|54|Runeforged Itinerant Jacket|-
+brust|Body Armour Evasion/Energy Shield|55|Runemastered Anchorite Garb|-
+brust|Body Armour Evasion/Energy Shield|55|Runemastered Scalper's Jacket|-
+brust|Body Armour Evasion/Energy Shield|58|Monastic Garb|361.0
+brust|Body Armour Evasion/Energy Shield|58|Runeforged Monastic Garb|-
+brust|Body Armour Evasion/Energy Shield|59|Hatungo Garb|366.0
+brust|Body Armour Evasion/Energy Shield|59|Runeforged Hatungo Garb|-
+brust|Body Armour Evasion/Energy Shield|61|Reckoner Jacket|378.0
+brust|Body Armour Evasion/Energy Shield|61|Runeforged Reckoner Jacket|-
+brust|Body Armour Evasion/Energy Shield|62|Hawker's Jacket|383.0
+brust|Body Armour Evasion/Energy Shield|62|Runeforged Hawker's Jacket|-
+brust|Body Armour Evasion/Energy Shield|65|Runeforged Sleek Jacket|-
+brust|Body Armour Evasion/Energy Shield|65|Runemastered Torment Jacket|-
+brust|Body Armour Evasion/Energy Shield|65|Sleek Jacket|400.0
+brust|Body Armour Evasion/Energy Shield|67|Runeforged Umbral Garb|-
+brust|Body Armour Evasion/Energy Shield|67|Umbral Garb|400.0
+brust|Body Armour Evasion/Energy Shield|70|Primal Markings|-
+brust|Body Armour Evasion/Energy Shield|70|Rambler Jacket|400.0
+brust|Body Armour Evasion/Energy Shield|70|Runeforged Primal Markings|-
+brust|Body Armour Evasion/Energy Shield|70|Runeforged Rambler Jacket|-
+brust|Body Armour Evasion/Energy Shield|73|Assassin Garb|459.0
+brust|Body Armour Evasion/Energy Shield|73|Runeforged Assassin Garb|-
+brust|Body Armour Evasion/Energy Shield|73|Runemastered Assassin Garb|-
+brust|Body Armour Evasion/Energy Shield|75|Falconer's Jacket|400.0
+brust|Body Armour Evasion/Energy Shield|75|Runeforged Falconer's Jacket|-
+brust|Body Armour Evasion/Energy Shield|80|Austere Garb|400.0
+brust|Body Armour Evasion/Energy Shield|80|Runeforged Austere Garb|-
+brust|Body Armour Evasion/Energy Shield|80|Runemastered Primal Markings|-
+charm|Charm|5|Ruby Charm|-
+charm|Charm|5|Sapphire Charm|-
+charm|Charm|5|Topaz Charm|-
+charm|Charm|8|Stone Charm|-
+charm|Charm|10|Silver Charm|-
+charm|Charm|12|Thawing Charm|-
+charm|Charm|18|Staunching Charm|-
+charm|Charm|24|Antidote Charm|-
+charm|Charm|32|Dousing Charm|-
+charm|Charm|32|Grounding Charm|-
+charm|Charm|40|Amethyst Charm|-
+charm|Charm|40|Cleansing Charm|-
+charm|Charm|50|Golden Charm|-
+guertel|Belt|0|Golden Obi|-
+guertel|Belt|0|Linen Belt|-
+guertel|Belt|0|Rawhide Belt|-
+guertel|Belt|14|Wide Belt|-
+guertel|Belt|20|Long Belt|-
+guertel|Belt|24|Plate Belt|-
+guertel|Belt|31|Ornate Belt|-
+guertel|Belt|32|Forking Belt|-
+guertel|Belt|32|Invoking Belt|-
+guertel|Belt|32|Sinew Belt|-
+guertel|Belt|40|Mail Belt|-
+guertel|Belt|40|Stalking Belt|-
+guertel|Belt|44|Double Belt|-
+guertel|Belt|50|Heavy Belt|-
+guertel|Belt|50|Runemastered Heavy Belt|-
+guertel|Belt|55|Utility Belt|-
+guertel|Belt|62|Fine Belt|-
+guertel|Belt|65|Loaded Belt|-
+handschuhe|Gloves|0|Fists of Stone|-
+handschuhe|Gloves|0|Runeforged Fists of Stone|-
+handschuhe|Gloves|12|Golden Bracers|-
+handschuhe|Gloves Armour|0|Runeforged Stocky Mitts|-
+handschuhe|Gloves Armour|0|Stocky Mitts|15.0
+handschuhe|Gloves Armour|11|Riveted Mitts|38.0
+handschuhe|Gloves Armour|11|Runeforged Riveted Mitts|-
+handschuhe|Gloves Armour|16|Runeforged Tempered Mitts|-
+handschuhe|Gloves Armour|16|Tempered Mitts|49.0
+handschuhe|Gloves Armour|27|Bolstered Mitts|75.0
+handschuhe|Gloves Armour|27|Runeforged Bolstered Mitts|-
+handschuhe|Gloves Armour|33|Moulded Mitts|89.0
+handschuhe|Gloves Armour|33|Runeforged Moulded Mitts|-
+handschuhe|Gloves Armour|38|Runemastered Bolstered Mitts|-
+handschuhe|Gloves Armour|38|Runemastered Riveted Mitts|-
+handschuhe|Gloves Armour|38|Runemastered Stocky Mitts|-
+handschuhe|Gloves Armour|38|Runemastered Tempered Mitts|-
+handschuhe|Gloves Armour|45|Detailed Mitts|116.0
+handschuhe|Gloves Armour|45|Plated Mitts|116.0
+handschuhe|Gloves Armour|45|Runeforged Detailed Mitts|-
+handschuhe|Gloves Armour|51|Elegant Mitts|130.0
+handschuhe|Gloves Armour|54|Ancient Mitts|137.0
+handschuhe|Gloves Armour|54|Runeforged Ancient Mitts|-
+handschuhe|Gloves Armour|54|Runeforged Titan Mitts|-
+handschuhe|Gloves Armour|54|Titan Mitts|137.0
+handschuhe|Gloves Armour|55|Runemastered Moulded Mitts|-
+handschuhe|Gloves Armour|59|Feathered Mitts|149.0
+handschuhe|Gloves Armour|59|Runeforged Feathered Mitts|-
+handschuhe|Gloves Armour|61|Destroyer Mitts|153.0
+handschuhe|Gloves Armour|61|Runeforged Destroyer Mitts|-
+handschuhe|Gloves Armour|65|Knightly Mitts|162.0
+handschuhe|Gloves Armour|65|Runeforged Knightly Mitts|-
+handschuhe|Gloves Armour|65|Runemastered Titan Mitts|-
+handschuhe|Gloves Armour|70|Ornate Mitts|171.0
+handschuhe|Gloves Armour|70|Runeforged Ornate Mitts|-
+handschuhe|Gloves Armour|75|Runeforged Vaal Mitts|-
+handschuhe|Gloves Armour|75|Vaal Mitts|179.0
+handschuhe|Gloves Armour|80|Massive Mitts|187.0
+handschuhe|Gloves Armour|80|Runeforged Massive Mitts|-
+handschuhe|Gloves Armour/Energy Shield|5|Rope Cuffs|25.0
+handschuhe|Gloves Armour/Energy Shield|5|Runeforged Rope Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|16|Aged Cuffs|47.0
+handschuhe|Gloves Armour/Energy Shield|16|Runeforged Aged Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|33|Goldcast Cuffs|79.0
+handschuhe|Gloves Armour/Energy Shield|33|Runeforged Goldcast Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|38|Runemastered Aged Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|38|Runemastered Rope Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|45|Braided Cuffs|102.0
+handschuhe|Gloves Armour/Energy Shield|45|Kalguuran Cuffs|102.0
+handschuhe|Gloves Armour/Energy Shield|45|Runeforged Kalguuran Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|51|Heirloom Cuffs|114.0
+handschuhe|Gloves Armour/Energy Shield|54|Righteous Cuffs|117.0
+handschuhe|Gloves Armour/Energy Shield|54|Runeforged Righteous Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|55|Runemastered Goldcast Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|55|Runemastered Verisium Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|59|Ornate Cuffs|128.0
+handschuhe|Gloves Armour/Energy Shield|59|Runeforged Ornate Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|61|Runeforged Signet Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|61|Signet Cuffs|132.0
+handschuhe|Gloves Armour/Energy Shield|65|Bound Cuffs|139.0
+handschuhe|Gloves Armour/Energy Shield|65|Runeforged Bound Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|65|Tethering Bands|-
+handschuhe|Gloves Armour/Energy Shield|70|Ancient Cuffs|139.0
+handschuhe|Gloves Armour/Energy Shield|70|Runeforged Ancient Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|75|Gleaming Cuffs|146.0
+handschuhe|Gloves Armour/Energy Shield|75|Runeforged Gleaming Cuffs|-
+handschuhe|Gloves Armour/Energy Shield|80|Adherent Cuffs|152.0
+handschuhe|Gloves Armour/Energy Shield|80|Runeforged Adherent Cuffs|-
+handschuhe|Gloves Armour/Evasion|6|Ringmail Gauntlets|25.0
+handschuhe|Gloves Armour/Evasion|6|Runeforged Ringmail Gauntlets|-
+handschuhe|Gloves Armour/Evasion|16|Layered Gauntlets|50.0
+handschuhe|Gloves Armour/Evasion|16|Runeforged Layered Gauntlets|-
+handschuhe|Gloves Armour/Evasion|33|Doubled Gauntlets|92.0
+handschuhe|Gloves Armour/Evasion|33|Runeforged Doubled Gauntlets|-
+handschuhe|Gloves Armour/Evasion|38|Runemastered Layered Gauntlets|-
+handschuhe|Gloves Armour/Evasion|38|Runemastered Ringmail Gauntlets|-
+handschuhe|Gloves Armour/Evasion|45|Ironmail Gauntlets|122.0
+handschuhe|Gloves Armour/Evasion|45|Plate Gauntlets|122.0
+handschuhe|Gloves Armour/Evasion|45|Runeforged Plate Gauntlets|-
+handschuhe|Gloves Armour/Evasion|51|Captain Gauntlets|137.0
+handschuhe|Gloves Armour/Evasion|52|Runemastered Burnished Gauntlets|-
+handschuhe|Gloves Armour/Evasion|54|Burnished Gauntlets|143.0
+handschuhe|Gloves Armour/Evasion|54|Runeforged Burnished Gauntlets|-
+handschuhe|Gloves Armour/Evasion|55|Runemastered Doubled Gauntlets|-
+handschuhe|Gloves Armour/Evasion|55|Runemastered Plate Gauntlets|-
+handschuhe|Gloves Armour/Evasion|59|Runeforged Zealot Gauntlets|-
+handschuhe|Gloves Armour/Evasion|59|Zealot Gauntlets|156.0
+handschuhe|Gloves Armour/Evasion|61|Ornate Gauntlets|161.0
+handschuhe|Gloves Armour/Evasion|61|Runeforged Ornate Gauntlets|-
+handschuhe|Gloves Armour/Evasion|65|Runeforged Steelmail Gauntlets|-
+handschuhe|Gloves Armour/Evasion|65|Steelmail Gauntlets|170.0
+handschuhe|Gloves Armour/Evasion|70|Ancient Gauntlets|-
+handschuhe|Gloves Armour/Evasion|70|Commander Gauntlets|179.0
+handschuhe|Gloves Armour/Evasion|70|Runeforged Commander Gauntlets|-
+handschuhe|Gloves Armour/Evasion|75|Cultist Gauntlets|188.0
+handschuhe|Gloves Armour/Evasion|75|Runeforged Cultist Gauntlets|-
+handschuhe|Gloves Armour/Evasion|80|Blacksteel Gauntlets|197.0
+handschuhe|Gloves Armour/Evasion|80|Runeforged Blacksteel Gauntlets|-
+handschuhe|Gloves Armour/Evasion/Energy Shield|65|Grand Manchettes|148.0
+handschuhe|Gloves Armour/Evasion/Energy Shield|65|Runeforged Grand Manchettes|-
+handschuhe|Gloves Armour/Evasion/Energy Shield|65|Runemastered Grand Manchettes|-
+handschuhe|Gloves Energy Shield|0|Runeforged Torn Gloves|-
+handschuhe|Gloves Energy Shield|0|Torn Gloves|18.0
+handschuhe|Gloves Energy Shield|12|Runeforged Sombre Gloves|-
+handschuhe|Gloves Energy Shield|12|Sombre Gloves|30.0
+handschuhe|Gloves Energy Shield|16|Runeforged Stitched Gloves|-
+handschuhe|Gloves Energy Shield|16|Stitched Gloves|36.0
+handschuhe|Gloves Energy Shield|26|Jewelled Gloves|46.0
+handschuhe|Gloves Energy Shield|26|Runeforged Jewelled Gloves|-
+handschuhe|Gloves Energy Shield|33|Intricate Gloves|54.0
+handschuhe|Gloves Energy Shield|33|Runeforged Intricate Gloves|-
+handschuhe|Gloves Energy Shield|38|Runemastered Jewelled Gloves|-
+handschuhe|Gloves Energy Shield|38|Runemastered Stitched Gloves|-
+handschuhe|Gloves Energy Shield|38|Runemastered Torn Gloves|-
+handschuhe|Gloves Energy Shield|39|Runemastered Sombre Gloves|-
+handschuhe|Gloves Energy Shield|45|Ominous Gloves|68.0
+handschuhe|Gloves Energy Shield|45|Pauascale Gloves|68.0
+handschuhe|Gloves Energy Shield|45|Runeforged Pauascale Gloves|-
+handschuhe|Gloves Energy Shield|51|Embellished Gloves|74.0
+handschuhe|Gloves Energy Shield|52|Runemastered Embroidered Gloves|-
+handschuhe|Gloves Energy Shield|54|Baroque Gloves|78.0
+handschuhe|Gloves Energy Shield|54|Embroidered Gloves|78.0
+handschuhe|Gloves Energy Shield|54|Runeforged Baroque Gloves|-
+handschuhe|Gloves Energy Shield|54|Runeforged Embroidered Gloves|-
+handschuhe|Gloves Energy Shield|55|Runemastered Intricate Gloves|-
+handschuhe|Gloves Energy Shield|55|Runemastered Pauascale Gloves|-
+handschuhe|Gloves Energy Shield|59|Gold Gloves|84.0
+handschuhe|Gloves Energy Shield|59|Runeforged Gold Gloves|-
+handschuhe|Gloves Energy Shield|61|Adorned Gloves|86.0
+handschuhe|Gloves Energy Shield|61|Runeforged Adorned Gloves|-
+handschuhe|Gloves Energy Shield|65|Grim Gloves|90.0
+handschuhe|Gloves Energy Shield|65|Runeforged Grim Gloves|-
+handschuhe|Gloves Energy Shield|70|Opulent Gloves|96.0
+handschuhe|Gloves Energy Shield|70|Runeforged Opulent Gloves|-
+handschuhe|Gloves Energy Shield|75|Runeforged Vaal Gloves|-
+handschuhe|Gloves Energy Shield|75|Vaal Gloves|102.0
+handschuhe|Gloves Energy Shield|80|Runeforged Sirenscale Gloves|-
+handschuhe|Gloves Energy Shield|80|Sirenscale Gloves|108.0
+handschuhe|Gloves Evasion|0|Runeforged Suede Bracers|-
+handschuhe|Gloves Evasion|0|Suede Bracers|10.0
+handschuhe|Gloves Evasion|11|Firm Bracers|31.0
+handschuhe|Gloves Evasion|11|Runeforged Firm Bracers|-
+handschuhe|Gloves Evasion|16|Bound Bracers|42.0
+handschuhe|Gloves Evasion|16|Runeforged Bound Bracers|-
+handschuhe|Gloves Evasion|28|Runeforged Sectioned Bracers|-
+handschuhe|Gloves Evasion|28|Sectioned Bracers|68.0
+handschuhe|Gloves Evasion|33|Runeforged Spined Bracers|-
+handschuhe|Gloves Evasion|33|Spined Bracers|79.0
+handschuhe|Gloves Evasion|38|Runemastered Firm Bracers|-
+handschuhe|Gloves Evasion|38|Runemastered Sectioned Bracers|-
+handschuhe|Gloves Evasion|38|Runemastered Spined Bracers|-
+handschuhe|Gloves Evasion|38|Runemastered Suede Bracers|-
+handschuhe|Gloves Evasion|45|Fine Bracers|105.0
+handschuhe|Gloves Evasion|45|Hunting Bracers|105.0
+handschuhe|Gloves Evasion|45|Runeforged Fine Bracers|-
+handschuhe|Gloves Evasion|45|Runemastered Fine Bracers|-
+handschuhe|Gloves Evasion|51|Swift Bracers|118.0
+handschuhe|Gloves Evasion|54|Hardened Bracers|124.0
+handschuhe|Gloves Evasion|54|Refined Bracers|124.0
+handschuhe|Gloves Evasion|54|Runeforged Hardened Bracers|-
+handschuhe|Gloves Evasion|54|Runeforged Refined Bracers|-
+handschuhe|Gloves Evasion|59|Runeforged Spiked Bracers|-
+handschuhe|Gloves Evasion|59|Spiked Bracers|135.0
+handschuhe|Gloves Evasion|61|Engraved Bracers|139.0
+handschuhe|Gloves Evasion|61|Runeforged Engraved Bracers|-
+handschuhe|Gloves Evasion|65|Runeforged Stalking Bracers|-
+handschuhe|Gloves Evasion|65|Stalking Bracers|148.0
+handschuhe|Gloves Evasion|70|Grand Bracers|155.0
+handschuhe|Gloves Evasion|70|Runeforged Grand Bracers|-
+handschuhe|Gloves Evasion|75|Barbed Bracers|163.0
+handschuhe|Gloves Evasion|75|Runeforged Barbed Bracers|-
+handschuhe|Gloves Evasion|80|Polished Bracers|170.0
+handschuhe|Gloves Evasion|80|Runeforged Polished Bracers|-
+handschuhe|Gloves Evasion/Energy Shield|0|Gauze Wraps|21.0
+handschuhe|Gloves Evasion/Energy Shield|0|Runeforged Gauze Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|16|Linen Wraps|43.0
+handschuhe|Gloves Evasion/Energy Shield|16|Runeforged Linen Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|33|Runeforged Spiral Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|33|Spiral Wraps|73.0
+handschuhe|Gloves Evasion/Energy Shield|38|Runemastered Gauze Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|38|Runemastered Linen Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|45|Bandage Wraps|96.0
+handschuhe|Gloves Evasion/Energy Shield|45|Buckled Wraps|96.0
+handschuhe|Gloves Evasion/Energy Shield|45|Runeforged Buckled Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|51|Cambric Wraps|107.0
+handschuhe|Gloves Evasion/Energy Shield|54|Furtive Wraps|110.0
+handschuhe|Gloves Evasion/Energy Shield|54|Runeforged Furtive Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|55|Runemastered Furtive Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|55|Runemastered Spiral Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|59|Adorned Wraps|120.0
+handschuhe|Gloves Evasion/Energy Shield|59|Runeforged Adorned Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|61|Runeforged Utility Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|61|Utility Wraps|125.0
+handschuhe|Gloves Evasion/Energy Shield|65|Runeforged War Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|65|Runemastered Buckled Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|65|Runemastered Utility Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|65|War Wraps|152.0
+handschuhe|Gloves Evasion/Energy Shield|70|Elegant Wraps|137.0
+handschuhe|Gloves Evasion/Energy Shield|70|Runeforged Elegant Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|75|Runeforged Vaal Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|75|Vaal Wraps|144.0
+handschuhe|Gloves Evasion/Energy Shield|80|Runeforged Secured Wraps|-
+handschuhe|Gloves Evasion/Energy Shield|80|Secured Wraps|152.0
+helm|Helmet|12|Golden Visage|-
+helm|Helmet|12|Golden Wreath|-
+helm|Helmet Armour|0|Runeforged Rusted Greathelm|-
+helm|Helmet Armour|0|Rusted Greathelm|29.0
+helm|Helmet Armour|12|Runeforged Soldier Greathelm|-
+helm|Helmet Armour|12|Soldier Greathelm|80.0
+helm|Helmet Armour|16|Runeforged Wrapped Greathelm|-
+helm|Helmet Armour|16|Wrapped Greathelm|99.0
+helm|Helmet Armour|27|Runeforged Spired Greathelm|-
+helm|Helmet Armour|27|Spired Greathelm|149.0
+helm|Helmet Armour|33|Elite Greathelm|177.0
+helm|Helmet Armour|33|Runeforged Elite Greathelm|-
+helm|Helmet Armour|36|Runeforged Warrior Greathelm|-
+helm|Helmet Armour|36|Warrior Greathelm|191.0
+helm|Helmet Armour|38|Runemastered Rusted Greathelm|-
+helm|Helmet Armour|38|Runemastered Soldier Greathelm|-
+helm|Helmet Armour|38|Runemastered Wrapped Greathelm|-
+helm|Helmet Armour|40|Runemastered Spired Greathelm|-
+helm|Helmet Armour|45|Commander Greathelm|233.0
+helm|Helmet Armour|45|Corroded Greathelm|233.0
+helm|Helmet Armour|45|Runeforged Commander Greathelm|-
+helm|Helmet Armour|48|Mercenary Greathelm|246.0
+helm|Helmet Armour|51|Fierce Greathelm|260.0
+helm|Helmet Armour|51|Homeguard Greathelm|260.0
+helm|Helmet Armour|51|Runeforged Fierce Greathelm|-
+helm|Helmet Armour|54|Elegant Greathelm|274.0
+helm|Helmet Armour|54|Runeforged Elegant Greathelm|-
+helm|Helmet Armour|54|Runeforged Sentinel Greathelm|-
+helm|Helmet Armour|54|Sentinel Greathelm|274.0
+helm|Helmet Armour|55|Runemastered Elite Greathelm|-
+helm|Helmet Armour|55|Runemastered Fierce Greathelm|-
+helm|Helmet Armour|55|Runemastered Warrior Greathelm|-
+helm|Helmet Armour|58|Goliath Greathelm|293.0
+helm|Helmet Armour|58|Runeforged Goliath Greathelm|-
+helm|Helmet Armour|59|Noble Greathelm|297.0
+helm|Helmet Armour|59|Runeforged Noble Greathelm|-
+helm|Helmet Armour|61|Guardian Greathelm|306.0
+helm|Helmet Armour|61|Runeforged Guardian Greathelm|-
+helm|Helmet Armour|65|Runeforged Warmonger Greathelm|-
+helm|Helmet Armour|65|Warmonger Greathelm|325.0
+helm|Helmet Armour|70|Masked Greathelm|341.0
+helm|Helmet Armour|70|Runeforged Masked Greathelm|-
+helm|Helmet Armour|75|Paragon Greathelm|357.0
+helm|Helmet Armour|75|Runeforged Paragon Greathelm|-
+helm|Helmet Armour|80|Imperial Greathelm|374.0
+helm|Helmet Armour|80|Runeforged Imperial Greathelm|-
+helm|Helmet Armour/Energy Shield|5|Iron Crown|52.0
+helm|Helmet Armour/Energy Shield|5|Runeforged Iron Crown|-
+helm|Helmet Armour/Energy Shield|10|Horned Crown|71.0
+helm|Helmet Armour/Energy Shield|10|Runeforged Horned Crown|-
+helm|Helmet Armour/Energy Shield|16|Cultist Crown|92.0
+helm|Helmet Armour/Energy Shield|16|Runeforged Cultist Crown|-
+helm|Helmet Armour/Energy Shield|28|Martyr Crown|139.0
+helm|Helmet Armour/Energy Shield|28|Runeforged Martyr Crown|-
+helm|Helmet Armour/Energy Shield|33|Heavy Crown|157.0
+helm|Helmet Armour/Energy Shield|33|Runeforged Heavy Crown|-
+helm|Helmet Armour/Energy Shield|38|Runemastered Cultist Crown|-
+helm|Helmet Armour/Energy Shield|38|Runemastered Horned Crown|-
+helm|Helmet Armour/Energy Shield|38|Runemastered Iron Crown|-
+helm|Helmet Armour/Energy Shield|40|Runemastered Martyr Crown|-
+helm|Helmet Armour/Energy Shield|45|Mailed Crown|202.0
+helm|Helmet Armour/Energy Shield|45|Runeforged Spiritbone Crown|-
+helm|Helmet Armour/Energy Shield|45|Spiritbone Crown|202.0
+helm|Helmet Armour/Energy Shield|48|Forest Crown|214.0
+helm|Helmet Armour/Energy Shield|51|Zealot Crown|225.0
+helm|Helmet Armour/Energy Shield|54|Hallowed Crown|237.0
+helm|Helmet Armour/Energy Shield|54|Lavish Crown|237.0
+helm|Helmet Armour/Energy Shield|54|Runeforged Hallowed Crown|-
+helm|Helmet Armour/Energy Shield|54|Runeforged Lavish Crown|-
+helm|Helmet Armour/Energy Shield|55|Runemastered Heavy Crown|-
+helm|Helmet Armour/Energy Shield|59|Inquisitor Crown|255.0
+helm|Helmet Armour/Energy Shield|59|Runeforged Inquisitor Crown|-
+helm|Helmet Armour/Energy Shield|61|Archon Crown|263.0
+helm|Helmet Armour/Energy Shield|61|Runeforged Archon Crown|-
+helm|Helmet Armour/Energy Shield|65|Druidic Crown|279.0
+helm|Helmet Armour/Energy Shield|65|Runeforged Druidic Crown|-
+helm|Helmet Armour/Energy Shield|65|Runemastered Spiritbone Crown|-
+helm|Helmet Armour/Energy Shield|65|Runemastered Tenebrous Crown|-
+helm|Helmet Armour/Energy Shield|65|Tenebrous Crown|-
+helm|Helmet Armour/Energy Shield|70|Runeforged Saintly Crown|-
+helm|Helmet Armour/Energy Shield|70|Saintly Crown|292.0
+helm|Helmet Armour/Energy Shield|75|Divine Crown|307.0
+helm|Helmet Armour/Energy Shield|75|Runeforged Divine Crown|-
+helm|Helmet Armour/Energy Shield|80|Cryptic Crown|320.0
+helm|Helmet Armour/Energy Shield|80|Runeforged Cryptic Crown|-
+helm|Helmet Armour/Evasion|5|Brimmed Helm|46.0
+helm|Helmet Armour/Evasion|5|Runeforged Brimmed Helm|-
+helm|Helmet Armour/Evasion|11|Guarded Helm|76.0
+helm|Helmet Armour/Evasion|11|Runeforged Guarded Helm|-
+helm|Helmet Armour/Evasion|16|Runeforged Visored Helm|-
+helm|Helmet Armour/Evasion|16|Visored Helm|100.0
+helm|Helmet Armour/Evasion|26|Cowled Helm|150.0
+helm|Helmet Armour/Evasion|26|Runeforged Cowled Helm|-
+helm|Helmet Armour/Evasion|33|Runeforged Shielded Helm|-
+helm|Helmet Armour/Evasion|33|Shielded Helm|184.0
+helm|Helmet Armour/Evasion|38|Runemastered Brimmed Helm|-
+helm|Helmet Armour/Evasion|38|Runemastered Guarded Helm|-
+helm|Helmet Armour/Evasion|38|Runemastered Visored Helm|-
+helm|Helmet Armour/Evasion|40|Runemastered Cowled Helm|-
+helm|Helmet Armour/Evasion|45|Closed Helm|243.0
+helm|Helmet Armour/Evasion|45|Domed Helm|243.0
+helm|Helmet Armour/Evasion|45|Runeforged Closed Helm|-
+helm|Helmet Armour/Evasion|48|Engraved Helm|258.0
+helm|Helmet Armour/Evasion|51|Soldier Helm|272.0
+helm|Helmet Armour/Evasion|54|Cabalist Helm|288.0
+helm|Helmet Armour/Evasion|54|Decorated Helm|288.0
+helm|Helmet Armour/Evasion|54|Runeforged Cabalist Helm|-
+helm|Helmet Armour/Evasion|54|Runeforged Decorated Helm|-
+helm|Helmet Armour/Evasion|55|Runemastered Shielded Helm|-
+helm|Helmet Armour/Evasion|59|Cassis Helm|312.0
+helm|Helmet Armour/Evasion|59|Runeforged Gladiatorial Helm|-
+helm|Helmet Armour/Evasion|61|Gallant Helm|322.0
+helm|Helmet Armour/Evasion|61|Runeforged Gallant Helm|-
+helm|Helmet Armour/Evasion|65|Ancient Visor|-
+helm|Helmet Armour/Evasion|65|Runeforged Warded Helm|-
+helm|Helmet Armour/Evasion|65|Runemastered Ancient Visor|-
+helm|Helmet Armour/Evasion|65|Runemastered Decorated Helm|-
+helm|Helmet Armour/Evasion|65|Warded Helm|342.0
+helm|Helmet Armour/Evasion|70|Cryptic Helm|359.0
+helm|Helmet Armour/Evasion|70|Runeforged Cryptic Helm|-
+helm|Helmet Armour/Evasion|75|Champion Helm|376.0
+helm|Helmet Armour/Evasion|75|Runeforged Champion Helm|-
+helm|Helmet Armour/Evasion|80|Gladiatorial Helm|393.0
+helm|Helmet Armour/Evasion/Energy Shield|65|Grand Visage|294.0
+helm|Helmet Armour/Evasion/Energy Shield|65|Runeforged Grand Visage|-
+helm|Helmet Armour/Evasion/Energy Shield|65|Runemastered Grand Visage|-
+helm|Helmet Energy Shield|0|Runeforged Twig Circlet|-
+helm|Helmet Energy Shield|0|Twig Circlet|38.0
+helm|Helmet Energy Shield|10|Runeforged Wicker Tiara|-
+helm|Helmet Energy Shield|10|Wicker Tiara|58.0
+helm|Helmet Energy Shield|16|Beaded Circlet|70.0
+helm|Helmet Energy Shield|16|Runeforged Beaded Circlet|-
+helm|Helmet Energy Shield|26|Chain Tiara|94.0
+helm|Helmet Energy Shield|26|Runeforged Chain Tiara|-
+helm|Helmet Energy Shield|33|Feathered Tiara|108.0
+helm|Helmet Energy Shield|33|Runeforged Feathered Tiara|-
+helm|Helmet Energy Shield|38|Runemastered Beaded Circlet|-
+helm|Helmet Energy Shield|38|Runemastered Twig Circlet|-
+helm|Helmet Energy Shield|38|Runemastered Wicker Tiara|-
+helm|Helmet Energy Shield|40|Gold Circlet|124.0
+helm|Helmet Energy Shield|40|Runeforged Gold Circlet|-
+helm|Helmet Energy Shield|40|Runemastered Chain Tiara|-
+helm|Helmet Energy Shield|45|Druidic Circlet|136.0
+helm|Helmet Energy Shield|45|Runeforged Vermeil Circlet|-
+helm|Helmet Energy Shield|45|Vermeil Circlet|136.0
+helm|Helmet Energy Shield|48|Avian Tiara|142.0
+helm|Helmet Energy Shield|50|Jade Tiara|146.0
+helm|Helmet Energy Shield|50|Runeforged Jade Tiara|-
+helm|Helmet Energy Shield|51|Desert Circlet|150.0
+helm|Helmet Energy Shield|54|Noble Circlet|156.0
+helm|Helmet Energy Shield|54|Runeforged Noble Circlet|-
+helm|Helmet Energy Shield|54|Runeforged Sandsworn Tiara|-
+helm|Helmet Energy Shield|54|Sandsworn Tiara|156.0
+helm|Helmet Energy Shield|55|Runemastered Feathered Tiara|-
+helm|Helmet Energy Shield|55|Runemastered Gold Circlet|-
+helm|Helmet Energy Shield|55|Runemastered Vermeil Circlet|-
+helm|Helmet Energy Shield|59|Jungle Tiara|168.0
+helm|Helmet Energy Shield|59|Runeforged Jungle Tiara|-
+helm|Helmet Energy Shield|59|Runeforged Twilight Tiara|-
+helm|Helmet Energy Shield|59|Twilight Tiara|168.0
+helm|Helmet Energy Shield|61|Magus Tiara|172.0
+helm|Helmet Energy Shield|61|Runeforged Magus Tiara|-
+helm|Helmet Energy Shield|65|Runeforged Skycrown Tiara|-
+helm|Helmet Energy Shield|65|Runemastered Jade Tiara|-
+helm|Helmet Energy Shield|65|Runemastered Magus Tiara|-
+helm|Helmet Energy Shield|65|Runemastered Twilight Tiara|-
+helm|Helmet Energy Shield|65|Skycrown Tiara|180.0
+helm|Helmet Energy Shield|70|Runeforged Sorcerous Tiara|-
+helm|Helmet Energy Shield|70|Sorcerous Tiara|194.0
+helm|Helmet Energy Shield|75|Kamasan Tiara|206.0
+helm|Helmet Energy Shield|75|Runeforged Kamasan Tiara|-
+helm|Helmet Energy Shield|80|Ancestral Tiara|218.0
+helm|Helmet Energy Shield|80|Runeforged Ancestral Tiara|-
+helm|Helmet Evasion|0|Runeforged Shabby Hood|-
+helm|Helmet Evasion|0|Shabby Hood|19.0
+helm|Helmet Evasion|10|Felt Cap|58.0
+helm|Helmet Evasion|10|Runeforged Felt Cap|-
+helm|Helmet Evasion|16|Lace Hood|84.0
+helm|Helmet Evasion|16|Runeforged Lace Hood|-
+helm|Helmet Evasion|26|Runeforged Swathed Cap|-
+helm|Helmet Evasion|26|Swathed Cap|127.0
+helm|Helmet Evasion|33|Hunter Hood|158.0
+helm|Helmet Evasion|33|Runeforged Hunter Hood|-
+helm|Helmet Evasion|38|Runeforged Viper Cap|-
+helm|Helmet Evasion|38|Runemastered Felt Cap|-
+helm|Helmet Evasion|38|Runemastered Lace Hood|-
+helm|Helmet Evasion|38|Runemastered Shabby Hood|-
+helm|Helmet Evasion|38|Viper Cap|179.0
+helm|Helmet Evasion|40|Runemastered Hunter Hood|-
+helm|Helmet Evasion|45|Corsair Cap|210.0
+helm|Helmet Evasion|45|Rotted Hood|210.0
+helm|Helmet Evasion|45|Runeforged Corsair Cap|-
+helm|Helmet Evasion|48|Wool Cap|222.0
+helm|Helmet Evasion|50|Leatherbound Hood|231.0
+helm|Helmet Evasion|50|Runeforged Leatherbound Hood|-
+helm|Helmet Evasion|51|Narrow Hood|235.0
+helm|Helmet Evasion|54|Runeforged Velvet Cap|-
+helm|Helmet Evasion|54|Runeforged Wrapped Cap|-
+helm|Helmet Evasion|54|Velvet Cap|248.0
+helm|Helmet Evasion|54|Wrapped Cap|248.0
+helm|Helmet Evasion|55|Runemastered Corsair Cap|-
+helm|Helmet Evasion|55|Runemastered Viper Cap|-
+helm|Helmet Evasion|56|Runemastered Covert Hood|-
+helm|Helmet Evasion|57|Covert Hood|261.0
+helm|Helmet Evasion|57|Runeforged Covert Hood|-
+helm|Helmet Evasion|59|Deerstalker Hood|270.0
+helm|Helmet Evasion|59|Runeforged Deerstalker Hood|-
+helm|Helmet Evasion|61|Plumed Cap|279.0
+helm|Helmet Evasion|61|Runeforged Plumed Cap|-
+helm|Helmet Evasion|65|Runeforged Woven Cap|-
+helm|Helmet Evasion|65|Runemastered Leatherbound Hood|-
+helm|Helmet Evasion|65|Runemastered Plumed Cap|-
+helm|Helmet Evasion|65|Runemastered Velvet Cap|-
+helm|Helmet Evasion|65|Woven Cap|296.0
+helm|Helmet Evasion|70|Desert Cap|311.0
+helm|Helmet Evasion|70|Runeforged Desert Cap|-
+helm|Helmet Evasion|75|Runeforged Trapper Hood|-
+helm|Helmet Evasion|75|Trapper Hood|326.0
+helm|Helmet Evasion|80|Freebooter Cap|340.0
+helm|Helmet Evasion|80|Runeforged Freebooter Cap|-
+helm|Helmet Evasion/Energy Shield|5|Hewn Mask|46.0
+helm|Helmet Evasion/Energy Shield|5|Runeforged Hewn Mask|-
+helm|Helmet Evasion/Energy Shield|10|Face Mask|64.0
+helm|Helmet Evasion/Energy Shield|10|Runeforged Face Mask|-
+helm|Helmet Evasion/Energy Shield|16|Hooded Mask|84.0
+helm|Helmet Evasion/Energy Shield|16|Runeforged Hooded Mask|-
+helm|Helmet Evasion/Energy Shield|28|Runeforged Veiled Mask|-
+helm|Helmet Evasion/Energy Shield|28|Veiled Mask|129.0
+helm|Helmet Evasion/Energy Shield|33|Runeforged Tribal Mask|-
+helm|Helmet Evasion/Energy Shield|33|Tribal Mask|147.0
+helm|Helmet Evasion/Energy Shield|38|Runemastered Face Mask|-
+helm|Helmet Evasion/Energy Shield|38|Runemastered Hewn Mask|-
+helm|Helmet Evasion/Energy Shield|38|Runemastered Hooded Mask|-
+helm|Helmet Evasion/Energy Shield|40|Runemastered Veiled Mask|-
+helm|Helmet Evasion/Energy Shield|45|Oak Mask|189.0
+helm|Helmet Evasion/Energy Shield|45|Runeforged Solid Mask|-
+helm|Helmet Evasion/Energy Shield|45|Solid Mask|189.0
+helm|Helmet Evasion/Energy Shield|48|Bandit Mask|200.0
+helm|Helmet Evasion/Energy Shield|51|Skulking Mask|211.0
+helm|Helmet Evasion/Energy Shield|52|Runemastered Tribal Mask|-
+helm|Helmet Evasion/Energy Shield|54|Pariah Mask|223.0
+helm|Helmet Evasion/Energy Shield|54|Runeforged Pariah Mask|-
+helm|Helmet Evasion/Energy Shield|54|Runeforged Shaded Mask|-
+helm|Helmet Evasion/Energy Shield|54|Shaded Mask|223.0
+helm|Helmet Evasion/Energy Shield|55|Runemastered Solid Mask|-
+helm|Helmet Evasion/Energy Shield|59|Avian Mask|241.0
+helm|Helmet Evasion/Energy Shield|59|Runeforged Avian Mask|-
+helm|Helmet Evasion/Energy Shield|61|Death Mask|247.0
+helm|Helmet Evasion/Energy Shield|61|Runeforged Death Mask|-
+helm|Helmet Evasion/Energy Shield|65|Brigand Mask|263.0
+helm|Helmet Evasion/Energy Shield|65|Runeforged Brigand Mask|-
+helm|Helmet Evasion/Energy Shield|65|Runemastered Death Mask|-
+helm|Helmet Evasion/Energy Shield|70|Faridun Mask|275.0
+helm|Helmet Evasion/Energy Shield|70|Runeforged Faridun Mask|-
+helm|Helmet Evasion/Energy Shield|75|Runeforged Soaring Mask|-
+helm|Helmet Evasion/Energy Shield|75|Soaring Mask|289.0
+helm|Helmet Evasion/Energy Shield|80|Grinning Mask|301.0
+helm|Helmet Evasion/Energy Shield|80|Runeforged Grinning Mask|-
+juwel|Jewel|0|Diamond|-
+juwel|Jewel|0|Emerald|-
+juwel|Jewel|0|Ruby|-
+juwel|Jewel|0|Sapphire|-
+juwel|Jewel Radius|0|Time-Lost Diamond|-
+juwel|Jewel Radius|0|Time-Lost Emerald|-
+juwel|Jewel Radius|0|Time-Lost Ruby|-
+juwel|Jewel Radius|0|Time-Lost Sapphire|-
+juwel|Jewel Timeless|0|Timeless Jewel|-
+life-flask|Flask|0|Lesser Life Flask|-
+life-flask|Flask|4|Medium Life Flask|-
+life-flask|Flask|10|Greater Life Flask|-
+life-flask|Flask|16|Grand Life Flask|-
+life-flask|Flask|23|Giant Life Flask|-
+life-flask|Flask|30|Colossal Life Flask|-
+life-flask|Flask|40|Gargantuan Life Flask|-
+life-flask|Flask|50|Transcendent Life Flask|-
+life-flask|Flask|60|Ultimate Life Flask|-
+mana-flask|Flask|0|Lesser Mana Flask|-
+mana-flask|Flask|4|Medium Mana Flask|-
+mana-flask|Flask|10|Greater Mana Flask|-
+mana-flask|Flask|16|Grand Mana Flask|-
+mana-flask|Flask|23|Giant Mana Flask|-
+mana-flask|Flask|30|Colossal Mana Flask|-
+mana-flask|Flask|40|Gargantuan Mana Flask|-
+mana-flask|Flask|50|Transcendent Mana Flask|-
+mana-flask|Flask|60|Anemic Flask|-
+mana-flask|Flask|60|Ultimate Mana Flask|-
+ring|Ring|0|Abyssal Signet|-
+ring|Ring|0|Dusk Ring|-
+ring|Ring|0|Gloam Ring|-
+ring|Ring|0|Iron Ring|-
+ring|Ring|0|Lazuli Ring|-
+ring|Ring|0|Penumbra Ring|-
+ring|Ring|0|Tenebrous Ring|-
+ring|Ring|0|Two-Stone Ring|-
+ring|Ring|8|Ruby Ring|-
+ring|Ring|12|Golden Hoop|-
+ring|Ring|12|Sapphire Ring|-
+ring|Ring|16|Topaz Ring|-
+ring|Ring|20|Amethyst Ring|-
+ring|Ring|26|Emerald Ring|-
+ring|Ring|32|Pearl Ring|-
+ring|Ring|35|Prismatic Ring|-
+ring|Ring|40|Breach Ring|-
+ring|Ring|40|Gold Ring|-
+ring|Ring|40|Grasping Ring|-
+ring|Ring|40|Kinetic Ring|-
+ring|Ring|40|Mnemonic Ring|-
+ring|Ring|40|Refined Breach Ring|-
+ring|Ring|40|Vitalic Ring|-
+ring|Ring|44|Unset Ring|-
+ring|Ring|47|Oneiric Ring|-
+ring|Ring|52|Biostatic Ring|-
+stiefel|Boots|0|Golden Greaves|-
+stiefel|Boots|12|Golden Caligae|-
+stiefel|Boots Armour|0|Rough Greaves|22.0
+stiefel|Boots Armour|0|Runeforged Rough Greaves|-
+stiefel|Boots Armour|11|Iron Greaves|57.0
+stiefel|Boots Armour|11|Runeforged Iron Greaves|-
+stiefel|Boots Armour|16|Bronze Greaves|74.0
+stiefel|Boots Armour|16|Runeforged Bronze Greaves|-
+stiefel|Boots Armour|27|Runeforged Trimmed Greaves|-
+stiefel|Boots Armour|27|Trimmed Greaves|112.0
+stiefel|Boots Armour|33|Runeforged Stone Greaves|-
+stiefel|Boots Armour|33|Stone Greaves|133.0
+stiefel|Boots Armour|38|Runemastered Bronze Greaves|-
+stiefel|Boots Armour|38|Runemastered Iron Greaves|-
+stiefel|Boots Armour|38|Runemastered Rough Greaves|-
+stiefel|Boots Armour|40|Runemastered Trimmed Greaves|-
+stiefel|Boots Armour|45|Plated Greaves|174.0
+stiefel|Boots Armour|45|Reefsteel Greaves|174.0
+stiefel|Boots Armour|45|Runeforged Reefsteel Greaves|-
+stiefel|Boots Armour|51|Lionheart Greaves|195.0
+stiefel|Boots Armour|54|Elegant Greaves|206.0
+stiefel|Boots Armour|54|Monument Greaves|206.0
+stiefel|Boots Armour|54|Runeforged Elegant Greaves|-
+stiefel|Boots Armour|54|Runeforged Monument Greaves|-
+stiefel|Boots Armour|55|Runemastered Stone Greaves|-
+stiefel|Boots Armour|59|Carved Greaves|223.0
+stiefel|Boots Armour|59|Runeforged Carved Greaves|-
+stiefel|Boots Armour|61|Runeforged Totemic Greaves|-
+stiefel|Boots Armour|61|Totemic Greaves|230.0
+stiefel|Boots Armour|65|Bulwark Greaves|244.0
+stiefel|Boots Armour|65|Runeforged Bulwark Greaves|-
+stiefel|Boots Armour|70|Ornate Greaves|256.0
+stiefel|Boots Armour|70|Runeforged Ornate Greaves|-
+stiefel|Boots Armour|75|Runeforged Vaal Greaves|-
+stiefel|Boots Armour|75|Vaal Greaves|268.0
+stiefel|Boots Armour|80|Runeforged Tasalian Greaves|-
+stiefel|Boots Armour|80|Tasalian Greaves|280.0
+stiefel|Boots Armour/Energy Shield|5|Padded Leggings|40.0
+stiefel|Boots Armour/Energy Shield|5|Runeforged Padded Leggings|-
+stiefel|Boots Armour/Energy Shield|16|Runeforged Secured Leggings|-
+stiefel|Boots Armour/Energy Shield|16|Secured Leggings|71.0
+stiefel|Boots Armour/Energy Shield|33|Pelt Leggings|117.0
+stiefel|Boots Armour/Energy Shield|33|Runeforged Pelt Leggings|-
+stiefel|Boots Armour/Energy Shield|38|Runemastered Secured Leggings|-
+stiefel|Boots Armour/Energy Shield|45|Adherent Leggings|152.0
+stiefel|Boots Armour/Energy Shield|45|Runeforged Weaver Leggings|-
+stiefel|Boots Armour/Energy Shield|45|Weaver Leggings|152.0
+stiefel|Boots Armour/Energy Shield|51|Bound Leggings|169.0
+stiefel|Boots Armour/Energy Shield|54|Gilt Leggings|177.0
+stiefel|Boots Armour/Energy Shield|54|Runeforged Gilt Leggings|-
+stiefel|Boots Armour/Energy Shield|59|Runeforged Shamanistic Leggings|-
+stiefel|Boots Armour/Energy Shield|59|Shamanistic Leggings|191.0
+stiefel|Boots Armour/Energy Shield|61|Pious Leggings|196.0
+stiefel|Boots Armour/Energy Shield|61|Runeforged Pious Leggings|-
+stiefel|Boots Armour/Energy Shield|65|Ancient Leggings|-
+stiefel|Boots Armour/Energy Shield|65|Faithful Leggings|208.0
+stiefel|Boots Armour/Energy Shield|65|Runeforged Faithful Leggings|-
+stiefel|Boots Armour/Energy Shield|65|Runemastered Ancient Leggings|-
+stiefel|Boots Armour/Energy Shield|70|Apostle Leggings|208.0
+stiefel|Boots Armour/Energy Shield|70|Runeforged Apostle Leggings|-
+stiefel|Boots Armour/Energy Shield|75|Runeforged Warlock Leggings|-
+stiefel|Boots Armour/Energy Shield|75|Warlock Leggings|208.0
+stiefel|Boots Armour/Energy Shield|80|Cryptic Leggings|208.0
+stiefel|Boots Armour/Energy Shield|80|Runeforged Cryptic Leggings|-
+stiefel|Boots Armour/Evasion|6|Mail Sabatons|39.0
+stiefel|Boots Armour/Evasion|6|Runeforged Mail Sabatons|-
+stiefel|Boots Armour/Evasion|16|Braced Sabatons|76.0
+stiefel|Boots Armour/Evasion|16|Runeforged Braced Sabatons|-
+stiefel|Boots Armour/Evasion|33|Runeforged Stacked Sabatons|-
+stiefel|Boots Armour/Evasion|33|Stacked Sabatons|138.0
+stiefel|Boots Armour/Evasion|38|Runemastered Braced Sabatons|-
+stiefel|Boots Armour/Evasion|38|Runemastered Mail Sabatons|-
+stiefel|Boots Armour/Evasion|40|Runemastered Stacked Sabatons|-
+stiefel|Boots Armour/Evasion|45|Covered Sabatons|182.0
+stiefel|Boots Armour/Evasion|45|Runeforged Covered Sabatons|-
+stiefel|Boots Armour/Evasion|45|Soldiering Sabatons|182.0
+stiefel|Boots Armour/Evasion|51|Goldwork Sabatons|204.0
+stiefel|Boots Armour/Evasion|54|Flexile Sabatons|215.0
+stiefel|Boots Armour/Evasion|54|Runeforged Flexile Sabatons|-
+stiefel|Boots Armour/Evasion|55|Runemastered Covered Sabatons|-
+stiefel|Boots Armour/Evasion|59|Bastion Sabatons|234.0
+stiefel|Boots Armour/Evasion|59|Runeforged Bastion Sabatons|-
+stiefel|Boots Armour/Evasion|61|Bold Sabatons|241.0
+stiefel|Boots Armour/Evasion|61|Runeforged Bold Sabatons|-
+stiefel|Boots Armour/Evasion|65|Runeforged Veteran Sabatons|-
+stiefel|Boots Armour/Evasion|65|Veteran Sabatons|256.0
+stiefel|Boots Armour/Evasion|70|Noble Sabatons|269.0
+stiefel|Boots Armour/Evasion|70|Runeforged Noble Sabatons|-
+stiefel|Boots Armour/Evasion|75|Fortress Sabatons|281.0
+stiefel|Boots Armour/Evasion|75|Runeforged Fortress Sabatons|-
+stiefel|Boots Armour/Evasion|80|Blacksteel Sabatons|294.0
+stiefel|Boots Armour/Evasion|80|Runeforged Blacksteel Sabatons|-
+stiefel|Boots Armour/Evasion/Energy Shield|65|Grand Cuisses|220.0
+stiefel|Boots Armour/Evasion/Energy Shield|65|Runeforged Grand Cuisses|-
+stiefel|Boots Armour/Evasion/Energy Shield|65|Runemastered Grand Cuisses|-
+stiefel|Boots Energy Shield|0|Runeforged Straw Sandals|-
+stiefel|Boots Energy Shield|0|Straw Sandals|28.0
+stiefel|Boots Energy Shield|11|Runeforged Wrapped Sandals|-
+stiefel|Boots Energy Shield|11|Wrapped Sandals|44.0
+stiefel|Boots Energy Shield|16|Lattice Sandals|54.0
+stiefel|Boots Energy Shield|16|Runeforged Lattice Sandals|-
+stiefel|Boots Energy Shield|27|Runeforged Silk Slippers|-
+stiefel|Boots Energy Shield|27|Silk Slippers|72.0
+stiefel|Boots Energy Shield|33|Feathered Sandals|82.0
+stiefel|Boots Energy Shield|33|Runeforged Feathered Sandals|-
+stiefel|Boots Energy Shield|38|Runemastered Lattice Sandals|-
+stiefel|Boots Energy Shield|38|Runemastered Silk Slippers|-
+stiefel|Boots Energy Shield|38|Runemastered Straw Sandals|-
+stiefel|Boots Energy Shield|38|Runemastered Wrapped Sandals|-
+stiefel|Boots Energy Shield|40|Runemastered Feathered Sandals|-
+stiefel|Boots Energy Shield|45|Flax Sandals|102.0
+stiefel|Boots Energy Shield|45|Laced Sandals|102.0
+stiefel|Boots Energy Shield|45|Runeforged Flax Sandals|-
+stiefel|Boots Energy Shield|51|Bangled Sandals|112.0
+stiefel|Boots Energy Shield|54|Elegant Slippers|116.0
+stiefel|Boots Energy Shield|54|Runeforged Elegant Slippers|-
+stiefel|Boots Energy Shield|54|Runeforged Studded Sandals|-
+stiefel|Boots Energy Shield|54|Studded Sandals|116.0
+stiefel|Boots Energy Shield|59|Dunerunner Sandals|126.0
+stiefel|Boots Energy Shield|59|Runeforged Dunerunner Sandals|-
+stiefel|Boots Energy Shield|61|Elaborate Sandals|128.0
+stiefel|Boots Energy Shield|61|Runeforged Elaborate Sandals|-
+stiefel|Boots Energy Shield|65|Bound Sandals|136.0
+stiefel|Boots Energy Shield|65|Runeforged Bound Sandals|-
+stiefel|Boots Energy Shield|70|Luxurious Slippers|146.0
+stiefel|Boots Energy Shield|70|Runeforged Luxurious Slippers|-
+stiefel|Boots Energy Shield|75|Runeforged Sandsworn Sandals|-
+stiefel|Boots Energy Shield|75|Sandsworn Sandals|156.0
+stiefel|Boots Energy Shield|80|Runeforged Sekhema Sandals|-
+stiefel|Boots Energy Shield|80|Sekhema Sandals|166.0
+stiefel|Boots Evasion|0|Featherweight Boots|-
+stiefel|Boots Evasion|0|Rawhide Boots|15.0
+stiefel|Boots Evasion|0|Runeforged Rawhide Boots|-
+stiefel|Boots Evasion|11|Laced Boots|47.0
+stiefel|Boots Evasion|11|Runeforged Laced Boots|-
+stiefel|Boots Evasion|16|Embossed Boots|63.0
+stiefel|Boots Evasion|16|Runeforged Embossed Boots|-
+stiefel|Boots Evasion|28|Runeforged Studded Boots|-
+stiefel|Boots Evasion|28|Studded Boots|102.0
+stiefel|Boots Evasion|33|Lizardscale Boots|118.0
+stiefel|Boots Evasion|33|Runeforged Lizardscale Boots|-
+stiefel|Boots Evasion|38|Runemastered Embossed Boots|-
+stiefel|Boots Evasion|38|Runemastered Laced Boots|-
+stiefel|Boots Evasion|40|Runemastered Lizardscale Boots|-
+stiefel|Boots Evasion|45|Bound Boots|157.0
+stiefel|Boots Evasion|45|Flared Boots|157.0
+stiefel|Boots Evasion|45|Runeforged Flared Boots|-
+stiefel|Boots Evasion|48|Runemastered Studded Boots|-
+stiefel|Boots Evasion|51|Sleek Boots|177.0
+stiefel|Boots Evasion|54|Leatherplate Boots|186.0
+stiefel|Boots Evasion|54|Runeforged Leatherplate Boots|-
+stiefel|Boots Evasion|59|Runeforged Serpentscale Boots|-
+stiefel|Boots Evasion|59|Serpentscale Boots|203.0
+stiefel|Boots Evasion|61|Embroidered Boots|209.0
+stiefel|Boots Evasion|61|Runeforged Embroidered Boots|-
+stiefel|Boots Evasion|65|Cinched Boots|222.0
+stiefel|Boots Evasion|65|Runeforged Cinched Boots|-
+stiefel|Boots Evasion|65|Runemastered Cinched Boots|-
+stiefel|Boots Evasion|70|Cavalry Boots|233.0
+stiefel|Boots Evasion|70|Runeforged Cavalry Boots|-
+stiefel|Boots Evasion|75|Dragonscale Boots|244.0
+stiefel|Boots Evasion|75|Runeforged Dragonscale Boots|-
+stiefel|Boots Evasion|80|Drakeskin Boots|255.0
+stiefel|Boots Evasion|80|Runeforged Drakeskin Boots|-
+stiefel|Boots Evasion/Energy Shield|5|Frayed Shoes|35.0
+stiefel|Boots Evasion/Energy Shield|5|Runeforged Frayed Shoes|-
+stiefel|Boots Evasion/Energy Shield|16|Runeforged Threaded Shoes|-
+stiefel|Boots Evasion/Energy Shield|16|Threaded Shoes|65.0
+stiefel|Boots Evasion/Energy Shield|33|Hunting Shoes|109.0
+stiefel|Boots Evasion/Energy Shield|33|Runeforged Hunting Shoes|-
+stiefel|Boots Evasion/Energy Shield|38|Runemastered Threaded Shoes|-
+stiefel|Boots Evasion/Energy Shield|40|Runemastered Hunting Shoes|-
+stiefel|Boots Evasion/Energy Shield|45|Runeforged Steelpoint Shoes|-
+stiefel|Boots Evasion/Energy Shield|45|Steelpoint Shoes|142.0
+stiefel|Boots Evasion/Energy Shield|45|Wayfarer Shoes|142.0
+stiefel|Boots Evasion/Energy Shield|51|Silverbuckled Shoes|159.0
+stiefel|Boots Evasion/Energy Shield|54|Runeforged Velour Shoes|-
+stiefel|Boots Evasion/Energy Shield|54|Velour Shoes|166.0
+stiefel|Boots Evasion/Energy Shield|59|Runeforged Treerunner Shoes|-
+stiefel|Boots Evasion/Energy Shield|59|Treerunner Shoes|179.0
+stiefel|Boots Evasion/Energy Shield|61|Bladed Shoes|185.0
+stiefel|Boots Evasion/Energy Shield|61|Runeforged Bladed Shoes|-
+stiefel|Boots Evasion/Energy Shield|65|Runeforged Wanderer Shoes|-
+stiefel|Boots Evasion/Energy Shield|65|Runemastered Velour Shoes|-
+stiefel|Boots Evasion/Energy Shield|65|Wanderer Shoes|196.0
+stiefel|Boots Evasion/Energy Shield|70|Charmed Shoes|206.0
+stiefel|Boots Evasion/Energy Shield|70|Runeforged Charmed Shoes|-
+stiefel|Boots Evasion/Energy Shield|75|Quickslip Shoes|216.0
+stiefel|Boots Evasion/Energy Shield|75|Runeforged Quickslip Shoes|-
+stiefel|Boots Evasion/Energy Shield|80|Daggerfoot Shoes|226.0
+stiefel|Boots Evasion/Energy Shield|80|Runeforged Daggerfoot Shoes|-
+waffe|Bow|0|Crude Bow|9.0
+waffe|Bow|5|Shortbow|13.1
+waffe|Bow|11|Warden Bow|18.4
+waffe|Bow|16|Recurve Bow|25.3
+waffe|Bow|22|Composite Bow|30.0
+waffe|Bow|28|Dualstring Bow|31.0
+waffe|Bow|33|Cultist Bow|-
+waffe|Bow|38|Runeforged Shortbow|-
+waffe|Bow|39|Zealot Bow|46.8
+waffe|Bow|40|Runeforged Recurve Bow|-
+waffe|Bow|40|Runeforged Warden Bow|-
+waffe|Bow|45|Artillery Bow|50.6
+waffe|Bow|45|Snakewood Shortbow|51.9
+waffe|Bow|48|Protector Bow|50.6
+waffe|Bow|50|Tribal Bow|52.9
+waffe|Bow|51|Rider Bow|58.2
+waffe|Bow|54|Double Limb Bow|52.9
+waffe|Bow|54|Twin Bow|52.9
+waffe|Bow|55|Runeforged Composite Bow|-
+waffe|Bow|55|Runeforged Crude Bow|-
+waffe|Bow|55|Runeforged Dualstring Bow|-
+waffe|Bow|55|Runeforged Zealot Bow|-
+waffe|Bow|58|Greatbow|55.6
+waffe|Bow|59|Adherent Bow|-
+waffe|Bow|61|Heavy Bow|69.0
+waffe|Bow|62|Militant Bow|69.0
+waffe|Bow|67|Heartwood Shortbow|-
+waffe|Bow|67|Ironwood Shortbow|73.1
+waffe|Bow|72|Cavalry Bow|78.6
+waffe|Bow|75|Warbow|67.7
+waffe|Bow|76|Chieftain Bow|67.3
+waffe|Bow|77|Guardian Bow|81.1
+waffe|Bow|77|Warmonger Bow|84.0
+waffe|Bow|78|Gemini Bow|63.8
+waffe|Bow|78|Obliterator Bow|80.5
+waffe|Bow|79|Fanatic Bow|-
+waffe|Claw|0|Crude Claw|11.5
+waffe|Claw|6|Pict Claw|17.0
+waffe|Claw|12|Wolfbone Claw|24.0
+waffe|Claw|16|Forked Claw|27.9
+waffe|Claw|22|Plated Claw|35.2
+waffe|Claw|28|Edged Claw|41.6
+waffe|Claw|33|Arced Claw|47.8
+waffe|Claw|36|Hooked Claw|50.4
+waffe|Claw|45|Razorglass Claw|61.6
+waffe|Claw|49|Sharktooth Claw|65.5
+waffe|Claw|52|Armoured Claw|69.8
+waffe|Claw|55|Piercing Claw|72.8
+waffe|Claw|65|Talon Claw|84.1
+waffe|Crossbow|0|Makeshift Crossbow|13.6
+waffe|Crossbow|5|Tense Crossbow|20.0
+waffe|Crossbow|10|Sturdy Crossbow|26.1
+waffe|Crossbow|16|Varnished Crossbow|29.6
+waffe|Crossbow|20|Dyad Crossbow|38.0
+waffe|Crossbow|26|Alloy Crossbow|47.8
+waffe|Crossbow|33|Bombard Crossbow|51.9
+waffe|Crossbow|38|Construct Crossbow|61.2
+waffe|Crossbow|38|Runeforged Makeshift Crossbow|-
+waffe|Crossbow|38|Runeforged Sturdy Crossbow|-
+waffe|Crossbow|38|Runeforged Tense Crossbow|-
+waffe|Crossbow|40|Runeforged Dyad Crossbow|-
+waffe|Crossbow|45|Blackfire Crossbow|-
+waffe|Crossbow|45|Taut Crossbow|72.8
+waffe|Crossbow|48|Robust Crossbow|78.3
+waffe|Crossbow|50|Piercing Crossbow|73.6
+waffe|Crossbow|51|Painted Crossbow|80.8
+waffe|Crossbow|54|Cumbrous Crossbow|84.8
+waffe|Crossbow|54|Twin Crossbow|83.7
+waffe|Crossbow|55|Runeforged Bombard Crossbow|-
+waffe|Crossbow|55|Runemastered Tense Crossbow|-
+waffe|Crossbow|57|Dedalian Crossbow|75.4
+waffe|Crossbow|59|Cannonade Crossbow|84.5
+waffe|Crossbow|61|Esoteric Crossbow|84.1
+waffe|Crossbow|62|Bleak Crossbow|92.2
+waffe|Crossbow|65|Conscripted Instrument|-
+waffe|Crossbow|65|Runemastered Dyad Crossbow|-
+waffe|Crossbow|65|Trarthan Cannon|-
+waffe|Crossbow|67|Flexed Crossbow|108.0
+waffe|Crossbow|67|Stout Crossbow|109.5
+waffe|Crossbow|70|Engraved Crossbow|96.0
+waffe|Crossbow|73|Intricate Crossbow|107.2
+waffe|Crossbow|75|Desolate Crossbow|109.3
+waffe|Crossbow|77|Infernal Crossbow|-
+waffe|Crossbow|78|Elegant Crossbow|104.6
+waffe|Crossbow|78|Gemini Crossbow|113.9
+waffe|Crossbow|79|Extravagant Crossbow|103.6
+waffe|Crossbow|79|Siege Crossbow|107.0
+waffe|Dagger|0|Ethereal Blade|11.2
+waffe|Dagger|0|Glass Shank|10.2
+waffe|Dagger|5|Crone Knife|-
+waffe|Dagger|10|Simple Dagger|19.0
+waffe|Dagger|16|Skinning Knife|24.6
+waffe|Dagger|20|Moon Dagger|26.1
+waffe|Dagger|27|Engraved Knife|32.8
+waffe|Dagger|33|Obsidian Dagger|35.1
+waffe|Dagger|39|Bloodletting Dagger|39.9
+waffe|Dagger|45|Mail Breaker|46.8
+waffe|Dagger|49|Phantom Kris|49.9
+waffe|Dagger|54|Parrying Dagger|56.7
+waffe|Dagger|58|Charged Dirk|-
+waffe|Dagger|61|Cinquedea|52.5
+waffe|Dagger|61|Winged Dagger|-
+waffe|Dagger|67|Hexed Blade|-
+waffe|Dagger|72|Honed Dagger|69.3
+waffe|Dagger|74|Midnight Dirk|58.5
+waffe|Dagger|75|Plate Piercer|66.6
+waffe|Dagger|76|Spectral Kris|63.9
+waffe|Dagger|77|Ornate Knife|68.0
+waffe|Dagger|77|Storm Dagger|-
+waffe|Dagger|78|Ritual Dagger|62.0
+waffe|Dagger|79|Crescent Dagger|64.8
+waffe|Flail|0|Splintered Flail|10.9
+waffe|Flail|6|Chain Flail|15.9
+waffe|Flail|11|Holy Flail|19.6
+waffe|Flail|16|Iron Flail|26.8
+waffe|Flail|20|Twin Flail|18.2
+waffe|Flail|26|Slender Flail|38.2
+waffe|Flail|33|Stone Flail|44.2
+waffe|Flail|38|Ring Flail|48.6
+waffe|Flail|45|Guarded Flail|61.6
+waffe|Flail|47|Icicle Flail|-
+waffe|Flail|54|Tearing Flail|60.2
+waffe|Flail|57|Great Flail|67.4
+waffe|Flail|61|Abyssal Flail|70.3
+waffe|One Hand Axe|0|Dull Hatchet|10.5
+waffe|One Hand Axe|0|Hook Axe|13.8
+waffe|One Hand Axe|10|Bearded Axe|21.0
+waffe|One Hand Axe|16|Extended Cleaver|24.8
+waffe|One Hand Axe|20|Bandit Hatchet|33.0
+waffe|One Hand Axe|26|Crescent Axe|38.5
+waffe|One Hand Axe|33|Carving Hatchet|47.2
+waffe|One Hand Axe|37|Sacrificial Axe|46.5
+waffe|One Hand Axe|45|Boarding Hatchet|61.2
+waffe|One Hand Axe|48|Fury Cleaver|71.3
+waffe|One Hand Axe|54|Battle Axe|72.0
+waffe|One Hand Axe|57|Profane Cleaver|75.8
+waffe|One Hand Axe|61|Dread Hatchet|79.5
+waffe|One Hand Mace|0|Smithing Hammer|-
+waffe|One Hand Mace|0|Wooden Club|11.6
+waffe|One Hand Mace|10|Slim Mace|21.8
+waffe|One Hand Mace|16|Spiked Club|28.0
+waffe|One Hand Mace|22|Warpick|30.8
+waffe|One Hand Mace|26|Plated Mace|35.8
+waffe|One Hand Mace|33|Brigand Mace|42.7
+waffe|One Hand Mace|36|Construct Hammer|53.3
+waffe|One Hand Mace|38|Runeforged Slim Mace|-
+waffe|One Hand Mace|38|Runeforged Warpick|-
+waffe|One Hand Mace|38|Runeforged Wooden Club|-
+waffe|One Hand Mace|40|Runeforged Spiked Club|-
+waffe|One Hand Mace|45|Calescent Hammer|-
+waffe|One Hand Mace|45|Morning Star|57.4
+waffe|One Hand Mace|47|Kalguuran Forgehammer|63.8
+waffe|One Hand Mace|48|Flared Mace|65.2
+waffe|One Hand Mace|49|Jade Club|63.0
+waffe|One Hand Mace|51|Battle Pick|58.8
+waffe|One Hand Mace|54|Lumen Mace|71.8
+waffe|One Hand Mace|54|Marching Mace|72.9
+waffe|One Hand Mace|55|Runemastered Wooden Club|-
+waffe|One Hand Mace|57|Execratus Hammer|74.7
+waffe|One Hand Mace|59|Bandit Mace|77.7
+waffe|One Hand Mace|61|Torment Club|79.8
+waffe|One Hand Mace|62|Structured Hammer|79.3
+waffe|One Hand Mace|65|Runeforged Kalguuran Forgehammer|-
+waffe|One Hand Mace|65|Runeforged Marching Mace|-
+waffe|One Hand Mace|65|Runeforged Morning Star|-
+waffe|One Hand Mace|65|Runemastered Torment Club|-
+waffe|One Hand Mace|67|Flanged Mace|87.0
+waffe|One Hand Mace|72|Crown Mace|84.4
+waffe|One Hand Mace|77|Marauding Mace|83.3
+waffe|One Hand Mace|77|Molten Hammer|-
+waffe|One Hand Mace|78|Akoyan Club|93.1
+waffe|One Hand Mace|78|Strife Pick|84.0
+waffe|One Hand Mace|79|Fortified Hammer|101.4
+waffe|One Hand Sword|0|Energy Blade One Handed|-
+waffe|One Hand Sword|0|Golden Blade|17.1
+waffe|One Hand Sword|0|Shortsword|11.6
+waffe|One Hand Sword|5|Broadsword|15.8
+waffe|One Hand Sword|10|Sanctuary Sword|19.6
+waffe|One Hand Sword|16|Scimitar|28.7
+waffe|One Hand Sword|22|Charred Shortsword|-
+waffe|One Hand Sword|27|Sickle Sword|37.1
+waffe|One Hand Sword|33|Slaughter Blade|48.6
+waffe|One Hand Sword|37|Treasured Blade|49.3
+waffe|One Hand Sword|45|Cutlass|61.5
+waffe|One Hand Sword|48|Runic Shortsword|57.0
+waffe|One Hand Sword|51|Kopis|60.2
+waffe|One Hand Sword|54|Commander Sword|68.1
+waffe|One Hand Sword|57|Falchion|74.9
+waffe|One Hand Sword|61|Gothic Sword|63.8
+waffe|One Hand Sword|63|Dark Blade|74.0
+waffe|One Hand Sword|67|Mortuary Sword|77.6
+waffe|One Hand Sword|71|Sabre|86.8
+waffe|One Hand Sword|73|Kalguuran Shortsword|81.8
+waffe|One Hand Sword|75|Machete|97.9
+waffe|One Hand Sword|76|Temporal Blade|-
+waffe|One Hand Sword|76|Vampiric Sword|77.6
+waffe|One Hand Sword|77|Messer|97.5
+waffe|One Hand Sword|78|Imperial Sword|93.5
+waffe|One Hand Sword|79|Molten Shortsword|-
+waffe|Sceptre|0|Rattling Sceptre|-
+waffe|Sceptre|6|Stoic Sceptre|-
+waffe|Sceptre|12|Lupine Sceptre|-
+waffe|Sceptre|16|Omen Sceptre|-
+waffe|Sceptre|21|Ochre Sceptre|-
+waffe|Sceptre|26|Shrine Sceptre|-
+waffe|Sceptre|33|Devouring Sceptre|-
+waffe|Sceptre|36|Clasped Sceptre|-
+waffe|Sceptre|45|Devotional Sceptre|-
+waffe|Sceptre|49|Wrath Sceptre|-
+waffe|Sceptre|54|Aromatic Sceptre|-
+waffe|Sceptre|58|Chronal Sceptre|-
+waffe|Sceptre|61|Hallowed Sceptre|-
+waffe|Spear|0|Hardwood Spear|11.2
+waffe|Spear|5|Ironhead Spear|16.8
+waffe|Spear|10|Hunting Spear|20.9
+waffe|Spear|16|Winged Spear|28.0
+waffe|Spear|21|War Spear|33.3
+waffe|Spear|26|Forked Spear|36.4
+waffe|Spear|33|Barbed Spear|43.5
+waffe|Spear|38|Runeforged Hunting Spear|-
+waffe|Spear|38|Runeforged Ironhead Spear|-
+waffe|Spear|40|Broad Spear|56.0
+waffe|Spear|40|Runeforged Hardwood Spear|-
+waffe|Spear|40|Runeforged War Spear|-
+waffe|Spear|40|Runeforged Winged Spear|-
+waffe|Spear|45|Crossblade Spear|61.2
+waffe|Spear|45|Steelhead Spear|61.6
+waffe|Spear|48|Coursing Spear|64.3
+waffe|Spear|51|Seaglass Spear|58.1
+waffe|Spear|51|Swift Spear|68.2
+waffe|Spear|54|Bladed Spear|71.2
+waffe|Spear|54|Branched Spear|71.3
+waffe|Spear|55|Runeforged Barbed Spear|-
+waffe|Spear|55|Runeforged Forked Spear|-
+waffe|Spear|55|Runemastered Ironhead Spear|-
+waffe|Spear|58|Striking Spear|-
+waffe|Spear|59|Jagged Spear|70.5
+waffe|Spear|61|Helix Spear|79.0
+waffe|Spear|62|Massive Spear|80.5
+waffe|Spear|67|Orichalcum Spear|86.4
+waffe|Spear|70|Soaring Spear|84.8
+waffe|Spear|72|Pronged Spear|73.6
+waffe|Spear|75|Guardian Spear|90.7
+waffe|Spear|76|Temple Spear|-
+waffe|Spear|77|Spiked Spear|88.5
+waffe|Spear|77|Stalking Spear|97.7
+waffe|Spear|78|Akoyan Spear|82.2
+waffe|Spear|78|Flying Spear|97.7
+waffe|Spear|79|Grand Spear|98.0
+waffe|Staff|0|Ashen Staff|-
+waffe|Staff|0|Gelid Staff|-
+waffe|Staff|0|Voltaic Staff|-
+waffe|Staff|11|Druidic Staff|-
+waffe|Staff|16|Pyrophyte Staff|-
+waffe|Staff|25|Chiming Staff|-
+waffe|Staff|33|Rending Staff|-
+waffe|Staff|38|Reaping Staff|-
+waffe|Staff|45|Icicle Staff|-
+waffe|Staff|49|Roaring Staff|-
+waffe|Staff|54|Paralysing Staff|-
+waffe|Staff|58|Sanctified Staff|-
+waffe|Staff|61|Dark Staff|-
+waffe|Staff|65|Perching Staff|-
+waffe|Staff|65|Ravenous Staff|-
+waffe|Staff|65|Rotwood Oar|-
+waffe|Staff|70|Reflecting Staff|-
+waffe|Staff|75|Permafrost Staff|-
+waffe|Staff Warstaff|0|Long Quarterstaff|16.9
+waffe|Staff Warstaff|0|Wrapped Quarterstaff|13.3
+waffe|Staff Warstaff|11|Gothic Quarterstaff|27.3
+waffe|Staff Warstaff|16|Crackling Quarterstaff|-
+waffe|Staff Warstaff|20|Crescent Quarterstaff|39.2
+waffe|Staff Warstaff|28|Steelpoint Quarterstaff|51.3
+waffe|Staff Warstaff|33|Slicing Quarterstaff|58.1
+waffe|Staff Warstaff|37|Barrier Quarterstaff|64.4
+waffe|Staff Warstaff|38|Runeforged Gothic Quarterstaff|-
+waffe|Staff Warstaff|38|Runeforged Long Quarterstaff|-
+waffe|Staff Warstaff|38|Runeforged Wrapped Quarterstaff|-
+waffe|Staff Warstaff|40|Runeforged Crescent Quarterstaff|-
+waffe|Staff Warstaff|40|Runeforged Steelpoint Quarterstaff|-
+waffe|Staff Warstaff|45|Hefty Quarterstaff|71.9
+waffe|Staff Warstaff|45|Reaching Quarterstaff|70.2
+waffe|Staff Warstaff|48|Barbarous Quarterstaff|72.8
+waffe|Staff Warstaff|49|Smooth Quarterstaff|94.5
+waffe|Staff Warstaff|51|Arcing Quarterstaff|-
+waffe|Staff Warstaff|54|Anima Quarterstaff|81.9
+waffe|Staff Warstaff|54|Waxing Quarterstaff|83.3
+waffe|Staff Warstaff|55|Runemastered Gothic Quarterstaff|-
+waffe|Staff Warstaff|55|Runemastered Long Quarterstaff|-
+waffe|Staff Warstaff|58|Graceful Quarterstaff|81.0
+waffe|Staff Warstaff|59|Bladed Quarterstaff|91.1
+waffe|Staff Warstaff|61|Aeonic Quarterstaff|85.2
+waffe|Staff Warstaff|62|Guardian Quarterstaff|95.5
+waffe|Staff Warstaff|65|Runemastered Warding Quarterstaff|-
+waffe|Staff Warstaff|65|Warding Quarterstaff|-
+waffe|Staff Warstaff|67|Sinister Quarterstaff|93.6
+waffe|Staff Warstaff|72|Lunar Quarterstaff|94.5
+waffe|Staff Warstaff|75|Skullcrusher Quarterstaff|109.4
+waffe|Staff Warstaff|76|Pious Quarterstaff|102.0
+waffe|Staff Warstaff|77|Razor Quarterstaff|112.1
+waffe|Staff Warstaff|77|Striking Quarterstaff|106.7
+waffe|Staff Warstaff|78|Bolting Quarterstaff|-
+waffe|Staff Warstaff|78|Dreaming Quarterstaff|159.6
+waffe|Staff Warstaff|79|Aegis Quarterstaff|108.5
+waffe|Talisman|0|Changeling Talisman|13.1
+waffe|Talisman|5|Nettle Talisman|20.0
+waffe|Talisman|10|Cinderbark Talisman|-
+waffe|Talisman|16|Familial Talisman|35.4
+waffe|Talisman|22|Frenzied Talisman|45.5
+waffe|Talisman|28|Primal Talisman|51.2
+waffe|Talisman|34|Rabid Talisman|54.6
+waffe|Talisman|38|Runeforged Changeling Talisman|-
+waffe|Talisman|38|Runeforged Familial Talisman|-
+waffe|Talisman|38|Runeforged Nettle Talisman|-
+waffe|Talisman|40|Vicious Talisman|71.9
+waffe|Talisman|45|Voltfang Talisman|-
+waffe|Talisman|52|Lumbering Talisman|89.7
+waffe|Talisman|54|Roaring Talisman|88.2
+waffe|Talisman|55|Howling Talisman|86.2
+waffe|Talisman|55|Runemastered Familial Talisman|-
+waffe|Talisman|55|Runemastered Nettle Talisman|-
+waffe|Talisman|58|Wingbeat Talisman|89.4
+waffe|Talisman|59|Fury Talisman|90.6
+waffe|Talisman|61|Condemned Talisman|97.2
+waffe|Talisman|63|Cruel Talisman|107.5
+waffe|Talisman|65|Runeforged Vicious Talisman|-
+waffe|Talisman|67|Spiny Talisman|101.2
+waffe|Talisman|70|Wildwood Talisman|113.8
+waffe|Talisman|72|Ashbark Talisman|-
+waffe|Talisman|75|Alpha Talisman|111.2
+waffe|Talisman|77|Fang Talisman|118.8
+waffe|Talisman|77|Thunder Talisman|-
+waffe|Talisman|78|Fungal Talisman|121.5
+waffe|Talisman|78|Jade Talisman|126.5
+waffe|Talisman|79|Maji Talisman|106.2
+waffe|Trap|0|Basket Trap|13.5
+waffe|Trap|5|Clay Trap|19.2
+waffe|Trap|11|Clamping Trap|26.3
+waffe|Trap|16|Urn Trap|28.9
+waffe|Trap|21|Brazier Trap|-
+waffe|Trap|26|Bladed Trap|44.6
+waffe|Trap|33|Spike Trap|54.4
+waffe|Trap|38|Conduit Trap|-
+waffe|Trap|45|Snare Trap|63.8
+waffe|Trap|48|Lead Trap|75.8
+waffe|Trap|54|Medallion Trap|76.5
+waffe|Trap|57|Clockwork Trap|80.1
+waffe|Trap|61|Refined Trap|80.8
+waffe|Trap|67|Jaw Trap|95.2
+waffe|Trap|72|Amphora Trap|100.6
+waffe|Trap|74|Lethal Trap|90.1
+waffe|Trap|75|Arsonist's Trap|-
+waffe|Trap|76|Hook Trap|91.0
+waffe|Trap|77|Heavy Trap|110.2
+waffe|Trap|78|Masterwork Trap|96.9
+waffe|Trap|78|Voltaic Trap|-
+waffe|Trap|79|Mechanised Trap|101.5
+waffe|Two Hand Axe|0|Light Halberd|20.0
+waffe|Two Hand Axe|0|Splitting Greataxe|15.6
+waffe|Two Hand Axe|10|Executioner Greataxe|28.2
+waffe|Two Hand Axe|16|Arched Greataxe|40.2
+waffe|Two Hand Axe|20|Elegant Glaive|45.6
+waffe|Two Hand Axe|27|Savage Greataxe|51.0
+waffe|Two Hand Axe|33|Rending Halberd|64.2
+waffe|Two Hand Axe|40|Jagged Greataxe|74.8
+waffe|Two Hand Axe|45|Reaver Glaive|85.2
+waffe|Two Hand Axe|50|Ember Greataxe|-
+waffe|Two Hand Axe|54|Ceremonial Halberd|99.6
+waffe|Two Hand Axe|58|Monument Greataxe|106.2
+waffe|Two Hand Axe|61|Vile Greataxe|111.0
+waffe|Two Hand Mace|0|Felled Greatclub|15.6
+waffe|Two Hand Mace|0|Oak Greathammer|20.5
+waffe|Two Hand Mace|11|Forge Maul|28.6
+waffe|Two Hand Mace|16|Studded Greatclub|40.2
+waffe|Two Hand Mace|22|Cultist Greathammer|43.6
+waffe|Two Hand Mace|28|Temple Maul|58.8
+waffe|Two Hand Mace|33|Leaden Greathammer|68.8
+waffe|Two Hand Mace|38|Crumbling Maul|68.8
+waffe|Two Hand Mace|38|Runeforged Felled Greatclub|-
+waffe|Two Hand Mace|38|Runeforged Oak Greathammer|-
+waffe|Two Hand Mace|38|Runeforged Studded Greatclub|-
+waffe|Two Hand Mace|40|Runeforged Cultist Greathammer|-
+waffe|Two Hand Mace|40|Runeforged Forge Maul|-
+waffe|Two Hand Mace|45|Pointed Maul|85.2
+waffe|Two Hand Mace|45|Snakewood Greathammer|85.0
+waffe|Two Hand Mace|48|Blacksmith Maul|84.2
+waffe|Two Hand Mace|50|Totemic Greatclub|91.9
+waffe|Two Hand Mace|51|Zealot Greathammer|79.3
+waffe|Two Hand Mace|54|Greatmace|102.9
+waffe|Two Hand Mace|54|Solemn Maul|99.6
+waffe|Two Hand Mace|55|Runeforged Crumbling Maul|-
+waffe|Two Hand Mace|55|Runeforged Leaden Greathammer|-
+waffe|Two Hand Mace|55|Runeforged Temple Maul|-
+waffe|Two Hand Mace|55|Runemastered Felled Greatclub|-
+waffe|Two Hand Mace|55|Runemastered Oak Greathammer|-
+waffe|Two Hand Mace|55|Runemastered Studded Greatclub|-
+waffe|Two Hand Mace|58|Precise Greathammer|100.6
+waffe|Two Hand Mace|59|Heavy Greathammer|111.1
+waffe|Two Hand Mace|61|Giant Maul|130.0
+waffe|Two Hand Mace|62|Disintegrating Maul|102.3
+waffe|Two Hand Mace|65|Runeforged Pointed Maul|-
+waffe|Two Hand Mace|67|Anvil Maul|111.7
+waffe|Two Hand Mace|70|Aberrant Sledge|-
+waffe|Two Hand Mace|70|Runemastered Aberrant Sledge|-
+waffe|Two Hand Mace|72|Sacred Maul|127.8
+waffe|Two Hand Mace|77|Ironwood Greathammer|135.5
+waffe|Two Hand Mace|77|Massive Greathammer|140.8
+waffe|Two Hand Mace|78|Fanatic Greathammer|113.9
+waffe|Two Hand Mace|78|Tawhoan Greatclub|133.7
+waffe|Two Hand Mace|79|Ruination Maul|116.1
+waffe|Two Hand Sword|0|Corroded Longsword|15.0
+waffe|Two Hand Sword|0|Energy Blade Two Handed|-
+waffe|Two Hand Sword|0|Keyblade|-
+waffe|Two Hand Sword|5|Bastard Sword|21.2
+waffe|Two Hand Sword|9|Vampiric Longsword|25.0
+waffe|Two Hand Sword|16|Rippled Longsword|35.0
+waffe|Two Hand Sword|23|Ritual Sword|45.0
+waffe|Two Hand Sword|27|Arced Blade|55.2
+waffe|Two Hand Sword|33|Flourished Longsword|63.0
+waffe|Two Hand Sword|37|Saw Blade|70.1
+waffe|Two Hand Sword|45|Arming Longsword|85.2
+waffe|Two Hand Sword|46|Runeforged Bastard Sword|-
+waffe|Two Hand Sword|47|Chieftain Sword|69.4
+waffe|Two Hand Sword|48|Runeforged Arced Blade|-
+waffe|Two Hand Sword|51|Claymore|94.8
+waffe|Two Hand Sword|54|Twilight Longsword|93.1
+waffe|Two Hand Sword|56|Montante|96.0
+waffe|Two Hand Sword|58|Regalia Longsword|104.4
+waffe|Two Hand Sword|61|Dread Longsword|99.6
+waffe|Two Hand Sword|65|Covetous Blade|-
+waffe|Two Hand Sword|65|Cursed Blade|-
+waffe|Two Hand Sword|65|Runemastered Vampiric Longsword|-
+waffe|Two Hand Sword|67|Hungering Longsword|106.9
+waffe|Two Hand Sword|71|Flamberge|109.4
+waffe|Two Hand Sword|72|Lithe Blade|118.3
+waffe|Two Hand Sword|73|Greatsword|135.5
+waffe|Two Hand Sword|74|Ornate Longsword|123.1
+waffe|Two Hand Sword|75|Holy Longsword|131.2
+waffe|Two Hand Sword|76|Ancestral Sword|105.6
+waffe|Two Hand Sword|77|Khanda|123.0
+waffe|Two Hand Sword|78|Tyrant Blade|122.4
+waffe|Two Hand Sword|79|Balanced Longsword|129.6
+waffe|Two Hand Sword|90|Primordial Blade|-
+waffe|Wand|0|Attuned Wand|-
+waffe|Wand|0|Bone Wand|-
+waffe|Wand|0|Withered Wand|-
+waffe|Wand|11|Siphoning Wand|-
+waffe|Wand|16|Volatile Wand|-
+waffe|Wand|25|Galvanic Wand|-
+waffe|Wand|33|Acrid Wand|-
+waffe|Wand|38|Offering Wand|-
+waffe|Wand|45|Frigid Wand|-
+waffe|Wand|45|Searing Wand|-
+waffe|Wand|49|Torture Wand|-
+waffe|Wand|54|Critical Wand|-
+waffe|Wand|57|Primordial Wand|-
+waffe|Wand|61|Dueling Wand|-
+waffe|Wand|65|Runemastered Runic Fork|-
+waffe|Wand|65|Runic Fork|-
+waffe|Wand|65|Twisted Wand|-
+zweithand|Focus|0|Runeforged Twig Focus|-
+zweithand|Focus|0|Twig Focus|24.0
+zweithand|Focus|6|Runeforged Woven Focus|-
+zweithand|Focus|6|Woven Focus|30.0
+zweithand|Focus|10|Antler Focus|36.0
+zweithand|Focus|10|Runeforged Antler Focus|-
+zweithand|Focus|16|Engraved Focus|44.0
+zweithand|Focus|16|Runeforged Engraved Focus|-
+zweithand|Focus|22|Runeforged Tonal Focus|-
+zweithand|Focus|22|Tonal Focus|52.0
+zweithand|Focus|26|Crystal Focus|58.0
+zweithand|Focus|26|Runeforged Crystal Focus|-
+zweithand|Focus|33|Runeforged Voodoo Focus|-
+zweithand|Focus|33|Voodoo Focus|68.0
+zweithand|Focus|36|Plumed Focus|72.0
+zweithand|Focus|36|Runeforged Plumed Focus|-
+zweithand|Focus|38|Runemastered Antler Focus|-
+zweithand|Focus|38|Runemastered Engraved Focus|-
+zweithand|Focus|38|Runemastered Tonal Focus|-
+zweithand|Focus|38|Runemastered Twig Focus|-
+zweithand|Focus|38|Runemastered Woven Focus|-
+zweithand|Focus|40|Runemastered Crystal Focus|-
+zweithand|Focus|45|Runed Focus|84.0
+zweithand|Focus|45|Runeforged Runed Focus|-
+zweithand|Focus|45|Wreath Focus|84.0
+zweithand|Focus|48|Staghorn Focus|90.0
+zweithand|Focus|51|Jingling Focus|94.0
+zweithand|Focus|51|Runeforged Whorl Focus|-
+zweithand|Focus|51|Whorl Focus|94.0
+zweithand|Focus|54|Arrayed Focus|98.0
+zweithand|Focus|54|Attuned Focus|98.0
+zweithand|Focus|54|Runeforged Arrayed Focus|-
+zweithand|Focus|54|Runeforged Elegant Focus|-
+zweithand|Focus|55|Runemastered Voodoo Focus|-
+zweithand|Focus|57|Radiant Focus|102.0
+zweithand|Focus|57|Runeforged Attuned Focus|-
+zweithand|Focus|59|Cultist Focus|104.0
+zweithand|Focus|59|Runeforged Cultist Focus|-
+zweithand|Focus|61|Hallowed Focus|114.0
+zweithand|Focus|61|Oracular Focus|108.0
+zweithand|Focus|61|Runeforged Hallowed Focus|-
+zweithand|Focus|61|Runeforged Magus Focus|-
+zweithand|Focus|65|Druidic Focus|124.0
+zweithand|Focus|65|Runeforged Druidic Focus|-
+zweithand|Focus|70|Leyline Focus|142.0
+zweithand|Focus|70|Runeforged Leyline Focus|-
+zweithand|Focus|75|Runeforged Sacred Focus|-
+zweithand|Focus|75|Runemastered Plumed Focus|-
+zweithand|Focus|75|Sacred Focus|162.0
+zweithand|Focus|80|Runeforged Tasalian Focus|-
+zweithand|Focus|80|Tasalian Focus|182.0
+zweithand|Prospero's Coin|0|Prospero's Coin|-
+zweithand|Quiver|0|Broadhead Quiver|-
+zweithand|Quiver|8|Fire Quiver|-
+zweithand|Quiver|16|Sacral Quiver|-
+zweithand|Quiver|24|Two-Point Quiver|-
+zweithand|Quiver|32|Blunt Quiver|-
+zweithand|Quiver|39|Toxic Quiver|-
+zweithand|Quiver|44|Serrated Quiver|-
+zweithand|Quiver|51|Primed Quiver|-
+zweithand|Quiver|55|Penetrating Quiver|-
+zweithand|Quiver|60|Volant Quiver|-
+zweithand|Quiver|64|Visceral Quiver|-
+zweithand|Shield|0|Golden Shield|-
+zweithand|Shield|15|Golden Flame|-
+zweithand|Shield Armour|0|Runeforged Splintered Tower Shield|-
+zweithand|Shield Armour|0|Splintered Tower Shield|18.0
+zweithand|Shield Armour|6|Painted Tower Shield|33.0
+zweithand|Shield Armour|6|Runeforged Painted Tower Shield|-
+zweithand|Shield Armour|12|Braced Tower Shield|50.0
+zweithand|Shield Armour|12|Runeforged Braced Tower Shield|-
+zweithand|Shield Armour|16|Barricade Tower Shield|62.0
+zweithand|Shield Armour|16|Runeforged Barricade Tower Shield|-
+zweithand|Shield Armour|21|Effigial Tower Shield|76.0
+zweithand|Shield Armour|21|Runeforged Effigial Tower Shield|-
+zweithand|Shield Armour|28|Rampart Tower Shield|96.0
+zweithand|Shield Armour|28|Runeforged Rampart Tower Shield|-
+zweithand|Shield Armour|33|Heraldric Tower Shield|111.0
+zweithand|Shield Armour|33|Runeforged Heraldric Tower Shield|-
+zweithand|Shield Armour|36|Runeforged Stone Tower Shield|-
+zweithand|Shield Armour|36|Stone Tower Shield|119.0
+zweithand|Shield Armour|38|Runemastered Barricade Tower Shield|-
+zweithand|Shield Armour|38|Runemastered Braced Tower Shield|-
+zweithand|Shield Armour|38|Runemastered Effigial Tower Shield|-
+zweithand|Shield Armour|38|Runemastered Painted Tower Shield|-
+zweithand|Shield Armour|38|Runemastered Splintered Tower Shield|-
+zweithand|Shield Armour|40|Runemastered Rampart Tower Shield|-
+zweithand|Shield Armour|45|Aged Tower Shield|145.0
+zweithand|Shield Armour|45|Crucible Tower Shield|145.0
+zweithand|Shield Armour|45|Runeforged Crucible Tower Shield|-
+zweithand|Shield Armour|48|Metalworked Tower Shield|154.0
+zweithand|Shield Armour|50|Ancestor Tower Shield|160.0
+zweithand|Shield Armour|50|Runeforged Ancestor Tower Shield|-
+zweithand|Shield Armour|50|Runemastered Heraldric Tower Shield|-
+zweithand|Shield Armour|51|Cultist Tower Shield|163.0
+zweithand|Shield Armour|54|Bulwark Tower Shield|171.0
+zweithand|Shield Armour|54|Phalanx Tower Shield|171.0
+zweithand|Shield Armour|54|Runeforged Bulwark Tower Shield|-
+zweithand|Shield Armour|54|Runeforged Phalanx Tower Shield|-
+zweithand|Shield Armour|58|Defiant Tower Shield|183.0
+zweithand|Shield Armour|58|Runeforged Defiant Tower Shield|-
+zweithand|Shield Armour|59|Noble Tower Shield|186.0
+zweithand|Shield Armour|59|Runeforged Noble Tower Shield|-
+zweithand|Shield Armour|61|Blacksteel Tower Shield|192.0
+zweithand|Shield Armour|61|Goldworked Tower Shield|192.0
+zweithand|Shield Armour|61|Runeforged Blacksteel Tower Shield|-
+zweithand|Shield Armour|61|Runeforged Goldworked Tower Shield|-
+zweithand|Shield Armour|65|Royal Tower Shield|203.0
+zweithand|Shield Armour|65|Runeforged Royal Tower Shield|-
+zweithand|Shield Armour|65|Runemastered Blacksteel Tower Shield|-
+zweithand|Shield Armour|65|Runemastered Crucible Tower Shield|-
+zweithand|Shield Armour|70|Fortress Tower Shield|223.0
+zweithand|Shield Armour|70|Glacial Fortress|-
+zweithand|Shield Armour|70|Runeforged Fortress Tower Shield|-
+zweithand|Shield Armour|70|Runemastered Glacial Fortress|-
+zweithand|Shield Armour|75|Runeforged Vaal Tower Shield|-
+zweithand|Shield Armour|75|Runemastered Vaal Tower Shield|-
+zweithand|Shield Armour|75|Vaal Tower Shield|244.0
+zweithand|Shield Armour|80|Runeforged Tawhoan Tower Shield|-
+zweithand|Shield Armour|80|Tawhoan Tower Shield|264.0
+zweithand|Shield Armour/Energy Shield|0|Blazon Crest Shield|22.0
+zweithand|Shield Armour/Energy Shield|0|Runeforged Blazon Crest Shield|-
+zweithand|Shield Armour/Energy Shield|7|Runeforged Sigil Crest Shield|-
+zweithand|Shield Armour/Energy Shield|7|Sigil Crest Shield|38.0
+zweithand|Shield Armour/Energy Shield|16|Emblem Crest Shield|58.0
+zweithand|Shield Armour/Energy Shield|16|Runeforged Emblem Crest Shield|-
+zweithand|Shield Armour/Energy Shield|28|Jingling Crest Shield|87.0
+zweithand|Shield Armour/Energy Shield|28|Runeforged Jingling Crest Shield|-
+zweithand|Shield Armour/Energy Shield|33|Runeforged Sectarian Crest Shield|-
+zweithand|Shield Armour/Energy Shield|33|Sectarian Crest Shield|99.0
+zweithand|Shield Armour/Energy Shield|36|Omen Crest Shield|106.0
+zweithand|Shield Armour/Energy Shield|36|Runeforged Omen Crest Shield|-
+zweithand|Shield Armour/Energy Shield|38|Runemastered Emblem Crest Shield|-
+zweithand|Shield Armour/Energy Shield|38|Runemastered Jingling Crest Shield|-
+zweithand|Shield Armour/Energy Shield|40|Runemastered Blazon Crest Shield|-
+zweithand|Shield Armour/Energy Shield|40|Runemastered Sigil Crest Shield|-
+zweithand|Shield Armour/Energy Shield|45|Painted Crest Shield|126.0
+zweithand|Shield Armour/Energy Shield|45|Runeforged Wayward Crest Shield|-
+zweithand|Shield Armour/Energy Shield|45|Wayward Crest Shield|126.0
+zweithand|Shield Armour/Energy Shield|48|Engraved Crest Shield|133.0
+zweithand|Shield Armour/Energy Shield|48|Runemastered Omen Crest Shield|-
+zweithand|Shield Armour/Energy Shield|50|Runeforged Seer Crest Shield|-
+zweithand|Shield Armour/Energy Shield|50|Seer Crest Shield|138.0
+zweithand|Shield Armour/Energy Shield|51|Descry Crest Shield|141.0
+zweithand|Shield Armour/Energy Shield|54|Dekharan Crest Shield|148.0
+zweithand|Shield Armour/Energy Shield|54|Runeforged Dekharan Crest Shield|-
+zweithand|Shield Armour/Energy Shield|54|Runeforged Stoic Crest Shield|-
+zweithand|Shield Armour/Energy Shield|54|Stoic Crest Shield|148.0
+zweithand|Shield Armour/Energy Shield|57|Empyreal Crest Shield|155.0
+zweithand|Shield Armour/Energy Shield|57|Runeforged Empyreal Crest Shield|-
+zweithand|Shield Armour/Energy Shield|59|Quartered Crest Shield|160.0
+zweithand|Shield Armour/Energy Shield|59|Runeforged Quartered Crest Shield|-
+zweithand|Shield Armour/Energy Shield|61|Deified Crest Shield|163.0
+zweithand|Shield Armour/Energy Shield|61|Runeforged Deified Crest Shield|-
+zweithand|Shield Armour/Energy Shield|62|Glowering Crest Shield|167.0
+zweithand|Shield Armour/Energy Shield|62|Runeforged Glowering Crest Shield|-
+zweithand|Shield Armour/Energy Shield|65|Intricate Crest Shield|174.0
+zweithand|Shield Armour/Energy Shield|65|Runeforged Intricate Crest Shield|-
+zweithand|Shield Armour/Energy Shield|65|Runemastered Intricate Crest Shield|-
+zweithand|Shield Armour/Energy Shield|70|Runeforged Sekheman Crest Shield|-
+zweithand|Shield Armour/Energy Shield|70|Sekheman Crest Shield|191.0
+zweithand|Shield Armour/Energy Shield|75|Runeforged Vaal Crest Shield|-
+zweithand|Shield Armour/Energy Shield|75|Vaal Crest Shield|208.0
+zweithand|Shield Armour/Energy Shield|80|Blacksteel Crest Shield|225.0
+zweithand|Shield Armour/Energy Shield|80|Runeforged Blacksteel Crest Shield|-
+zweithand|Shield Armour/Evasion|0|Hardwood Targe|17.0
+zweithand|Shield Armour/Evasion|0|Runeforged Hardwood Targe|-
+zweithand|Shield Armour/Evasion|8|Pelage Targe|38.0
+zweithand|Shield Armour/Evasion|8|Runeforged Pelage Targe|-
+zweithand|Shield Armour/Evasion|16|Runeforged Studded Targe|-
+zweithand|Shield Armour/Evasion|16|Studded Targe|63.0
+zweithand|Shield Armour/Evasion|26|Crescent Targe|94.0
+zweithand|Shield Armour/Evasion|26|Runeforged Crescent Targe|-
+zweithand|Shield Armour/Evasion|33|Chiseled Targe|115.0
+zweithand|Shield Armour/Evasion|33|Runeforged Chiseled Targe|-
+zweithand|Shield Armour/Evasion|37|Feathered Targe|127.0
+zweithand|Shield Armour/Evasion|37|Runeforged Feathered Targe|-
+zweithand|Shield Armour/Evasion|38|Runemastered Crescent Targe|-
+zweithand|Shield Armour/Evasion|38|Runemastered Hardwood Targe|-
+zweithand|Shield Armour/Evasion|45|Ironwood Targe|152.0
+zweithand|Shield Armour/Evasion|45|Stratified Targe|152.0
+zweithand|Shield Armour/Evasion|46|Runeforged Stratified Targe|-
+zweithand|Shield Armour/Evasion|48|Fur-lined Targe|161.0
+zweithand|Shield Armour/Evasion|51|Carved Targe|170.0
+zweithand|Shield Armour/Evasion|51|Mercenary Targe|170.0
+zweithand|Shield Armour/Evasion|51|Runeforged Carved Targe|-
+zweithand|Shield Armour/Evasion|54|Mosaic Targe|179.0
+zweithand|Shield Armour/Evasion|54|Polished Targe|179.0
+zweithand|Shield Armour/Evasion|54|Runeforged Mosaic Targe|-
+zweithand|Shield Armour/Evasion|54|Runeforged Polished Targe|-
+zweithand|Shield Armour/Evasion|57|Aureate Targe|189.0
+zweithand|Shield Armour/Evasion|57|Runeforged Aureate Targe|-
+zweithand|Shield Armour/Evasion|59|Runeforged Stone Targe|-
+zweithand|Shield Armour/Evasion|59|Stone Targe|195.0
+zweithand|Shield Armour/Evasion|61|Grand Targe|201.0
+zweithand|Shield Armour/Evasion|61|Runeforged Grand Targe|-
+zweithand|Shield Armour/Evasion|62|Avian Targe|204.0
+zweithand|Shield Armour/Evasion|62|Runeforged Avian Targe|-
+zweithand|Shield Armour/Evasion|62|Venerable Defender|-
+zweithand|Shield Armour/Evasion|65|Mammoth Targe|214.0
+zweithand|Shield Armour/Evasion|65|Runeforged Mammoth Targe|-
+zweithand|Shield Armour/Evasion|65|Runemastered Venerable Defender|-
+zweithand|Shield Armour/Evasion|70|Baroque Targe|235.0
+zweithand|Shield Armour/Evasion|70|Runeforged Baroque Targe|-
+zweithand|Shield Armour/Evasion|75|Runeforged Soaring Targe|-
+zweithand|Shield Armour/Evasion|75|Soaring Targe|256.0
+zweithand|Shield Armour/Evasion|80|Golden Targe|277.0
+zweithand|Shield Armour/Evasion|80|Runeforged Golden Targe|-
+zweithand|Shield Evasion|0|Leather Buckler|10.0
+zweithand|Shield Evasion|0|Runeforged Leather Buckler|-
+zweithand|Shield Evasion|5|Runeforged Wooden Buckler|-
+zweithand|Shield Evasion|5|Wooden Buckler|18.0
+zweithand|Shield Evasion|11|Plated Buckler|31.0
+zweithand|Shield Evasion|11|Runeforged Plated Buckler|-
+zweithand|Shield Evasion|16|Iron Buckler|42.0
+zweithand|Shield Evasion|16|Runeforged Iron Buckler|-
+zweithand|Shield Evasion|22|Ridged Buckler|55.0
+zweithand|Shield Evasion|22|Runeforged Ridged Buckler|-
+zweithand|Shield Evasion|26|Runeforged Spiked Buckler|-
+zweithand|Shield Evasion|26|Spiked Buckler|64.0
+zweithand|Shield Evasion|33|Ringed Buckler|79.0
+zweithand|Shield Evasion|33|Runeforged Ringed Buckler|-
+zweithand|Shield Evasion|38|Runemastered Iron Buckler|-
+zweithand|Shield Evasion|38|Runemastered Leather Buckler|-
+zweithand|Shield Evasion|38|Runemastered Plated Buckler|-
+zweithand|Shield Evasion|38|Runemastered Wooden Buckler|-
+zweithand|Shield Evasion|39|Edged Buckler|92.0
+zweithand|Shield Evasion|39|Runeforged Edged Buckler|-
+zweithand|Shield Evasion|40|Runemastered Ridged Buckler|-
+zweithand|Shield Evasion|40|Runemastered Spiked Buckler|-
+zweithand|Shield Evasion|45|Laminate Buckler|105.0
+zweithand|Shield Evasion|45|Oak Buckler|105.0
+zweithand|Shield Evasion|45|Runeforged Laminate Buckler|-
+zweithand|Shield Evasion|48|Painted Buckler|111.0
+zweithand|Shield Evasion|50|Pearl Buckler|116.0
+zweithand|Shield Evasion|50|Runeforged Pearl Buckler|-
+zweithand|Shield Evasion|51|Coiled Buckler|118.0
+zweithand|Shield Evasion|54|Ornate Buckler|124.0
+zweithand|Shield Evasion|54|Runeforged Ornate Buckler|-
+zweithand|Shield Evasion|54|Runeforged Spikeward Buckler|-
+zweithand|Shield Evasion|54|Spikeward Buckler|124.0
+zweithand|Shield Evasion|55|Runemastered Ornate Buckler|-
+zweithand|Shield Evasion|59|Array Buckler|135.0
+zweithand|Shield Evasion|59|Jingling Buckler|135.0
+zweithand|Shield Evasion|59|Runeforged Array Buckler|-
+zweithand|Shield Evasion|59|Runeforged Jingling Buckler|-
+zweithand|Shield Evasion|60|Runemastered Array Buckler|-
+zweithand|Shield Evasion|61|Aegis Buckler|139.0
+zweithand|Shield Evasion|61|Bladeguard Buckler|139.0
+zweithand|Shield Evasion|61|Runeforged Aegis Buckler|-
+zweithand|Shield Evasion|61|Runeforged Bladeguard Buckler|-
+zweithand|Shield Evasion|70|Gutspike Buckler|163.0
+zweithand|Shield Evasion|70|Runeforged Gutspike Buckler|-
+zweithand|Shield Evasion|75|Ancient Buckler|178.0
+zweithand|Shield Evasion|75|Runeforged Ancient Buckler|-
+zweithand|Shield Evasion|80|Desert Buckler|192.0
+zweithand|Shield Evasion|80|Runeforged Desert Buckler|-

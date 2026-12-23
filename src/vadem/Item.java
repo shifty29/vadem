@@ -1,0 +1,161 @@
+package vadem;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+
+/** Ein Gegenstand, so wie ihn das Spiel mit Strg+C als Text ausgibt. */
+final class Item {
+  private static final int LONGEST = 6000;
+  /** Mit Strg+Alt+C stehen hinter jeder Zahl ihre Grenzen in Klammern. */
+  private static final Pattern LIMITS = Pattern.compile("(?<=\\d)\\(-?[\\d.]+(?:-[\\d.]+)?\\)");
+  private static final Pattern DAMAGE = Pattern.compile("^(?:Physical|Elemental|Fire|Cold|Lightning|Chaos) Damage: (.*)");
+  private static final Pattern RANGE = Pattern.compile("([\\d,.]+)-([\\d,.]+)");
+  private static final Pattern RESISTANCE = Pattern.compile("^([+-]\\d+)% to (.*?) Resistances?\\b");
+
+  private final String text;
+  private final List<String> lines = new ArrayList<>();
+  private final String itemClass;
+  private final String rarity;
+  private final String name;
+  private final String baseLine;
+
+  Item(String text) {
+    this.text = text.strip().replace("\r", "");
+    for (String line : this.text.split("\n")) {
+      String clean = LIMITS.matcher(line.strip()).replaceAll("");
+      if (!clean.isEmpty() && !clean.startsWith("{") && !clean.startsWith("Note:")) lines.add(clean);
+    }
+    itemClass = after("Item Class: ");
+    rarity = after("Rarity: ");
+    int head = lines.indexOf("Rarity: " + rarity) + 1;
+    int end = head;
+    while (end < lines.size() && !lines.get(end).startsWith("---")) end++;
+    name = head < end ? lines.get(head) : "";
+    baseLine = head < end ? lines.get(end - 1).replaceFirst("^Superior ", "") : "";
+  }
+
+  static boolean isItem(String text) {
+    return text != null && text.length() < LONGEST && (text.startsWith("Item Class: ") || text.startsWith("Rarity: ") || isForeign(text));
+  }
+
+  /** Dieselbe erste Zeile in einer anderen Sprache des Spiels. */
+  static boolean isForeign(String text) {
+    return text.startsWith("Gegenstandsklasse: ");
+  }
+
+  private String after(String start) {
+    return lines.stream().filter(l -> l.startsWith(start)).map(l -> l.substring(start.length()).strip()).findFirst().orElse("");
+  }
+
+  String text() {
+    return text;
+  }
+
+  String itemClass() {
+    return itemClass;
+  }
+
+  String rarity() {
+    return rarity;
+  }
+
+  String name() {
+    return name;
+  }
+
+  /** Die Zeile mit dem Grundtyp. Bei blauen Teilen stehen Zusätze davor und dahinter. */
+  String baseLine() {
+    return baseLine;
+  }
+
+  boolean isUnidentified() {
+    return lines.contains("Unidentified");
+  }
+
+  /** Was das Spiel selbst über den Gegenstand schreibt: die Zeilen nach dem ersten Strich. */
+  String description() {
+    int first = lines.indexOf("--------");
+    if (first < 0) return "";
+    return String.join(" ", lines.subList(first + 1, lines.size()).stream()
+        .filter(l -> !l.startsWith("---") && !l.startsWith("Stack Size") && !l.startsWith("Item Level") && !l.startsWith("Right click")).limit(4).toList());
+  }
+
+  // ---------- Zahlen ----------
+
+  /** Die erste Zahl in jeder passenden Zeile, zusammengezählt. */
+  private double sum(String regex) {
+    var pattern = Pattern.compile(regex);
+    return lines.stream().map(pattern::matcher).filter(m -> m.find()).mapToDouble(m -> number(m.group(1))).sum();
+  }
+
+  private static double number(String text) {
+    return Double.parseDouble(text.replace(",", ""));
+  }
+
+  boolean has(String regex) {
+    var pattern = Pattern.compile(regex);
+    return lines.stream().anyMatch(l -> pattern.matcher(l).find());
+  }
+
+  /** Schaden pro Sekunde, 0 wenn es keine Waffe ist. */
+  double damage() {
+    Function<MatchResult, Double> middle = m -> (number(m.group(1)) + number(m.group(2))) / 2;
+    double hit = lines.stream().map(DAMAGE::matcher).filter(m -> m.find())
+        .flatMap(m -> RANGE.matcher(m.group(1)).results()).mapToDouble(middle::apply).sum();
+    return hit * sum("^Attacks per Second: ([\\d.]+)");
+  }
+
+  /** Rüstung, Ausweichen und Energieschild. Der Schild zählt doppelt, weil es davon viel weniger gibt. */
+  double defence() {
+    return sum("^(?:Armour|Evasion Rating|Evasion): ([\\d,]+)") + 2 * sum("^Energy Shield: ([\\d,]+)");
+  }
+
+  int life() {
+    return (int) sum("^\\+(\\d+) to maximum Life");
+  }
+
+  int mana() {
+    return (int) sum("^\\+(\\d+) to maximum Mana");
+  }
+
+  int speed() {
+    return (int) sum("^(\\d+)% increased Movement Speed$");
+  }
+
+  int spirit() {
+    return (int) sum("^\\+(\\d+) to Spirit");
+  }
+
+  int attributes() {
+    return (int) (sum("^\\+(\\d+) to (?:Strength|Dexterity|Intelligence)") + 3 * sum("^\\+(\\d+) to all Attributes"));
+  }
+
+  /** element ist Fire, Cold, Lightning oder Chaos. */
+  int resistance(String element) {
+    int total = 0;
+    for (String line : lines) {
+      var match = RESISTANCE.matcher(line);
+      if (match.find() && (match.group(2).contains(element) || match.group(2).equals("all Elemental") && !element.equals("Chaos")))
+        total += Integer.parseInt(match.group(1));
+    }
+    return total;
+  }
+
+  /** Ab welchem Level man es tragen kann. */
+  int level() {
+    return (int) sum("^Requires:? Level (\\d+)");
+  }
+
+  /** Die Zahl in „(Level 5)“ bei ungeschliffenen Gems. */
+  int gemLevel() {
+    return (int) sum("\\(Level (\\d+)\\)$");
+  }
+
+  /** Wahr, wenn es Plätze für Runen hat und in keinem eine steckt. */
+  boolean hasFreeSocket() {
+    return has("^Sockets: S") && !has("\\(rune\\)");
+  }
+}

@@ -46,6 +46,12 @@ public class Rules {
       "java/net/HttpURLConnection", Set.of("setRequestMethod", "setInstanceFollowRedirects", "setConnectTimeout", "setReadTimeout", "getHeaderField", "disconnect"));
   /** Alle Texte in Updates: eine einzige Adresse, und gefragt wird nur nach dem Kopf der Antwort. */
   private static final Set<String> UPDATES = Set.of("https://github.com/shifty29/vadem/releases/latest", "HEAD", "Location", "Update", "", "\\.", "/tag/v(\\d+(?:\\.\\d+){1,3})$");
+  /** Die Zwischenablage liest nur Clip, nur mit diesen Aufrufen, und nur App ruft Clip auf. Hineinschreiben oder lauschen kann es nicht. */
+  private static final Map<String, Set<String>> CLIPBOARD = Map.of(
+      "java/awt/Toolkit", Set.of("getDefaultToolkit", "getSystemClipboard"),
+      "java/awt/datatransfer/Clipboard", Set.of("getData"),
+      "java/awt/datatransfer/DataFlavor", Set.of("stringFlavor"),
+      "java/awt/datatransfer/UnsupportedFlavorException", Set.of());
   /** Schreiben darf nur Storage, und nur damit. */
   private static final Set<String> STORAGE = Set.of("copy", "createDirectories", "deleteIfExists", "move", "write", "open", "tryLock");
   /** Alle Texte in Native: die sechs Windows-Funktionen und was sonst noch darin steht. */
@@ -95,15 +101,21 @@ public class Rules {
   }
 
   private void checkType(String name, String type) {
+    if (type.equals("vadem/Clip") && !name.equals("App") && !name.equals("Clip")) bad.add(name + " greift auf die Zwischenablage zu");
     if (type.startsWith("vadem/") || type.length() == 1) return;
     String home = type.contains("/") ? type.substring(0, type.lastIndexOf('/')) : "";
     boolean windows = home.equals("java/lang/foreign") && name.startsWith("Native");
     String outer = type.replaceFirst("\\$.*", "");
+    if (name.equals("Clip") && CLIPBOARD.containsKey(outer)) return;
     if (name.equals("Updates") && (NETWORK.containsKey(outer) || outer.equals("java/net/URLConnection"))) return;
     if (FORBIDDEN.contains(outer) || !windows && !PACKAGES.contains(home) && !TYPES.contains(outer)) bad.add(name + " benutzt " + type);
   }
 
   private void checkMember(String name, String owner, String member) {
+    if (name.equals("Clip") && CLIPBOARD.containsKey(owner)) {
+      if (!CLIPBOARD.get(owner).contains(member)) bad.add("Clip ruft " + owner + "." + member + " auf");
+      return;
+    }
     if (name.equals("Updates") && NETWORK.containsKey(owner)) {
       if (!NETWORK.get(owner).contains(member)) bad.add("Updates ruft " + owner + "." + member + " auf");
       return;
@@ -128,7 +140,7 @@ public class Rules {
   private void checkFiles() throws IOException {
     try (var files = Files.walk(Path.of("programm"))) {
       for (Path file : files.filter(Files::isRegularFile).toList())
-        if (!file.toString().matches(".*\\.(txt|ttf|jar|ico|md)")) bad.add("Unerwartete Datei " + file);
+        if (!file.toString().matches(".*\\.(txt|ttf|jar|ico|md|png)")) bad.add("Unerwartete Datei " + file);
     }
     if (!GuideWindow.AFFILIATION.equals("This product isn't affiliated with or endorsed by Grinding Gear Games in any way.")) bad.add("Pflichthinweis fehlt");
   }

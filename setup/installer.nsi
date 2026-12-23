@@ -33,7 +33,7 @@ VIAddVersionKey /LANG=1031 "LegalCopyright" "Quellen und Lizenzen liegen bei"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "seite.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "seite.bmp"
 !define MUI_WELCOMEPAGE_TITLE "${NAME} ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Zeigt dir über Path of Exile 2 den nächsten Schritt der Kampagne und eine Karte dazu.$\r$\n$\r$\nLiest nur die Logdatei des Spiels. Schreibt nichts ins Spiel oder in seine Ordner und verschickt nichts über dich oder dein Spiel.$\r$\n$\r$\n${HINWEIS}"
+!define MUI_WELCOMEPAGE_TEXT "Zeigt dir über Path of Exile 2 den nächsten Schritt der Kampagne und eine Karte dazu.$\r$\n$\r$\nLiest die Logdatei des Spiels und auf Wunsch Gegenstände, die du kopierst. Schreibt nichts ins Spiel oder in seine Ordner und verschickt nichts über dich oder dein Spiel.$\r$\n$\r$\n${HINWEIS}"
 !define MUI_COMPONENTSPAGE_NODESC
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${NAME}.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "${NAME} jetzt starten"

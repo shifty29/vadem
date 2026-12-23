@@ -76,7 +76,7 @@ public class Everyday {
             ok(app.key("karte") == 9, "F8 ist belegt, also F9");
             rig.click("Karte ein oder aus links");
             ok(app.key("karte") == 7, "und zurück auf F7");
-            for (int i = 0; i < 7; i++) rig.click("Karte ein oder aus links");
+            for (int i = 0; i < 6; i++) rig.click("Karte ein oder aus links");
             rig.has(true, "keine");
             rig.click("regler");
           }

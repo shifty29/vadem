@@ -84,6 +84,21 @@ final class Tiers {
         + (next == null ? "." : ". Nächste Stufe " + next.name() + " ab Level " + next.level() + ".");
   }
 
+  String flaskName(int level) {
+    return best(flasks, level).name();
+  }
+
+  /** Wie viele Stufen eine Flasche hinter der besten für dieses Level liegt. */
+  int flasksBehind(String base, int level) {
+    var now = flasks.stream().filter(t -> base.startsWith(t.name() + " ")).findFirst().orElse(null);
+    return now == null ? 0 : flasks.indexOf(best(flasks, level)) - flasks.indexOf(now);
+  }
+
+  /** So viel Prozent Lauftempo können Stiefel auf diesem Level haben. */
+  int bootSpeed(int level) {
+    return Integer.parseInt(best(boots, level).name().replaceAll("\\D", ""));
+  }
+
   String weapon(String name, int level) {
     var weapon = weapon(name);
     if (weapon == null) return "";

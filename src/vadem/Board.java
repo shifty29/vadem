@@ -177,6 +177,65 @@ final class Board extends JComponent {
     y += h;
   }
 
+  /** Wie {@link #row}, mit einem Bild neben dem Farbbalken und einem Zeichen für das Urteil am Ende. */
+  void item(String icon, String title, String right, String sign, boolean open, Color color, Runnable click) {
+    int x = px(PAD);
+    int w = inner();
+    float rightWidth = right.isEmpty() ? 0 : RichText.width(right, Theme.text(12)) + px(8);
+    var rich = rich(title, 13.5, open, Theme.TEXT, w - px(78) - rightWidth);
+    var note = RichText.plain(right, Theme.text(12), Theme.SOFT, w);
+    int h = Math.max(px(32), rich.height() + px(13));
+    int top = y;
+    add((title + " " + right).strip(), new Rectangle(x, y, w, h), (g, hot) -> {
+      card(g, x, top, w, h, open || hot ? Theme.CARD_OPEN : Theme.CARD, open ? color : null);
+      g.setColor(color);
+      g.fill(new RoundRectangle2D.Double(x + px(8), top + px(8), px(4), h - px(16), px(4), px(4)));
+      Pictures.draw(g, icon, x + px(18), top + (h - px(20)) / 2.0, px(20));
+      rich.paint(g, x + px(44), top + (h - rich.height()) / 2f, outline());
+      if (!right.isEmpty()) note.paint(g, x + w - px(30) - rightWidth + px(8), top + (h - note.height()) / 2f, outline());
+      Pictures.draw(g, sign, x + w - px(24), top + (h - px(15)) / 2.0, px(15));
+    }, click, null);
+    y += h;
+  }
+
+  /** Bild und Text daneben, für einzelne Befunde. */
+  void fact(String icon, String text, Color color) {
+    int left = px(PAD + 12);
+    gap(5);
+    var rich = rich(text, 13, false, color, width - left - px(24) - px(PAD + 4));
+    int top = y;
+    int h = Math.max(rich.height(), px(17));
+    add(text, new Rectangle(left, y, inner(), h), (g, hot) -> {
+      Pictures.draw(g, icon, left, top + px(1), px(16));
+      rich.paint(g, left + px(24), top, outline());
+    }, null, null);
+    y += h;
+  }
+
+  record Value(String icon, String text, String name, Color color) {}
+
+  /** Bilder mit einer Zahl dahinter, bei Platzmangel in der nächsten Zeile. */
+  void values(List<Value> values) {
+    int x = px(PAD);
+    int h = px(24);
+    for (var value : values) {
+      int w = px(23) + (int) Math.ceil(RichText.width(value.text(), Theme.bold(13))) + px(14);
+      if (x > px(PAD) && x + w - px(14) > width - px(PAD)) {
+        x = px(PAD);
+        y += h;
+      }
+      int from = x;
+      int top = y;
+      var number = RichText.plain(value.text(), Theme.bold(13), value.color(), width);
+      add(value.name() + " " + value.text(), new Rectangle(x, y, w, h), (g, hot) -> {
+        Pictures.draw(g, value.icon(), from, top + px(2), px(18));
+        number.paint(g, from + px(23), top + px(2), outline());
+      }, null, null);
+      x += w;
+    }
+    y += h;
+  }
+
   private void card(Graphics2D g, int x, int top, int w, int h, Color fill, Color edge) {
     var shape = new RoundRectangle2D.Double(x + 0.5, top + 0.5, w - 1, h - 1, px(12), px(12));
     g.setColor(Theme.alpha(fill, solid));

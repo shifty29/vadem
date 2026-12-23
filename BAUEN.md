@@ -23,7 +23,10 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `GuideWindow` | Inhalt des Anleitungsfensters |
 | `Build`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Passivbaum und sein Bild, Ausrüstungsstufen |
 | `Updates` | fragt GitHub nach der neuesten Version, einzige Klasse mit Internetzugriff |
-| `Native` | sechs Windows-Funktionen für die eigenen Fenster und zwei Tasten |
+| `Clip` | liest auf Tastendruck einmal die Zwischenablage, einzige Klasse, die das kann |
+| `Item`, `Bases`, `GearCheck` | kopierten Gegenstand verstehen, Grundtypen und Erklärungen, Urteil und Vergleich |
+| `Pictures` | Bilder aus `programm/bilder` |
+| `Native` | sechs Windows-Funktionen für die eigenen Fenster und bis zu drei Tasten |
 
 ## Anleitung ändern
 
@@ -38,6 +41,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh Rules
 ./test.sh Checks
 ./test.sh UpdateCheck    # Frage nach neuen Versionen, mit "echt" gegen GitHub (Ordner bilder muss da sein)
+./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)
 ./test.sh Damage
 ./test.sh Campaign test/route.txt
 test/alltag.sh

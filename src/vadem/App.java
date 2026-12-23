@@ -28,22 +28,25 @@ import javax.swing.filechooser.FileSystemView;
 
 /**
  * Hält alles zusammen: liest das Log, führt den Spielstand, merkt sich Eigenes und zeigt die beiden Fenster.
- * Liest vom Spiel nur die Logdatei. Schreibt nur über {@link Storage}.
+ * Liest vom Spiel nur die Logdatei und auf Tastendruck einen kopierten Gegenstand. Schreibt nur über {@link Storage}.
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.3.0";
+  static final String VERSION = "1.4.0";
   static final String DATE = "23.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
 
   /** Ein so großes Log liest ein eigener Thread. Sonst stünde das Fenster beim Start sekundenlang still. */
   private static final long LARGE_LOG = 20_000_000;
+  /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
+  private static final String LINE_END = " ¶ ";
 
   private final Storage storage;
   private final Guide guide;
   private final Tree tree;
   private final Tiers tiers;
+  private final GearCheck gearCheck;
   private final Names names;
   private final Maps maps;
   private final Map<String, String> gems = new HashMap<>();
@@ -73,6 +76,8 @@ public final class App {
     guide = Guide.load(programFolder.resolve("anleitung"));
     tree = new Tree(programFolder.resolve("daten/baum.txt"));
     tiers = new Tiers(programFolder.resolve("daten/stufen.txt"));
+    gearCheck = new GearCheck(new Bases(programFolder.resolve("daten/basen.txt"), programFolder.resolve("daten/gegenstaende.txt")), tiers);
+    Pictures.load(programFolder.resolve("bilder"));
     maps = new Maps(programFolder.resolve("daten/karten.txt"));
     names = new Names(programFolder.resolve("daten/namen.txt"), guide);
     for (String line : Files.readAllLines(programFolder.resolve("daten/gemmen.txt"))) {
@@ -438,19 +443,67 @@ public final class App {
     toggle("karte");
   }
 
+  // ---------- Ausrüstung ----------
+
+  /** Erst wenn der Spieler zugestimmt hat, gibt es die Taste, und nur sie löst das Lesen aus. */
+  boolean mayReadItems() {
+    return storage.get("gegenstaende", 0) == 1;
+  }
+
+  void allowItems(boolean allowed) {
+    set("gegenstaende", allowed ? 1 : 0);
+    applyKeys();
+    refresh();
+  }
+
+  private static String placeKey(Hero hero, GearCheck.Place place) {
+    return "teil." + hero.name() + "." + place.name().toLowerCase();
+  }
+
+  /** Was der Charakter dort trägt, soweit er es gezeigt hat, sonst null. */
+  Item worn(GearCheck.Place place) {
+    String text = storage.get(placeKey(hero(), place), "");
+    return text.isEmpty() ? null : new Item(text.replace(LINE_END, "\n"));
+  }
+
+  /** Merkt sich ein Teil an einem Platz, null macht ihn leer. */
+  void wear(GearCheck.Place place, Item item) {
+    set(placeKey(hero(), place), item == null ? "" : item.text().replace("\n", LINE_END));
+    refresh();
+  }
+
+  /** Plätze, deren Teil für das jetzige Level nicht mehr reicht. */
+  List<GearCheck.Place> weakPlaces() {
+    var out = new ArrayList<GearCheck.Place>();
+    for (var place : GearCheck.Place.values()) {
+      var item = worn(place);
+      var base = item == null ? null : gearCheck.bases().of(item);
+      if (base != null && gearCheck.check(item, base, Math.max(1, hero().level())).verdict() == GearCheck.Verdict.BAD) out.add(place);
+    }
+    return out;
+  }
+
+  GearCheck gearCheck() {
+    return gearCheck;
+  }
+
   // ---------- Tasten ----------
+
+  /** Die Aktionen in der Reihenfolge, in der sie bei Windows angemeldet sind, mit ihrer üblichen Taste. */
+  private static final List<String> ACTIONS = List.of("karte", "anleitung", "gegenstand");
+  private static final List<Integer> USUAL = List.of(7, 8, 6);
 
   /** 0 heißt keine Taste, sonst F1 bis F12. */
   int key(String action) {
-    return storage.get("taste." + action, action.equals("karte") ? 7 : 8);
+    return storage.get("taste." + action, USUAL.get(ACTIONS.indexOf(action)));
   }
 
   void changeKey(String action, int step) {
-    String other = action.equals("karte") ? "anleitung" : "karte";
+    var taken = ACTIONS.stream().filter(a -> !a.equals(action)).map(this::key).toList();
     int next = key(action);
     do {
       next = Math.floorMod(next + step, 13);
-    } while (next != 0 && next == key(other));
+    } while (next != 0 && taken.contains(next));
     set("taste." + action, next);
     applyKeys();
     refresh();
@@ -461,7 +514,7 @@ public final class App {
   }
 
   private void applyKeys() {
-    keys.setKeys(List.of(code(key("karte")), code(key("anleitung"))));
+    keys.setKeys(ACTIONS.stream().map(a -> a.equals("gegenstand") && !mayReadItems() ? 0 : code(key(a))).toList());
   }
 
   private static int code(int number) {
@@ -469,12 +522,22 @@ public final class App {
   }
 
   private void onKey(int action) {
-    if (action == 0) {
-      toggleMap();
-      return;
+    switch (action) {
+      case 0 -> toggleMap();
+      case 1 -> {
+        guideOn = !guideOn;
+        refresh();
+      }
+      default -> {
+        if (mayReadItems()) showItem(Clip.read());
+      }
     }
-    guideOn = !guideOn;
-    refresh();
+  }
+
+  /** Zeigt, was über einen kopierten Gegenstand zu sagen ist. Ein leerer Text heißt, dass keiner da war. */
+  void showItem(String text) {
+    guideOn = true;
+    guideWindow.showItem(text);
   }
 
   // ---------- Fenster ----------

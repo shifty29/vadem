@@ -10,6 +10,11 @@ public final class Checks {
     System.out.println("ok  " + what);
   }
 
+  /** Wie check, aber still, wenn alles stimmt. Für viele gleiche Prüfungen. */
+  static void check0(boolean ok, String what) {
+    if (!ok) throw new AssertionError(what);
+  }
+
   static String line(String t) { return "2026/12/22 12:00:00 1 abc [INFO Client 1] " + t; }
   static final Path SAMPLE = Path.of("test/beispiel-log.txt");
   static String zone(String id, int seed) { return "2026/12/22 12:00:00 1 abc [DEBUG Client 1] Generating level 5 area \"" + id + "\" with seed " + seed; }

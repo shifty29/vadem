@@ -1,0 +1,36 @@
+# Was ein Gegenstand macht, der keine Ausrüstung ist: Name | Bild | Macht | Jetzt | Nicht
+# Der Name darf ein Teil des ganzen Namens sein. Passen mehrere, gilt der längste.
+Scroll of Wisdom | waehrung | Zeigt dir, was ein unidentifizierter Gegenstand kann. | Benutz sie auf Teile, die du tragen könntest. Der Hooded One in der Stadt identifiziert alles umsonst. |
+Orb of Transmutation | waehrung | Macht aus einem weißen Teil ein blaues mit einer Zeile. | Frei benutzen, am besten auf eine neue weiße Waffe deines Levels. |
+Orb of Augmentation | waehrung | Gibt einem blauen Teil mit nur einer Zeile eine zweite. | Direkt nach der Transmutation benutzen. |
+Regal Orb | waehrung | Macht aus einem blauen Teil ein gelbes und fügt eine Zeile dazu. | Auf eine blaue Waffe, die schon zwei gute Zeilen hat. | Auf Teile, die du bald ersetzt.
+Exalted Orb | waehrung | Gibt einem gelben Teil noch eine zufällige Zeile. | Aufheben. Damit bezahlst du auch beim Handel mit anderen Spielern. | Auf Ausrüstung für die ersten Akte.
+Orb of Alchemy | waehrung | Macht aus einem weißen oder blauen Teil sofort ein gelbes mit vier Zeilen. | Auf eine weiße Waffe deines Levels, wenn du feststeckst. |
+Chaos Orb | waehrung | Nimmt einem gelben Teil eine zufällige Zeile weg und gibt ihm dafür eine neue. | Aufheben. | Auf Teile mit lauter guten Zeilen.
+Vaal Orb | waehrung | Verändert ein Teil zufällig und endgültig. Danach nimmt es keine andere Währung mehr an. | Aufheben. | Auf etwas, das du behalten willst.
+Orb of Annulment | waehrung | Entfernt eine zufällige Zeile. | Aufheben. | Beim Leveln.
+Divine Orb | waehrung | Würfelt die Zahlen auf einem Teil neu, die Zeilen bleiben. | Aufheben, er ist sehr wertvoll. | Beim Leveln.
+Orb of Chance | waehrung | Macht aus einem weißen Teil vielleicht ein Unique, sonst zerstört er es. | Nur auf weiße Teile, die dir egal sind. | Auf deine Waffe.
+Artificer's Orb | waehrung | Macht einen Platz für eine Rune in Waffe oder Rüstung. | Auf ein Teil, das du noch länger trägst. |
+Lesser Jeweller's Orb | waehrung | Gibt einem Skill Gem drei Plätze für Support Gems. | Auf deinen Hauptskill. |
+Greater Jeweller's Orb | waehrung | Gibt einem Skill Gem vier Plätze für Support Gems. | Aufheben für den Skill, den du bis zum Schluss spielst. | Auf einen Skill, den du nur zum Leveln nimmst.
+Perfect Jeweller's Orb | waehrung | Gibt einem Skill Gem fünf Plätze für Support Gems. | Aufheben für den Skill, den du bis zum Schluss spielst. | Auf einen Skill, den du nur zum Leveln nimmst.
+Armourer's Scrap | waehrung | Erhöht die Qualität von Rüstung und damit ihre Werte. | Auf Rüstung, die du noch länger trägst. |
+Blacksmith's Whetstone | waehrung | Erhöht die Qualität von Waffen für Angriffe und damit den Schaden. | Auf eine Waffe, die du noch länger trägst. |
+Arcanist's Etcher | waehrung | Erhöht die Qualität von Wand, Staff und Sceptre. | Nur wenn du mit Zaubern spielst. |
+Glassblower's Bauble | waehrung | Erhöht die Qualität von Flaschen. | Auf die neueste Flasche. |
+Gemcutter's Prism | waehrung | Erhöht die Qualität eines Skill Gems. | Auf deinen Hauptskill, sobald du ihn nicht mehr wechselst. |
+Fracturing Orb | waehrung | Macht eine zufällige Zeile auf einem gelben Teil unveränderlich. | Aufheben, das ist etwas fürs Endgame. | Beim Leveln.
+Hinekora's Lock | waehrung | Zeigt vorher, was die nächste Währung auf einem Teil bewirkt. | Aufheben, er ist sehr wertvoll. | Beim Leveln.
+Mirror of Kalandra | waehrung | Kopiert einen Gegenstand. Einer der seltensten Funde im Spiel. | Aufheben. | Irgendwo benutzen, ohne vorher nachzulesen.
+Shard | waehrung | Ein Stück einer Währung. Genug davon werden von selbst zu einem Orb. | Einfach einsammeln. |
+Essence | waehrung | Ändert ein Teil und gibt ihm eine feste Zeile, die auf der Essence steht. | Eine mit Schaden passt gut auf eine neue Waffe. |
+Uncut Skill Gem | skill-gem | Daraus machst du mit Rechtsklick einen neuen Skill, oder du hebst einen vorhandenen auf dieses Level. | Zuerst den Hauptskill anheben. |
+Uncut Spirit Gem | skill-gem | Daraus machst du mit Rechtsklick einen Skill, der dauerhaft läuft und Spirit belegt. | Sobald du genug Spirit frei hast. Danach im Skillfenster einschalten. |
+Uncut Support Gem | support-gem | Daraus machst du mit Rechtsklick ein Support Gem, das einen Skill verändert. | In einen freien Platz deines Hauptskills. |
+Rune | rune | Kommt mit Rechtsklick und Linksklick in einen freien Runen-Platz. Was sie bewirkt, steht darauf. | In Waffe oder Rüstung mit freiem Platz. | In Teile, die du gleich ersetzt. Zurück bekommst du sie nicht.
+Soul Core | rune | Kommt wie eine Rune in einen freien Platz, ist aber stärker und seltener. | Aufheben für Ausrüstung, die du lange trägst. |
+Waystone | questgegenstand | Öffnet nach der Kampagne eine Karte. | Aufheben und in die Truhe legen. |
+Tablet | questgegenstand | Verändert nach der Kampagne Karten im Atlas. | Aufheben und in die Truhe legen. |
+Djinn Barya | questgegenstand | Damit startest du die Trial of the Sekhemas. Dort bekommst du Punkte für deine Aufstiegsklasse. | Behalten. |
+Inscribed Ultimatum | questgegenstand | Damit startest du die Trial of Chaos. Dort bekommst du Punkte für deine Aufstiegsklasse. | Behalten. |
