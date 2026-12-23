@@ -59,7 +59,7 @@ final class Hero {
     if (travels && !area.group(3).equals("1")) seeds.add(area.group(2) + area.group(3));
     var up = Progress.LEVEL.matcher(entry.text());
     if (up.find()) names.put(up.group(1), new Rank(up.group(2), Integer.parseInt(up.group(3))));
-    progress.accept(entry.text(), name());
+    progress.accept(entry.time(), entry.text(), name());
     progress.level = level();
   }
 
@@ -107,9 +107,9 @@ final class Hero {
     return removed;
   }
 
-  /** Ein Name hat sich als Mitspieler herausgestellt: Level neu bestimmen. */
-  void refresh() {
-    progress.level = level();
+  /** Dieser Name hat sich als Mitspieler herausgestellt: alles neu bestimmen, was an ihm hing. */
+  void refresh(String stranger) {
+    if (names.containsKey(stranger)) cut(entries.size());
   }
 
   boolean mentions(String name) {

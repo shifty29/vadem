@@ -55,7 +55,7 @@ final class Roster {
     if (stranger.find()) {
       String name = stranger.group(1);
       if (!strangers.add(name)) return false;
-      heroes.forEach(Hero::refresh);
+      heroes.forEach(h -> h.refresh(name));
       return heroes.stream().anyMatch(h -> h.mentions(name));
     }
     var up = Progress.LEVEL.matcher(text);

@@ -31,14 +31,18 @@ final class Tree {
   private static final int POINT = 1000;
   private final List<Node> nodes = new ArrayList<>();
   private final Map<String, Integer> index = new HashMap<>();
+  /** Kennung im Log zu der Nummer, die Path of Building und die Schnittstelle von GGG benutzen. */
+  private final Map<Integer, String> numbers = new HashMap<>();
 
   Tree(Path file) throws IOException {
     for (String line : Files.readAllLines(file)) {
       if (line.startsWith("#")) continue;
       String[] parts = line.split("\\|", 6);
       int[] spot = numbers(parts[3]);
-      index.put(parts[0], nodes.size());
-      nodes.add(new Node(parts[0], parts[1], parts[2], spot[0], spot[1], numbers(parts[4]), parts[5]));
+      String[] id = parts[0].split("#");
+      if (id.length > 1) numbers.put(Integer.parseInt(id[1]), id[0]);
+      index.put(id[0], nodes.size());
+      nodes.add(new Node(id[0], parts[1], parts[2], spot[0], spot[1], numbers(parts[4]), parts[5]));
     }
   }
 
@@ -48,6 +52,11 @@ final class Tree {
 
   List<Node> nodes() {
     return nodes;
+  }
+
+  /** Die Kennung zu einer Nummer, oder null bei Aufstiegsklassen und Boni. */
+  String id(int number) {
+    return numbers.get(number);
   }
 
   Node node(String id) {

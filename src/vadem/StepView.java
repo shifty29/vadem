@@ -8,6 +8,8 @@ import java.util.stream.Stream;
 final class StepView {
   private static final List<String> REASONS = List.of("Ist schon erledigt", "Weg stimmt nicht", "Reihenfolge stimmt nicht", "Text ist unklar", "Karte passt nicht");
 
+  private static final int MOST_LINES = 2;
+
   private final App app;
   private final Board board;
   private final GuideWindow window;
@@ -64,6 +66,8 @@ final class StepView {
     }
     counter(step);
     board.part("Boss", step.get("boss"));
+    var cue = app.progress().lastCue(step);
+    if (cue != null) board.part("Zuletzt", "Kurz vor deinem Tod rief er „" + cue.spoken(app.progress().wordsBeforeDeath()) + "“. Das ist: " + cue.name() + ". " + cue.advice());
     if (page || !section.isPlace()) {
       board.part(page ? "" : "Geschafft", step.get("ende"));
       board.part("Tipp", step.get("tipp"));
@@ -72,7 +76,7 @@ final class StepView {
     }
     if (section.isPlace() && step.get("fertig").isEmpty()) finish(step);
     before.run();
-    if (!step.get("nachsehen").isEmpty() && app.route().unclearBonuses().contains(step)) board.part("Prüfen", step.get("nachsehen"));
+    if (app.route().unclearBonuses().contains(step)) board.part("Prüfen", step.marks().isEmpty() ? step.get("nachsehen") : "Such im Ring nach " + String.join(", ", step.marks().stream().map(m -> "„" + m.name() + "“").toList()) + ".");
     if (details && section.isPlace()) details(step);
     board.gap(10);
     buttons(step);
@@ -85,6 +89,9 @@ final class StepView {
     board.part("Tipp", step.get("tipp"));
     board.part("Warum", step.get("warum"));
     board.part("Quest", step.get("quest"));
+    if (step.cues().isEmpty()) return;
+    board.part("Ansagen", "Er kündigt viele Angriffe mit einem Satz an. Das bedeuten sie:");
+    for (var cue : step.cues()) board.point("„" + String.join("“, „", cue.lines().stream().limit(MOST_LINES).toList()) + "“", Character.toUpperCase(cue.name().charAt(0)) + cue.name().substring(1) + ". " + cue.advice());
   }
 
   private void finish(Guide.Step step) {
@@ -103,7 +110,7 @@ final class StepView {
     boolean unclear = app.route().unclearBonuses().contains(step);
     buttons.add(new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : "Erledigt", done ? Board.Look.SECOND : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key())));
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
-    boolean more = Stream.of("tipp", "warum", "quest", "ende").anyMatch(k -> !step.get(k).isEmpty());
+    boolean more = Stream.of("tipp", "warum", "quest", "ende", "ansage").anyMatch(k -> !step.get(k).isEmpty());
     if (more && step.section().isPlace()) buttons.add(new Board.Button(details ? "Weniger" : "Mehr dazu", Board.Look.SECOND, () -> {
       details = !details;
       app.refresh();

@@ -25,7 +25,8 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `StepView`, `ItemPage`, `SettingsPage` | ein Schritt der Anleitung, ein kopierter Gegenstand, die Einstellungen |
 | `Build`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Passivbaum und sein Bild, Ausrüstungsstufen |
 | `Updates` | fragt GitHub nach der neuesten Version, einzige Klasse mit Internetzugriff |
-| `Clip` | liest auf Tastendruck einmal die Zwischenablage, einzige Klasse, die das kann |
+| `Clip` | liest auf Tastendruck oder Klick einmal die Zwischenablage, einzige Klasse, die das kann |
+| `Snapshot`, `ImportPage` | Charakter aus einem Code von Path of Building lesen, Seite „Charakter einlesen“ |
 | `Item`, `Bases`, `GearCheck` | kopierten Gegenstand verstehen, Grundtypen und Erklärungen, Urteil und Vergleich |
 | `Advice` | eine einzige Liste: was den Charakter stärker macht und woher es kommt. Alle Stellen im Fenster zeigen Ausschnitte davon |
 | `Pictures` | Bilder aus `programm/bilder` |
@@ -46,6 +47,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh UpdateCheck    # Frage nach neuen Versionen, mit "echt" gegen GitHub (Ordner bilder muss da sein)
 ./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)
 ./test.sh AdviceTest     # Tipps mit Bezugsquelle, Fragen zu Boni, neue Skills (Ordner bilder muss da sein)
+./test.sh SnapshotTest   # Charakter einlesen, Ansagen vor dem Tod (Ordner bilder muss da sein)
 ./test.sh Damage
 ./test.sh Campaign test/route.txt
 test/alltag.sh

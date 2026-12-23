@@ -9,8 +9,8 @@ import java.util.List;
 
 /** Alle Grundtypen der Ausrüstung und die Erklärungen zu allem anderen. */
 final class Bases {
-  /** value ist der Wert ohne Zusätze, 0 wenn er nicht zum Vergleich taugt. */
-  record Base(String place, String group, int level, String name, double value) {}
+  /** value ist der Wert ohne Zusätze, 0 wenn er nicht zum Vergleich taugt. speed und hit sind Angriffe je Sekunde und mittlerer Treffer, nur bei Waffen für Angriffe. */
+  record Base(String place, String group, int level, String name, double value, double speed, double hit) {}
 
   record Thing(String name, String icon, String does, String now, String never) {}
 
@@ -21,7 +21,7 @@ final class Bases {
     for (String line : Files.readAllLines(baseFile)) {
       if (line.isBlank() || line.startsWith("#")) continue;
       String[] parts = line.split("\\|");
-      bases.add(new Base(parts[0], parts[1], Integer.parseInt(parts[2]), parts[3], parts[4].equals("-") ? 0 : Double.parseDouble(parts[4])));
+      bases.add(new Base(parts[0], parts[1], Integer.parseInt(parts[2]), parts[3], parts[4].equals("-") ? 0 : Double.parseDouble(parts[4]), parts.length > 5 ? Double.parseDouble(parts[5]) : 0, parts.length > 6 ? Double.parseDouble(parts[6]) : 0));
     }
     for (String line : Files.readAllLines(thingFile)) {
       if (line.isBlank() || line.startsWith("#")) continue;

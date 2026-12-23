@@ -30,9 +30,10 @@ feld.boss: Boss
 feld.fertig: Fertig
 feld.tipp: Tipp
 feld.warum: Warum
-demo.reiter: Was soll das Fenster zeigen?
-demo.optional: Optional
-demo.nichts: Hier gibt es nichts Optionales mehr.
+feld.ansagen: Ansagen
+ansagen: Er kündigt viele Angriffe mit einem Satz an. Das bedeuten sie:
+demo.naechstes: Als Nächstes
+demo.lohnt: Lohnt sich hier
 demo.redvale: Weiterlaufen: The Red Vale betreten
 demo.boss: Mit den Runen fertig werden und den Boss treffen
 demo.stadt: Zurück in die Stadt reisen

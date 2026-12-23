@@ -32,7 +32,7 @@ public class Everyday {
             ok(!Files.exists(data.resolve("verlauf.txt")), "Auch nicht beim Warten");
             ok(!map.window().isVisible(), "Karte noch zu");
             rig.click("Einverstanden");
-            rig.has(true, "Talvi, Level 12  ·  Gebiet 12");
+            rig.has(true, "Talvi, Level 12  ·  Gebietslevel 12");
             ok(map.window().isVisible() && app.guideWindow().window().isVisible(), "Beide Fenster da");
             rig.has(true, "Noch nicht abgehakt");
             rig.click("Una den Ring");

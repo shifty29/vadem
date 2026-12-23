@@ -158,9 +158,7 @@ gruppe: Horn
   tun: Hyänen töten, bis das Relikt fällt. Die großen lassen es öfter fallen.
   ende: Sun Clan Relic liegt im Inventar.
   lohn: Teil 1 für den zweiten Charm-Platz
-  bonus: ja
-  frage: Hast du das Sun Clan Relic aus den Bone Pits?
-  nachsehen: Drück im Spiel I und such das Relikt im Inventar. Liegt es schon im Altar im Valley of the Titans, hast du es auch.
+  mit: Beide Relikte in den Altar legen
   quest: Ancient Vows
   fertig: gebiet G2_7
 
@@ -195,9 +193,7 @@ weiter: G2_4_2
   tun: Schlangen töten, bis das Relikt fällt.
   ende: Kabala Clan Relic liegt im Inventar.
   lohn: Teil 2 für den zweiten Charm-Platz
-  bonus: ja
-  frage: Hast du das Kabala Clan Relic aus Keth?
-  nachsehen: Drück im Spiel I und such das Relikt im Inventar. Liegt es schon im Altar im Valley of the Titans, hast du es auch.
+  mit: Beide Relikte in den Altar legen
   quest: Ancient Vows
   fertig: gebiet G2_7
 
@@ -210,7 +206,8 @@ weiter: G2_4_3
   tun: Zwei große Blöcke, verbunden durch eine V-förmige Brücke.
   weg: Geradeaus bis zur Wand, dann links oder rechts zur Brücke. Kommt der Kartenrand, ist sie auf der anderen Seite. Danach an der Außenwand entlang.
   quest: The City of Seven Waters
-- LOHNT | Golden Tomb
+- LOHNT | Sarkophag im Golden Tomb öffnen
+  hiess: Golden Tomb
   tun: Sarkophag öffnen.
   weg: Neben einem Checkpoint.
   lohn: Spirit Gem
@@ -270,8 +267,9 @@ weiter: G2_7
   lohn: +1 Charm-Platz
   bonus: ja
   frage: Hast du beide Relikte im Valley of the Titans in den Altar gelegt?
+  ring: 22820 Clan Relics
   quest: Ancient Vows
-  tipp: Den gewählten Zusatzbonus kannst du hier später wieder ändern.
+  tipp: Fehlt dir eins? Das Sun Clan Relic lassen Hyänen in The Bone Pits fallen, das Kabala Clan Relic Schlangen in Keth. Den gewählten Zusatzbonus kannst du später im Passivbaum (Taste P) wieder ändern.
   fertig: increased [Charm]
 
 == G2_7 | The Titan Grotto
@@ -313,7 +311,8 @@ weiter: G2_9_1
   bonus: ja
   quest: Tradition's Toll
   fertig: in G2_town You have received 2 Passive Skill Points
-- LOHNT | The Watchful Twins
+- LOHNT | The Watchful Twins töten
+  hiess: The Watchful Twins
   tun: Zwei Geier töten, sie lassen einen besseren Schlüssel für die Aufstiegsprüfung fallen.
   weg: Folge einem schlammigen Seitenweg mit Leichen.
   lohn: Djinn Barya
@@ -341,13 +340,15 @@ von: G2_9_1
   weg: Schnurgerade gegenüber vom Eingang, mit eigenem Checkpoint.
   boss: Steh auf der Seite, in die er nicht atmet. Gift lässt Skelette aufstehen. Unter der Hälfte kommen Feuerwirbel.
   quest: The Trail of Corruption
-- LOHNT | Sisters of Garukhan
+- LOHNT | Statue der Sisters of Garukhan anklicken
+  hiess: Sisters of Garukhan
   tun: Statue anklicken. Danach greifen dich Statuen an, also erst den Checkpoint beim Boss holen.
   weg: Plattform mit Brücken, von oben sieht sie aus wie ein G.
   ende: 10 % mehr Blitz-Resistenz im Charakterfenster.
   lohn: +10 % Blitz-Resistenz
   bonus: ja
   frage: Hast du in den Spires of Deshar die Statue der Sisters of Garukhan angeklickt?
+  ring: 49308 Sisters of Garukhan
   warum: Der Endboss von Akt 2 macht Blitzschaden.
   fertig: has received +10% to [Resistances|Lightning Resistance]
 
@@ -375,6 +376,10 @@ reise: Desert Map vorn am Wagen
   tun: Endboss von Akt 2. Danach mit Asala reden und Portal.
   weg: Schnurgerade nach vorn.
   boss: Beim großen Sturm ist nur die Stelle direkt hinter Asalas Schild sicher. Teilen Portale die Arena, bleib im größten Stück. Flaschen für den Schluss sparen.
+  ansage: Vastiri... vengeance | der große Sturm | Lauf sofort hinter Asalas Schild und bleib dort, bis er vorbei ist.
+  ansage: Ten thousand spears | Splitter, die Blitze anziehen | Geh von den Splittern am Boden weg und bleib weg, bis die Blitze vorbei sind.
+  ansage: You will be forgotten | eine Reihe Blitzkugeln | Sie sind langsam. Geh außen herum oder durch eine Lücke.
+  ansage: Winds! To me | Wirbelstürme | Sie machen dich langsam. Halt Abstand.
   check: Blitz
   quest: The Trail of Corruption
 

@@ -65,8 +65,8 @@ wp: nein
   lohn: dauerhafter Bonus nach Wahl
   bonus: ja
   frage: Hast du Servi das Schlangengift gebracht?
+  ring: 52660 Venom Draught
   quest: The Slithering Dead
-  fertig: gebiet G3_4 -> gebiet G3_town
 
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_4 -> gebiet G3_town
@@ -74,7 +74,7 @@ wenn: gebiet G3_4 -> gebiet G3_town
   tun: Eins von drei: 25 % Stun Threshold (schwerer zu betäuben), 30 % Elemental Ailment Threshold (schwerer zu verbrennen, schocken, einfrieren) oder 25 % Mana-Regeneration.
   lohn: dauerhafter Bonus
   quest: The Slithering Dead
-  tipp: Die Wahl gilt für immer. Wenn du unsicher bist, nimm die Betäubungs-Schwelle (Stun Threshold), die wählen die meisten.
+  tipp: Ändern kannst du die Wahl später im Passivbaum (Taste P). Geht dir oft das Mana aus, nimm die Mana-Regeneration. Sonst Stun Threshold, dann wirst du seltener betäubt.
   fertig: gebiet G3_6_1
 
 == G3_2_1 | Infested Barrens
@@ -131,6 +131,7 @@ weiter: G3_6_2
   lohn: +10 % Feuer-Resistenz
   bonus: ja
   frage: Hast du Blackjaw besiegt und seinen Flame Core benutzt?
+  ring: 49123 The Flame Core
   fertig: has received +10% to [Resistances|Fire Resistance]
 
 == G3_6_2 | Jiquani's Sanctum
@@ -186,6 +187,7 @@ von: G3_2_2
   lohn: +30 Spirit
   bonus: ja
   frage: Hast du Ignagduk besiegt und den Gemrot Skull mit rechts angeklickt?
+  ring: 14354 Gemrot Skull
   quest: Ignagduk's Ghastly Spear
   fertig: hier has received +30 to [Spirit|Spirit]
 - KANN | Flameskin Ritual
@@ -232,7 +234,6 @@ von: G3_8
   frage: Hast du Mektul besiegt und Oswald den Hammer gebracht?
   nachsehen: Geh zu Oswald im Ziggurat Encampment. Steht bei ihm die Forgemaster's Bench, hast du es erledigt.
   warum: An der Bank machst du aus drei gleichen Gegenständen einen neuen.
-  fertig: gebiet G3_9 -> gebiet G3_town
 
 == G3_11 | Apex of Filth
 level: 41

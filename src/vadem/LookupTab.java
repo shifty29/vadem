@@ -116,8 +116,8 @@ final class LookupTab {
   private void about() {
     board.heading(App.NAME + " " + App.VERSION);
     board.text(GuideWindow.AFFILIATION, 13, true, Theme.TEXT);
-    board.part("Liest", "die Logdatei des Spiels (Client.txt), Build-Dateien, die du auswählst, und auf Wunsch einen kopierten Gegenstand aus der Zwischenablage, einmal pro Tastendruck. Sonst nichts. Chat wird sofort verworfen.");
-    board.part("Merkt", "sich Gebiete, Level, Quests, deine Haken und die Teile, die du trägst, in einem eigenen Ordner.");
+    board.part("Liest", "die Logdatei des Spiels (Client.txt), Build-Dateien, die du auswählst, und auf Wunsch aus der Zwischenablage einen kopierten Gegenstand oder deinen Charakter als Code aus Path of Building, einmal pro Tastendruck oder Klick. Sonst nichts. Chat wird sofort verworfen.");
+    board.part("Merkt", "sich Gebiete, Level, Quests, deine Haken und, was du ihm von deinem Charakter zeigst, in einem eigenen Ordner.");
     board.part("Niemals", "schreibt es ins Spiel oder in seine Ordner, liest den Speicher oder Bildschirm aus, drückt Tasten für dich oder verschickt Daten über dich und dein Spiel.");
     board.part("Internet", "nur für die Frage nach einer neuen Version bei GitHub, und nur wenn du sie in den Einstellungen erlaubst.");
     board.part("Stand", "Path of Exile 2 1.0, " + App.DATE + ".");

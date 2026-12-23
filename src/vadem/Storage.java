@@ -148,7 +148,26 @@ final class Storage {
 
   /** Schreibt erst eine neue Datei und tauscht sie dann aus. So bleibt auch bei einem Absturz eine ganze übrig. */
   void set(String key, Object value) throws IOException {
-    if (value.toString().equals(settings.put(key, value.toString()))) return;
+    if (!value.toString().equals(settings.put(key, value.toString()))) saveSettings();
+  }
+
+  void remove(String key) throws IOException {
+    if (settings.remove(key) != null) saveSettings();
+  }
+
+  /** Alles, was unter dem einen Namen gemerkt ist, gilt ab jetzt für den anderen. Was der andere schon hat, bleibt. */
+  void rename(String from, String to, List<String> kinds) throws IOException {
+    boolean changed = false;
+    for (String kind : kinds) for (String key : List.copyOf(settings.keySet())) {
+      if (!key.equals(kind + from) && !key.startsWith(kind + from + ".")) continue;
+      settings.putIfAbsent(kind + to + key.substring(kind.length() + from.length()), settings.get(key));
+      settings.remove(key);
+      changed = true;
+    }
+    if (changed) saveSettings();
+  }
+
+  private void saveSettings() throws IOException {
     Path fresh = folder.resolve("einstellungen.neu");
     Files.write(fresh, settings.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList());
     Files.move(fresh, settingsFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

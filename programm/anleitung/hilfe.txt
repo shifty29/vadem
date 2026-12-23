@@ -25,7 +25,7 @@
   weg: „Lohnt sich hier“ gibt etwas Dauerhaftes oder spart dir später Weg. „Kann warten“ ist nur nette Beute oder gehört zur Saison mit Varric.
 - LOHNT | Warum fragt Vadem, ob ich etwas geholt habe?
   tun: Vadem kennt nur, was das Spiel in seine Logdatei schreibt, und manche Boni fehlen darin, zum Beispiel der Wolfskopf von Beira. Deshalb fragt Vadem einmal nach, wenn du das Gebiet verlassen hast.
-  punkt: Du weißt es nicht mehr? | Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole, eins für jeden Bonus der Kampagne. Ein Fragezeichen heißt: fehlt noch.
+  punkt: Du weißt es nicht mehr? | Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole, eins für jeden Bonus der Kampagne. Halte die Maus darauf, dann steht da der Name. Findest du zum Beispiel „Head of the Winter Wolf“, hast du den Bonus von Beira.
   punkt: Auf der Weltkarte | Orte mit dauerhaftem Bonus haben dort ein kleines Zeichen. Ist es grau, hast du ihn.
   weg: Bei „Nein“ erinnert es dich unter „Charakter“ daran. Vertan? Unter „Charakter“, „Dauerhafte Boni“ kannst du jeden Bonus ab- und wieder anhaken.
 - LOHNT | Skillpunkte verteilen
@@ -34,11 +34,12 @@
   tipp: Verklickt? Beim Hooded One in der Stadt nimmst du Punkte gegen Gold zurück.
 - LOHNT | Ich sterbe ständig
   tun: Nach dem zweiten Tod an derselben Stelle zeigt Vadem unter „Jetzt“, was dir am meisten hilft und woher du es bekommst.
-  weg: Dein Level sollte höchstens drei unter dem Gebiet liegen. Beides steht oben in diesem Fenster.
+  weg: Dein Level sollte höchstens drei unter dem Gebietslevel liegen. Beides steht oben in diesem Fenster.
+  punkt: Ansagen | Count Geonor und Jamanra kündigen viele Angriffe mit einem Satz an. Stirbst du kurz danach, sagt dir Vadem beim Boss, welcher Angriff es war und was dagegen hilft.
   tipp: Schwere freiwillige Bosse darfst du auslassen und später holen.
 - LOHNT | Woher kommen die Tipps unter „Charakter“?
   tun: Vadem vergleicht dein Level, freie Punkte, deine Skills, deine Ausrüstung, die Resistenz für den Endboss und offene Boni. Das Wichtigste steht oben.
-  weg: Je mehr Teile du zeigst, desto genauer wird es: im Spiel die Maus auf ein Teil halten, Strg+C, dann F6.
+  weg: Am genauesten wird es, wenn du deinen Charakter einliest („Charakter“, „Charakter einlesen“). Dann kennt Vadem alle Teile, Skills und Boni. Einzelne Teile zeigst du so: im Spiel die Maus darauf halten, Strg+C, dann F6.
   tipp: Das sind Faustregeln. Resistenzen sind geschätzt, den genauen Wert zeigt das Spiel mit Taste C.
 - LOHNT | Was bedeuten die Farben?
   punkt: Boss | Orange, zum Beispiel The Crowbell.

@@ -1,0 +1,234 @@
+package vadem;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.DataFormatException;
+import java.util.zip.Inflater;
+
+/**
+ * Ein ganzer Charakter aus Path of Building. Dort meldet sich der Spieler bei GGG an und lädt seinen Charakter über deren
+ * offizielle Schnittstelle. Hier kommt nur der Code an, den er danach selbst kopiert: gepackter Text im Format von
+ * Path of Building. nodes sind die Nummern aller verteilten Punkte, auch der Boni aus der Kampagne. skills nennt zu
+ * jedem Skill seine Support Gems.
+ */
+record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, Map<GearCheck.Place, Item> gear, Map<String, List<String>> skills) {
+  private static final int LONGEST_CODE = 1_000_000;
+  private static final int LONGEST_TEXT = 8_000_000;
+  private static final Pattern CODE = Pattern.compile("[A-Za-z0-9_-]{200,}={0,2}");
+  private static final Pattern ATTRIBUTE = Pattern.compile("([\\w:]+)=\"([^\"]*)\"");
+  /** Grenzen einer Zeile, die Path of Building selbst zusammensetzt: {range:0.4}+(10-20) to maximum Life. */
+  private static final Pattern LIMITS = Pattern.compile("\\((-?[\\d.]+)-(-?[\\d.]+)\\)");
+  private static final Pattern MARK = Pattern.compile("\\{([^{}]*)}");
+  private static final Map<String, GearCheck.Place> SLOTS = Map.ofEntries(Map.entry("Weapon 1", GearCheck.Place.WEAPON), Map.entry("Weapon 2", GearCheck.Place.OFFHAND),
+      Map.entry("Helmet", GearCheck.Place.HELMET), Map.entry("Body Armour", GearCheck.Place.BODY), Map.entry("Gloves", GearCheck.Place.GLOVES), Map.entry("Boots", GearCheck.Place.BOOTS),
+      Map.entry("Belt", GearCheck.Place.BELT), Map.entry("Amulet", GearCheck.Place.AMULET), Map.entry("Ring 1", GearCheck.Place.RING), Map.entry("Ring 2", GearCheck.Place.RING2),
+      Map.entry("Flask 1", GearCheck.Place.LIFE_FLASK), Map.entry("Flask 2", GearCheck.Place.MANA_FLASK), Map.entry("Charm 1", GearCheck.Place.CHARM));
+
+  static boolean isCode(String text) {
+    return text != null && text.length() < LONGEST_CODE && CODE.matcher(text.strip()).matches();
+  }
+
+  /** Liest den Code. Alles Unerwartete ergibt eine IllegalArgumentException. */
+  static Snapshot read(String code, Bases bases) {
+    return parse(unpack(code.strip()), bases);
+  }
+
+  private static String unpack(String code) {
+    var inflater = new Inflater();
+    try {
+      inflater.setInput(Base64.getUrlDecoder().decode(code));
+      var text = new StringBuilder();
+      byte[] part = new byte[1 << 16];
+      while (!inflater.finished()) {
+        int read = inflater.inflate(part);
+        if (read == 0 && !inflater.finished()) throw new IllegalArgumentException("Der Code ist nicht vollständig");
+        text.append(new String(part, 0, read, StandardCharsets.ISO_8859_1));
+        if (text.length() > LONGEST_TEXT) throw new IllegalArgumentException("Zu groß für einen Charakter");
+      }
+      return new String(text.toString().getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8);
+    } catch (DataFormatException e) {
+      throw new IllegalArgumentException("Das ist kein Code aus Path of Building", e);
+    } finally {
+      inflater.end();
+    }
+  }
+
+  static Snapshot parse(String xml, Bases bases) {
+    if (!xml.contains("<PathOfBuilding2>")) throw new IllegalArgumentException("Das ist kein Charakter aus Path of Building für PoE2");
+    var build = attributes(first(xml, "Build"));
+    String ascendancy = build.getOrDefault("ascendClassName", "");
+    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear(xml, bases), skills(xml));
+  }
+
+  // ---------- Aufbau der Datei ----------
+
+  private static String first(String xml, String tag) {
+    var match = Pattern.compile("<" + tag + "\\b([^>]*)>").matcher(xml);
+    return match.find() ? match.group(1) : "";
+  }
+
+  /** Alle Abschnitte dieser Art: vorn die Angaben, dahinter der Inhalt. Dieselbe Art steht nie in sich selbst. */
+  private static List<String[]> all(String xml, String tag) {
+    var out = new ArrayList<String[]>();
+    var match = Pattern.compile("<" + tag + "\\b([^>]*?)(/?)>").matcher(xml);
+    while (match.find()) {
+      if (match.group(2).equals("/")) {
+        out.add(new String[] {match.group(1), ""});
+        continue;
+      }
+      int end = xml.indexOf("</" + tag + ">", match.end());
+      out.add(new String[] {match.group(1), end < 0 ? "" : xml.substring(match.end(), end)});
+    }
+    return out;
+  }
+
+  private static Map<String, String> attributes(String text) {
+    var out = new HashMap<String, String>();
+    var match = ATTRIBUTE.matcher(text);
+    while (match.find()) out.put(match.group(1), plain(match.group(2)));
+    return out;
+  }
+
+  private static String plain(String text) {
+    return text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&");
+  }
+
+  private static int number(String text) {
+    return text != null && text.matches("\\d{1,9}") ? Integer.parseInt(text) : 0;
+  }
+
+  /** Der ausgewählte von mehreren Sätzen, sonst der erste. */
+  private static String chosen(String xml, String list, String key, String tag) {
+    var sets = all(xml, tag);
+    if (sets.isEmpty()) return "";
+    String wanted = attributes(first(xml, list)).getOrDefault(key, "1");
+    return sets.stream().filter(s -> wanted.equals(attributes(s[0]).get("id"))).findFirst().orElse(sets.getFirst())[1];
+  }
+
+  private static Set<Integer> nodes(String xml) {
+    var specs = all(xml, "Spec");
+    var out = new LinkedHashSet<Integer>();
+    if (specs.isEmpty()) return out;
+    int active = number(attributes(first(xml, "Tree")).get("activeSpec"));
+    var spec = specs.get(Math.clamp(active, 1, specs.size()) - 1);
+    for (String id : attributes(spec[0]).getOrDefault("nodes", "").split(",")) if (number(id) > 0) out.add(number(id));
+    return out;
+  }
+
+  private static Map<String, List<String>> skills(String xml) {
+    var out = new LinkedHashMap<String, List<String>>();
+    for (var group : all(chosen(xml, "Skills", "activeSkillSet", "SkillSet"), "Skill")) {
+      var about = attributes(group[0]);
+      if (about.getOrDefault("enabled", "").equals("false") || about.containsKey("source") || about.getOrDefault("removed", "").equals("true")) continue;
+      String skill = "";
+      var supports = new ArrayList<String>();
+      for (var gem : all(group[1], "Gem")) {
+        var values = attributes(gem[0]);
+        String name = values.getOrDefault("nameSpec", "");
+        if (name.isEmpty() || values.getOrDefault("enabled", "").equals("false")) continue;
+        if (values.getOrDefault("skillId", "").startsWith("Support")) supports.add(name);
+        else if (skill.isEmpty()) skill = name;
+      }
+      if (!skill.isEmpty()) out.merge(skill, supports, (a, b) -> a.size() >= b.size() ? a : b);
+    }
+    return out;
+  }
+
+  // ---------- Ausrüstung ----------
+
+  private static Map<GearCheck.Place, Item> gear(String xml, Bases bases) {
+    var texts = new HashMap<String, String>();
+    for (var item : all(xml, "Item")) texts.put(attributes(item[0]).getOrDefault("id", ""), plain(item[1].replaceAll("<[^>]*>", "")));
+    var out = new EnumMap<GearCheck.Place, Item>(GearCheck.Place.class);
+    for (var slot : all(chosen(xml, "Items", "activeItemSet", "ItemSet"), "Slot")) {
+      var values = attributes(slot[0]);
+      var place = SLOTS.get(values.getOrDefault("name", ""));
+      String text = texts.get(values.getOrDefault("itemId", ""));
+      if (place != null && text != null) out.put(place, item(text, bases));
+    }
+    return out;
+  }
+
+  /** Schreibt einen Gegenstand so um, wie ihn das Spiel mit Strg+C ausgibt. */
+  private static Item item(String text, Bases bases) {
+    var lines = text.strip().lines().map(String::strip).filter(l -> !l.isEmpty()).toList();
+    var out = new ArrayList<String>();
+    var mods = new ArrayList<String>();
+    int quality = 0;
+    boolean inMods = false;
+    for (String line : lines) {
+      int colon = line.indexOf(": ");
+      String key = colon < 0 ? "" : line.substring(0, colon);
+      if (inMods) mods.add(mod(line));
+      else if (key.equals("Rarity")) {
+        String rarity = line.substring(colon + 2);
+        out.add("Rarity: " + rarity.charAt(0) + rarity.substring(1).toLowerCase());
+      } else if (key.isEmpty()) out.add(line);
+      else {
+        if (out.size() < 4 && !out.contains("--------")) out.add("--------");
+        switch (key) {
+          case "Armour", "Evasion", "Energy Shield", "Sockets", "Item Level" -> out.add(line);
+          case "LevelReq" -> out.add("Requires: Level " + line.substring(colon + 2));
+          case "Quality" -> quality = number(line.substring(colon + 2));
+          case "Implicits" -> inMods = true;
+          default -> { }
+        }
+      }
+    }
+    out.addAll(mods);
+    var item = new Item(String.join("\n", out));
+    var base = bases.of(item);
+    if (base == null || base.speed() == 0) return item;
+    out.addAll(Math.max(1, out.indexOf("--------") + 1), attack(item, base, quality));
+    return new Item(String.join("\n", out));
+  }
+
+  /** Eine Zeile mit Werten ohne die Vermerke davor. Steckt sie in einer Rune, steht das dahinter wie im Spiel. */
+  private static String mod(String line) {
+    boolean rune = false;
+    String[] shares = {};
+    var mark = MARK.matcher(line);
+    var rest = new StringBuilder();
+    while (mark.find()) {
+      if (mark.group(1).equals("rune")) rune = true;
+      if (mark.group(1).startsWith("range:")) shares = mark.group(1).substring(6).split(",");
+      mark.appendReplacement(rest, "");
+    }
+    mark.appendTail(rest);
+    String[] parts = shares;
+    int[] at = {0};
+    return LIMITS.matcher(rest).replaceAll(m -> Matcher.quoteReplacement(between(m.group(1), m.group(2), at[0] < parts.length ? parts[at[0]++] : "0.5"))) + (rune ? " (rune)" : "");
+  }
+
+  private static String between(String from, String to, String share) {
+    double low = Double.parseDouble(from);
+    double value = low + (Double.parseDouble(to) - low) * (share.matches("[\\d.]+") ? Double.parseDouble(share) : 0.5);
+    return from.contains(".") || to.contains(".") ? "" + Math.round(value * 100) / 100.0 : "" + Math.round(value);
+  }
+
+  /** Path of Building nennt bei Waffen nur die Zusätze. Schaden und Tempo ergeben sich aus dem Grundtyp und diesen Zeilen. */
+  private static List<String> attack(Item item, Bases.Base base, int quality) {
+    double physical = (base.hit() + item.added("Physical")) * (1 + item.total("^(\\d+)% increased Physical Damage\\b") / 100) * (1 + quality / 100.0);
+    double other = item.added("(?:Fire|Cold|Lightning|Chaos)");
+    double speed = base.speed() * (1 + item.total("^(\\d+)% increased Attack Speed\\b") / 100);
+    var out = new ArrayList<String>();
+    out.add("Physical Damage: " + round(physical) + "-" + round(physical));
+    if (other > 0) out.add("Elemental Damage: " + round(other) + "-" + round(other));
+    out.add("Attacks per Second: " + round(speed));
+    return out;
+  }
+
+  private static double round(double value) {
+    return Math.round(value * 100) / 100.0;
+  }
+}

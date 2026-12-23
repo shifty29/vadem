@@ -20,6 +20,8 @@ final class Advice {
    */
   record Tip(Topic topic, String icon, String title, String where, String why, List<String> ways, int weight, boolean buy, Guide.Step step) {}
 
+  /** Bis dahin sind leere Plätze normal. */
+  private static final int FIRST_GEAR = 6;
   private static final int LEVELS_FINE = 3;
   private static final int LEVELS_RISKY = 5;
   /** So viele Level vor dem Endboss wird seine Resistenz zum Thema. */
@@ -52,6 +54,7 @@ final class Advice {
     weapon(out);
     flasks(out);
     armour(out);
+    bare(out);
     var element = resistances(out);
     bonuses(out, element);
     level(out);
@@ -87,10 +90,39 @@ final class Advice {
     out.add(new Tip(Topic.TREE, "attribute", (free == 1 ? "1 Punkt" : free + " Punkte") + " im Passivbaum verteilen", "Im Spiel Taste P", "Jeder verteilte Punkt macht dich sofort stärker.", List.of(), 95, false, null));
   }
 
+  /** Was an einem Skill noch fehlt. planned sind alle Support Gems, die er jetzt haben soll. */
+  record Gap(String skill, boolean isNew, List<String> planned, List<String> more, List<String> less) {}
+
+  /** Der Unterschied zwischen den eingelesenen Skills und dem Build, leer wenn die eigenen nicht bekannt sind. */
+  List<Gap> gaps() {
+    var own = app.ownSkills();
+    var out = new ArrayList<Gap>();
+    if (own.isEmpty() || app.build() == null) return out;
+    int zone = Math.max(app.progress().zoneLevel, level());
+    for (var skill : app.build().skills()) {
+      String name = app.gem(skill.id());
+      if (!skill.isFor(level()) || out.stream().anyMatch(g -> g.skill().equals(name))) continue;
+      var planned = skill.supports().stream().filter(s -> s.isFor(level()) && app.tiers().supportLevel(app.gemTier(s.id())) <= zone).map(s -> app.gem(s.id())).distinct().toList();
+      var mine = own.getOrDefault(name, List.of());
+      var more = planned.stream().filter(s -> !mine.contains(s)).toList();
+      if (own.containsKey(name) && more.isEmpty()) continue;
+      out.add(new Gap(name, !own.containsKey(name), planned, more, mine.stream().filter(s -> !planned.contains(s)).toList()));
+    }
+    return out;
+  }
+
   private void skills(List<Tip> out) {
     var build = app.build();
     int level = app.hero().level();
     if (build == null || level == 0) return;
+    if (!app.ownSkills().isEmpty()) {
+      var gaps = gaps();
+      if (gaps.isEmpty()) return;
+      var first = gaps.stream().filter(Gap::isNew).findFirst().orElse(gaps.getFirst());
+      out.add(new Tip(Topic.SKILLS, "skill-gem", first.isNew() ? first.skill() + " einbauen" : "Support Gems ergänzen",
+          first.isNew() ? "Aus einem Uncut Gem" : first.skill() + ": " + String.join(", ", first.more()), "Das sieht dein Build auf Level " + level + " vor, und du hast es noch nicht.", List.of(), 68, false, null));
+      return;
+    }
     var changes = build.changes(app.skillsSeen(), level);
     if (changes.isEmpty()) return;
     var fresh = changes.stream().filter(Build.Change::isNew).findFirst().orElse(null);
@@ -168,6 +200,24 @@ final class Advice {
     if (app.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel")) out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), "Seit deinem letzten Einkauf sind bis " + possible + " % möglich.", List.of(), 34));
   }
 
+  /** Plätze, an denen sicher nichts getragen wird. Neben einer Waffe für zwei Hände bleibt die zweite Hand leer. */
+  List<GearCheck.Place> barePlaces() {
+    var weapon = base(app.worn(GearCheck.Place.WEAPON));
+    return Stream.of(GearCheck.Place.values()).filter(app::isBare).filter(p -> p != GearCheck.Place.OFFHAND || weapon != null && !GearCheck.isTwoHanded(weapon)).toList();
+  }
+
+  /** An einem leeren Platz hilft jedes Teil. */
+  private void bare(List<Tip> out) {
+    var places = barePlaces().stream().filter(OTHERS::contains).toList();
+    if (places.isEmpty() || level() < FIRST_GEAR) return;
+    String names = String.join(", ", places.stream().map(p -> p.title).toList());
+    boolean trinket = places.stream().anyMatch(Advice::isJewellery);
+    boolean armour = places.stream().anyMatch(p -> !isJewellery(p));
+    String who = armour && trinket ? act.smith() + " oder " + act.mage() : armour ? act.smith() : act.mage();
+    out.add(buy(places.getFirst().icon, places.size() == 1 ? names + " anlegen" : "Leere Plätze füllen", who, "Dort trägst du nichts: " + names + ". Jedes Teil ist besser als keins.",
+        List.of(who + at(), "Beute: Heb jedes blaue und gelbe Teil für diese Plätze auf."), 78));
+  }
+
   /** Teile, die Vadem nicht kennt. Ohne sie bleibt der Rat ungenau. */
   private void unknown(List<Tip> out) {
     var missing = missing();
@@ -180,7 +230,7 @@ final class Advice {
   /** Plätze, zu denen noch nichts gezeigt wurde. Bei einer Waffe für zwei Hände bleibt die zweite Hand leer. */
   List<GearCheck.Place> missing() {
     var weapon = base(app.worn(GearCheck.Place.WEAPON));
-    return Stream.of(GearCheck.Place.values()).filter(p -> base(app.worn(p)) == null)
+    return Stream.of(GearCheck.Place.values()).filter(p -> base(app.worn(p)) == null && !app.isBare(p))
         .filter(p -> p != GearCheck.Place.OFFHAND || weapon == null || !GearCheck.isTwoHanded(weapon)).toList();
   }
 
@@ -225,7 +275,7 @@ final class Advice {
   }
 
   private long knownPieces() {
-    return OTHERS.stream().filter(p -> base(app.worn(p)) != null).count();
+    return OTHERS.stream().filter(p -> base(app.worn(p)) != null || app.isBare(p)).count();
   }
 
   /** Geschätzt aus gezeigten Teilen, Passivbaum und geholten Boni, abzüglich dessen, was das Spiel nach jedem Akt wegnimmt. */

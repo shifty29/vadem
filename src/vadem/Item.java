@@ -91,6 +91,16 @@ final class Item {
     return lines.stream().map(pattern::matcher).filter(m -> m.find()).mapToDouble(m -> number(m.group(1))).sum();
   }
 
+  double total(String regex) {
+    return sum(regex);
+  }
+
+  /** Mittlerer Schaden, den eine Waffe selbst dazubekommt. */
+  double added(String kind) {
+    var pattern = Pattern.compile("^Adds ([\\d.]+) to ([\\d.]+) " + kind + " Damage(?: \\(rune\\))?$");
+    return lines.stream().map(pattern::matcher).filter(m -> m.find()).mapToDouble(m -> (number(m.group(1)) + number(m.group(2))) / 2).sum();
+  }
+
   private static double number(String text) {
     return Double.parseDouble(text.replace(",", ""));
   }

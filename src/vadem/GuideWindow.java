@@ -12,6 +12,7 @@ final class GuideWindow {
   static final String AFFILIATION = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
   /** Die Seite zum kopierten Gegenstand. Sie gehört zum Reiter „Charakter“. */
   private static final String ITEM = "gegenstand";
+  static final String IMPORT = "einlesen";
 
   enum Tab { NOW, HERO, LOOKUP }
 
@@ -23,6 +24,7 @@ final class GuideWindow {
   private final HeroTab heroTab;
   private final LookupTab lookupTab;
   private final ItemPage itemPage;
+  private final ImportPage importPage;
   private final SettingsPage settingsPage;
   private Tab tab = Tab.NOW;
   private String page = "";
@@ -42,6 +44,7 @@ final class GuideWindow {
     heroTab = new HeroTab(app, board, this, steps);
     lookupTab = new LookupTab(app, board, this, steps);
     itemPage = new ItemPage(app, board, this);
+    importPage = new ImportPage(app, board, this);
     settingsPage = new SettingsPage(app, board, this);
     placeAtStart();
   }
@@ -81,8 +84,15 @@ final class GuideWindow {
     collapsed = false;
     this.tab = tab;
     this.page = page;
+    app.clearHint();
     reset();
     app.refresh();
+  }
+
+  /** Ein Code aus Path of Building, leer wenn in der Zwischenablage keiner lag. */
+  void showCharacter(String code) {
+    importPage.set(code);
+    show(Tab.HERO, IMPORT);
   }
 
   /** Kommt von der Taste im Spiel. Leer heißt, in der Zwischenablage lag kein Gegenstand. */
@@ -163,7 +173,7 @@ final class GuideWindow {
     var hero = app.hero();
     String line = hero.name().isEmpty() ? "Charakter noch unbekannt" : hero.name();
     if (hero.level() > 0) line += ", Level " + hero.level();
-    if (!app.progress().zone.isEmpty() && !app.route().isInTown()) line += "  ·  Gebiet " + app.progress().zoneLevel;
+    if (!app.progress().zone.isEmpty() && !app.route().isInTown()) line += "  ·  Gebietslevel " + app.progress().zoneLevel;
     int free = app.progress().freePoints();
     board.pair(line, then(() -> showHeroes = !showHeroes), free > 0 ? free + (free == 1 ? " Punkt frei" : " Punkte frei") : "", Theme.GOLD, () -> show(Tab.HERO, "baum"));
     if (!showHeroes) return;
@@ -189,6 +199,10 @@ final class GuideWindow {
       board.notice(app.problem(), Theme.WARN, List.of());
       board.gap(4);
     }
+    if (!app.hint().isEmpty()) {
+      board.notice(app.hint(), Theme.WARN, List.of());
+      board.gap(4);
+    }
     if (tab == Tab.HERO && !app.buildProblem().isEmpty()) {
       board.notice(app.buildProblem(), Theme.WARN, List.of());
       board.gap(4);
@@ -198,6 +212,7 @@ final class GuideWindow {
       case NOW -> nowTab.build();
       case HERO -> {
         if (page.equals(ITEM)) itemPage.build();
+        else if (page.equals(IMPORT)) importPage.build();
         else heroTab.build(page);
       }
       case LOOKUP -> lookupTab.build(page);
@@ -217,7 +232,8 @@ final class GuideWindow {
   /** Tipps als Karten: was zu tun ist und wo. Aufgeklappt steht da, warum und woher genau. */
   void tips(List<Advice.Tip> tips) {
     for (var tip : tips) {
-      String key = "tipp " + tip.title();
+      // Bei Boni kann der Titel zweimal vorkommen. Der Fundort ändert sich beim Spielen und taugt nicht als Schlüssel.
+      String key = "tipp " + tip.title() + (tip.step() == null ? "" : " " + tip.step().key());
       boolean open = isOpen(key);
       board.card(new Board.Card(tip.icon(), tip.title(), tip.where(), "", "", Theme.GOLD), open, () -> {
         steps.reset();

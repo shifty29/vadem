@@ -26,7 +26,7 @@ public class Rules {
       "java/lang/runtime", "java/nio/charset", "java/nio/file", "java/nio/file/attribute", "java/time", "java/time/format", "java/time/temporal", "java/util", "java/util/function", "java/util/regex",
       "java/util/stream", "javax/swing", "javax/swing/filechooser");
   private static final Set<String> TYPES = Set.of("java/io/File", "java/io/IOException", "java/io/InputStream", "java/io/Serializable", "java/io/UncheckedIOException", "java/net/URI", "java/net/URL",
-      "java/nio/channels/FileChannel", "java/nio/channels/FileLock", "java/security/CodeSource", "java/security/ProtectionDomain");
+      "java/nio/channels/FileChannel", "java/nio/channels/FileLock", "java/util/zip/DataFormatException", "java/util/zip/Inflater", "java/security/CodeSource", "java/security/ProtectionDomain");
   private static final Set<String> FORBIDDEN = Set.of("java/awt/Robot", "java/awt/Toolkit", "java/awt/MouseInfo", "java/lang/Process", "java/lang/ProcessBuilder", "java/lang/ProcessHandle", "java/lang/Runtime",
       "java/lang/ClassLoader", "java/lang/ModuleLayer", "java/util/ServiceLoader");
   /** Von diesen Klassen sind nur die genannten Funktionen erlaubt. */

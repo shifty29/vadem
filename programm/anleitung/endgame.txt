@@ -7,7 +7,7 @@
   ende: Im Charakterfenster (Taste C) steht dreimal 75 %.
 - LOHNT | Erste Karte starten
   tun: Doryani in The Ziggurat Refuge gibt dir den ersten Waystone. Leg ihn in das Map Device und wähl eine Karte.
-  weg: Waystone Stufe 1 entspricht Gebiet 65. Jede Stufe ist ein Level mehr.
+  weg: Waystone Stufe 1 hat Gebietslevel 65. Jede Stufe ist ein Level mehr.
   ende: Der Kartenboss ist tot.
 - LOHNT | Mit Doryani und Farrow reden
   tun: Nach der ersten Karte haben beide neue Quests für dich.
@@ -28,6 +28,6 @@
   tun: Zuerst Ancient Gateway, dann Burning Monolith. Danach auf beiden Seiten Gateway und Enigma Chamber, am Ende zurück zum Burning Monolith.
   tipp: Zu schwer? Mach eine Pause und hol dir erst bessere Ausrüstung über eine andere Mechanik.
 - LOHNT | Bei Stufe 11 bleiben und Ausrüstung sammeln
-  tun: Lauf nicht direkt zu Stufe 15. Stufe 11 entspricht Gebiet 75, das reicht für fast alles, was du brauchst.
+  tun: Lauf nicht direkt zu Stufe 15. Stufe 11 hat Gebietslevel 75, das reicht für fast alles, was du brauchst.
 - KANN | Eine Mechanik aussuchen, die dir Spaß macht
   tun: Du musst nicht alles machen. Abyss (Osten) gilt als einfachster Anfang für Währung, Breach (Süden) gibt Schmuck, Ritual (Westen) gibt Uniques.

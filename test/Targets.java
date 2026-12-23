@@ -16,7 +16,7 @@ public class Targets {
       }
       if (seen.add(section.id())) System.out.println("== " + section.id() + " " + section.name() + ": " + sketches.getFirst().places().stream().map(p -> p.type() + " " + p.name()).toList());
       var progress = new Progress(guide);
-      progress.accept("Generating level 1 area \"" + section.id() + "\" with seed 5", "");
+      progress.accept("2026/01/01 10:00:00", "Generating level 1 area \"" + section.id() + "\" with seed 5", "");
       for (var step : section.steps()) {
         var hits = new Route(guide, progress).targets(step, sketches.getFirst()).stream().map(Maps.Place::name).toList();
         System.out.println("   " + (hits.isEmpty() && step.isStory() ? "!! " : "") + step.kind() + " " + step.title() + " -> " + hits);

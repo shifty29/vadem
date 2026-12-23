@@ -69,6 +69,8 @@ final class HeroTab {
     }
     int places = GearCheck.Place.values().length;
     int missing = app.advice().missing().size();
+    int taken = app.takenAt();
+    link(GuideWindow.IMPORT, "Charakter einlesen", taken == 0 ? "Alles auf einmal aus Path of Building" : "Zuletzt auf Level " + taken + (level() > taken ? ", du bist jetzt " + level() : ""));
     link("teile", "Ausrüstung", missing == places ? "Noch nichts gezeigt" : missing == 0 ? "Alles bekannt" : missing == 1 ? "1 Teil kennt Vadem noch nicht" : missing + " Teile kennt Vadem noch nicht");
     var due = due();
     long got = due.stream().filter(app.progress()::isDone).count();
@@ -151,6 +153,10 @@ final class HeroTab {
       noBuild();
       return;
     }
+    if (!app.ownSkills().isEmpty()) {
+      ownSkills(build);
+      return;
+    }
     var changes = build.changes(app.skillsSeen(), level());
     board.heading("Skills für Level " + level());
     for (var skill : build.skills()) {
@@ -168,6 +174,36 @@ final class HeroTab {
       board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, app::seeSkills)));
       sources(changes);
     }
+    comingSkills(build);
+  }
+
+  /** Die eigenen Skills sind bekannt: bei jedem steht, ob er zum Build passt oder was noch fehlt. */
+  private void ownSkills(Build build) {
+    var gaps = app.advice().gaps();
+    var planned = build.skills().stream().filter(s -> s.isFor(level())).toList();
+    var names = planned.stream().map(s -> app.gem(s.id())).distinct().toList();
+    board.heading("Skills für Level " + level());
+    for (String name : names) {
+      var gap = gaps.stream().filter(g -> g.skill().equals(name)).findFirst().orElse(null);
+      String id = planned.stream().filter(s -> app.gem(s.id()).equals(name)).findFirst().orElseThrow().id();
+      if (gap == null) board.point(name, "Passt zu deinem Build.");
+      else if (gap.isNew()) board.point(name + " (fehlt dir)", origin(id) + (gap.planned().isEmpty() ? "" : " Support Gems dazu: " + String.join(", ", gap.planned()) + "."));
+      else board.point(name, "Es fehlt: " + String.join(", ", gap.more()) + "." + (gap.less().isEmpty() ? "" : " Raus kann: " + String.join(", ", gap.less()) + "."));
+    }
+    var extra = app.ownSkills().keySet().stream().filter(n -> !names.contains(n)).toList();
+    if (!extra.isEmpty()) {
+      board.gap(7);
+      board.text("Nicht aus deinem Build: " + String.join(", ", extra) + ".", 12.5, false, Theme.SOFT);
+    }
+    if (!gaps.isEmpty()) {
+      board.gap(9);
+      board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, app::seeSkills)));
+      gemSources();
+    }
+    comingSkills(build);
+  }
+
+  private void comingSkills(Build build) {
     int next = build.nextChange(level());
     if (next == 0) return;
     board.heading("Das kommt ab Level " + next);
@@ -202,7 +238,10 @@ final class HeroTab {
 
   /** Offene Schritte in der Nähe, die sicher ein Gem geben. */
   private void sources(List<Build.Change> changes) {
-    if (changes.stream().allMatch(Build.Change::isGone)) return;
+    if (!changes.stream().allMatch(Build.Change::isGone)) gemSources();
+  }
+
+  private void gemSources() {
     var route = app.route();
     var found = app.guide().sections().stream().filter(s -> s.act() == route.act() && app.progress().wasVisited(s.id())).flatMap(s -> s.steps().stream())
         .filter(s -> !s.isStory() && s.get("lohn").contains("Gem") && app.progress().isOpen(s)).distinct().limit(MOST_SOURCES).toList();
@@ -218,11 +257,14 @@ final class HeroTab {
     board.heading("Ausrüstung");
     if (!app.mayReadItems()) {
       gearQuestion();
-      return;
+      if (app.takenAt() == 0) return;
+    } else {
+      int number = app.key("gegenstand");
+      board.text(number == 0 ? "Wähl in den Einstellungen eine Taste, um Gegenstände zu prüfen."
+          : "So prüfst du ein Teil: im Spiel die Maus darauf halten, Strg+C, dann F" + number + ".", 13, false, Theme.TEXT);
+      if (app.areKeysRefused()) board.text("Windows gibt eine deiner Tasten nicht frei. Wähl in den Einstellungen eine andere.", 12.5, false, Theme.WARN);
+      board.link("Oder alles auf einmal einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
     }
-    int number = app.key("gegenstand");
-    board.text(number == 0 ? "Wähl in den Einstellungen eine Taste, um Gegenstände zu prüfen."
-        : "So prüfst du ein Teil: im Spiel die Maus darauf halten, Strg+C, dann F" + number + ".", 13, false, Theme.TEXT);
     var worn = List.of(GearCheck.Place.values()).stream().filter(p -> app.worn(p) != null && app.gearCheck().bases().of(app.worn(p)) != null).toList();
     if (!worn.isEmpty()) board.heading("Das trägst du");
     for (var place : worn) wornCard(place);
@@ -230,6 +272,11 @@ final class HeroTab {
     if (!missing.isEmpty()) {
       board.heading(worn.isEmpty() ? "Zeig der Reihe nach" : "Kennt Vadem noch nicht");
       board.values(missing.stream().map(p -> new Board.Value(p.icon, p.title, "Fehlt", Theme.SOFT)).toList());
+    }
+    var bare = app.advice().barePlaces();
+    if (!bare.isEmpty()) {
+      board.heading("Leer");
+      board.values(bare.stream().map(p -> new Board.Value(p.icon, p.title, "Leer", Theme.SOFT)).toList());
     }
     if (!worn.isEmpty()) resistances();
     board.heading("Beim Einkaufen");
@@ -352,7 +399,8 @@ final class HeroTab {
     board.bar(got.size(), due.size());
     if (!unclear.isEmpty()) {
       board.heading("Hast du die schon?");
-      board.text("Das Spiel meldet Vadem diese Boni nicht. So siehst du nach: " + Route.LOOK_UP, 12.5, false, Theme.SOFT);
+      board.text("Das Spiel meldet Vadem diese Boni nicht. So siehst du nach: " + Route.LOOK_UP + "Halte die Maus darauf, dann steht da der Name.", 12.5, false, Theme.SOFT);
+      board.link("Oder den Charakter einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
       board.gap(5);
       bonusRows(unclear);
       if (unclear.size() > 1) {

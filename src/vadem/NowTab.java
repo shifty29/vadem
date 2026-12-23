@@ -112,6 +112,7 @@ final class NowTab {
         new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
         unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
             : new Board.Button("Weiß ich nicht", Board.Look.SECOND, window.then(() -> unsure = true)));
+    if (unsure) board.link("Oder den Charakter einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
   }
 
   private void ask(String text, Board.Button... answers) {

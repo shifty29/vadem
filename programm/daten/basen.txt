@@ -1,4 +1,4 @@
-# Grundtypen der Ausrüstung: Platz|Art|ab Level|Name|Wert ohne Zusätze (Waffen: Schaden je Sekunde, Rüstung: Rüstung + Ausweichen + doppelter Energieschild).
+# Grundtypen der Ausrüstung: Platz|Art|ab Level|Name|Wert ohne Zusätze (Waffen: Schaden je Sekunde, Rüstung: Rüstung + Ausweichen + doppelter Energieschild)|nur Waffen für Angriffe: Angriffe je Sekunde|mittlerer Treffer.
 # Ein Strich heißt: zählt nicht als Vergleich. Quelle: Spieldaten 1.0 aus Path of Building (0.27.0).
 amulett|Amulet|0|Azure Amulet|-
 amulett|Amulet|0|Crimson Amulet|-
@@ -1111,205 +1111,205 @@ stiefel|Boots Evasion/Energy Shield|75|Quickslip Shoes|216.0
 stiefel|Boots Evasion/Energy Shield|75|Runeforged Quickslip Shoes|-
 stiefel|Boots Evasion/Energy Shield|80|Daggerfoot Shoes|226.0
 stiefel|Boots Evasion/Energy Shield|80|Runeforged Daggerfoot Shoes|-
-waffe|Bow|0|Crude Bow|9.0
-waffe|Bow|5|Shortbow|13.1
-waffe|Bow|11|Warden Bow|18.4
-waffe|Bow|16|Recurve Bow|25.3
-waffe|Bow|22|Composite Bow|30.0
-waffe|Bow|28|Dualstring Bow|31.0
-waffe|Bow|33|Cultist Bow|-
-waffe|Bow|38|Runeforged Shortbow|-
-waffe|Bow|39|Zealot Bow|46.8
-waffe|Bow|40|Runeforged Recurve Bow|-
-waffe|Bow|40|Runeforged Warden Bow|-
-waffe|Bow|45|Artillery Bow|50.6
-waffe|Bow|45|Snakewood Shortbow|51.9
-waffe|Bow|48|Protector Bow|50.6
-waffe|Bow|50|Tribal Bow|52.9
-waffe|Bow|51|Rider Bow|58.2
-waffe|Bow|54|Double Limb Bow|52.9
-waffe|Bow|54|Twin Bow|52.9
-waffe|Bow|55|Runeforged Composite Bow|-
+waffe|Bow|0|Crude Bow|9.0|1.2|7.5
+waffe|Bow|5|Shortbow|13.1|1.25|10.5
+waffe|Bow|11|Warden Bow|18.4|1.15|16.0
+waffe|Bow|16|Recurve Bow|25.3|1.1|23.0
+waffe|Bow|22|Composite Bow|30.0|1.2|25.0
+waffe|Bow|28|Dualstring Bow|31.0|1.15|27.0
+waffe|Bow|33|Cultist Bow|-|1.2|29.5
+waffe|Bow|38|Runeforged Shortbow|-|1.25|43.0
+waffe|Bow|39|Zealot Bow|46.8|1.2|39.0
+waffe|Bow|40|Runeforged Recurve Bow|-|1.1|62.5
+waffe|Bow|40|Runeforged Warden Bow|-|1.15|50.5
+waffe|Bow|45|Artillery Bow|50.6|1.15|44.0
+waffe|Bow|45|Snakewood Shortbow|51.9|1.25|41.5
+waffe|Bow|48|Protector Bow|50.6|1.15|44.0
+waffe|Bow|50|Tribal Bow|52.9|1.15|46.0
+waffe|Bow|51|Rider Bow|58.2|1.2|48.5
+waffe|Bow|54|Double Limb Bow|52.9|1.15|46.0
+waffe|Bow|54|Twin Bow|52.9|1.15|46.0
+waffe|Bow|55|Runeforged Composite Bow|-|1.2|70.5
 waffe|Bow|55|Runeforged Crude Bow|-
-waffe|Bow|55|Runeforged Dualstring Bow|-
-waffe|Bow|55|Runeforged Zealot Bow|-
-waffe|Bow|58|Greatbow|55.6
-waffe|Bow|59|Adherent Bow|-
-waffe|Bow|61|Heavy Bow|69.0
-waffe|Bow|62|Militant Bow|69.0
-waffe|Bow|67|Heartwood Shortbow|-
-waffe|Bow|67|Ironwood Shortbow|73.1
-waffe|Bow|72|Cavalry Bow|78.6
-waffe|Bow|75|Warbow|67.7
-waffe|Bow|76|Chieftain Bow|67.3
-waffe|Bow|77|Guardian Bow|81.1
-waffe|Bow|77|Warmonger Bow|84.0
-waffe|Bow|78|Gemini Bow|63.8
-waffe|Bow|78|Obliterator Bow|80.5
-waffe|Bow|79|Fanatic Bow|-
-waffe|Claw|0|Crude Claw|11.5
-waffe|Claw|6|Pict Claw|17.0
-waffe|Claw|12|Wolfbone Claw|24.0
-waffe|Claw|16|Forked Claw|27.9
-waffe|Claw|22|Plated Claw|35.2
-waffe|Claw|28|Edged Claw|41.6
-waffe|Claw|33|Arced Claw|47.8
-waffe|Claw|36|Hooked Claw|50.4
-waffe|Claw|45|Razorglass Claw|61.6
-waffe|Claw|49|Sharktooth Claw|65.5
-waffe|Claw|52|Armoured Claw|69.8
-waffe|Claw|55|Piercing Claw|72.8
-waffe|Claw|65|Talon Claw|84.1
-waffe|Crossbow|0|Makeshift Crossbow|13.6
-waffe|Crossbow|5|Tense Crossbow|20.0
-waffe|Crossbow|10|Sturdy Crossbow|26.1
-waffe|Crossbow|16|Varnished Crossbow|29.6
-waffe|Crossbow|20|Dyad Crossbow|38.0
-waffe|Crossbow|26|Alloy Crossbow|47.8
-waffe|Crossbow|33|Bombard Crossbow|51.9
-waffe|Crossbow|38|Construct Crossbow|61.2
-waffe|Crossbow|38|Runeforged Makeshift Crossbow|-
-waffe|Crossbow|38|Runeforged Sturdy Crossbow|-
-waffe|Crossbow|38|Runeforged Tense Crossbow|-
-waffe|Crossbow|40|Runeforged Dyad Crossbow|-
-waffe|Crossbow|45|Blackfire Crossbow|-
-waffe|Crossbow|45|Taut Crossbow|72.8
-waffe|Crossbow|48|Robust Crossbow|78.3
-waffe|Crossbow|50|Piercing Crossbow|73.6
-waffe|Crossbow|51|Painted Crossbow|80.8
-waffe|Crossbow|54|Cumbrous Crossbow|84.8
-waffe|Crossbow|54|Twin Crossbow|83.7
-waffe|Crossbow|55|Runeforged Bombard Crossbow|-
-waffe|Crossbow|55|Runemastered Tense Crossbow|-
-waffe|Crossbow|57|Dedalian Crossbow|75.4
-waffe|Crossbow|59|Cannonade Crossbow|84.5
-waffe|Crossbow|61|Esoteric Crossbow|84.1
-waffe|Crossbow|62|Bleak Crossbow|92.2
-waffe|Crossbow|65|Conscripted Instrument|-
-waffe|Crossbow|65|Runemastered Dyad Crossbow|-
-waffe|Crossbow|65|Trarthan Cannon|-
-waffe|Crossbow|67|Flexed Crossbow|108.0
-waffe|Crossbow|67|Stout Crossbow|109.5
-waffe|Crossbow|70|Engraved Crossbow|96.0
-waffe|Crossbow|73|Intricate Crossbow|107.2
-waffe|Crossbow|75|Desolate Crossbow|109.3
-waffe|Crossbow|77|Infernal Crossbow|-
-waffe|Crossbow|78|Elegant Crossbow|104.6
-waffe|Crossbow|78|Gemini Crossbow|113.9
-waffe|Crossbow|79|Extravagant Crossbow|103.6
-waffe|Crossbow|79|Siege Crossbow|107.0
-waffe|Dagger|0|Ethereal Blade|11.2
-waffe|Dagger|0|Glass Shank|10.2
-waffe|Dagger|5|Crone Knife|-
-waffe|Dagger|10|Simple Dagger|19.0
-waffe|Dagger|16|Skinning Knife|24.6
-waffe|Dagger|20|Moon Dagger|26.1
-waffe|Dagger|27|Engraved Knife|32.8
-waffe|Dagger|33|Obsidian Dagger|35.1
-waffe|Dagger|39|Bloodletting Dagger|39.9
-waffe|Dagger|45|Mail Breaker|46.8
-waffe|Dagger|49|Phantom Kris|49.9
-waffe|Dagger|54|Parrying Dagger|56.7
-waffe|Dagger|58|Charged Dirk|-
-waffe|Dagger|61|Cinquedea|52.5
-waffe|Dagger|61|Winged Dagger|-
-waffe|Dagger|67|Hexed Blade|-
-waffe|Dagger|72|Honed Dagger|69.3
-waffe|Dagger|74|Midnight Dirk|58.5
-waffe|Dagger|75|Plate Piercer|66.6
-waffe|Dagger|76|Spectral Kris|63.9
-waffe|Dagger|77|Ornate Knife|68.0
-waffe|Dagger|77|Storm Dagger|-
-waffe|Dagger|78|Ritual Dagger|62.0
-waffe|Dagger|79|Crescent Dagger|64.8
-waffe|Flail|0|Splintered Flail|10.9
-waffe|Flail|6|Chain Flail|15.9
-waffe|Flail|11|Holy Flail|19.6
-waffe|Flail|16|Iron Flail|26.8
-waffe|Flail|20|Twin Flail|18.2
-waffe|Flail|26|Slender Flail|38.2
-waffe|Flail|33|Stone Flail|44.2
-waffe|Flail|38|Ring Flail|48.6
-waffe|Flail|45|Guarded Flail|61.6
+waffe|Bow|55|Runeforged Dualstring Bow|-|1.15|64.0
+waffe|Bow|55|Runeforged Zealot Bow|-|1.2|55.5
+waffe|Bow|58|Greatbow|55.6|1.1|50.5
+waffe|Bow|59|Adherent Bow|-|1.2|47.0
+waffe|Bow|61|Heavy Bow|69.0|1.15|60.0
+waffe|Bow|62|Militant Bow|69.0|1.2|57.5
+waffe|Bow|67|Heartwood Shortbow|-|1.25|58.5
+waffe|Bow|67|Ironwood Shortbow|73.1|1.25|58.5
+waffe|Bow|72|Cavalry Bow|78.6|1.2|65.5
+waffe|Bow|75|Warbow|67.7|1.1|61.5
+waffe|Bow|76|Chieftain Bow|67.3|1.15|58.5
+waffe|Bow|77|Guardian Bow|81.1|1.15|70.5
+waffe|Bow|77|Warmonger Bow|84.0|1.2|70.0
+waffe|Bow|78|Gemini Bow|63.8|1.15|55.5
+waffe|Bow|78|Obliterator Bow|80.5|1.15|70.0
+waffe|Bow|79|Fanatic Bow|-|1.2|60.0
+waffe|Claw|0|Crude Claw|11.5|1.65|7.0
+waffe|Claw|6|Pict Claw|17.0|1.7|10.0
+waffe|Claw|12|Wolfbone Claw|24.0|1.6|15.0
+waffe|Claw|16|Forked Claw|27.9|1.55|18.0
+waffe|Claw|22|Plated Claw|35.2|1.6|22.0
+waffe|Claw|28|Edged Claw|41.6|1.7|24.5
+waffe|Claw|33|Arced Claw|47.8|1.65|29.0
+waffe|Claw|36|Hooked Claw|50.4|1.55|32.5
+waffe|Claw|45|Razorglass Claw|61.6|1.6|38.5
+waffe|Claw|49|Sharktooth Claw|65.5|1.7|38.5
+waffe|Claw|52|Armoured Claw|69.8|1.55|45.0
+waffe|Claw|55|Piercing Claw|72.8|1.6|45.5
+waffe|Claw|65|Talon Claw|84.1|1.65|51.0
+waffe|Crossbow|0|Makeshift Crossbow|13.6|1.6|8.5
+waffe|Crossbow|5|Tense Crossbow|20.0|1.6|12.5
+waffe|Crossbow|10|Sturdy Crossbow|26.1|1.45|18.0
+waffe|Crossbow|16|Varnished Crossbow|29.6|1.6|18.5
+waffe|Crossbow|20|Dyad Crossbow|38.0|1.55|24.5
+waffe|Crossbow|26|Alloy Crossbow|47.8|1.65|29.0
+waffe|Crossbow|33|Bombard Crossbow|51.9|1.55|33.5
+waffe|Crossbow|38|Construct Crossbow|61.2|1.55|39.5
+waffe|Crossbow|38|Runeforged Makeshift Crossbow|-|1.6|53.5
+waffe|Crossbow|38|Runeforged Sturdy Crossbow|-|1.5|22.0
+waffe|Crossbow|38|Runeforged Tense Crossbow|-|1.6|58.0
+waffe|Crossbow|40|Runeforged Dyad Crossbow|-|1.55|68.0
+waffe|Crossbow|45|Blackfire Crossbow|-|1.5|38.5
+waffe|Crossbow|45|Taut Crossbow|72.8|1.6|45.5
+waffe|Crossbow|48|Robust Crossbow|78.3|1.45|54.0
+waffe|Crossbow|50|Piercing Crossbow|73.6|1.55|47.5
+waffe|Crossbow|51|Painted Crossbow|80.8|1.6|50.5
+waffe|Crossbow|54|Cumbrous Crossbow|84.8|1.5|56.5
+waffe|Crossbow|54|Twin Crossbow|83.7|1.55|54.0
+waffe|Crossbow|55|Runeforged Bombard Crossbow|-|1.55|57.0
+waffe|Crossbow|55|Runemastered Tense Crossbow|-|1.6|81.0
+waffe|Crossbow|57|Dedalian Crossbow|75.4|1.3|58.0
+waffe|Crossbow|59|Cannonade Crossbow|84.5|1.55|54.5
+waffe|Crossbow|61|Esoteric Crossbow|84.1|1.45|58.0
+waffe|Crossbow|62|Bleak Crossbow|92.2|1.55|59.5
+waffe|Crossbow|65|Conscripted Instrument|-|1.65|62.0
+waffe|Crossbow|65|Runemastered Dyad Crossbow|-|1.55|88.5
+waffe|Crossbow|65|Trarthan Cannon|-|1.4|88.0
+waffe|Crossbow|67|Flexed Crossbow|108.0|1.6|67.5
+waffe|Crossbow|67|Stout Crossbow|109.5|1.45|75.5
+waffe|Crossbow|70|Engraved Crossbow|96.0|1.6|60.0
+waffe|Crossbow|73|Intricate Crossbow|107.2|1.65|65.0
+waffe|Crossbow|75|Desolate Crossbow|109.3|1.55|70.5
+waffe|Crossbow|77|Infernal Crossbow|-|1.5|62.0
+waffe|Crossbow|78|Elegant Crossbow|104.6|1.55|67.5
+waffe|Crossbow|78|Gemini Crossbow|113.9|1.55|73.5
+waffe|Crossbow|79|Extravagant Crossbow|103.6|1.4|74.0
+waffe|Crossbow|79|Siege Crossbow|107.0|1.55|69.0
+waffe|Dagger|0|Ethereal Blade|11.2|1.5|7.5
+waffe|Dagger|0|Glass Shank|10.2|1.85|5.5
+waffe|Dagger|5|Crone Knife|-|1.8|6.5
+waffe|Dagger|10|Simple Dagger|19.0|1.9|10.0
+waffe|Dagger|16|Skinning Knife|24.6|1.7|14.5
+waffe|Dagger|20|Moon Dagger|26.1|1.8|14.5
+waffe|Dagger|27|Engraved Knife|32.8|1.6|20.5
+waffe|Dagger|33|Obsidian Dagger|35.1|1.8|19.5
+waffe|Dagger|39|Bloodletting Dagger|39.9|1.7|23.5
+waffe|Dagger|45|Mail Breaker|46.8|1.8|26.0
+waffe|Dagger|49|Phantom Kris|49.9|1.75|28.5
+waffe|Dagger|54|Parrying Dagger|56.7|1.8|31.5
+waffe|Dagger|58|Charged Dirk|-|1.7|29.0
+waffe|Dagger|61|Cinquedea|52.5|1.75|30.0
+waffe|Dagger|61|Winged Dagger|-|1.4|46.0
+waffe|Dagger|67|Hexed Blade|-|1.8|31.0
+waffe|Dagger|72|Honed Dagger|69.3|1.9|36.5
+waffe|Dagger|74|Midnight Dirk|58.5|1.8|32.5
+waffe|Dagger|75|Plate Piercer|66.6|1.8|37.0
+waffe|Dagger|76|Spectral Kris|63.9|1.75|36.5
+waffe|Dagger|77|Ornate Knife|68.0|1.6|42.5
+waffe|Dagger|77|Storm Dagger|-|1.7|35.0
+waffe|Dagger|78|Ritual Dagger|62.0|1.7|36.5
+waffe|Dagger|79|Crescent Dagger|64.8|1.8|36.0
+waffe|Flail|0|Splintered Flail|10.9|1.45|7.5
+waffe|Flail|6|Chain Flail|15.9|1.45|11.0
+waffe|Flail|11|Holy Flail|19.6|1.45|13.5
+waffe|Flail|16|Iron Flail|26.8|1.45|18.5
+waffe|Flail|20|Twin Flail|18.2|1.4|13.0
+waffe|Flail|26|Slender Flail|38.2|1.5|25.5
+waffe|Flail|33|Stone Flail|44.2|1.45|30.5
+waffe|Flail|38|Ring Flail|48.6|1.45|33.5
+waffe|Flail|45|Guarded Flail|61.6|1.4|44.0
 waffe|Flail|47|Icicle Flail|-
-waffe|Flail|54|Tearing Flail|60.2
-waffe|Flail|57|Great Flail|67.4
-waffe|Flail|61|Abyssal Flail|70.3
-waffe|One Hand Axe|0|Dull Hatchet|10.5
-waffe|One Hand Axe|0|Hook Axe|13.8
-waffe|One Hand Axe|10|Bearded Axe|21.0
-waffe|One Hand Axe|16|Extended Cleaver|24.8
-waffe|One Hand Axe|20|Bandit Hatchet|33.0
-waffe|One Hand Axe|26|Crescent Axe|38.5
-waffe|One Hand Axe|33|Carving Hatchet|47.2
-waffe|One Hand Axe|37|Sacrificial Axe|46.5
-waffe|One Hand Axe|45|Boarding Hatchet|61.2
-waffe|One Hand Axe|48|Fury Cleaver|71.3
-waffe|One Hand Axe|54|Battle Axe|72.0
-waffe|One Hand Axe|57|Profane Cleaver|75.8
-waffe|One Hand Axe|61|Dread Hatchet|79.5
-waffe|One Hand Mace|0|Smithing Hammer|-
-waffe|One Hand Mace|0|Wooden Club|11.6
-waffe|One Hand Mace|10|Slim Mace|21.8
-waffe|One Hand Mace|16|Spiked Club|28.0
-waffe|One Hand Mace|22|Warpick|30.8
-waffe|One Hand Mace|26|Plated Mace|35.8
-waffe|One Hand Mace|33|Brigand Mace|42.7
-waffe|One Hand Mace|36|Construct Hammer|53.3
-waffe|One Hand Mace|38|Runeforged Slim Mace|-
-waffe|One Hand Mace|38|Runeforged Warpick|-
-waffe|One Hand Mace|38|Runeforged Wooden Club|-
-waffe|One Hand Mace|40|Runeforged Spiked Club|-
-waffe|One Hand Mace|45|Calescent Hammer|-
-waffe|One Hand Mace|45|Morning Star|57.4
-waffe|One Hand Mace|47|Kalguuran Forgehammer|63.8
-waffe|One Hand Mace|48|Flared Mace|65.2
-waffe|One Hand Mace|49|Jade Club|63.0
-waffe|One Hand Mace|51|Battle Pick|58.8
-waffe|One Hand Mace|54|Lumen Mace|71.8
-waffe|One Hand Mace|54|Marching Mace|72.9
-waffe|One Hand Mace|55|Runemastered Wooden Club|-
-waffe|One Hand Mace|57|Execratus Hammer|74.7
-waffe|One Hand Mace|59|Bandit Mace|77.7
-waffe|One Hand Mace|61|Torment Club|79.8
-waffe|One Hand Mace|62|Structured Hammer|79.3
-waffe|One Hand Mace|65|Runeforged Kalguuran Forgehammer|-
-waffe|One Hand Mace|65|Runeforged Marching Mace|-
+waffe|Flail|54|Tearing Flail|60.2|1.4|43.0
+waffe|Flail|57|Great Flail|67.4|1.45|46.5
+waffe|Flail|61|Abyssal Flail|70.3|1.45|48.5
+waffe|One Hand Axe|0|Dull Hatchet|10.5|1.5|7.0
+waffe|One Hand Axe|0|Hook Axe|13.8|1.45|9.5
+waffe|One Hand Axe|10|Bearded Axe|21.0|1.45|14.5
+waffe|One Hand Axe|16|Extended Cleaver|24.8|1.5|16.5
+waffe|One Hand Axe|20|Bandit Hatchet|33.0|1.5|22.0
+waffe|One Hand Axe|26|Crescent Axe|38.5|1.4|27.5
+waffe|One Hand Axe|33|Carving Hatchet|47.2|1.5|31.5
+waffe|One Hand Axe|37|Sacrificial Axe|46.5|1.5|31.0
+waffe|One Hand Axe|45|Boarding Hatchet|61.2|1.55|39.5
+waffe|One Hand Axe|48|Fury Cleaver|71.3|1.55|46.0
+waffe|One Hand Axe|54|Battle Axe|72.0|1.5|48.0
+waffe|One Hand Axe|57|Profane Cleaver|75.8|1.5|50.5
+waffe|One Hand Axe|61|Dread Hatchet|79.5|1.5|53.0
+waffe|One Hand Mace|0|Smithing Hammer|-|1.4|7.0
+waffe|One Hand Mace|0|Wooden Club|11.6|1.45|8.0
+waffe|One Hand Mace|10|Slim Mace|21.8|1.45|15.0
+waffe|One Hand Mace|16|Spiked Club|28.0|1.4|20.0
+waffe|One Hand Mace|22|Warpick|30.8|1.4|22.0
+waffe|One Hand Mace|26|Plated Mace|35.8|1.35|26.5
+waffe|One Hand Mace|33|Brigand Mace|42.7|1.4|30.5
+waffe|One Hand Mace|36|Construct Hammer|53.3|1.3|41.0
+waffe|One Hand Mace|38|Runeforged Slim Mace|-|1.45|64.0
+waffe|One Hand Mace|38|Runeforged Warpick|-|1.4|92.0
+waffe|One Hand Mace|38|Runeforged Wooden Club|-|1.45|110.5
+waffe|One Hand Mace|40|Runeforged Spiked Club|-|1.4|79.5
+waffe|One Hand Mace|45|Calescent Hammer|-|1.4|30.5
+waffe|One Hand Mace|45|Morning Star|57.4|1.35|42.5
+waffe|One Hand Mace|47|Kalguuran Forgehammer|63.8|1.45|44.0
+waffe|One Hand Mace|48|Flared Mace|65.2|1.45|45.0
+waffe|One Hand Mace|49|Jade Club|63.0|1.4|45.0
+waffe|One Hand Mace|51|Battle Pick|58.8|1.4|42.0
+waffe|One Hand Mace|54|Lumen Mace|71.8|1.45|49.5
+waffe|One Hand Mace|54|Marching Mace|72.9|1.35|54.0
+waffe|One Hand Mace|55|Runemastered Wooden Club|-|1.45|176.0
+waffe|One Hand Mace|57|Execratus Hammer|74.7|1.45|51.5
+waffe|One Hand Mace|59|Bandit Mace|77.7|1.4|55.5
+waffe|One Hand Mace|61|Torment Club|79.8|1.45|55.0
+waffe|One Hand Mace|62|Structured Hammer|79.3|1.3|61.0
+waffe|One Hand Mace|65|Runeforged Kalguuran Forgehammer|-|1.75|79.0
+waffe|One Hand Mace|65|Runeforged Marching Mace|-|1.35|75.0
 waffe|One Hand Mace|65|Runeforged Morning Star|-
-waffe|One Hand Mace|65|Runemastered Torment Club|-
-waffe|One Hand Mace|67|Flanged Mace|87.0
-waffe|One Hand Mace|72|Crown Mace|84.4
-waffe|One Hand Mace|77|Marauding Mace|83.3
-waffe|One Hand Mace|77|Molten Hammer|-
-waffe|One Hand Mace|78|Akoyan Club|93.1
-waffe|One Hand Mace|78|Strife Pick|84.0
-waffe|One Hand Mace|79|Fortified Hammer|101.4
+waffe|One Hand Mace|65|Runemastered Torment Club|-|1.45|58.5
+waffe|One Hand Mace|67|Flanged Mace|87.0|1.45|60.0
+waffe|One Hand Mace|72|Crown Mace|84.4|1.35|62.5
+waffe|One Hand Mace|77|Marauding Mace|83.3|1.4|59.5
+waffe|One Hand Mace|77|Molten Hammer|-|1.4|49.0
+waffe|One Hand Mace|78|Akoyan Club|93.1|1.4|66.5
+waffe|One Hand Mace|78|Strife Pick|84.0|1.4|60.0
+waffe|One Hand Mace|79|Fortified Hammer|101.4|1.3|78.0
 waffe|One Hand Sword|0|Energy Blade One Handed|-
-waffe|One Hand Sword|0|Golden Blade|17.1
-waffe|One Hand Sword|0|Shortsword|11.6
-waffe|One Hand Sword|5|Broadsword|15.8
-waffe|One Hand Sword|10|Sanctuary Sword|19.6
-waffe|One Hand Sword|16|Scimitar|28.7
-waffe|One Hand Sword|22|Charred Shortsword|-
-waffe|One Hand Sword|27|Sickle Sword|37.1
-waffe|One Hand Sword|33|Slaughter Blade|48.6
-waffe|One Hand Sword|37|Treasured Blade|49.3
-waffe|One Hand Sword|45|Cutlass|61.5
-waffe|One Hand Sword|48|Runic Shortsword|57.0
-waffe|One Hand Sword|51|Kopis|60.2
-waffe|One Hand Sword|54|Commander Sword|68.1
-waffe|One Hand Sword|57|Falchion|74.9
-waffe|One Hand Sword|61|Gothic Sword|63.8
-waffe|One Hand Sword|63|Dark Blade|74.0
-waffe|One Hand Sword|67|Mortuary Sword|77.6
-waffe|One Hand Sword|71|Sabre|86.8
-waffe|One Hand Sword|73|Kalguuran Shortsword|81.8
-waffe|One Hand Sword|75|Machete|97.9
-waffe|One Hand Sword|76|Temporal Blade|-
-waffe|One Hand Sword|76|Vampiric Sword|77.6
-waffe|One Hand Sword|77|Messer|97.5
-waffe|One Hand Sword|78|Imperial Sword|93.5
-waffe|One Hand Sword|79|Molten Shortsword|-
+waffe|One Hand Sword|0|Golden Blade|17.1|1.1|15.5
+waffe|One Hand Sword|0|Shortsword|11.6|1.55|7.5
+waffe|One Hand Sword|5|Broadsword|15.8|1.5|10.5
+waffe|One Hand Sword|10|Sanctuary Sword|19.6|1.45|13.5
+waffe|One Hand Sword|16|Scimitar|28.7|1.55|18.5
+waffe|One Hand Sword|22|Charred Shortsword|-|1.45|21.5
+waffe|One Hand Sword|27|Sickle Sword|37.1|1.4|26.5
+waffe|One Hand Sword|33|Slaughter Blade|48.6|1.35|36.0
+waffe|One Hand Sword|37|Treasured Blade|49.3|1.45|34.0
+waffe|One Hand Sword|45|Cutlass|61.5|1.5|41.0
+waffe|One Hand Sword|48|Runic Shortsword|57.0|1.5|38.0
+waffe|One Hand Sword|51|Kopis|60.2|1.4|43.0
+waffe|One Hand Sword|54|Commander Sword|68.1|1.45|47.0
+waffe|One Hand Sword|57|Falchion|74.9|1.4|53.5
+waffe|One Hand Sword|61|Gothic Sword|63.8|1.45|44.0
+waffe|One Hand Sword|63|Dark Blade|74.0|1.45|51.0
+waffe|One Hand Sword|67|Mortuary Sword|77.6|1.45|53.5
+waffe|One Hand Sword|71|Sabre|86.8|1.55|56.0
+waffe|One Hand Sword|73|Kalguuran Shortsword|81.8|1.5|54.5
+waffe|One Hand Sword|75|Machete|97.9|1.35|72.5
+waffe|One Hand Sword|76|Temporal Blade|-|1.4|62.5
+waffe|One Hand Sword|76|Vampiric Sword|77.6|1.45|53.5
+waffe|One Hand Sword|77|Messer|97.5|1.5|65.0
+waffe|One Hand Sword|78|Imperial Sword|93.5|1.45|64.5
+waffe|One Hand Sword|79|Molten Shortsword|-|1.45|61.0
 waffe|Sceptre|0|Rattling Sceptre|-
 waffe|Sceptre|6|Stoic Sceptre|-
 waffe|Sceptre|12|Lupine Sceptre|-
@@ -1323,43 +1323,43 @@ waffe|Sceptre|49|Wrath Sceptre|-
 waffe|Sceptre|54|Aromatic Sceptre|-
 waffe|Sceptre|58|Chronal Sceptre|-
 waffe|Sceptre|61|Hallowed Sceptre|-
-waffe|Spear|0|Hardwood Spear|11.2
-waffe|Spear|5|Ironhead Spear|16.8
-waffe|Spear|10|Hunting Spear|20.9
-waffe|Spear|16|Winged Spear|28.0
-waffe|Spear|21|War Spear|33.3
-waffe|Spear|26|Forked Spear|36.4
-waffe|Spear|33|Barbed Spear|43.5
-waffe|Spear|38|Runeforged Hunting Spear|-
-waffe|Spear|38|Runeforged Ironhead Spear|-
-waffe|Spear|40|Broad Spear|56.0
-waffe|Spear|40|Runeforged Hardwood Spear|-
-waffe|Spear|40|Runeforged War Spear|-
+waffe|Spear|0|Hardwood Spear|11.2|1.6|7.0
+waffe|Spear|5|Ironhead Spear|16.8|1.6|10.5
+waffe|Spear|10|Hunting Spear|20.9|1.55|13.5
+waffe|Spear|16|Winged Spear|28.0|1.6|17.5
+waffe|Spear|21|War Spear|33.3|1.55|21.5
+waffe|Spear|26|Forked Spear|36.4|1.55|23.5
+waffe|Spear|33|Barbed Spear|43.5|1.5|29.0
+waffe|Spear|38|Runeforged Hunting Spear|-|1.55|86.5
+waffe|Spear|38|Runeforged Ironhead Spear|-|1.6|47.0
+waffe|Spear|40|Broad Spear|56.0|1.4|40.0
+waffe|Spear|40|Runeforged Hardwood Spear|-|1.6|34.5
+waffe|Spear|40|Runeforged War Spear|-|1.55|81.0
 waffe|Spear|40|Runeforged Winged Spear|-
-waffe|Spear|45|Crossblade Spear|61.2
-waffe|Spear|45|Steelhead Spear|61.6
-waffe|Spear|48|Coursing Spear|64.3
-waffe|Spear|51|Seaglass Spear|58.1
-waffe|Spear|51|Swift Spear|68.2
-waffe|Spear|54|Bladed Spear|71.2
-waffe|Spear|54|Branched Spear|71.3
-waffe|Spear|55|Runeforged Barbed Spear|-
-waffe|Spear|55|Runeforged Forked Spear|-
-waffe|Spear|55|Runemastered Ironhead Spear|-
-waffe|Spear|58|Striking Spear|-
-waffe|Spear|59|Jagged Spear|70.5
-waffe|Spear|61|Helix Spear|79.0
-waffe|Spear|62|Massive Spear|80.5
-waffe|Spear|67|Orichalcum Spear|86.4
-waffe|Spear|70|Soaring Spear|84.8
-waffe|Spear|72|Pronged Spear|73.6
-waffe|Spear|75|Guardian Spear|90.7
-waffe|Spear|76|Temple Spear|-
-waffe|Spear|77|Spiked Spear|88.5
-waffe|Spear|77|Stalking Spear|97.7
-waffe|Spear|78|Akoyan Spear|82.2
-waffe|Spear|78|Flying Spear|97.7
-waffe|Spear|79|Grand Spear|98.0
+waffe|Spear|45|Crossblade Spear|61.2|1.55|39.5
+waffe|Spear|45|Steelhead Spear|61.6|1.6|38.5
+waffe|Spear|48|Coursing Spear|64.3|1.55|41.5
+waffe|Spear|51|Seaglass Spear|58.1|1.55|37.5
+waffe|Spear|51|Swift Spear|68.2|1.55|44.0
+waffe|Spear|54|Bladed Spear|71.2|1.5|47.5
+waffe|Spear|54|Branched Spear|71.3|1.55|46.0
+waffe|Spear|55|Runeforged Barbed Spear|-|1.5|37.5
+waffe|Spear|55|Runeforged Forked Spear|-|1.6|32.5
+waffe|Spear|55|Runemastered Ironhead Spear|-|1.25|110.5
+waffe|Spear|58|Striking Spear|-|1.55|33.0
+waffe|Spear|59|Jagged Spear|70.5|1.5|47.0
+waffe|Spear|61|Helix Spear|79.0|1.45|54.5
+waffe|Spear|62|Massive Spear|80.5|1.4|57.5
+waffe|Spear|67|Orichalcum Spear|86.4|1.6|54.0
+waffe|Spear|70|Soaring Spear|84.8|1.6|53.0
+waffe|Spear|72|Pronged Spear|73.6|1.55|47.5
+waffe|Spear|75|Guardian Spear|90.7|1.55|58.5
+waffe|Spear|76|Temple Spear|-|1.55|42.0
+waffe|Spear|77|Spiked Spear|88.5|1.5|59.0
+waffe|Spear|77|Stalking Spear|97.7|1.55|63.0
+waffe|Spear|78|Akoyan Spear|82.2|1.55|53.0
+waffe|Spear|78|Flying Spear|97.7|1.55|63.0
+waffe|Spear|79|Grand Spear|98.0|1.4|70.0
 waffe|Staff|0|Ashen Staff|-
 waffe|Staff|0|Gelid Staff|-
 waffe|Staff|0|Voltaic Staff|-
@@ -1378,182 +1378,182 @@ waffe|Staff|65|Ravenous Staff|-
 waffe|Staff|65|Rotwood Oar|-
 waffe|Staff|70|Reflecting Staff|-
 waffe|Staff|75|Permafrost Staff|-
-waffe|Staff Warstaff|0|Long Quarterstaff|16.9
-waffe|Staff Warstaff|0|Wrapped Quarterstaff|13.3
-waffe|Staff Warstaff|11|Gothic Quarterstaff|27.3
-waffe|Staff Warstaff|16|Crackling Quarterstaff|-
-waffe|Staff Warstaff|20|Crescent Quarterstaff|39.2
-waffe|Staff Warstaff|28|Steelpoint Quarterstaff|51.3
-waffe|Staff Warstaff|33|Slicing Quarterstaff|58.1
-waffe|Staff Warstaff|37|Barrier Quarterstaff|64.4
+waffe|Staff Warstaff|0|Long Quarterstaff|16.9|1.35|12.5
+waffe|Staff Warstaff|0|Wrapped Quarterstaff|13.3|1.4|9.5
+waffe|Staff Warstaff|11|Gothic Quarterstaff|27.3|1.3|21.0
+waffe|Staff Warstaff|16|Crackling Quarterstaff|-|1.35|14.5
+waffe|Staff Warstaff|20|Crescent Quarterstaff|39.2|1.4|28.0
+waffe|Staff Warstaff|28|Steelpoint Quarterstaff|51.3|1.35|38.0
+waffe|Staff Warstaff|33|Slicing Quarterstaff|58.1|1.35|43.0
+waffe|Staff Warstaff|37|Barrier Quarterstaff|64.4|1.3|49.5
 waffe|Staff Warstaff|38|Runeforged Gothic Quarterstaff|-
-waffe|Staff Warstaff|38|Runeforged Long Quarterstaff|-
-waffe|Staff Warstaff|38|Runeforged Wrapped Quarterstaff|-
+waffe|Staff Warstaff|38|Runeforged Long Quarterstaff|-|1.35|31.0
+waffe|Staff Warstaff|38|Runeforged Wrapped Quarterstaff|-|1.4|113.0
 waffe|Staff Warstaff|40|Runeforged Crescent Quarterstaff|-
-waffe|Staff Warstaff|40|Runeforged Steelpoint Quarterstaff|-
-waffe|Staff Warstaff|45|Hefty Quarterstaff|71.9
-waffe|Staff Warstaff|45|Reaching Quarterstaff|70.2
-waffe|Staff Warstaff|48|Barbarous Quarterstaff|72.8
-waffe|Staff Warstaff|49|Smooth Quarterstaff|94.5
-waffe|Staff Warstaff|51|Arcing Quarterstaff|-
-waffe|Staff Warstaff|54|Anima Quarterstaff|81.9
-waffe|Staff Warstaff|54|Waxing Quarterstaff|83.3
+waffe|Staff Warstaff|40|Runeforged Steelpoint Quarterstaff|-|1.35|124.0
+waffe|Staff Warstaff|45|Hefty Quarterstaff|71.9|1.25|57.5
+waffe|Staff Warstaff|45|Reaching Quarterstaff|70.2|1.35|52.0
+waffe|Staff Warstaff|48|Barbarous Quarterstaff|72.8|1.3|56.0
+waffe|Staff Warstaff|49|Smooth Quarterstaff|94.5|1.4|67.5
+waffe|Staff Warstaff|51|Arcing Quarterstaff|-|1.35|33.0
+waffe|Staff Warstaff|54|Anima Quarterstaff|81.9|1.3|63.0
+waffe|Staff Warstaff|54|Waxing Quarterstaff|83.3|1.4|59.5
 waffe|Staff Warstaff|55|Runemastered Gothic Quarterstaff|-
 waffe|Staff Warstaff|55|Runemastered Long Quarterstaff|-
-waffe|Staff Warstaff|58|Graceful Quarterstaff|81.0
-waffe|Staff Warstaff|59|Bladed Quarterstaff|91.1
-waffe|Staff Warstaff|61|Aeonic Quarterstaff|85.2
-waffe|Staff Warstaff|62|Guardian Quarterstaff|95.5
-waffe|Staff Warstaff|65|Runemastered Warding Quarterstaff|-
-waffe|Staff Warstaff|65|Warding Quarterstaff|-
-waffe|Staff Warstaff|67|Sinister Quarterstaff|93.6
-waffe|Staff Warstaff|72|Lunar Quarterstaff|94.5
-waffe|Staff Warstaff|75|Skullcrusher Quarterstaff|109.4
-waffe|Staff Warstaff|76|Pious Quarterstaff|102.0
-waffe|Staff Warstaff|77|Razor Quarterstaff|112.1
-waffe|Staff Warstaff|77|Striking Quarterstaff|106.7
-waffe|Staff Warstaff|78|Bolting Quarterstaff|-
-waffe|Staff Warstaff|78|Dreaming Quarterstaff|159.6
-waffe|Staff Warstaff|79|Aegis Quarterstaff|108.5
-waffe|Talisman|0|Changeling Talisman|13.1
-waffe|Talisman|5|Nettle Talisman|20.0
-waffe|Talisman|10|Cinderbark Talisman|-
-waffe|Talisman|16|Familial Talisman|35.4
-waffe|Talisman|22|Frenzied Talisman|45.5
-waffe|Talisman|28|Primal Talisman|51.2
-waffe|Talisman|34|Rabid Talisman|54.6
-waffe|Talisman|38|Runeforged Changeling Talisman|-
-waffe|Talisman|38|Runeforged Familial Talisman|-
-waffe|Talisman|38|Runeforged Nettle Talisman|-
-waffe|Talisman|40|Vicious Talisman|71.9
-waffe|Talisman|45|Voltfang Talisman|-
-waffe|Talisman|52|Lumbering Talisman|89.7
-waffe|Talisman|54|Roaring Talisman|88.2
-waffe|Talisman|55|Howling Talisman|86.2
-waffe|Talisman|55|Runemastered Familial Talisman|-
-waffe|Talisman|55|Runemastered Nettle Talisman|-
-waffe|Talisman|58|Wingbeat Talisman|89.4
-waffe|Talisman|59|Fury Talisman|90.6
-waffe|Talisman|61|Condemned Talisman|97.2
-waffe|Talisman|63|Cruel Talisman|107.5
-waffe|Talisman|65|Runeforged Vicious Talisman|-
-waffe|Talisman|67|Spiny Talisman|101.2
-waffe|Talisman|70|Wildwood Talisman|113.8
-waffe|Talisman|72|Ashbark Talisman|-
-waffe|Talisman|75|Alpha Talisman|111.2
-waffe|Talisman|77|Fang Talisman|118.8
-waffe|Talisman|77|Thunder Talisman|-
-waffe|Talisman|78|Fungal Talisman|121.5
-waffe|Talisman|78|Jade Talisman|126.5
-waffe|Talisman|79|Maji Talisman|106.2
-waffe|Trap|0|Basket Trap|13.5
-waffe|Trap|5|Clay Trap|19.2
-waffe|Trap|11|Clamping Trap|26.3
-waffe|Trap|16|Urn Trap|28.9
-waffe|Trap|21|Brazier Trap|-
-waffe|Trap|26|Bladed Trap|44.6
-waffe|Trap|33|Spike Trap|54.4
-waffe|Trap|38|Conduit Trap|-
-waffe|Trap|45|Snare Trap|63.8
-waffe|Trap|48|Lead Trap|75.8
-waffe|Trap|54|Medallion Trap|76.5
-waffe|Trap|57|Clockwork Trap|80.1
-waffe|Trap|61|Refined Trap|80.8
-waffe|Trap|67|Jaw Trap|95.2
-waffe|Trap|72|Amphora Trap|100.6
-waffe|Trap|74|Lethal Trap|90.1
-waffe|Trap|75|Arsonist's Trap|-
-waffe|Trap|76|Hook Trap|91.0
-waffe|Trap|77|Heavy Trap|110.2
-waffe|Trap|78|Masterwork Trap|96.9
-waffe|Trap|78|Voltaic Trap|-
-waffe|Trap|79|Mechanised Trap|101.5
-waffe|Two Hand Axe|0|Light Halberd|20.0
-waffe|Two Hand Axe|0|Splitting Greataxe|15.6
-waffe|Two Hand Axe|10|Executioner Greataxe|28.2
-waffe|Two Hand Axe|16|Arched Greataxe|40.2
-waffe|Two Hand Axe|20|Elegant Glaive|45.6
-waffe|Two Hand Axe|27|Savage Greataxe|51.0
-waffe|Two Hand Axe|33|Rending Halberd|64.2
-waffe|Two Hand Axe|40|Jagged Greataxe|74.8
-waffe|Two Hand Axe|45|Reaver Glaive|85.2
+waffe|Staff Warstaff|58|Graceful Quarterstaff|81.0|1.35|60.0
+waffe|Staff Warstaff|59|Bladed Quarterstaff|91.1|1.35|67.5
+waffe|Staff Warstaff|61|Aeonic Quarterstaff|85.2|1.3|65.5
+waffe|Staff Warstaff|62|Guardian Quarterstaff|95.5|1.3|73.5
+waffe|Staff Warstaff|65|Runemastered Warding Quarterstaff|-|1.6|62.5
+waffe|Staff Warstaff|65|Warding Quarterstaff|-|1.4|62.5
+waffe|Staff Warstaff|67|Sinister Quarterstaff|93.6|1.3|72.0
+waffe|Staff Warstaff|72|Lunar Quarterstaff|94.5|1.4|67.5
+waffe|Staff Warstaff|75|Skullcrusher Quarterstaff|109.4|1.25|87.5
+waffe|Staff Warstaff|76|Pious Quarterstaff|102.0|1.3|78.5
+waffe|Staff Warstaff|77|Razor Quarterstaff|112.1|1.35|83.0
+waffe|Staff Warstaff|77|Striking Quarterstaff|106.7|1.35|79.0
+waffe|Staff Warstaff|78|Bolting Quarterstaff|-|1.35|58.0
+waffe|Staff Warstaff|78|Dreaming Quarterstaff|159.6|1.4|114.0
+waffe|Staff Warstaff|79|Aegis Quarterstaff|108.5|1.3|83.5
+waffe|Talisman|0|Changeling Talisman|13.1|1.25|10.5
+waffe|Talisman|5|Nettle Talisman|20.0|1.25|16.0
+waffe|Talisman|10|Cinderbark Talisman|-|1.2|18.5
+waffe|Talisman|16|Familial Talisman|35.4|1.2|29.5
+waffe|Talisman|22|Frenzied Talisman|45.5|1.3|35.0
+waffe|Talisman|28|Primal Talisman|51.2|1.25|41.0
+waffe|Talisman|34|Rabid Talisman|54.6|1.2|45.5
+waffe|Talisman|38|Runeforged Changeling Talisman|-|1.25|110.5
+waffe|Talisman|38|Runeforged Familial Talisman|-|1.2|70.5
+waffe|Talisman|38|Runeforged Nettle Talisman|-|1.25|62.5
+waffe|Talisman|40|Vicious Talisman|71.9|1.25|57.5
+waffe|Talisman|45|Voltfang Talisman|-|1.2|58.0
+waffe|Talisman|52|Lumbering Talisman|89.7|1.1|81.5
+waffe|Talisman|54|Roaring Talisman|88.2|1.2|73.5
+waffe|Talisman|55|Howling Talisman|86.2|1.25|69.0
+waffe|Talisman|55|Runemastered Familial Talisman|-|1.2|94.5
+waffe|Talisman|55|Runemastered Nettle Talisman|-|1.25|83.0
+waffe|Talisman|58|Wingbeat Talisman|89.4|1.25|71.5
+waffe|Talisman|59|Fury Talisman|90.6|1.2|75.5
+waffe|Talisman|61|Condemned Talisman|97.2|1.15|84.5
+waffe|Talisman|63|Cruel Talisman|107.5|1.15|93.5
+waffe|Talisman|65|Runeforged Vicious Talisman|-|1.25|149.5
+waffe|Talisman|67|Spiny Talisman|101.2|1.25|81.0
+waffe|Talisman|70|Wildwood Talisman|113.8|1.25|91.0
+waffe|Talisman|72|Ashbark Talisman|-|1.2|79.0
+waffe|Talisman|75|Alpha Talisman|111.2|1.25|89.0
+waffe|Talisman|77|Fang Talisman|118.8|1.2|99.0
+waffe|Talisman|77|Thunder Talisman|-|1.2|91.0
+waffe|Talisman|78|Fungal Talisman|121.5|1.3|93.5
+waffe|Talisman|78|Jade Talisman|126.5|1.1|115.0
+waffe|Talisman|79|Maji Talisman|106.2|1.2|88.5
+waffe|Trap|0|Basket Trap|13.5|1.8|7.5
+waffe|Trap|5|Clay Trap|19.2|1.75|11.0
+waffe|Trap|11|Clamping Trap|26.3|1.7|15.5
+waffe|Trap|16|Urn Trap|28.9|1.75|16.5
+waffe|Trap|21|Brazier Trap|-|1.65|19.0
+waffe|Trap|26|Bladed Trap|44.6|1.75|25.5
+waffe|Trap|33|Spike Trap|54.4|1.7|32.0
+waffe|Trap|38|Conduit Trap|-|1.75|29.5
+waffe|Trap|45|Snare Trap|63.8|1.7|37.5
+waffe|Trap|48|Lead Trap|75.8|1.5|50.5
+waffe|Trap|54|Medallion Trap|76.5|1.7|45.0
+waffe|Trap|57|Clockwork Trap|80.1|1.8|44.5
+waffe|Trap|61|Refined Trap|80.8|1.7|47.5
+waffe|Trap|67|Jaw Trap|95.2|1.7|56.0
+waffe|Trap|72|Amphora Trap|100.6|1.75|57.5
+waffe|Trap|74|Lethal Trap|90.1|1.75|51.5
+waffe|Trap|75|Arsonist's Trap|-|1.65|50.5
+waffe|Trap|76|Hook Trap|91.0|1.7|53.5
+waffe|Trap|77|Heavy Trap|110.2|1.5|73.5
+waffe|Trap|78|Masterwork Trap|96.9|1.7|57.0
+waffe|Trap|78|Voltaic Trap|-|1.75|50.5
+waffe|Trap|79|Mechanised Trap|101.5|1.75|58.0
+waffe|Two Hand Axe|0|Light Halberd|20.0|1.25|16.0
+waffe|Two Hand Axe|0|Splitting Greataxe|15.6|1.2|13.0
+waffe|Two Hand Axe|10|Executioner Greataxe|28.2|1.2|23.5
+waffe|Two Hand Axe|16|Arched Greataxe|40.2|1.15|35.0
+waffe|Two Hand Axe|20|Elegant Glaive|45.6|1.2|38.0
+waffe|Two Hand Axe|27|Savage Greataxe|51.0|1.2|42.5
+waffe|Two Hand Axe|33|Rending Halberd|64.2|1.2|53.5
+waffe|Two Hand Axe|40|Jagged Greataxe|74.8|1.15|65.0
+waffe|Two Hand Axe|45|Reaver Glaive|85.2|1.2|71.0
 waffe|Two Hand Axe|50|Ember Greataxe|-
-waffe|Two Hand Axe|54|Ceremonial Halberd|99.6
-waffe|Two Hand Axe|58|Monument Greataxe|106.2
-waffe|Two Hand Axe|61|Vile Greataxe|111.0
-waffe|Two Hand Mace|0|Felled Greatclub|15.6
-waffe|Two Hand Mace|0|Oak Greathammer|20.5
-waffe|Two Hand Mace|11|Forge Maul|28.6
-waffe|Two Hand Mace|16|Studded Greatclub|40.2
-waffe|Two Hand Mace|22|Cultist Greathammer|43.6
-waffe|Two Hand Mace|28|Temple Maul|58.8
-waffe|Two Hand Mace|33|Leaden Greathammer|68.8
-waffe|Two Hand Mace|38|Crumbling Maul|68.8
-waffe|Two Hand Mace|38|Runeforged Felled Greatclub|-
-waffe|Two Hand Mace|38|Runeforged Oak Greathammer|-
-waffe|Two Hand Mace|38|Runeforged Studded Greatclub|-
-waffe|Two Hand Mace|40|Runeforged Cultist Greathammer|-
-waffe|Two Hand Mace|40|Runeforged Forge Maul|-
-waffe|Two Hand Mace|45|Pointed Maul|85.2
-waffe|Two Hand Mace|45|Snakewood Greathammer|85.0
-waffe|Two Hand Mace|48|Blacksmith Maul|84.2
-waffe|Two Hand Mace|50|Totemic Greatclub|91.9
-waffe|Two Hand Mace|51|Zealot Greathammer|79.3
-waffe|Two Hand Mace|54|Greatmace|102.9
-waffe|Two Hand Mace|54|Solemn Maul|99.6
-waffe|Two Hand Mace|55|Runeforged Crumbling Maul|-
-waffe|Two Hand Mace|55|Runeforged Leaden Greathammer|-
-waffe|Two Hand Mace|55|Runeforged Temple Maul|-
-waffe|Two Hand Mace|55|Runemastered Felled Greatclub|-
-waffe|Two Hand Mace|55|Runemastered Oak Greathammer|-
-waffe|Two Hand Mace|55|Runemastered Studded Greatclub|-
-waffe|Two Hand Mace|58|Precise Greathammer|100.6
-waffe|Two Hand Mace|59|Heavy Greathammer|111.1
-waffe|Two Hand Mace|61|Giant Maul|130.0
-waffe|Two Hand Mace|62|Disintegrating Maul|102.3
-waffe|Two Hand Mace|65|Runeforged Pointed Maul|-
-waffe|Two Hand Mace|67|Anvil Maul|111.7
-waffe|Two Hand Mace|70|Aberrant Sledge|-
-waffe|Two Hand Mace|70|Runemastered Aberrant Sledge|-
-waffe|Two Hand Mace|72|Sacred Maul|127.8
-waffe|Two Hand Mace|77|Ironwood Greathammer|135.5
-waffe|Two Hand Mace|77|Massive Greathammer|140.8
-waffe|Two Hand Mace|78|Fanatic Greathammer|113.9
-waffe|Two Hand Mace|78|Tawhoan Greatclub|133.7
-waffe|Two Hand Mace|79|Ruination Maul|116.1
-waffe|Two Hand Sword|0|Corroded Longsword|15.0
+waffe|Two Hand Axe|54|Ceremonial Halberd|99.6|1.2|83.0
+waffe|Two Hand Axe|58|Monument Greataxe|106.2|1.2|88.5
+waffe|Two Hand Axe|61|Vile Greataxe|111.0|1.2|92.5
+waffe|Two Hand Mace|0|Felled Greatclub|15.6|1.2|13.0
+waffe|Two Hand Mace|0|Oak Greathammer|20.5|1.05|19.5
+waffe|Two Hand Mace|11|Forge Maul|28.6|1.1|26.0
+waffe|Two Hand Mace|16|Studded Greatclub|40.2|1.15|35.0
+waffe|Two Hand Mace|22|Cultist Greathammer|43.6|1.05|41.5
+waffe|Two Hand Mace|28|Temple Maul|58.8|1.2|49.0
+waffe|Two Hand Mace|33|Leaden Greathammer|68.8|1.1|62.5
+waffe|Two Hand Mace|38|Crumbling Maul|68.8|1.1|62.5
+waffe|Two Hand Mace|38|Runeforged Felled Greatclub|-|1.2|139.0
+waffe|Two Hand Mace|38|Runeforged Oak Greathammer|-|1.05|89.0
+waffe|Two Hand Mace|38|Runeforged Studded Greatclub|-|1.15|36.5
+waffe|Two Hand Mace|40|Runeforged Cultist Greathammer|-|1.05|154.5
+waffe|Two Hand Mace|40|Runeforged Forge Maul|-|1.1|148.5
+waffe|Two Hand Mace|45|Pointed Maul|85.2|1.1|77.5
+waffe|Two Hand Mace|45|Snakewood Greathammer|85.0|1.05|81.0
+waffe|Two Hand Mace|48|Blacksmith Maul|84.2|1.1|76.5
+waffe|Two Hand Mace|50|Totemic Greatclub|91.9|1.1|83.5
+waffe|Two Hand Mace|51|Zealot Greathammer|79.3|1.05|75.5
+waffe|Two Hand Mace|54|Greatmace|102.9|1.1|93.5
+waffe|Two Hand Mace|54|Solemn Maul|99.6|1.2|83.0
+waffe|Two Hand Mace|55|Runeforged Crumbling Maul|-|1.1|106.5
+waffe|Two Hand Mace|55|Runeforged Leaden Greathammer|-|1.1|142.5
+waffe|Two Hand Mace|55|Runeforged Temple Maul|-|1.3|90.5
+waffe|Two Hand Mace|55|Runemastered Felled Greatclub|-|1.2|207.0
+waffe|Two Hand Mace|55|Runemastered Oak Greathammer|-|1.05|136.5
+waffe|Two Hand Mace|55|Runemastered Studded Greatclub|-|1.15|66.5
+waffe|Two Hand Mace|58|Precise Greathammer|100.6|1.15|87.5
+waffe|Two Hand Mace|59|Heavy Greathammer|111.1|1.1|101.0
+waffe|Two Hand Mace|61|Giant Maul|130.0|1|130.0
+waffe|Two Hand Mace|62|Disintegrating Maul|102.3|1.1|93.0
+waffe|Two Hand Mace|65|Runeforged Pointed Maul|-|1.1|143.0
+waffe|Two Hand Mace|67|Anvil Maul|111.7|1.1|101.5
+waffe|Two Hand Mace|70|Aberrant Sledge|-|1.2|104.5
+waffe|Two Hand Mace|70|Runemastered Aberrant Sledge|-|1|213.0
+waffe|Two Hand Mace|72|Sacred Maul|127.8|1.2|106.5
+waffe|Two Hand Mace|77|Ironwood Greathammer|135.5|1.05|129.0
+waffe|Two Hand Mace|77|Massive Greathammer|140.8|1.1|128.0
+waffe|Two Hand Mace|78|Fanatic Greathammer|113.9|1.05|108.5
+waffe|Two Hand Mace|78|Tawhoan Greatclub|133.7|1.1|121.5
+waffe|Two Hand Mace|79|Ruination Maul|116.1|1.1|105.5
+waffe|Two Hand Sword|0|Corroded Longsword|15.0|1.3|11.5
 waffe|Two Hand Sword|0|Energy Blade Two Handed|-
-waffe|Two Hand Sword|0|Keyblade|-
-waffe|Two Hand Sword|5|Bastard Sword|21.2
-waffe|Two Hand Sword|9|Vampiric Longsword|25.0
-waffe|Two Hand Sword|16|Rippled Longsword|35.0
-waffe|Two Hand Sword|23|Ritual Sword|45.0
-waffe|Two Hand Sword|27|Arced Blade|55.2
-waffe|Two Hand Sword|33|Flourished Longsword|63.0
-waffe|Two Hand Sword|37|Saw Blade|70.1
-waffe|Two Hand Sword|45|Arming Longsword|85.2
-waffe|Two Hand Sword|46|Runeforged Bastard Sword|-
-waffe|Two Hand Sword|47|Chieftain Sword|69.4
-waffe|Two Hand Sword|48|Runeforged Arced Blade|-
-waffe|Two Hand Sword|51|Claymore|94.8
-waffe|Two Hand Sword|54|Twilight Longsword|93.1
-waffe|Two Hand Sword|56|Montante|96.0
-waffe|Two Hand Sword|58|Regalia Longsword|104.4
-waffe|Two Hand Sword|61|Dread Longsword|99.6
-waffe|Two Hand Sword|65|Covetous Blade|-
-waffe|Two Hand Sword|65|Cursed Blade|-
-waffe|Two Hand Sword|65|Runemastered Vampiric Longsword|-
-waffe|Two Hand Sword|67|Hungering Longsword|106.9
-waffe|Two Hand Sword|71|Flamberge|109.4
-waffe|Two Hand Sword|72|Lithe Blade|118.3
-waffe|Two Hand Sword|73|Greatsword|135.5
-waffe|Two Hand Sword|74|Ornate Longsword|123.1
-waffe|Two Hand Sword|75|Holy Longsword|131.2
-waffe|Two Hand Sword|76|Ancestral Sword|105.6
-waffe|Two Hand Sword|77|Khanda|123.0
-waffe|Two Hand Sword|78|Tyrant Blade|122.4
-waffe|Two Hand Sword|79|Balanced Longsword|129.6
-waffe|Two Hand Sword|90|Primordial Blade|-
+waffe|Two Hand Sword|0|Keyblade|-|1.2|1.0
+waffe|Two Hand Sword|5|Bastard Sword|21.2|1.25|17.0
+waffe|Two Hand Sword|9|Vampiric Longsword|25.0|1.25|20.0
+waffe|Two Hand Sword|16|Rippled Longsword|35.0|1.25|28.0
+waffe|Two Hand Sword|23|Ritual Sword|45.0|1.2|37.5
+waffe|Two Hand Sword|27|Arced Blade|55.2|1.3|42.5
+waffe|Two Hand Sword|33|Flourished Longsword|63.0|1.2|52.5
+waffe|Two Hand Sword|37|Saw Blade|70.1|1.15|61.0
+waffe|Two Hand Sword|45|Arming Longsword|85.2|1.2|71.0
+waffe|Two Hand Sword|46|Runeforged Bastard Sword|-|1.35|74.0
+waffe|Two Hand Sword|47|Chieftain Sword|69.4|1.25|55.5
+waffe|Two Hand Sword|48|Runeforged Arced Blade|-|1.4|66.0
+waffe|Two Hand Sword|51|Claymore|94.8|1.2|79.0
+waffe|Two Hand Sword|54|Twilight Longsword|93.1|1.25|74.5
+waffe|Two Hand Sword|56|Montante|96.0|1.15|83.5
+waffe|Two Hand Sword|58|Regalia Longsword|104.4|1.25|83.5
+waffe|Two Hand Sword|61|Dread Longsword|99.6|1.2|83.0
+waffe|Two Hand Sword|65|Covetous Blade|-|1.25|83.0
+waffe|Two Hand Sword|65|Cursed Blade|-|1.25|83.0
+waffe|Two Hand Sword|65|Runemastered Vampiric Longsword|-|1.25|60.0
+waffe|Two Hand Sword|67|Hungering Longsword|106.9|1.25|85.5
+waffe|Two Hand Sword|71|Flamberge|109.4|1.25|87.5
+waffe|Two Hand Sword|72|Lithe Blade|118.3|1.3|91.0
+waffe|Two Hand Sword|73|Greatsword|135.5|1|135.5
+waffe|Two Hand Sword|74|Ornate Longsword|123.1|1.25|98.5
+waffe|Two Hand Sword|75|Holy Longsword|131.2|1.25|105.0
+waffe|Two Hand Sword|76|Ancestral Sword|105.6|1.25|84.5
+waffe|Two Hand Sword|77|Khanda|123.0|1.2|102.5
+waffe|Two Hand Sword|78|Tyrant Blade|122.4|1.2|102.0
+waffe|Two Hand Sword|79|Balanced Longsword|129.6|1.2|108.0
+waffe|Two Hand Sword|90|Primordial Blade|-|1.25|91.5
 waffe|Wand|0|Attuned Wand|-
 waffe|Wand|0|Bone Wand|-
 waffe|Wand|0|Withered Wand|-

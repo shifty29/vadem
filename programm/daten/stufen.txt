@@ -15,7 +15,7 @@ akt: 1 | Renly | Una | Kälte. Der Endboss macht viel Kälteschaden. | 25
 akt: 2 | Shambrin | Zarka | Feuer, gegen Ende dann Blitz für Jamanra. | 40
 akt: 3 | Oswald | Servi | Feuer, für Doryani auch Blitz. | 50
 akt: 4 | Dannig | Rog | Alle drei gleichmäßig. | 60
-akt: 5 | Waffenhändler | Zauberhändler | Feuer, für Lumerius dann Blitz. | 70
+akt: 5 | Cedrus | Elwynian | Feuer, für Lumerius dann Blitz. | 70
 akt: 6 | Tavakai, sobald er befreit ist | Doryani, sobald er befreit ist | Alle drei auf 75 %. | 75
 # Resistenz | Ring, der sie immer hat | tragbar ab Level | so viel Prozent | Rune für Rüstung | so viel Prozent. Quelle: Spieldaten wie oben.
 element: Fire | Ruby Ring | 8 | 20 bis 30 | Lesser Desert Rune | 10

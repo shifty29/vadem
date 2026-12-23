@@ -11,9 +11,12 @@
 #     tun, weg, boss            immer sichtbar        ende, tipp, warum, quest   unter "Mehr dazu"
 #     lohn: Belohnung           bonus: ja = dauerhafter Bonus, wird später noch erinnert
 #     frage: Meldet das Spiel den Bonus nicht, fragt das Programm nach dem Gebiet einmal mit diesem Satz
-#     nachsehen: Wo man im Spiel sieht, ob man den Bonus hat. Ohne dieses Feld: der Ring im Passivbaum
+#     ring: 34570 Name          Symbol im Ring des Passivbaums: Nummer und Name. Mehrere mit ; getrennt
+#     nachsehen: Wo man im Spiel sieht, ob man es hat, wenn es kein Symbol im Ring gibt
+#     ansage: Satz; Satz | Angriff | Rat      womit ein Boss einen Angriff ankündigt, für die Hilfe nach einem Tod
 #     hiess: Titel              früherer Titel, damit gespeicherte Haken nach dem Umbenennen erhalten bleiben
 #     check: Kälte, Feuer       Endboss: diese Resistenzen zählen vorher
+#     mit: Titel                gilt als erledigt, sobald dieser andere Schritt erledigt ist
 #     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist
 #     karte: Name, Name         Orte oder Zeichen auf der Kartenskizze, falls sie sich nicht aus dem Titel ergeben
 #     wenn / fertig:            Signale aus dem Log, mit || als "oder" und -> als "danach"
@@ -62,6 +65,7 @@ weiter: G1_4
   lohn: +10 % Kälte-Resistenz
   bonus: ja
   frage: Hast du den Wolfskopf von Beira im Inventar mit rechts angeklickt?
+  ring: 34570 Head of the Winter Wolf
   warum: Bleibt für immer. Der Endboss von Akt 1 macht viel Kälteschaden.
   tipp: Zu schwer? Erst ein oder zwei Level machen. Per Wegpunkt kommst du jederzeit zurück.
   fertig: has received +10% to [Resistances|Cold Resistance]
@@ -364,9 +368,9 @@ von: G1_11
   tun: Flaschen auffüllen, dann den großen Altar anklicken.
   weg: Der große Altar, von dem der Rauch kam. Oft gegenüber vom Eingang.
   boss: Rotes Zeichen an dir: stehen bleiben. Lila Zeichen: weiterlaufen. Sonst hält er dich fest. Sein Totem sofort zerstören.
-  ende: Er sagt „We will meet again...“
-  lohn: +30 Spirit
-  bonus: ja
+  ende: Er sagt „We will meet again...“ und lässt einen Schädel fallen.
+  lohn: Gembloom Skull für +30 Spirit
+  mit: Gembloom Skull benutzen
   quest: Ominous Altars
   tipp: Angreifen darfst du auch bei Rot, nur nicht laufen. Stirbst du oft, komm ein Level später wieder.
   fertig: hier We will meet again
@@ -376,6 +380,7 @@ von: G1_11
   lohn: +30 Spirit
   bonus: ja
   frage: Hast du den Gembloom Skull vom King in the Mists im Inventar mit rechts angeklickt?
+  ring: 46213 Gembloom Skull
   warum: Spirit brauchst du für Skills, die dauerhaft laufen, zum Beispiel Auren oder Begleiter.
   wenn: hier We will meet again
   fertig: has received +30 to [Spirit|Spirit] || FRGemSkull
@@ -483,20 +488,29 @@ weiter: G2_1
   fertig: hier Keep digging! || hier The beast hungers! || hier No noose this time
 - STORY | Count Geonor töten
   tun: Im dritten Stockwerk mit dem Aufzug nach unten. Vorher Flaschen auffüllen.
-  boss: Durch die zwei Eiswände hindurchrollen, nicht weg davon. Im Nebel springt er nach jedem Satz auf dich zu. Danach kommt er als Wolf wieder.
+  boss: Bei halbem Leben heilt er sich ganz und kommt als Wolf wieder. Dann hüllt er dich in Nebel und sagt ein Gedicht auf: Nach jedem Satz springt er heraus, genau dann zur Seite rollen.
+  ansage: Requiem on high; Solstice of pain | Strahlen von oben | Geh zwischen den hellen Flecken hindurch und bleib in Bewegung. Nicht rollen, sonst landest du im nächsten Strahl.
+  ansage: Agnar the runed; Agnar the impaler; As night falls; As swift as death; And imbued by the moon; Cursed or gifted; Branded and afflicted; Your veins soon chilled; The air grows colder; The Eternal impure; With bloodlust empowered; Our Ezomyr endured; But soon all were devoured; In unending war; Death waited at the door; Then hour by hour; Your pulse quickens | der Nebel | Nach jedem Satz springt er heraus. Warte den Satz ab und roll dann zur Seite. Bleib in der freien Mitte.
+  ansage: I smell your blood; I will take out your heart | Eisspitzen | Auf dem Boden erscheinen Kreise aus Frost. Geh sofort heraus, gleich danach schießen dort Eisspitzen hoch.
+  ansage: Desolation; Freezing gale; Chilling frost | Eisatem | Lauf an seine Seite, nicht rückwärts. Der Boden vor ihm macht dich danach langsam.
+  ansage: No escape; You will falter; First dawn's frost | zwei Eiswände | Roll durch eine der Wände, bevor er dazwischen zuschlägt.
+  ansage: First Ones' ire; Easy prey | Eisstoß | Er zielt mit dem Schwert auf dich. Geh seitlich aus der Linie.
+  ansage: Run little rabbit; You'll pay with your life | Sturmangriff | Zur Seite rollen, sobald er mit dem Schwert zielt. Danach holt er noch einmal aus.
+  ansage: Agnar, to me | sein Schwert kommt zurück | Bleib weg von dem Schwert, das im Boden steckt.
   check: Kälte
   ende: Er fällt auch als Wolf um und der Hooded One spricht zu dir. Danach durch ein Portal in die Stadt.
   quest: The Mad Wolf of Ogham
-  tipp: Im Nebel kommen normale Gegner dazu. Töte sie, das füllt deine Flaschen wieder auf.
+  tipp: Im Nebel kommen normale Gegner dazu. Töte sie, das füllt deine Flaschen wieder auf. Heb dir eine Lebensflasche für das letzte Viertel auf, dann werden seine Strahlen gefährlicher.
   fertig: Allow me to clear your mind
 - LOHNT | Candlemass im ersten Stock töten
-  tun: Boss töten und einsammeln, was er fallen lässt. Mit rechts anklicken, falls es sich benutzen lässt.
+  tun: Boss töten, Candlemass' Essence aufheben und im Inventar mit rechts anklicken.
   weg: Meist kurz hinter der ersten Brücke, an der oberen Wand.
   boss: Feuer. Sein Flammenatem folgt dir, bleib in Bewegung.
   ende: 20 Leben mehr im Charakterfenster.
   lohn: +20 Leben
   bonus: ja
-  frage: Hast du Candlemass in Ogham Manor besiegt und benutzt, was er fallen ließ?
+  frage: Hast du Candlemass in Ogham Manor besiegt und seine Essenz mit rechts angeklickt?
+  ring: 17386 Candlemass' Essence
   fertig: has received +20 to maximum Life
 
 == G1_town | Clearfell Encampment

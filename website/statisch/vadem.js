@@ -88,9 +88,4 @@ if (szenen.length) {
     szenen[n].hidden = false;
     knopf.textContent = szenen[n].dataset.weiter;
   });
-  for (const reiter of alle('[data-reiter]')) reiter.addEventListener('click', () => {
-    const fenster = reiter.closest('.fenster');
-    for (const r of alle('[data-reiter]', fenster)) r.setAttribute('aria-pressed', r === reiter);
-    for (const l of alle('[data-liste]', fenster)) l.hidden = l.dataset.liste !== reiter.dataset.reiter;
-  });
 }

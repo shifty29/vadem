@@ -1,5 +1,6 @@
 package vadem;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,6 +23,9 @@ final class Progress {
   private static final Pattern POINTS = Pattern.compile("^: You have received (\\d+) Passive Skill Points?");
   private static final Pattern SLAIN = Pattern.compile("^: (\\S+) has been slain");
   private static final Pattern COUNT = Pattern.compile("^(\\d+)x (.+)$");
+
+  /** So viele Sekunden nach einer Ansage gilt ein Tod noch als Folge davon. */
+  private static final int ECHO = 10;
 
   private record Event(String zone, String text) {}
 
@@ -50,6 +54,12 @@ final class Progress {
   /** Tode je Stelle. Eine Stelle ist ein Gebiet und der Schritt der Story, der dort gerade offen ist. */
   private final Map<String, Integer> deaths = new HashMap<>();
   private String deathZone = "";
+  /** Zeitpunkt der Meldung, die gerade verarbeitet wird. */
+  private String now = "";
+  private String lastWords = "";
+  private String lastWordsTime = "";
+  /** Was zuletzt zu hören war, bevor der Spieler starb. Leer, wenn es länger her war. */
+  private String wordsBeforeDeath = "";
 
   Progress(Guide guide) {
     this.guide = guide;
@@ -62,7 +72,12 @@ final class Progress {
         || guide.signals().stream().anyMatch(text::contains);
   }
 
-  void accept(String text, String ownName) {
+  void accept(String time, String text, String ownName) {
+    now = time;
+    accept(text, ownName);
+  }
+
+  private void accept(String text, String ownName) {
     if (text.startsWith("!")) {
       own(text.substring(1));
       return;
@@ -73,6 +88,8 @@ final class Progress {
       if (id.toLowerCase().contains("hideout")) return;
       if (events.isEmpty() && id.equals(FIRST_ZONE)) fromStart = true;
       zone = id;
+      lastWords = "";
+      missing.removeIf(key -> key.startsWith(id + "/"));
       if (!isInTown() && !id.equals(deathZone)) deathZone = "";
       zoneLevel = Integer.parseInt(area.group(1));
       events.add(new Event(id, "@" + id));
@@ -92,6 +109,7 @@ final class Progress {
       if (slain.group(1).equals(ownName)) {
         deathZone = zone;
         deaths.merge(spot(zone), 1, Integer::sum);
+        wordsBeforeDeath = !lastWords.isEmpty() && Duration.between(Hero.time(lastWordsTime), Hero.time(now)).toSeconds() <= ECHO ? lastWords : "";
       }
       return;
     }
@@ -102,8 +120,22 @@ final class Progress {
     }
     var points = POINTS.matcher(text);
     if (points.find()) questPoints += Integer.parseInt(points.group(1));
+    if (guide.isCue(text)) {
+      lastWords = text;
+      lastWordsTime = now;
+      return;
+    }
     events.add(new Event(zone, text));
     doneCache.clear();
+  }
+
+  String wordsBeforeDeath() {
+    return wordsBeforeDeath;
+  }
+
+  /** Die Ansage dieses Bosses kurz vor dem letzten Tod, oder null. */
+  Guide.Cue lastCue(Guide.Step step) {
+    return wordsBeforeDeath.isEmpty() || !deathZone.equals(step.section().id()) ? null : step.cues().stream().filter(c -> c.isIn(wordsBeforeDeath)).findFirst().orElse(null);
   }
 
   /** Das Spiel meldet die Wahl der Aufstiegsklasse nicht. Sie zeigt sich am neuen Namen der Klasse oder am ersten Punkt darin. */
@@ -155,7 +187,7 @@ final class Progress {
     return section.get("seite").equals("ja");
   }
 
-  private boolean isPassed(Guide.Section section) {
+  boolean isPassed(Guide.Section section) {
     if (section.act() > 0 && section.act() < maxAct) return true;
     for (int i : entered) {
       if (i <= section.index()) continue;
@@ -168,6 +200,8 @@ final class Progress {
   boolean isDone(Guide.Step step) {
     if (reopened.contains(step.key())) return false;
     if (ticked.contains(step.key())) return true;
+    String with = step.get("mit");
+    if (!with.isEmpty() && guide.sections().stream().flatMap(s -> s.steps().stream()).anyMatch(s -> s.title().equals(with) && isDone(s))) return true;
     return doneCache.computeIfAbsent(step, this::isDoneByLog);
   }
 
@@ -241,6 +275,11 @@ final class Progress {
       case "offen" -> reopen(guide.currentKey(rest));
       case "fehlt" -> missing.add(guide.currentKey(rest));
       case "gemeldet" -> reported.add(guide.currentKey(rest));
+      case "punkte" -> {
+        passives.clear();
+        passives.addAll(List.of(words));
+      }
+      case "aufstieg" -> ascend();
       case "hilfe-aus" -> deaths.remove(spot(rest));
       case "karte" -> mapChoice.put(words[0], Integer.parseInt(words[1]));
       case "marke" -> markersOf(words[0]).add(new Marker(words[1], Integer.parseInt(words[2]), Integer.parseInt(words[3])));
@@ -259,10 +298,10 @@ final class Progress {
 
   /**
    * Fehlt dieser Bonus sicher? Meldet das Spiel ihn von sich aus, reicht es, dass nichts kam. Sonst muss der
-   * Spieler es gesagt haben.
+   * Spieler es gesagt haben, oder er war noch nie in dem Gebiet.
    */
   boolean isMissing(Guide.Step step) {
-    return isOpen(step) && (step.get("frage").isEmpty() || missing.contains(step.key()));
+    return isOpen(step) && (step.get("frage").isEmpty() || missing.contains(step.key()) || fromStart && !wasVisited(step.section().id()));
   }
 
   boolean isReported(Guide.Step step) {

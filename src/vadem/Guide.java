@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
-record Guide(List<Section> sections, List<String> signals) {
+record Guide(List<Section> sections, List<String> signals, List<Cue> cues) {
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
@@ -45,6 +45,21 @@ record Guide(List<Section> sections, List<String> signals) {
     }
   }
 
+  /** Was der Boss sagt, wie der Angriff dazu heißt und was man dann tut. */
+  record Cue(List<String> lines, String name, String advice) {
+    boolean isIn(String text) {
+      return !spoken(text).isEmpty();
+    }
+
+    /** Welcher der Sätze in dieser Zeile steht, sonst leer. */
+    String spoken(String text) {
+      return lines.stream().filter(text::contains).findFirst().orElse("");
+    }
+  }
+
+  /** Ein Symbol im Ring um das Bild der Klasse: Nummer im Passivbaum und Name im Spiel. */
+  record Mark(int node, String name) {}
+
   record Step(Section section, Kind kind, String title, Map<String, String> fields) {
     String get(String key) {
       return fields.getOrDefault(key, "");
@@ -62,6 +77,23 @@ record Guide(List<Section> sections, List<String> signals) {
       return get("bonus").equals("ja");
     }
 
+    /** Sätze, mit denen ein Boss seine Angriffe ankündigt, aus dem Feld „ansage“. */
+    List<Cue> cues() {
+      var out = new ArrayList<Cue>();
+      for (String line : get("ansage").split("\n")) if (!line.isEmpty()) {
+        String[] parts = line.split("\\s*\\|\\s*", 3);
+        out.add(new Cue(List.of(parts[0].split(";\\s*")), parts[1], parts[2]));
+      }
+      return out;
+    }
+
+    /** Die Symbole im Ring des Passivbaums, die zu diesem Bonus gehören, aus dem Feld „ring“. */
+    List<Mark> marks() {
+      var out = new ArrayList<Mark>();
+      for (String mark : get("ring").split(";\\s*")) if (!mark.isEmpty()) out.add(new Mark(Integer.parseInt(mark.substring(0, mark.indexOf(' '))), mark.substring(mark.indexOf(' ') + 1)));
+      return out;
+    }
+
     @Override public boolean equals(Object other) {
       return other instanceof Step s && s.key().equals(key());
     }
@@ -73,6 +105,11 @@ record Guide(List<Section> sections, List<String> signals) {
 
   List<Step> pages(String id) {
     return sections.stream().filter(s -> s.id().equals(id)).flatMap(s -> s.steps().stream()).toList();
+  }
+
+  /** Kündigt ein Boss mit diesem Satz einen Angriff an? */
+  boolean isCue(String text) {
+    return cues.stream().anyMatch(c -> c.isIn(text));
   }
 
   /** Der heutige Schlüssel eines Schritts, auch wenn er beim Abhaken noch anders hieß (Feld „hiess“). */
@@ -123,7 +160,7 @@ record Guide(List<Section> sections, List<String> signals) {
         }
       }
     }
-    return new Guide(sections, signals(sections));
+    return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).toList());
   }
 
   /** Alle Sätze des Spiels, nach denen die Anleitung fragt. */
@@ -134,7 +171,8 @@ record Guide(List<Section> sections, List<String> signals) {
       fields.add(section.get("zaehlt"));
       for (var step : section.steps()) fields.addAll(List.of(step.get("wenn"), step.get("fertig"), step.get("zaehler")));
     }
-    return fields.stream().flatMap(f -> Stream.of(f.split("\\|\\||&&|->")))
+    var cues = sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).flatMap(c -> c.lines().stream());
+    return Stream.concat(cues, fields.stream().flatMap(f -> Stream.of(f.split("\\|\\||&&|->"))))
         .map(s -> s.strip().replaceFirst("^(?:hier |in \\S+ )", "").replaceFirst("^\\d+x ", ""))
         .filter(s -> !s.isEmpty() && !s.startsWith("gebiet ")).distinct().toList();
   }

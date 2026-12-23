@@ -212,6 +212,8 @@ public final class Seite {
     if (!rows.isEmpty()) out.append("<dl>\n").append(rows).append("</dl>\n");
     var more = new StringBuilder();
     if (place) for (String field : List.of("tipp", "warum")) if (!step.get(field).isEmpty()) more.append(row(text("feld." + field), step.get(field), "feld"));
+    if (!step.cues().isEmpty()) more.append(row(text("feld.ansagen"), text("ansagen"), "feld"));
+    for (var cue : step.cues()) more.append(row(String.join(", ", cue.lines().stream().limit(2).map(l -> "„" + l + "“").toList()), cue.name().substring(0, 1).toUpperCase() + cue.name().substring(1) + ". " + cue.advice(), "punkt"));
     if (!more.isEmpty()) out.append("<details class=\"mehr\"><summary>").append(text("mehr")).append("</summary><dl>\n").append(more).append("</dl></details>\n");
     return out.toString();
   }
@@ -254,18 +256,18 @@ public final class Seite {
       var zone = guide.sections().stream().filter(s -> s.id().equals(hero.progress().zone)).findFirst().orElseThrow();
       var story = new ArrayList<>(route.here(true));
       if (story.isEmpty()) story.addAll(route.elsewhere());
-      var side = route.here(false);
+      var side = route.here(false).stream().filter(s -> s.kind() == Guide.Kind.LOHNT).toList();
       var first = story.getFirst();
       String next = i + 1 < DEMO.size() ? text(DEMO.get(i + 1)[0]) : text("demo.anfang");
       out.append("<div class=\"szene\"").append(i > 0 ? " hidden" : "").append(" data-weiter=\"").append(next).append("\">\n<div class=\"fenster\">\n<p class=\"ort\">").append(escape(zone.name()))
           .append("</p>\n<p class=\"leise\">").append(hero.name()).append(", Level ").append(hero.level()).append(zone.level() > 0 ? ", " + text("gebietslevel") + " " + zone.level() : "").append("</p>\n")
-          .append("<div class=\"reiter\" role=\"group\" aria-label=\"").append(text("demo.reiter")).append("\"><button type=\"button\" aria-pressed=\"true\" data-reiter=\"story\">").append(text("art.story")).append(' ').append(story.size())
-          .append("</button><button type=\"button\" aria-pressed=\"false\" data-reiter=\"optional\">").append(text("demo.optional")).append(' ').append(side.size()).append("</button></div>\n<ul class=\"schritte\" data-liste=\"muss\">\n");
-      for (var step : story) out.append(step(step, false, step == first));
-      out.append("</ul>\n<ul class=\"schritte\" data-liste=\"optional\" hidden>\n");
-      for (var step : side) out.append(step(step, false, step == side.getFirst()));
-      if (side.isEmpty()) out.append("<li class=\"leise\">").append(text("demo.nichts")).append("</li>\n");
-      out.append("</ul>\n</div>\n");
+          .append("<p class=\"rubrik\">").append(text("demo.naechstes")).append("</p>\n<ul class=\"schritte\">\n").append(step(first, false, true)).append("</ul>\n");
+      if (!side.isEmpty()) {
+        out.append("<p class=\"rubrik\">").append(text("demo.lohnt")).append("</p>\n<ul class=\"schritte\">\n");
+        for (var step : side) out.append(step(step, false, false));
+        out.append("</ul>\n");
+      }
+      out.append("</div>\n");
       var sketches = maps.of(zone.id());
       if (!sketches.isEmpty()) {
         var sketch = sketches.getFirst();

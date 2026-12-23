@@ -8,7 +8,7 @@ import java.util.List;
 /** Tipps mit Bezugsquelle, Hilfe beim Festhängen, Einkauf, Fragen zu Boni und neue Skills: erst die Regeln, dann das Fenster. */
 public class AdviceTest {
   private static final String SHIRT = "Item Class: Body Armours\nRarity: Rare\nDoom Shell\nLeather Vest\n--------\nEvasion Rating: 30\n--------\nItem Level: 12\n--------\n+30 to maximum Life\n+12% to Cold Resistance\n+9% to Fire Resistance\n";
-  private static final String BUILD = """
+  static final String BUILD = """
       {"name": "Probe", "skills": [
         {"id": "Metadata/Items/Gem/SkillGemFragmentationRounds", "level_interval": [1, 19], "support_skills": ["Metadata/Items/Gems/SupportGemInspiration"]},
         {"id": "Metadata/Items/Gem/SkillGemRapidShot", "level_interval": [14, 19], "support_skills": ["Metadata/Items/Gems/SupportGemScattershot", "Metadata/Items/Gems/SupportGemFireInfusion"]},
@@ -185,13 +185,12 @@ public class AdviceTest {
     rig.click("Charakter");
     rig.click("Dauerhafte Boni");
     rig.has(true, "Hast du die schon?");
-    rig.has(true, "Ein Fragezeichen heißt: fehlt noch.");
+    rig.has(true, "Halte die Maus darauf, dann steht da der Name.");
     Shots.save0(rig.app, "boni-unklar");
     rig.click("+10 % Kälte-Resistenz");
+    rig.has(true, "Prüfen Such im Ring nach „Head of the Winter Wolf“.");
     rig.has(true, "Habe ich");
     rig.click("Fehlt noch");
-    rig.click("Salvage Bench");
-    rig.has(true, "Prüfen Geh zu Renly");
     Checks.check(app.route().missedBonuses().contains(beira), "Nach „Nein“ fehlt er");
     int open = app.route().unclearBonuses().size();
     if (open > 1) rig.click("Ich habe alle " + open);
@@ -200,7 +199,7 @@ public class AdviceTest {
     rig.click("Jetzt");
     for (var step : app.route().bonuses()) {
       String signals = step.get("fertig");
-      boolean told = !signals.isEmpty() && !signals.contains("has received") && !signals.contains("increased ") && !signals.contains(" to [") && !signals.contains("Recovery");
+      boolean told = !signals.isEmpty() && !signals.startsWith("#") && !signals.contains("gebiet ") && !signals.contains("has received") && !signals.contains("increased ") && !signals.contains(" to [") && !signals.contains("Recovery");
       Checks.check0(told || !step.get("frage").isEmpty(), "Weder Meldung noch Frage: " + step.key());
       Checks.check0(step.get("frage").isEmpty() || step.get("frage").endsWith("?"), "Keine Frage: " + step.key());
     }
@@ -246,9 +245,9 @@ public class AdviceTest {
     early.has(true, "Support Gems: Fire Attunement. Rapid Clip gibt es erst in Gebieten ab Level 45.");
   }
 
-  private static Path copy(Path folder, String from, String to) throws Exception {
+  static Path copy(Path folder, String from, String to) throws Exception {
     Files.createDirectories(folder.resolve(to).resolve("Builds"));
-    for (String file : List.of("einstellungen.txt", "verlauf.txt", "Builds/Probe.build")) Files.copy(folder.resolve(from).resolve(file), folder.resolve(to).resolve(file));
+    for (String file : List.of("einstellungen.txt", "verlauf.txt", "Builds/Probe.build")) if (Files.exists(folder.resolve(from).resolve(file))) Files.copy(folder.resolve(from).resolve(file), folder.resolve(to).resolve(file));
     return folder.resolve(to);
   }
 }

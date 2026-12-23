@@ -20,9 +20,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
 import javax.swing.filechooser.FileSystemView;
@@ -33,16 +35,21 @@ import javax.swing.filechooser.FileSystemView;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.6.1";
+  static final String VERSION = "1.7.0";
   static final String DATE = "23.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
+  static final String PATH_OF_BUILDING = "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/latest";
 
   /** Ein so großes Log liest ein eigener Thread. Sonst stünde das Fenster beim Start sekundenlang still. */
   private static final long LARGE_LOG = 20_000_000;
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
+  /** Steht in den Einstellungen für einen Platz, an dem sicher nichts getragen wird. */
+  private static final String NOTHING = "nichts";
   private static final int SKILLS_BACK = 3;
+  /** Was zu einem Charakter gehört. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann zieht es um. */
+  private static final List<String> PERSONAL = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.");
 
   /** Name eines Gems, die Stufe, ab der ein Uncut Gem dafür reicht (0 heißt unbekannt), und dessen Art. */
   private record Gem(String name, int tier, String type) {}
@@ -65,6 +72,7 @@ public final class App {
   private Build build;
   private String problem = "";
   private String buildProblem = "";
+  private String hint = "";
   private String newVersion = "";
   private boolean reading;
   private boolean hidden;
@@ -311,13 +319,17 @@ public final class App {
 
   private boolean readLog() throws IOException {
     var fresh = new ArrayList<Entry>();
-    boolean changed = !problem.isEmpty();
+    boolean changed = false;
     for (var lines = log.readNewLines(); !lines.isEmpty(); lines = log.readNewLines()) {
+      changed |= !problem.isEmpty();
       problem = "";
       for (String line : lines) {
         changed |= readFocus(line);
         var entry = Entry.fromLog(line);
-        if (entry != null && roster.accept(entry)) fresh.add(entry);
+        boolean nameless = hero().name().isEmpty();
+        if (entry == null || !roster.accept(entry)) continue;
+        fresh.add(entry);
+        if (nameless && Progress.LEVEL.matcher(entry.text()).find() && !hero().name().isEmpty()) storage.rename("", hero().name(), PERSONAL);
       }
     }
     storage.append(fresh);
@@ -384,6 +396,14 @@ public final class App {
     return storage.get(key, standard);
   }
 
+  private void forget(String key) {
+    try {
+      storage.remove(key);
+    } catch (IOException e) {
+      problem = "Speichern ging nicht: " + e.getMessage();
+    }
+  }
+
   void set(String key, Object value) {
     try {
       storage.set(key, value);
@@ -436,8 +456,14 @@ public final class App {
     return storage.get(skillsKey(), Math.max(1, hero().level() - SKILLS_BACK));
   }
 
+  /** Der Spieler hat seine Skills so umgestellt, wie der Build es vorsieht. */
   void seeSkills() {
     set(skillsKey(), hero().level());
+    if (!ownSkills().isEmpty() && build != null) {
+      var own = new LinkedHashMap<>(ownSkills());
+      for (var gap : advice().gaps()) own.put(gap.skill(), gap.planned());
+      saveSkills(own);
+    }
     refresh();
   }
 
@@ -483,16 +509,83 @@ public final class App {
     return "teil." + hero.name() + "." + place.name().toLowerCase();
   }
 
-  /** Was der Charakter dort trägt, soweit er es gezeigt hat, sonst null. */
+  /** Was der Charakter dort trägt, soweit es bekannt ist, sonst null. */
   Item worn(GearCheck.Place place) {
     String text = storage.get(placeKey(hero(), place), "");
-    return text.isEmpty() ? null : new Item(text.replace(LINE_END, "\n"));
+    return text.isEmpty() || text.equals(NOTHING) ? null : new Item(text.replace(LINE_END, "\n"));
   }
 
-  /** Merkt sich ein Teil an einem Platz, null macht ihn leer. */
+  /** Trägt der Charakter dort sicher nichts? */
+  boolean isBare(GearCheck.Place place) {
+    return storage.get(placeKey(hero(), place), "").equals(NOTHING);
+  }
+
+  /** Merkt sich ein Teil an einem Platz, null macht ihn unbekannt. Eine andere Waffe ersetzt auch die von Hand gewählte Art. */
   void wear(GearCheck.Place place, Item item) {
+    if (place == GearCheck.Place.WEAPON) forget("waffe." + hero().name());
     set(placeKey(hero(), place), item == null ? "" : item.text().replace("\n", LINE_END));
     refresh();
+  }
+
+  // ---------- Charakter aus Path of Building ----------
+
+  /** Ein Klick auf „Einfügen“ liest die Zwischenablage genau einmal. */
+  void pasteCharacter() {
+    String text = Clip.read();
+    guideWindow.showCharacter(Snapshot.isCode(text) ? text : "");
+  }
+
+  /** Die verteilten Punkte im Passivbaum, ohne Aufstiegsklasse und Boni. */
+  List<String> ownPoints(Snapshot snapshot) {
+    return snapshot.nodes().stream().map(tree::id).filter(id -> id != null && tree.isPoint(id)).toList();
+  }
+
+  List<Guide.Step> bonusesIn(Snapshot snapshot) {
+    return route().bonuses().stream().filter(s -> !s.marks().isEmpty() && s.marks().stream().allMatch(m -> snapshot.nodes().contains(m.node()))).toList();
+  }
+
+  /** Übernimmt den ganzen Charakter. Danach gilt, was Path of Building sagt, bis der Spieler etwas Neueres zeigt. */
+  void take(Snapshot snapshot) {
+    for (var place : GearCheck.Place.values()) {
+      var item = snapshot.gear().get(place);
+      set(placeKey(hero(), place), item == null ? NOTHING : item.text().replace("\n", LINE_END));
+    }
+    forget("waffe." + hero().name());
+    saveSkills(snapshot.skills());
+    set("eingelesen." + hero().name(), snapshot.level());
+    var points = ownPoints(snapshot);
+    if (!points.isEmpty()) remember("punkte " + String.join(" ", points));
+    if (!snapshot.ascendancy().isEmpty()) remember("aufstieg");
+    var has = bonusesIn(snapshot);
+    // Ein älteres Path of Building kennt die Boni nicht. Steht kein einziger im Code, sagt das nichts darüber, welche fehlen.
+    if (!has.isEmpty()) {
+      for (var step : has) if (!progress().isDone(step)) remember("haken " + step.key());
+      for (var step : route().bonuses()) {
+        if (step.marks().isEmpty() || has.contains(step)) continue;
+        if (progress().isDone(step)) remember("offen " + step.key());
+        if (route().unclearBonuses().contains(step)) remember("fehlt " + step.key());
+      }
+    }
+    refresh();
+  }
+
+  /** Auf welchem Level der Charakter zuletzt eingelesen wurde, 0 wenn noch nie. */
+  int takenAt() {
+    return storage.get("eingelesen." + hero().name(), 0);
+  }
+
+  private void saveSkills(Map<String, List<String>> skills) {
+    set("gems." + hero().name(), skills.entrySet().stream().map(e -> e.getKey() + ">" + String.join(";", e.getValue())).collect(Collectors.joining("|")));
+  }
+
+  /** Welche Support Gems in welchem Skill stecken, leer wenn es nicht bekannt ist. */
+  Map<String, List<String>> ownSkills() {
+    var out = new LinkedHashMap<String, List<String>>();
+    for (String part : storage.get("gems." + hero().name(), "").split("\\|")) {
+      String[] sides = part.split(">", 2);
+      if (sides.length == 2 && !sides[0].isEmpty()) out.put(sides[0], sides[1].isEmpty() ? List.of() : List.of(sides[1].split(";")));
+    }
+    return out;
   }
 
   Advice advice() {
@@ -545,7 +638,12 @@ public final class App {
         refresh();
       }
       default -> {
-        if (mayReadItems()) showItem(Clip.read());
+        if (!mayReadItems()) return;
+        String text = Clip.read();
+        if (Snapshot.isCode(text)) {
+          guideOn = true;
+          guideWindow.showCharacter(text);
+        } else showItem(text);
       }
     }
   }
@@ -639,7 +737,7 @@ public final class App {
     try {
       Desktop.getDesktop().browse(URI.create(address));
     } catch (IOException e) {
-      buildProblem = e.getMessage();
+      hint = "Der Browser ließ sich nicht öffnen. Die Adresse ist " + address;
       refresh();
     }
   }
@@ -653,7 +751,7 @@ public final class App {
       if (!Files.isDirectory(folder)) throw new IOException("Den Ordner gibt es noch nicht: " + folder);
       Desktop.getDesktop().open(folder.toFile());
     } catch (IOException e) {
-      buildProblem = e.getMessage();
+      hint = e.getMessage();
       refresh();
     }
   }
@@ -735,6 +833,15 @@ public final class App {
 
   String problem() {
     return problem;
+  }
+
+  /** Was beim letzten Klick nicht ging. Der nächste Klick räumt es weg. */
+  String hint() {
+    return hint;
+  }
+
+  void clearHint() {
+    hint = "";
   }
 
   boolean isReading() {

@@ -32,6 +32,8 @@ jobs:
         run: ./test.sh GearTest
       - name: Tipps, Fragen und neue Skills
         run: ./test.sh AdviceTest
+      - name: Charakter einlesen, Ansagen der Bosse
+        run: ./test.sh SnapshotTest
       - name: Kaputte Dateien, fehlendes und riesiges Log
         run: ./test.sh Damage
       - name: Alltag mit Neustarts

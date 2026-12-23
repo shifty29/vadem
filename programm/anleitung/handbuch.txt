@@ -3,15 +3,15 @@
 == HANDBUCH | Handbuch
 - LOHNT | Zu wem muss ich in der Stadt?
   tun: Geh nach jedem Levelaufstieg kurz zu den beiden Händlern. Ein Teil der Ware ist dann neu.
-  punkt: Waffen, Rüstung | Akt 1 Renly, Akt 2 Shambrin, Akt 3 Oswald, Akt 4 Dannig
-  punkt: Flaschen, Charms, Schmuck | Akt 1 Una, Akt 2 Zarka, Akt 3 Servi, Akt 4 Rog. Hier lässt du auch Ausrüstung in Währung zerlegen (Disenchant).
+  punkt: Waffen, Rüstung | Akt 1 Renly, Akt 2 Shambrin, Akt 3 Oswald, Akt 4 Dannig, Akt 5 Cedrus
+  punkt: Flaschen, Charms, Schmuck | Akt 1 Una, Akt 2 Zarka, Akt 3 Servi, Akt 4 Rog, Akt 5 Elwynian. Hier lässt du auch Ausrüstung in Währung zerlegen (Disenchant).
   punkt: Glücksspiel | Akt 1 Finn, Akt 2 Risu, Akt 3 Alva, Akt 4 Tujen. Du siehst erst nach dem Kauf, was es ist. Zum Leveln nicht nötig.
   punkt: Hooded One | Identifiziert dein ganzes Inventar und nimmt Skillpunkte gegen Gold zurück.
   punkt: Akt 6 | Asala, Doryani und Tavakai verkaufen erst, wenn du sie befreit hast.
 - LOHNT | Was hebe ich auf?
   punkt: Immer | Währung, ungeschliffene Gems (Uncut Gems), Uniques. Gold sammelst du von selbst ein.
   punkt: Meistens | Gelbe (seltene) Sachen für Plätze, an denen du etwas Besseres brauchst.
-  punkt: Zum Zerlegen | Sachen mit Sockeln oder Qualität, sobald du die Salvage Bench hast.
+  punkt: Zum Zerlegen | Sachen mit Runen-Plätzen (Sockets) oder Qualität, sobald du die Salvage Bench hast.
   punkt: Liegen lassen | Weiße und blaue Sachen, die du nie tragen wirst.
   tipp: Eine gelbe Farbe macht noch kein gutes Teil. Es zählen die Zeilen darauf, zum Beispiel Leben und Resistenzen.
 - LOHNT | Welche Währung macht was?
@@ -21,7 +21,7 @@
   punkt: Regal | Macht aus blau gelb und fügt eine Zeile dazu.
   punkt: Exalted | Gibt einem gelben Teil noch eine Zeile. Lieber aufheben.
   punkt: Alchemy | Macht aus weiß oder blau sofort gelb.
-  punkt: Artificer's Orb | Macht einen Sockel für Runen.
+  punkt: Artificer's Orb | Macht einen Platz für eine Rune (Socket).
   punkt: Jeweller's Orb | Gibt einem Skill mehr Plätze für Support Gems.
   punkt: Vaal Orb | Verändert ein Teil zufällig und endgültig. Nie auf deine guten Sachen.
   punkt: Etwas anderes | Kopier es im Spiel mit Strg+C und drück F6. Vadem zeigt dir dann, was es macht.
@@ -43,6 +43,6 @@
   punkt: Woher | Ringe, Amulett, Gürtel, Stiefel, Handschuhe, Helm und Brust. Dazu die drei Boni von Beira, den Sisters of Garukhan und Blackjaw.
   tipp: Chaos-Resistenz wird erst in den Karten wichtig.
 - LOHNT | Wozu sind die Werkbänke da?
-  punkt: Salvage Bench | Ab Akt 1, wenn du Renly die Smithing Tools bringst. Zerlegt Sachen mit Sockeln oder Qualität in Material.
+  punkt: Salvage Bench | Ab Akt 1, wenn du Renly die Smithing Tools bringst. Zerlegt Sachen mit Runen-Plätzen oder Qualität in Material.
   punkt: Forgemaster's Bench | Ab Akt 3 über The Molten Vault. Macht aus drei gleichen Gegenständen einen neuen, später auch aus drei Waystones einen höheren.
   punkt: Verisium Anvil | Ab Akt 4 über die Quest The Runeseeker. Brauchst du erst im Endgame.

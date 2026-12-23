@@ -55,6 +55,7 @@ weiter: G5_5
   lohn: +5 % Leben
   bonus: ja
   frage: Hast du die Nester am Wasserrad zerstört und den Trank von Elwynian getrunken?
+  ring: 48343 Mysterious Vial
   quest: Restoring the Supply
   fertig: increased maximum Life
 - STORY | The Vermin Lord töten
@@ -130,6 +131,7 @@ von: G5_8_1
   lohn: +40 Spirit
   bonus: ja
   frage: Hast du das Heart of the Blight zerstört und den Gemcrust Skull mit rechts angeklickt?
+  ring: 55625 Gemcrust Skull
   tipp: Zwei Level schwerer als die Gebiete daneben. Zu hart? Wegpunkt holen und später wiederkommen.
   fertig: hier to [Spirit|Spirit]
 

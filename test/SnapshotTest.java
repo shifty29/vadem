@@ -1,0 +1,250 @@
+package vadem;
+
+import java.awt.EventQueue;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.List;
+import java.util.zip.DeflaterOutputStream;
+
+/** Der Charakter aus Path of Building: lesen, zeigen, übernehmen. Dazu die Ansagen der Bosse und der erste Name. */
+public class SnapshotTest {
+  public static void main(String[] args) throws Exception {
+    Thread.setDefaultUncaughtExceptionHandler((t, e) -> { e.printStackTrace(); System.exit(1); });
+    Files.createDirectories(Shots.OUT);
+    var folder = Files.createTempDirectory("snapshot");
+    EventQueue.invokeAndWait(() -> {
+      try {
+        reading();
+        broken();
+        damaged();
+        taking(folder);
+        older(folder);
+        words(folder);
+        nameless(folder);
+        skills(folder);
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
+    System.out.println("Alles stimmt");
+    System.exit(0);
+  }
+
+  private static String code() throws Exception {
+    var out = new ByteArrayOutputStream();
+    try (var zip = new DeflaterOutputStream(out)) {
+      zip.write(Files.readAllBytes(Path.of("test/charakter.xml")));
+    }
+    return Base64.getUrlEncoder().encodeToString(out.toByteArray());
+  }
+
+  private static Bases bases() throws Exception {
+    return new Bases(Path.of("programm/daten/basen.txt"), Path.of("programm/daten/gegenstaende.txt"));
+  }
+
+  private static void same(Object wanted, Object found, String what) {
+    Checks.check(wanted.equals(found), what + ": " + found);
+  }
+
+  private static void reading() throws Exception {
+    var bases = bases();
+    Checks.check(Snapshot.isCode(code()) && !Snapshot.isCode("Item Class: Boots") && !Snapshot.isCode(null), "Code wird erkannt");
+    var one = Snapshot.read(code(), bases);
+    same("Ranger", one.type(), "Klasse");
+    same(14, one.level(), "Level");
+    same("", one.ascendancy(), "Noch keine Aufstiegsklasse");
+    same(18, one.nodes().size(), "15 Punkte, 2 Boni und der Klassenstart");
+    Checks.check(one.nodes().contains(34570), "Der Wolfskopf ist dabei");
+    same(List.of("Rapid Shot", "Permafrost Bolts"), List.copyOf(one.skills().keySet()), "Skills ohne Standardangriff");
+    same(List.of("Fire Attunement", "Multishot I"), one.skills().get("Rapid Shot"), "Support Gems");
+    same(9, one.gear().size(), "Teile");
+    var weapon = one.gear().get(GearCheck.Place.WEAPON);
+    Checks.check(Math.abs(weapon.damage() - 43) < 1.5, "Schaden wie im Spiel, etwa 43: " + weapon.damage());
+    same("Tense Crossbow", bases.of(weapon).name(), "Grundtyp");
+    var ring = one.gear().get(GearCheck.Place.RING);
+    same(25, ring.resistance("Cold"), "Kälte am Ring");
+    same("Rare", ring.rarity(), "Seltenheit");
+    var gloves = one.gear().get(GearCheck.Place.GLOVES);
+    same(15, gloves.life(), "Wert zwischen zwei Grenzen");
+    same(10, gloves.resistance("Cold"), "Kälte aus der Rune");
+    Checks.check(!gloves.hasFreeSocket() && one.gear().get(GearCheck.Place.BODY).hasFreeSocket(), "Belegte und freie Runen-Plätze");
+    same(148.0, one.gear().get(GearCheck.Place.BODY).defence(), "Ausweichen");
+    same(9, one.gear().get(GearCheck.Place.BOOTS).speed(), "Lauftempo");
+    var saved = new Item(weapon.text());
+    Checks.check(Math.abs(saved.damage() - weapon.damage()) < 0.01, "Gespeichert und wieder gelesen bleibt es gleich");
+  }
+
+  private static void broken() throws Exception {
+    var bases = bases();
+    String good = code();
+    for (String bad : List.of(good.substring(0, good.length() / 2), "A".repeat(300), good.substring(0, 400) + "xyz" + good.substring(403), "_".repeat(500))) {
+      try {
+        Snapshot.read(bad, bases);
+        throw new AssertionError("Kaputter Code angenommen");
+      } catch (IllegalArgumentException e) {
+        System.out.println("ok  abgelehnt: " + e.getMessage());
+      }
+    }
+    var empty = Snapshot.parse("<PathOfBuilding2><Build level=\"x\"/><Items/></PathOfBuilding2>", bases);
+    Checks.check(empty.level() == 0 && empty.gear().isEmpty() && empty.nodes().isEmpty(), "Leere Datei ergibt nichts, aber keinen Absturz");
+  }
+
+  /** Zufällig beschädigte Dateien: Entweder lässt sich etwas lesen, oder es gibt eine verständliche Absage. Nie einen Absturz. */
+  private static void damaged() throws Exception {
+    var bases = bases();
+    String good = Files.readString(Path.of("test/charakter.xml"));
+    var random = new java.util.Random(7);
+    int refused = 0;
+    for (int i = 0; i < 4000; i++) {
+      var text = new StringBuilder(good);
+      for (int n = 1 + random.nextInt(6); n > 0; n--) {
+        int at = random.nextInt(text.length() - 60);
+        switch (random.nextInt(4)) {
+          case 0 -> text.delete(at, at + 1 + random.nextInt(50));
+          case 1 -> text.insert(at, "\"<>{}():-\n0.".charAt(random.nextInt(12)));
+          case 2 -> text.insert(at, text.substring(at, at + 40));
+          default -> text.setCharAt(at, (char) (32 + random.nextInt(95)));
+        }
+      }
+      try {
+        var one = Snapshot.parse(text.toString(), bases);
+        for (var item : one.gear().values()) item.damage();
+      } catch (IllegalArgumentException e) {
+        refused++;
+      }
+    }
+    System.out.println("ok  4000 beschädigte Dateien ohne Absturz, davon abgelehnt: " + refused);
+  }
+
+  /** Path of Building vor Version 0.27 nennt keine Boni. Dann darf nichts als fehlend gelten. */
+  private static void older(Path folder) throws Exception {
+    var rig = start(folder, "alt");
+    var app = rig.app;
+    var beira = app.route().bonuses().stream().filter(s -> s.title().contains("Beira")).findFirst().orElseThrow();
+    app.remember("haken " + beira.key());
+    var old = Snapshot.parse(Files.readString(Path.of("test/charakter.xml")).replace(",34570,", ",").replace(",46213,", ","), bases());
+    same(0, app.bonusesIn(old).size(), "Keine Boni im Code");
+    var unclear = app.route().unclearBonuses().stream().map(Guide.Step::title).toList();
+    app.take(old);
+    Checks.check(app.progress().isDone(beira), "Der Haken beim Wolfskopf bleibt");
+    same(unclear, app.route().unclearBonuses().stream().map(Guide.Step::title).toList(), "Was offen war, bleibt eine Frage");
+  }
+
+  private static Rig start(Path folder, String name) throws Exception {
+    var log = folder.resolve(name + ".txt");
+    var rig = new Rig(folder.resolve(name), log, true);
+    rig.zone("G1_1", 1, 77);
+    rig.line(": Talvi (Ranger) is now level 14");
+    for (String zone : List.of("G1_town 1", "G1_2 2", "G1_4 4", "G1_12 11", "G1_13_2 13", "G1_15 15")) rig.zone(zone.split(" ")[0], Integer.parseInt(zone.split(" ")[1]), 5 + zone.length());
+    return rig;
+  }
+
+  private static void taking(Path folder) throws Exception {
+    var rig = start(folder, "ganz");
+    rig.click("Charakter");
+    rig.click("Dauerhafte Boni");
+    rig.click("Salvage Bench");
+    rig.has(true, "Prüfen Geh zu Renly");
+    rig.click("Jetzt");
+    rig.has(true, "Hast du den Wolfskopf von Beira");
+    rig.click("Weiß ich nicht");
+    rig.has(true, "Findest du „Head of the Winter Wolf“, hast du ihn.");
+    rig.click("Oder den Charakter einlesen");
+    rig.has(true, "Klick hier auf „Einfügen“.");
+    Shots.save0(rig.app, "einlesen");
+    rig.app.guideWindow().showCharacter("");
+    rig.has(true, "liegt kein Code aus Path of Building");
+    rig.app.guideWindow().showCharacter("A".repeat(300));
+    rig.has(true, "Der Code lässt sich nicht lesen.");
+    rig.app.guideWindow().showCharacter(code());
+    rig.has(true, "Gefunden: Ranger, Level 14");
+    rig.has(true, "Boni 2 aus der Kampagne");
+    rig.has(false, "Ist es der richtige Charakter?");
+    Shots.save0(rig.app, "einlesen-gefunden");
+    rig.click("Für Talvi übernehmen");
+    Shots.save0(rig.app, "einlesen-danach");
+    var app = rig.app;
+    same(15, app.progress().passives().size(), "Punkte im Passivbaum");
+    same(35, app.advice().resistance(GearCheck.ELEMENTS[1]) - 10, "Kälte: Ring 25, Rune 10, dazu der Wolfskopf mit 10");
+    Checks.check(app.route().openQuestion() == null || !app.route().openQuestion().title().contains("Beira"), "Der Wolfskopf ist geklärt");
+    Checks.check(app.isBare(GearCheck.Place.AMULET) && app.worn(GearCheck.Place.AMULET) == null, "Kein Amulett angelegt");
+    rig.has(true, "Leere Plätze füllen");
+    rig.has(false, "Die restlichen Teile zeigen");
+    rig.has(true, "Zuletzt auf Level 14");
+    rig.click("Ausrüstung");
+    rig.has(true, "Leer Amulett");
+    rig.has(false, "Leer Zweithand");
+    rig.click("Jetzt");
+    rig.has(false, "Wolfskopf");
+
+    // Nach dem Neustart steht alles noch da
+    var again = new Rig(AdviceTest.copy(folder, "ganz", "ganz2"), rig.log, true);
+    same(15, again.app.progress().passives().size(), "Nach dem Neustart noch alle Punkte");
+    same(app.ownSkills(), again.app.ownSkills(), "Nach dem Neustart dieselben Skills");
+
+    // Ein fremder Charakter fällt auf
+    var other = start(folder, "fremd");
+    other.line(": Talvi (Ranger) is now level 13");
+    other.app.guideWindow().showCharacter(code());
+    other.has(true, "Der Code ist von Level 14, Talvi ist Level 13.");
+  }
+
+  /** Was der Boss kurz vor dem Tod ruft, verrät den Angriff. */
+  private static void words(Path folder) throws Exception {
+    var rig = start(folder, "worte");
+    rig.line("Count Geonor: Yes! More! Don't stop! The beast hungers!");
+    rig.line("Geonor, the Putrid Wolf: Requiem on high.");
+    rig.line(": Talvi has been slain.");
+    rig.zone("G1_15", 15, 13);
+    rig.has(true, "Kurz vor deinem Tod rief er „Requiem on high“. Das ist: Strahlen von oben.");
+    Shots.save0(rig.app, "ansage");
+    rig.click("Mehr dazu");
+    rig.has(true, "„First Ones' ire“, „Easy prey“");
+    Shots.save0(rig.app, "ansagen");
+    rig.line(": Talvi has been slain.");
+    rig.zone("G1_15", 15, 13);
+    rig.has(false, "Kurz vor deinem Tod");
+    // Zitiert wird der Satz, der wirklich fiel, nicht der erste der Gruppe
+    rig.line("Geonor, the Putrid Wolf: Death waited at the door...");
+    rig.line(": Talvi has been slain.");
+    rig.zone("G1_15", 15, 13);
+    rig.has(true, "Kurz vor deinem Tod rief er „Death waited at the door“. Das ist: der Nebel.");
+  }
+
+  /** Vor dem ersten Levelaufstieg nennt das Spiel keinen Namen. Was bis dahin gezeigt wurde, geht danach nicht verloren. */
+  private static void nameless(Path folder) throws Exception {
+    var rig = new Rig(folder.resolve("neu"), folder.resolve("neu.txt"), true);
+    rig.zone("G1_1", 1, 42);
+    rig.app.wear(GearCheck.Place.RING, new Item(GearTest.RING));
+    rig.line(": Neuling (Witch) is now level 2");
+    same("Neuling", rig.app.hero().name(), "Name erkannt");
+    Checks.check(rig.app.worn(GearCheck.Place.RING) != null, "Der Ring ist noch da");
+    rig.app.changeWeapon(1);
+    String chosen = rig.app.weapon();
+    rig.app.wear(GearCheck.Place.WEAPON, Snapshot.read(code(), bases()).gear().get(GearCheck.Place.WEAPON));
+    same("Crossbow", rig.app.weapon(), "Eine neue Waffe zählt mehr als die alte Wahl " + chosen);
+  }
+
+  /** Mit eingelesenen Skills sagt der Tipp genau, was fehlt. */
+  private static void skills(Path folder) throws Exception {
+    var builds = Files.createDirectories(folder.resolve("bau").resolve("Builds"));
+    Files.writeString(builds.resolve("Probe.build"), AdviceTest.BUILD);
+    var rig = start(folder, "bau");
+    var app = rig.app;
+    app.guideWindow().showCharacter(code());
+    rig.click("Für Talvi übernehmen");
+    var gaps = app.advice().gaps();
+    same(List.of("Fragmentation Rounds"), gaps.stream().map(Advice.Gap::skill).toList(), "Rapid Shot passt schon, der andere Skill fehlt");
+    rig.has(true, "Fragmentation Rounds einbauen");
+    rig.click("Skills");
+    rig.has(true, "Rapid Shot Passt zu deinem Build.");
+    rig.has(true, "Fragmentation Rounds (fehlt dir)");
+    rig.has(true, "Nicht aus deinem Build: Permafrost Bolts.");
+    Shots.save0(app, "skills-eigene");
+    rig.click("Habe ich umgestellt");
+    Checks.check(app.advice().gaps().isEmpty(), "Danach fehlt nichts mehr");
+  }
+}

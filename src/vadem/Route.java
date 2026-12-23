@@ -13,8 +13,7 @@ import java.util.stream.Stream;
 record Route(Guide guide, Progress progress) {
   private static final int MANY_DEATHS = 2;
   private static final int FAR_BEHIND = 3;
-  static final String LOOK_UP = "Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole, eins für jeden Bonus der Kampagne. "
-      + "Halte die Maus darauf, dann steht da, was es gibt. Ein Fragezeichen heißt: fehlt noch.";
+  static final String LOOK_UP = "Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole, eins für jeden Bonus der Kampagne. ";
 
   /** Offene Schritte im Gebiet, in dem man steht. */
   List<Guide.Step> here(boolean story) {
@@ -122,7 +121,9 @@ record Route(Guide guide, Progress progress) {
 
   /** Wo man im Spiel nachsieht, ob man einen Bonus schon hat. */
   static String lookUp(Guide.Step step) {
-    return step.get("nachsehen").isEmpty() ? LOOK_UP : step.get("nachsehen");
+    if (!step.get("nachsehen").isEmpty()) return step.get("nachsehen");
+    var names = step.marks().stream().map(m -> "„" + m.name() + "“").toList();
+    return LOOK_UP + "Halte die Maus darauf. Findest du " + String.join(", ", names) + ", hast du " + (names.size() == 1 ? "ihn." : "alle.");
   }
 
   /** Boni aus verlassenen Gebieten, bei denen offen ist, ob der Spieler sie hat. */
@@ -134,7 +135,7 @@ record Route(Guide guide, Progress progress) {
     return bonuses().stream().filter(step -> {
       var section = step.section();
       if (section.id().equals(progress.zone) || section.isTown() || !progress.isOpen(step)) return false;
-      return section.index() <= progress.reached() || progress.wasVisited(section.id());
+      return progress.isPassed(section) || progress.wasVisited(section.id());
     });
   }
 
