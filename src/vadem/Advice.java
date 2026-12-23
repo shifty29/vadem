@@ -168,7 +168,7 @@ final class Advice {
     if (app.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel")) out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), "Seit deinem letzten Einkauf sind bis " + possible + " % möglich.", List.of(), 34));
   }
 
-  /** Teile, die ich nicht kenne. Ohne sie bleibt der Rat ungenau. */
+  /** Teile, die Vadem nicht kennt. Ohne sie bleibt der Rat ungenau. */
   private void unknown(List<Tip> out) {
     var missing = missing();
     if (missing.isEmpty()) return;

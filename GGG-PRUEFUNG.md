@@ -1,6 +1,6 @@
 # Hält sich Vadem an die Regeln von GGG?
 
-Stand: 23.12.2026, Version 1.6.0. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
+Stand: 23.12.2026, Version 1.6.1. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
 
 GGG gibt keinem Programm eine Garantie. Diese Prüfung zeigt, dass Vadem alles meidet, was dort verboten ist.
 

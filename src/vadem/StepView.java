@@ -72,6 +72,7 @@ final class StepView {
     }
     if (section.isPlace() && step.get("fertig").isEmpty()) finish(step);
     before.run();
+    if (!step.get("nachsehen").isEmpty() && app.route().unclearBonuses().contains(step)) board.part("Prüfen", step.get("nachsehen"));
     if (details && section.isPlace()) details(step);
     board.gap(10);
     buttons(step);
@@ -99,12 +100,9 @@ final class StepView {
   private void buttons(Guide.Step step) {
     boolean done = app.progress().isDone(step);
     var buttons = new ArrayList<Board.Button>();
-    buttons.add(new Board.Button(done ? "Wieder öffnen" : "Erledigt", done ? Board.Look.SECOND : Board.Look.MAIN, () -> {
-      reset();
-      window.close();
-      app.remember((done ? "offen " : "haken ") + step.key());
-      app.refresh();
-    }));
+    boolean unclear = app.route().unclearBonuses().contains(step);
+    buttons.add(new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : "Erledigt", done ? Board.Look.SECOND : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key())));
+    if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
     boolean more = Stream.of("tipp", "warum", "quest", "ende").anyMatch(k -> !step.get(k).isEmpty());
     if (more && step.section().isPlace()) buttons.add(new Board.Button(details ? "Weniger" : "Mehr dazu", Board.Look.SECOND, () -> {
       details = !details;
@@ -119,6 +117,13 @@ final class StepView {
       }
     }));
     board.buttons(12, buttons);
+  }
+
+  private void answer(String command) {
+    reset();
+    window.close();
+    app.remember(command);
+    app.refresh();
   }
 
   private void report(Guide.Step step) {

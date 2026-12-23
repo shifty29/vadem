@@ -28,7 +28,7 @@ public final class Checks {
 
   public static void main(String[] a) throws Exception {
     var g = Guide.load(Path.of("programm/anleitung"));
-    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "karte", "punkt", "frage", "hiess");
+    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "karte", "punkt", "frage", "nachsehen", "hiess");
     var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "level");
     var ids = new HashSet<String>();
     g.sections().forEach(s -> ids.add(s.id()));
@@ -60,6 +60,13 @@ public final class Checks {
     feed(r, line(": You have received 2 Passive Skill Points."), line(": You have received 2 Weapon Set Passive Skill Points."),
         line("Successfully allocated passive skill id: dexterity17, name: Attribute"), line("Successfully allocated passive skill id: AscendancyRanger1Notable, name: X"));
     check(r.current().progress().freePoints() == 5, "Freie Punkte: 4 + 2 - 1, Aufstieg zählt nicht");
+    var trial = g.sections().stream().flatMap(s -> s.steps().stream()).filter(s -> s.title().startsWith("Aufstiegsprüfung")).findFirst().orElseThrow();
+    check(r.current().progress().isDone(trial), "Punkt in der Aufstiegsklasse: Prüfung ist geschafft");
+    var named = new Roster(g);
+    feed(named, zone("G1_1", 78), line(": ICH (Ranger) is now level 22"), line(": KUMPEL (Witchhunter) is now level 40"));
+    check(!named.current().progress().isDone(trial), "Die Aufstiegsklasse eines Mitspielers zählt nicht");
+    feed(named, line(": ICH (Deadeye) is now level 23"));
+    check(named.current().progress().isDone(trial), "Neuer Name der Klasse: Prüfung ist geschafft");
     feed(r, line("Successfully unallocated passive skill id: dexterity17, name: Attribute"));
     check(r.current().progress().freePoints() == 6, "Zurückgenommener Punkt zählt wieder als frei");
     for (int i = 0; i < 3; i++) feed(r, line(": ICH has been slain."), line(": KUMPEL has been slain."));

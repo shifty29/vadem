@@ -24,7 +24,9 @@
   tun: Unter „Als Nächstes“ steht immer die Hauptquest. Ohne sie geht es nicht weiter.
   weg: „Lohnt sich hier“ gibt etwas Dauerhaftes oder spart dir später Weg. „Kann warten“ ist nur nette Beute oder gehört zur Saison mit Varric.
 - LOHNT | Warum fragt Vadem, ob ich etwas geholt habe?
-  tun: Manche Boni meldet das Spiel nicht, zum Beispiel den Wolfskopf von Beira. Deshalb fragt Vadem einmal nach, wenn du das Gebiet verlassen hast.
+  tun: Vadem kennt nur, was das Spiel in seine Logdatei schreibt, und manche Boni fehlen darin, zum Beispiel der Wolfskopf von Beira. Deshalb fragt Vadem einmal nach, wenn du das Gebiet verlassen hast.
+  punkt: Du weißt es nicht mehr? | Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole, eins für jeden Bonus der Kampagne. Ein Fragezeichen heißt: fehlt noch.
+  punkt: Auf der Weltkarte | Orte mit dauerhaftem Bonus haben dort ein kleines Zeichen. Ist es grau, hast du ihn.
   weg: Bei „Nein“ erinnert es dich unter „Charakter“ daran. Vertan? Unter „Charakter“, „Dauerhafte Boni“ kannst du jeden Bonus ab- und wieder anhaken.
 - LOHNT | Skillpunkte verteilen
   tun: Taste P drücken und einen Punkt anklicken, der an deine leuchtende Linie anschließt.

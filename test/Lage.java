@@ -29,7 +29,9 @@ public class Lage {
           System.out.println("## " + entry + "\n" + String.join("\n", rig.texts()));
         }
         rig.app.guideWindow().show(GuideWindow.Tab.NOW, "");
-        rig.click("Nein, noch nicht");
+        rig.click("Weiß ich nicht");
+        Shots.save(Shots.shot(rig.app, false), args[1] + "-unsicher");
+        rig.click("Nein");
         for (String tip : List.of("+2 Punkte im Passivbaum", "Kälte-Resistenz", "Neuen Skill")) {
           rig.click(tip);
           Shots.save(Shots.shot(rig.app, false), args[1] + "-offen-" + tip.replaceAll("[^A-Za-z]", "").toLowerCase());

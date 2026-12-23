@@ -18,6 +18,10 @@ final class NowTab {
   private final StepView steps;
   private boolean showDone;
   private boolean showMinor;
+  /** Der Spieler weiß es nicht mehr: Die Anleitung zum Nachsehen steht dabei. */
+  private boolean unsure;
+  /** Bis zum nächsten Programmstart nicht mehr fragen. Die offenen Boni stehen weiter unter „Charakter“. */
+  private boolean askLater;
 
   NowTab(App app, Board board, GuideWindow window, StepView steps) {
     this.app = app;
@@ -94,15 +98,20 @@ final class NowTab {
     }
   }
 
-  /** Manche Boni meldet das Spiel nicht. Statt zu raten, fragt Vadem einmal nach. */
+  /**
+   * Manche Boni meldet das Spiel nicht. Statt zu raten, fragt Vadem einmal nach. Wer es nicht mehr weiß, erfährt, wo
+   * man im Spiel nachsieht. Das bleibt dann bei allen weiteren Fragen stehen, denn der Blick lohnt sich für alle auf einmal.
+   */
   private void question() {
     var step = app.route().openQuestion();
-    if (step == null) return;
+    if (step == null || askLater) return;
     String gain = step.get("lohn");
     board.heading("Kurze Frage");
-    ask(step.get("frage") + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + "."),
+    ask(step.get("frage") + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + Route.lookUp(step) : ""),
         new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
-        new Board.Button("Nein, noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))));
+        new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
+        unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
+            : new Board.Button("Weiß ich nicht", Board.Look.SECOND, window.then(() -> unsure = true)));
   }
 
   private void ask(String text, Board.Button... answers) {

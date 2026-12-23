@@ -120,7 +120,7 @@ final class HeroTab {
     var extra = owned.stream().filter(id -> !planned.contains(id) && tree.node(id) != null).map(id -> tree.node(id).name()).distinct().toList();
     if (!extra.isEmpty()) {
       board.gap(6);
-      board.text("Nicht aus dem Build sind: " + String.join(", ", extra) + ". Der Hooded One in der Stadt nimmt solche Punkte gegen Gold zurück.", 12.5, false, Theme.SOFT);
+      board.text("Nicht aus deinem Build: " + String.join(", ", extra) + ". Der Hooded One in der Stadt nimmt solche Punkte gegen Gold zurück.", 12.5, false, Theme.SOFT);
     }
     var others = paths.stream().filter(p -> p != path).limit(MOST_GOALS).toList();
     if (others.isEmpty()) return;
@@ -352,9 +352,14 @@ final class HeroTab {
     board.bar(got.size(), due.size());
     if (!unclear.isEmpty()) {
       board.heading("Hast du die schon?");
-      board.text("Das Spiel meldet diese Boni nicht. Wenn du sie hast, aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);
+      board.text("Das Spiel meldet Vadem diese Boni nicht. So siehst du nach: " + Route.LOOK_UP, 12.5, false, Theme.SOFT);
       board.gap(5);
       bonusRows(unclear);
+      if (unclear.size() > 1) {
+        board.gap(3);
+        board.buttons(0, List.of(new Board.Button("Ich habe alle " + unclear.size(), Board.Look.SECOND, window.then(() -> unclear.forEach(s -> app.remember("haken " + s.key()))))));
+        board.gap(3);
+      }
     }
     if (!open.isEmpty()) {
       board.heading("Fehlt noch");

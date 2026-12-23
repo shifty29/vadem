@@ -1,7 +1,8 @@
 - Neu aufgeteilt in drei Reiter: „Jetzt“ zeigt den nächsten Schritt und was sich im Gebiet lohnt, „Charakter“ alles rund um deinen Charakter, „Nachschlagen“ Gebiete, Handbuch und Hilfe
 - Unter „Charakter“ steht in einer Liste, was dich stärker macht: freie Punkte, bessere Waffe und Flaschen, die Resistenz für den Endboss, vergessene Boni, neue Skills aus dem Build. Bei jedem Tipp steht, woher du es bekommst
 - Zweimal an derselben Stelle gestorben? Dann stehen die wichtigsten Tipps gleich beim nächsten Schritt, in der Stadt dazu die besten Käufe
-- Boni, die das Spiel nicht meldet, gelten nicht mehr als vergessen. Vadem fragt einmal nach
+- Boni, die das Spiel nicht meldet, gelten nicht mehr als vergessen. Vadem fragt einmal nach. Weißt du es nicht mehr, steht da, wo du im Spiel nachsiehst
+- Die Aufstiegsprüfung in Akt 2 hakt sich ab, sobald du deine Aufstiegsklasse hast
 - Support Gems, die es in deinem Gebiet noch gar nicht gibt, sind gekennzeichnet
 - Wer vor Count Geonor oder Tavakai noch einmal in die Stadt geht, bekommt dort nicht mehr schon die Abreise gezeigt
 - Ogham Manor: Der Weg nach unten hakt sich erst im dritten Stockwerk ab, nicht schon vorher

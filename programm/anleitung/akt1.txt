@@ -11,6 +11,7 @@
 #     tun, weg, boss            immer sichtbar        ende, tipp, warum, quest   unter "Mehr dazu"
 #     lohn: Belohnung           bonus: ja = dauerhafter Bonus, wird später noch erinnert
 #     frage: Meldet das Spiel den Bonus nicht, fragt das Programm nach dem Gebiet einmal mit diesem Satz
+#     nachsehen: Wo man im Spiel sieht, ob man den Bonus hat. Ohne dieses Feld: der Ring im Passivbaum
 #     hiess: Titel              früherer Titel, damit gespeicherte Haken nach dem Umbenennen erhalten bleiben
 #     check: Kälte, Feuer       Endboss: diese Resistenzen zählen vorher
 #     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist
@@ -446,6 +447,7 @@ weiter: G1_14
   lohn: Salvage Bench, Rune, Artificer's Orb
   bonus: ja
   frage: Hast du Renly sein Werkzeug (Smithing Tools) gebracht?
+  nachsehen: Geh zu Renly im Clearfell Encampment. Steht bei ihm die Salvage Bench, hast du es erledigt.
   quest: Finding the Forge
   warum: An der Salvage Bench zerlegst du überflüssige Ausrüstung in Material.
 

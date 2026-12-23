@@ -120,6 +120,8 @@ weiter: G2_5_1
   lohn: Aufstiegsklasse und 2 Punkte
   bonus: ja
   frage: Hast du die Trial of the Sekhemas geschafft und deine Aufstiegsklasse gewählt?
+  nachsehen: Drück im Spiel P. Hast du dort Punkte für eine Aufstiegsklasse, war es geschafft. Vadem merkt es auch selbst, sobald du den ersten davon verteilst.
+  fertig: #Aufstiegsklasse
   quest: Ascent to Power
   tipp: Etwa Level 22 reicht, mit 28 wird es leichter. Fernkämpfer tun sich hier leichter als Nahkämpfer. Du kannst es auch später machen.
   wenn: gebiet G2_2
@@ -158,6 +160,7 @@ gruppe: Horn
   lohn: Teil 1 für den zweiten Charm-Platz
   bonus: ja
   frage: Hast du das Sun Clan Relic aus den Bone Pits?
+  nachsehen: Drück im Spiel I und such das Relikt im Inventar. Liegt es schon im Altar im Valley of the Titans, hast du es auch.
   quest: Ancient Vows
   fertig: gebiet G2_7
 
@@ -194,6 +197,7 @@ weiter: G2_4_2
   lohn: Teil 2 für den zweiten Charm-Platz
   bonus: ja
   frage: Hast du das Kabala Clan Relic aus Keth?
+  nachsehen: Drück im Spiel I und such das Relikt im Inventar. Liegt es schon im Altar im Valley of the Titans, hast du es auch.
   quest: Ancient Vows
   fertig: gebiet G2_7
 

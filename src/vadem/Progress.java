@@ -14,6 +14,9 @@ import java.util.stream.Stream;
 final class Progress {
   static final String FIRST_ZONE = "G1_1";
   static final Pattern AREA = Pattern.compile("^Generating level (\\d+) area \"([^\"]+)\" with seed (\\d+)");
+  /** Eigenes Zeichen im Verlauf der Meldungen, so steht es auch in der Anleitung. */
+  private static final String ASCENDED = "#Aufstiegsklasse";
+  private static final Set<String> CLASSES = Set.of("Warrior", "Marauder", "Ranger", "Huntress", "Witch", "Sorceress", "Mercenary", "Duelist", "Monk", "Shadow", "Druid", "Templar");
   static final Pattern LEVEL = Pattern.compile("^: (\\S+) \\(([^)]+)\\) is now level (\\d+)");
   private static final Pattern PASSIVE = Pattern.compile("^Successfully (allocated|\\S*(?:unallocated|deallocated|refunded)) passive skill id: ([^,]+)");
   private static final Pattern POINTS = Pattern.compile("^: You have received (\\d+) Passive Skill Points?");
@@ -81,6 +84,7 @@ final class Progress {
     if (passive.find()) {
       if (passive.group(1).equals("allocated")) passives.add(passive.group(2));
       else passives.remove(passive.group(2));
+      if (passive.group(2).startsWith("Ascendancy")) ascend();
       return;
     }
     var slain = SLAIN.matcher(text);
@@ -91,10 +95,21 @@ final class Progress {
       }
       return;
     }
-    if (LEVEL.matcher(text).find()) return;
+    var up = LEVEL.matcher(text);
+    if (up.find()) {
+      if (up.group(1).equals(ownName) && !CLASSES.contains(up.group(2))) ascend();
+      return;
+    }
     var points = POINTS.matcher(text);
     if (points.find()) questPoints += Integer.parseInt(points.group(1));
     events.add(new Event(zone, text));
+    doneCache.clear();
+  }
+
+  /** Das Spiel meldet die Wahl der Aufstiegsklasse nicht. Sie zeigt sich am neuen Namen der Klasse oder am ersten Punkt darin. */
+  private void ascend() {
+    if (events.stream().anyMatch(e -> e.text().equals(ASCENDED))) return;
+    events.add(new Event(zone, ASCENDED));
     doneCache.clear();
   }
 

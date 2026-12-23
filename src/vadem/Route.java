@@ -13,6 +13,8 @@ import java.util.stream.Stream;
 record Route(Guide guide, Progress progress) {
   private static final int MANY_DEATHS = 2;
   private static final int FAR_BEHIND = 3;
+  static final String LOOK_UP = "Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole, eins für jeden Bonus der Kampagne. "
+      + "Halte die Maus darauf, dann steht da, was es gibt. Ein Fragezeichen heißt: fehlt noch.";
 
   /** Offene Schritte im Gebiet, in dem man steht. */
   List<Guide.Step> here(boolean story) {
@@ -116,6 +118,11 @@ record Route(Guide guide, Progress progress) {
   /** Ein Bonus, zu dem das Spiel nichts meldet und zu dem noch niemand gefragt wurde, oder null. */
   Guide.Step openQuestion() {
     return unclearBonuses().stream().findFirst().orElse(null);
+  }
+
+  /** Wo man im Spiel nachsieht, ob man einen Bonus schon hat. */
+  static String lookUp(Guide.Step step) {
+    return step.get("nachsehen").isEmpty() ? LOOK_UP : step.get("nachsehen");
   }
 
   /** Boni aus verlassenen Gebieten, bei denen offen ist, ob der Spieler sie hat. */

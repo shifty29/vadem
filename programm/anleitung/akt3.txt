@@ -230,6 +230,7 @@ von: G3_8
   lohn: Forgemaster's Bench, Skill Gem
   bonus: ja
   frage: Hast du Mektul besiegt und Oswald den Hammer gebracht?
+  nachsehen: Geh zu Oswald im Ziggurat Encampment. Steht bei ihm die Forgemaster's Bench, hast du es erledigt.
   warum: An der Bank machst du aus drei gleichen Gegenständen einen neuen.
   fertig: gebiet G3_9 -> gebiet G3_town
 
