@@ -16,7 +16,13 @@ record Route(Guide guide, Progress progress) {
 
   /** Offene Schritte im Gebiet, in dem man steht. */
   List<Guide.Step> here(boolean story) {
-    return sectionsHere().flatMap(s -> s.steps().stream()).filter(s -> s.isStory() == story && progress.isOpen(s)).toList();
+    return sectionsHere().filter(s -> !story || !waitsForBoss(s)).flatMap(s -> s.steps().stream()).filter(s -> s.isStory() == story && progress.isOpen(s)).toList();
+  }
+
+  /** Wer vor dem Endboss noch einmal in die Stadt geht, soll dort nicht schon abreisen. Gilt nur, wenn das Spiel den Sieg meldet. */
+  private boolean waitsForBoss(Guide.Section town) {
+    return town.isTown() && guide.sections().stream().filter(s -> s.act() == town.act() && s.index() < town.index()).flatMap(s -> s.steps().stream())
+        .anyMatch(s -> !s.get("check").isEmpty() && !s.get("fertig").isEmpty() && progress.isOpen(s));
   }
 
   List<Guide.Step> doneHere(boolean story) {

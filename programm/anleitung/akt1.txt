@@ -471,7 +471,7 @@ weiter: G2_1
   weg: Lauf immer weg von der Seite, auf der du reingekommen bist. Das nächste Stockwerk geht in die Gegenrichtung.
   ende: Du bist im dritten Stockwerk und siehst den Aufzug.
   quest: The Mad Wolf of Ogham
-  fertig: hier Count Geonor
+  fertig: hier Keep digging! || hier The beast hungers! || hier No noose this time
 - STORY | Count Geonor töten
   tun: Im dritten Stockwerk mit dem Aufzug nach unten. Vorher Flaschen auffüllen.
   boss: Durch die zwei Eiswände hindurchrollen, nicht weg davon. Im Nebel springt er nach jedem Satz auf dich zu. Danach kommt er als Wolf wieder.

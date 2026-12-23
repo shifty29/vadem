@@ -82,6 +82,8 @@ public class AdviceTest {
     Shots.save(Shots.shot(app, true), "hilfe");
     rig.zone("G1_town", 15, 1);
     rig.has(true, "Hilfe für Ogham Manor");
+    rig.has(true, "Durch zwei Stockwerke nach unten");
+    rig.has(false, "Mit dem Hooded One reden und abreisen");
     Shots.save(Shots.shot(app, false), "hilfe-stadt");
     rig.zone("G1_14", 14, 7);
     rig.has(false, "Hilfe für");
@@ -95,7 +97,7 @@ public class AdviceTest {
     die(rig);
     rig.has(true, "Schon 2-mal hier gestorben");
     // Ein geschaffter Schritt zählt neu
-    rig.line("Count Geonor: You!");
+    rig.line("Count Geonor: No noose this time. I'll remove your head myself!");
     rig.has(false, "Hier hängt es gerade");
 
     // Boss-Check: erst fast alles unbekannt, dann gezeigt
@@ -149,6 +151,10 @@ public class AdviceTest {
     app.wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater")));
     app.wear(GearCheck.Place.RING2, new Item(GearTest.RING));
     Checks.check(app.advice().shopping().isEmpty(), "Alles gut, kein Zettel: " + app.advice().shopping());
+
+    rig.has(false, "Er bringt dich nach Akt 2");
+    rig.line("The Hooded One: Allow me to clear your mind.");
+    rig.has(true, "Er bringt dich nach Akt 2");
 
     // Umbau der Skills
     var other = rig(folder, "b");
