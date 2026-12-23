@@ -39,6 +39,13 @@ public class Rules {
       "java/lang/System", Set.of("exit", "getProperty", "getenv"),
       "java/awt/Desktop", Set.of("browse", "getDesktop", "open"),
       "java/nio/channels/FileChannel", Set.of());
+  /** Ins Internet darf nur Updates, und nur damit. Ohne diese Funktionen kann es nichts hochladen. */
+  private static final Map<String, Set<String>> NETWORK = Map.of(
+      "java/net/URI", Set.of("create", "toURL"),
+      "java/net/URL", Set.of("openConnection"),
+      "java/net/HttpURLConnection", Set.of("setRequestMethod", "setInstanceFollowRedirects", "setConnectTimeout", "setReadTimeout", "getHeaderField", "disconnect"));
+  /** Alle Texte in Updates: eine einzige Adresse, und gefragt wird nur nach dem Kopf der Antwort. */
+  private static final Set<String> UPDATES = Set.of("https://github.com/shifty29/vadem/releases/latest", "HEAD", "Location", "Update", "", "\\.", "/tag/v(\\d+(?:\\.\\d+){1,3})$");
   /** Schreiben darf nur Storage, und nur damit. */
   private static final Set<String> STORAGE = Set.of("copy", "createDirectories", "deleteIfExists", "move", "write", "open", "tryLock");
   /** Alle Texte in Native: die sechs Windows-Funktionen und was sonst noch darin steht. */
@@ -83,6 +90,7 @@ public class Rules {
       }
       if (entry instanceof StringEntry text && name.startsWith("Native") && !WINDOWS.contains(text.stringValue()))
         bad.add("Native kennt " + text.stringValue());
+      if (entry instanceof StringEntry text && name.startsWith("Updates") && !UPDATES.contains(text.stringValue())) bad.add("Updates kennt " + text.stringValue());
     }
   }
 
@@ -91,10 +99,15 @@ public class Rules {
     String home = type.contains("/") ? type.substring(0, type.lastIndexOf('/')) : "";
     boolean windows = home.equals("java/lang/foreign") && name.startsWith("Native");
     String outer = type.replaceFirst("\\$.*", "");
+    if (name.equals("Updates") && (NETWORK.containsKey(outer) || outer.equals("java/net/URLConnection"))) return;
     if (FORBIDDEN.contains(outer) || !windows && !PACKAGES.contains(home) && !TYPES.contains(outer)) bad.add(name + " benutzt " + type);
   }
 
   private void checkMember(String name, String owner, String member) {
+    if (name.equals("Updates") && NETWORK.containsKey(owner)) {
+      if (!NETWORK.get(owner).contains(member)) bad.add("Updates ruft " + owner + "." + member + " auf");
+      return;
+    }
     var allowed = LIMITED.get(owner);
     if (allowed == null || allowed.contains(member)) return;
     if (name.equals("Storage") && STORAGE.contains(member)) writers.add(member);

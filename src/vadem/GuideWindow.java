@@ -174,6 +174,7 @@ final class GuideWindow {
       board.notice(app.problem(), Theme.WARN, null);
       board.gap(6);
     }
+    update();
     if (tab == Tab.MUST || tab == Tab.OPTIONAL) hints();
     switch (tab) {
       case MUST -> mustTab(must, elsewhere);
@@ -185,6 +186,23 @@ final class GuideWindow {
 
   private Board.Choice tab(String name, Tab target) {
     return new Board.Choice(name, tab == target, () -> show(target, ""));
+  }
+
+  private void update() {
+    String version = app.newVersion();
+    if (!version.isEmpty()) {
+      board.notice("Vadem " + version + " ist da. Du hast " + App.VERSION + ". Dein Stand bleibt beim Aktualisieren erhalten.", Theme.TEXT, null);
+      board.gap(5);
+      board.buttons(0, List.of(new Board.Button("Seite zum Laden öffnen", Board.Look.MAIN, () -> app.openPage(Updates.LATEST)),
+          new Board.Button("Später", Board.Look.QUIET, () -> app.offerUpdate(""))));
+      board.gap(8);
+    } else if (app.isUpdateQuestionOpen()) {
+      board.notice("Soll ich beim Start nachsehen, ob es eine neue Version gibt? Dafür frage ich GitHub. Über dich und dein Spiel schicke ich nichts mit, deine IP-Adresse sieht GitHub wie bei jedem Seitenaufruf.", Theme.TEXT, null);
+      board.gap(5);
+      board.buttons(0, List.of(new Board.Button("Ja, nachsehen", Board.Look.MAIN, () -> app.allowUpdates(true)),
+          new Board.Button("Nein", Board.Look.QUIET, () -> app.allowUpdates(false))));
+      board.gap(8);
+    }
   }
 
   private void hints() {
@@ -657,8 +675,9 @@ final class GuideWindow {
     board.text(AFFILIATION, 13, true, Theme.TEXT);
     board.part("Liest", "nur die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst. Chat wird sofort verworfen.");
     board.part("Merkt", "sich Gebiete, Level, Quests und deine Haken in einem eigenen Ordner.");
-    board.part("Niemals", "etwas ins Spiel oder in seine Ordner schreiben, Speicher lesen, Bildschirm auslesen, Tasten oder Klicks senden, ins Internet gehen.");
-    board.part("Stand", "Path of Exile 2 1.0, " + App.DATE + ". Ob es etwas Neues gibt, steht auf der Website.");
+    board.part("Niemals", "etwas ins Spiel oder in seine Ordner schreiben, Speicher lesen, Bildschirm auslesen, Tasten oder Klicks senden, Daten über dich oder dein Spiel verschicken.");
+    board.part("Internet", "nur für die Frage nach einer neuen Version bei GitHub, und nur wenn du sie in den Einstellungen erlaubst.");
+    board.part("Stand", "Path of Exile 2 1.0, " + App.DATE + ".");
     board.part("Quellen", "Wege nach poe2-leveling von domistae (MIT) und Guides zu 1.0, in eigenen Worten. Kartenskizzen aus Qutm (Apache 2.0, geändert). "
         + "Spieldaten aus Path of Building (MIT). Fakten zum Handbuch aus dem PoE2-Wiki. Alle Zeichen sind selbst gezeichnet, nichts stammt aus dem Spiel.");
     board.gap(8);
@@ -701,6 +720,8 @@ final class GuideWindow {
     board.text(app.areKeysRefused() ? "Windows gibt eine der Tasten nicht frei. Nimm eine andere."
         : "Gelten nur, solange das Spiel vorn ist. Belegt das Spiel die Taste schon, nimm eine andere.", 12.5, false, app.areKeysRefused() ? Theme.WARN : Theme.SOFT);
     board.heading("Programm");
+    board.toggle("Beim Start nach Updates sehen", app.mayLookForUpdates(), () -> app.allowUpdates(!app.mayLookForUpdates()));
+    board.gap(3);
     board.toggle("Nur zeigen, wenn das Spiel vorn ist", app.isOnlyInGame(), () -> app.toggle("nurimspiel"));
     board.gap(4);
     board.text("Log: " + (app.logFile() == null ? "nicht gefunden" : app.logFile()), 12, false, Theme.SOFT);
@@ -741,7 +762,7 @@ final class GuideWindow {
     board.text("Bevor es losgeht", 14.5, true, Theme.TEXT);
     board.part("Liest", "die Logdatei von Path of Exile 2 (Client.txt). Darin steht, welches Gebiet du betrittst, dein Level, Quests und verteilte Punkte. Auch Chat steht darin, der wird sofort verworfen.");
     board.part("Merkt", "sich diese Meldungen und deine Haken in einem eigenen Ordner auf deinem PC. Beim Deinstallieren kannst du ihn mit löschen.");
-    board.part("Sendet", "nichts. Das Programm geht nicht ins Internet und schreibt nichts ins Spiel oder in seine Ordner.");
+    board.part("Sendet", "nichts über dich oder dein Spiel. Ob es nach neuen Versionen sehen darf, fragt es dich gleich. Ins Spiel oder in seine Ordner schreibt es nichts.");
     board.gap(8);
     board.text(AFFILIATION, 12, false, Theme.SOFT);
     if (app.logFile() == null) {

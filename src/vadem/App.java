@@ -32,7 +32,7 @@ import javax.swing.filechooser.FileSystemView;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.2.0";
+  static final String VERSION = "1.3.0";
   static final String DATE = "23.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
@@ -57,6 +57,7 @@ public final class App {
   private Build build;
   private String problem = "";
   private String buildProblem = "";
+  private String newVersion = "";
   private boolean reading;
   private boolean hidden;
   private boolean guideOn = true;
@@ -110,7 +111,38 @@ public final class App {
     storage.wasAskedToQuit();
     addTrayIcon();
     refresh();
+    lookForUpdate();
     new Timer(250, e -> tick()).start();
+  }
+
+  private void lookForUpdate() {
+    if (!isAgreed() || !mayLookForUpdates()) return;
+    Updates.look(Updates.LATEST, VERSION, version -> EventQueue.invokeLater(() -> offerUpdate(version)));
+  }
+
+  void offerUpdate(String version) {
+    newVersion = version;
+    refresh();
+  }
+
+  /** Die neuere Version, leer wenn es keine gibt oder der Hinweis weggeklickt ist. */
+  String newVersion() {
+    return newVersion;
+  }
+
+  /** Solange niemand gefragt wurde, ist die Antwort weder ja noch nein. */
+  boolean isUpdateQuestionOpen() {
+    return storage.get("updates", -1) < 0;
+  }
+
+  boolean mayLookForUpdates() {
+    return storage.get("updates", -1) == 1;
+  }
+
+  void allowUpdates(boolean allowed) {
+    set("updates", allowed ? 1 : 0);
+    lookForUpdate();
+    refresh();
   }
 
   private void addTrayIcon() {
@@ -523,7 +555,7 @@ public final class App {
     open(storage.folder());
   }
 
-  /** Öffnet eine Seite im Browser des Spielers. Das Programm selbst geht nicht ins Internet. */
+  /** Öffnet eine Seite im Browser des Spielers. Das Programm selbst lädt sie nicht. */
   void openPage(String address) {
     try {
       Desktop.getDesktop().browse(URI.create(address));

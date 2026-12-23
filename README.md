@@ -32,7 +32,7 @@ Getestet unter Windows 11. Entfernen geht über die Windows-Einstellungen, dabei
 
 ## Regeln von Grinding Gear Games
 
-Vadem liest nur die Logdatei des Spiels. Es schreibt nichts ins Spiel oder in seine Ordner, liest weder Speicher noch Bildschirm, sendet keine Tasten oder Klicks und geht nicht ins Internet. Welche Regel wie eingehalten wird, steht in [GGG-PRUEFUNG.md](GGG-PRUEFUNG.md), und ein Test prüft es bei jeder Änderung am fertigen Programm.
+Vadem liest nur die Logdatei des Spiels. Es schreibt nichts ins Spiel oder in seine Ordner, liest weder Speicher noch Bildschirm, sendet keine Tasten oder Klicks und verschickt nichts über dich oder dein Spiel. Ins Internet geht es nur, wenn du es erlaubst, und dann nur für die Frage nach einer neuen Version bei GitHub. Welche Regel wie eingehalten wird, steht in [GGG-PRUEFUNG.md](GGG-PRUEFUNG.md), und ein Test prüft es bei jeder Änderung am fertigen Programm.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

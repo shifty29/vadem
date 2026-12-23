@@ -19,7 +19,7 @@ Was es speichert
     einstellungen.txt   Regler, Tasten, Fensterplatz
     stimmt-nicht.txt    was du über "Stimmt nicht" gemeldet hast
     Builds              Kopien deiner Build-Dateien
-  Chat wird nie gespeichert. Es wird nichts ins Internet gesendet und nichts ins Spiel oder in
+  Chat wird nie gespeichert. Über dich und dein Spiel wird nichts verschickt und nichts ins Spiel oder in
   seine Ordner geschrieben.
 
 Anleitung ändern

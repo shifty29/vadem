@@ -22,6 +22,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `Board`, `RichText`, `Names`, `Icons`, `Theme` | Zeichnen, Farben, Symbole |
 | `GuideWindow` | Inhalt des Anleitungsfensters |
 | `Build`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Passivbaum und sein Bild, Ausrüstungsstufen |
+| `Updates` | fragt GitHub nach der neuesten Version, einzige Klasse mit Internetzugriff |
 | `Native` | sechs Windows-Funktionen für die eigenen Fenster und zwei Tasten |
 
 ## Anleitung ändern
@@ -36,6 +37,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./build.sh
 ./test.sh Rules
 ./test.sh Checks
+./test.sh UpdateCheck    # Frage nach neuen Versionen, mit "echt" gegen GitHub (Ordner bilder muss da sein)
 ./test.sh Damage
 ./test.sh Campaign test/route.txt
 test/alltag.sh

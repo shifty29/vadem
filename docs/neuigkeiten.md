@@ -1,3 +1,4 @@
+- Auf Wunsch sieht Vadem beim Start nach, ob es eine neue Version gibt, und sagt es dir. Laden und installieren tust du selbst
 - Der Build-Reiter zeigt den Passivbaum als Bild: wo du bist, der Weg zum nächsten Punkt nummeriert, dazu eine Wegbeschreibung
 - Andere geplante Punkte lassen sich als Ziel anklicken
 - Schriftdicke in drei Stufen einstellbar
