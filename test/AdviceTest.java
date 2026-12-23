@@ -5,7 +5,7 @@ import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Boss-Check, Hilfe beim Festhängen, Einkaufszettel und Umbau der Skills: erst die Regeln, dann das Fenster. */
+/** Tipps mit Bezugsquelle, Hilfe beim Festhängen, Einkauf, Fragen zu Boni und neue Skills: erst die Regeln, dann das Fenster. */
 public class AdviceTest {
   private static final String SHIRT = "Item Class: Body Armours\nRarity: Rare\nDoom Shell\nLeather Vest\n--------\nEvasion Rating: 30\n--------\nItem Level: 12\n--------\n+30 to maximum Life\n+12% to Cold Resistance\n+9% to Fire Resistance\n";
   private static final String BUILD = """
@@ -25,8 +25,8 @@ public class AdviceTest {
     var guide = Guide.load(Path.of("programm/anleitung"));
     var elements = List.of(GearCheck.ELEMENTS).stream().map(e -> e[1]).toList();
     var bosses = guide.sections().stream().flatMap(s -> s.steps().stream()).filter(s -> !s.get("check").isEmpty()).toList();
-    same(6, bosses.size(), "Ein Boss-Check je Akt");
-    for (var boss : bosses) Checks.check0(boss.isStory() && boss.section().level() > 0 && elements.containsAll(List.of(boss.get("check").split(", "))), "Boss-Check unvollständig: " + boss.key());
+    same(6, bosses.size(), "Ein Endboss je Akt");
+    for (var boss : bosses) Checks.check0(boss.isStory() && boss.section().level() > 0 && elements.containsAll(List.of(boss.get("check").split(", "))), "Endboss unvollständig: " + boss.key());
     builds();
     EventQueue.invokeAndWait(() -> {
       try {
@@ -63,122 +63,172 @@ public class AdviceTest {
     rig.line(": Talvi has been slain.");
   }
 
+  private static List<String> titles(List<Advice.Tip> tips) {
+    return tips.stream().map(Advice.Tip::title).toList();
+  }
+
   private static void window() throws Exception {
     var folder = Files.createTempDirectory("vadem");
     var rig = rig(folder, "a");
     var app = rig.app;
 
-    // Festhängen: erst beim zweiten Mal, auch in der Stadt noch, weg nach dem Ausblenden
+    // Festhängen: erst beim zweiten Mal, in der Stadt noch weiter, weg nach dem Ausblenden
     rig.line(": Talvi (Ranger) is now level 14");
     rig.zone("G1_15", 15, 5);
     die(rig);
-    rig.has(false, "Hier hängt es gerade");
+    rig.has(false, "-mal gestorben");
     rig.line(": Korben has been slain.");
-    rig.has(false, "Hier hängt es gerade");
+    rig.has(false, "-mal gestorben");
     die(rig);
-    rig.has(true, "Schon 2-mal hier gestorben");
-    rig.has(true, "Zeig mir im Reiter „Ausrüstung“, was du trägst");
-    Checks.check(app.advice().help(app.route().stuck()).size() == 3, "Höchstens drei Ratschläge");
+    rig.has(true, "2-mal gestorben: Das hilft");
+    rig.has(true, "Punkte im Passivbaum verteilen");
     Shots.save(Shots.shot(app, true), "hilfe");
     rig.zone("G1_town", 15, 1);
-    rig.has(true, "Hilfe für Ogham Manor");
+    rig.has(true, "2-mal gestorben in Ogham Manor");
     rig.has(true, "Durch zwei Stockwerke nach unten");
-    rig.has(false, "Mit dem Hooded One reden und abreisen");
+    rig.has(false, "Er bringt dich nach Akt 2");
     Shots.save(Shots.shot(app, false), "hilfe-stadt");
     rig.zone("G1_14", 14, 7);
-    rig.has(false, "Hilfe für");
+    rig.has(false, "-mal gestorben");
     rig.zone("G1_town", 15, 1);
-    rig.has(false, "Hilfe für");
+    rig.has(false, "-mal gestorben");
     rig.zone("G1_15", 15, 5);
-    rig.has(true, "Schon 2-mal hier gestorben");
-    rig.click("Hinweis ausblenden");
-    rig.has(false, "Hier hängt es gerade");
+    rig.click("Hilfe ausblenden");
+    rig.has(false, "-mal gestorben");
     die(rig);
     die(rig);
-    rig.has(true, "Schon 2-mal hier gestorben");
+    rig.has(true, "2-mal gestorben");
     // Ein geschaffter Schritt zählt neu
     rig.line("Count Geonor: No noose this time. I'll remove your head myself!");
-    rig.has(false, "Hier hängt es gerade");
+    rig.has(false, "-mal gestorben");
+    same("Count Geonor töten", app.route().next().title(), "Nächster Schritt");
 
-    // Boss-Check: erst fast alles unbekannt, dann gezeigt
-    rig.has(true, "Boss-Check erst noch nachhelfen");
+    questions(rig);
+
+    // Vor dem Endboss: Hinweis auf die Tipps, Unbekanntes zählt nicht mit
     for (int i = 0; i < 5; i++) rig.line("Successfully allocated passive skill id: probe" + i + ", name: Attribute");
-    rig.has(true, "Boss-Check geht, aber sieh hin");
-    rig.has(true, "Waffe Hast du mir noch nicht gezeigt");
-    rig.has(true, "Einschalten kannst du das");
-    rig.click("Boss-Check");
-    rig.has(false, "Waffe Hast du mir");
-    rig.click("Boss-Check");
+    int before = app.advice().beforeBoss().size();
+    rig.has(true, before + " Tipps machen diesen Kampf leichter");
+    rig.click(before + " Tipps machen");
+    rig.has(true, "Das macht dich stärker");
+    rig.has(true, "Deine Ausrüstung zeigen");
     app.allowItems(true);
     app.wear(GearCheck.Place.WEAPON, new Item(GearTest.OLD_CROSSBOW));
     app.wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK));
     app.wear(GearCheck.Place.BODY, new Item(SHIRT));
-    rig.has(true, "Boss-Check erst noch nachhelfen");
-    rig.has(true, "20 Schaden/s. Eine weiße Sturdy Crossbow hat");
-    rig.has(true, "Etwa 12 % gegen Kälte, soweit ich deine Teile kenne. Gut sind hier 25 %.");
-    Shots.save(Shots.shot(app, false), "boss-check");
-    var boss = app.route().next();
-    same("Count Geonor töten", boss.title(), "Nächster Schritt");
-    app.remember("haken G1_2/" + app.guide().pages("G1_2").stream().filter(s -> s.get("lohn").contains("Kälte-Resistenz")).findFirst().orElseThrow().title());
+    rig.click("Crossbow ersetzen");
+    rig.has(true, "Deine macht 20 Schaden pro Sekunde. Eine einfache Sturdy Crossbow ohne Zusätze schafft schon 26.");
+    rig.has(true, "Woher Renly (Clearfell Encampment): Nach jedem Levelaufstieg gibt es neue Ware.");
+    rig.has(true, "Greater Mana Flask holen Una (Clearfell Encampment)");
+    rig.click("Kälte-Resistenz erhöhen");
+    rig.has(true, "Count Geonor macht viel Kälteschaden. Nach den bisher gezeigten Teilen hast du etwa 12 %, gut sind 25 %.");
+    rig.has(true, "Woher Clearfell: Beira töten und ihren Kopf benutzen, gibt +10 % für immer.");
+    rig.has(true, "Una (Clearfell Encampment): Sapphire Ring, hat immer 20 bis 30 %.");
+    Shots.save(Shots.shot(app, false), "tipps");
+    var beira = bonus(app, "Kälte-Resistenz");
+    app.remember("haken " + beira.key());
     app.refresh();
-    rig.has(true, "Etwa 22 % gegen Kälte");
+    rig.has(true, "hast du etwa 22 %");
+    rig.has(false, "Woher Clearfell");
+    // Haken aus einer Fassung, in der der Schritt noch anders hieß
+    var devourer = app.guide().sections().stream().flatMap(x -> x.steps().stream()).filter(x -> x.title().startsWith("The Devourer")).findFirst().orElseThrow();
+    app.remember("haken G1_2/Mud Burrow mit The Devourer");
+    same(true, app.progress().isDone(devourer), "Alter Haken gilt für den umbenannten Schritt");
     for (var place : List.of(GearCheck.Place.RING, GearCheck.Place.RING2)) app.wear(place, new Item(GearTest.RING));
-    app.wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
-    rig.has(true, "Etwa 64 % gegen Kälte");
-    var points = app.advice().bossCheck(boss);
-    same(6, points.size(), "Sechs Punkte vor Geonor");
+    rig.has(false, "Kälte-Resistenz erhöhen");
+    same(64, app.advice().resistance(GearCheck.ELEMENTS[1]), "Kälte aus Teilen und Boni");
 
-    // Einkaufszettel: das Wichtigste zuerst, höchstens drei, in der Stadt und im Reiter Ausrüstung
-    app.wear(GearCheck.Place.WEAPON, new Item(GearTest.OLD_CROSSBOW));
+    // Das Wichtigste zuerst, und beim Händler nur, was es dort gibt
     app.wear(GearCheck.Place.BOOTS, new Item(GearTest.BARE_BOOTS));
-    var list = app.advice().shopping();
-    same(List.of("Crossbow", "Stiefel", "Mana Flask"), list.stream().map(Advice.Purchase::title).toList(), "Einkaufszettel");
-    same(List.of("Renly", "Renly", "Una"), list.stream().map(Advice.Purchase::from).toList(), "Händler");
+    same(List.of("Crossbow ersetzen", "Stiefel mit Lauftempo holen", "Greater Mana Flask holen"), titles(app.advice().shopping()), "Einkauf");
+    var weights = app.advice().tips().stream().map(Advice.Tip::weight).toList();
+    same(weights.stream().sorted(java.util.Comparator.reverseOrder()).toList(), weights, "Reihenfolge der Tipps");
+    for (var tip : app.advice().tips()) Checks.check0(!tip.where().isEmpty() && !tip.why().isEmpty(), "Tipp ohne Ort oder Grund: " + tip.title());
     rig.zone("G1_town", 15, 1);
-    rig.has(true, "Einkaufszettel");
-    rig.has(true, "Bei Renly.");
-    Shots.save(Shots.shot(app, false), "einkaufszettel");
-    rig.click("Eingekauft, ausblenden");
-    rig.has(false, "Einkaufszettel");
-    rig.click("Ausrüstung");
-    rig.has(true, "Einkaufszettel");
-    Shots.save(Shots.shot(app, false), "einkaufszettel-reiter");
-    rig.click("Story");
+    rig.has(true, "Hier einkaufen");
+    Shots.save(Shots.shot(app, false), "einkaufen");
+    rig.click("Schon eingekauft");
+    rig.has(false, "Hier einkaufen");
+    rig.click("Charakter");
+    rig.has(true, "Crossbow ersetzen");
+    rig.click("Jetzt");
     rig.line(": Talvi (Ranger) is now level 15");
-    rig.has(true, "Einkaufszettel");
+    rig.has(true, "Hier einkaufen");
     app.wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
     app.wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
     app.wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater")));
-    app.wear(GearCheck.Place.RING2, new Item(GearTest.RING));
-    Checks.check(app.advice().shopping().isEmpty(), "Alles gut, kein Zettel: " + app.advice().shopping());
+    Checks.check(app.advice().shopping().isEmpty(), "Alles gut, nichts zu kaufen: " + titles(app.advice().shopping()));
 
     rig.has(false, "Er bringt dich nach Akt 2");
     rig.line("The Hooded One: Allow me to clear your mind.");
     rig.has(true, "Er bringt dich nach Akt 2");
+    skills(folder);
+  }
 
-    // Umbau der Skills
+  private static Guide.Step bonus(App app, String gain) {
+    return app.route().bonuses().stream().filter(s -> s.get("lohn").contains(gain)).findFirst().orElseThrow();
+  }
+
+  /** Meldet das Spiel einen Bonus nicht, behauptet das Programm nichts, sondern fragt genau einmal. */
+  private static void questions(Rig rig) {
+    var app = rig.app;
+    var beira = bonus(app, "Kälte-Resistenz");
+    rig.has(true, "Hast du den Wolfskopf von Beira");
+    Checks.check(!app.route().missedBonuses().contains(beira), "Ohne Antwort gilt nichts als vergessen");
+    rig.has(false, "Kälte-Resistenz nachholen");
+    Shots.save0(rig.app, "frage");
+    rig.click("Nein, noch nicht");
+    rig.has(false, "Hast du den Wolfskopf von Beira");
+    Checks.check(app.route().missedBonuses().contains(beira), "Nach „Nein“ fehlt er");
+    int asked = 0;
+    while (app.route().openQuestion() != null && asked++ < 20) rig.click("Ja");
+    Checks.check(app.route().openQuestion() == null && asked < 20, "Danach ist Ruhe, weitere Fragen: " + asked);
+    for (var step : app.route().bonuses()) {
+      String signals = step.get("fertig");
+      boolean told = !signals.isEmpty() && !signals.contains("has received") && !signals.contains("increased ") && !signals.contains(" to [") && !signals.contains("Recovery");
+      Checks.check0(told || !step.get("frage").isEmpty(), "Weder Meldung noch Frage: " + step.key());
+      Checks.check0(step.get("frage").isEmpty() || step.get("frage").endsWith("?"), "Keine Frage: " + step.key());
+    }
+  }
+
+  // ---------- Neue Skills ----------
+
+  private static void skills(Path folder) throws Exception {
     var other = rig(folder, "b");
     var own = folder.resolve("b").resolve("Builds");
     Files.createDirectories(own);
     Files.writeString(own.resolve("Probe.build"), BUILD);
-    var third = new Rig(copy(folder, "b", "c"), other.log, true);
-    Checks.check(third.app.build() != null && third.app.build().name().equals("Probe"), "Build geladen");
-    third.has(false, "Dein Build ändert sich");
-    third.line(": Talvi (Ranger) is now level 14");
-    third.has(true, "Dein Build ändert sich");
-    third.has(true, "Rapid Shot Neu, aus einem Uncut Skill Gem (ab Level 5). Support: Multishot I (ab Level 1), Fire Attunement (ab Level 1).");
-    Shots.save(Shots.shot(third.app, true), "skillwechsel");
-    third.click("Umgebaut, ausblenden");
-    third.has(false, "Dein Build ändert sich");
-    third.line(": Talvi (Ranger) is now level 15");
-    third.has(false, "Dein Build ändert sich");
-    third.line(": Talvi (Ranger) is now level 21");
-    third.has(true, "Herald of Ash Neu, aus einem Uncut Spirit Gem (ab Level 4).");
-    third.has(true, "Rapid Shot Dazu: Multishot II (ab Level 2), Fresh Clip (ab Level 2). Raus: Multishot I, Fire Attunement.");
-    third.has(true, "Fragmentation Rounds Brauchst du nicht mehr.");
-    third.click("Umgebaut, ausblenden");
-    third.click("Build");
-    third.has(false, "Nächster Umbau der Skills");
+    var rig = new Rig(copy(folder, "b", "c"), other.log, true);
+    Checks.check(rig.app.build() != null && rig.app.build().name().equals("Probe"), "Build geladen");
+    rig.click("Charakter");
+    rig.has(false, "Neuen Skill einbauen");
+    rig.line(": Talvi (Ranger) is now level 14");
+    rig.has(true, "Neuen Skill einbauen Rapid Shot, aus einem Uncut Skill Gem");
+    rig.click("Skills Fragmentation Rounds, Rapid Shot");
+    rig.has(true, "Rapid Shot (neu) Rechtsklick auf ein Uncut Skill Gem mit Level 5 oder höher, dann Rapid Shot auswählen. Support Gems: Multishot I, Fire Attunement.");
+    rig.has(true, "Woher bekommst du Gems?");
+    rig.has(true, "Das kommt ab Level 16");
+    Shots.save(Shots.shot(rig.app, true), "skills");
+    rig.click("Habe ich umgestellt");
+    rig.has(false, "(neu) Rechtsklick");
+    rig.click("Charakter");
+    rig.has(false, "Neuen Skill einbauen");
+    rig.line(": Talvi (Ranger) is now level 15");
+    rig.has(false, "Neuen Skill einbauen");
+    rig.line(": Talvi (Ranger) is now level 21");
+    rig.has(true, "Neuen Skill einbauen Herald of Ash, aus einem Uncut Spirit Gem");
+    rig.click("Skills Rapid Shot");
+    rig.has(true, "Rapid Shot (geändert) Support Gems: Multishot II, Fresh Clip. Nimm heraus: Multishot I, Fire Attunement.");
+    rig.has(true, "Fragmentation Rounds (fällt weg) Brauchst du nicht mehr.");
+    rig.click("Habe ich umgestellt");
+    rig.has(false, "Das kommt ab Level");
+    // Support Gems, die es im jetzigen Gebiet noch nicht gibt
+    Files.writeString(own.resolve("Probe.build"), BUILD.replace("SupportGemScattershot\"", "SupportGemFreshClipTwo\""));
+    var early = new Rig(copy(folder, "b", "d"), other.log, true);
+    early.line(": Talvi (Ranger) is now level 14");
+    early.click("Charakter");
+    early.click("Skills");
+    early.has(true, "Support Gems: Fire Attunement. Rapid Clip gibt es erst in Gebieten ab Level 45.");
   }
 
   private static Path copy(Path folder, String from, String to) throws Exception {

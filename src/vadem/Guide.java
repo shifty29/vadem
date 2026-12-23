@@ -75,6 +75,13 @@ record Guide(List<Section> sections, List<String> signals) {
     return sections.stream().filter(s -> s.id().equals(id)).flatMap(s -> s.steps().stream()).toList();
   }
 
+  /** Der heutige Schlüssel eines Schritts, auch wenn er beim Abhaken noch anders hieß (Feld „hiess“). */
+  String currentKey(String key) {
+    for (var section : sections) if (key.startsWith(section.id() + "/"))
+      for (var step : section.steps()) if (key.equals(section.id() + "/" + step.get("hiess"))) return step.key();
+    return key;
+  }
+
   String nameOf(String id) {
     return sections.stream().filter(s -> s.id().equals(id)).map(Section::name).findFirst().orElse(id);
   }

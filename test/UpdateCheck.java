@@ -26,6 +26,7 @@ public class UpdateCheck {
   }
 
   public static void main(String[] args) throws Exception {
+    Thread.setDefaultUncaughtExceptionHandler((t, e) -> { e.printStackTrace(); System.exit(1); });
     if (args.length > 0) {
       System.out.println("GitHub, von 1.0.0 aus gesehen: " + ask(Updates.LATEST, "1.0.0"));
       System.out.println("GitHub, von " + App.VERSION + " aus gesehen: " + ask(Updates.LATEST, App.VERSION));
@@ -60,13 +61,13 @@ public class UpdateCheck {
         var log = folder.resolve("Client.txt");
         Rig.sample(log, java.time.LocalDateTime.now().minusMinutes(10));
         var rig = new Rig(folder.resolve("daten"), log, false);
-        rig.has(false, "Soll ich beim Start nachsehen");
+        rig.has(false, "Darf Vadem beim Start nachsehen");
         rig.click("Einverstanden");
-        rig.has(true, "Soll ich beim Start nachsehen");
+        rig.has(true, "Darf Vadem beim Start nachsehen");
         Checks.check(!rig.app.mayLookForUpdates(), "Ohne Antwort wird nicht gefragt");
         Shots.save(Shots.shot(rig.app, false), "update-frage");
         rig.click("Nein");
-        rig.has(false, "Soll ich beim Start nachsehen");
+        rig.has(false, "Darf Vadem beim Start nachsehen");
         Checks.check(!rig.app.mayLookForUpdates(), "Nein gemerkt");
         rig.app.offerUpdate("9.9.9");
         rig.has(true, "Vadem 9.9.9 ist da");

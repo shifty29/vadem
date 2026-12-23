@@ -105,7 +105,7 @@ public class Damage {
     long begin = System.nanoTime();
     var app = start(data, log);
     long shown = (System.nanoTime() - begin) / 1_000_000;
-    check("Großes Log: Fenster sofort da und sagt, was es tut", () -> app.isReading() && String.join(" ", app.guideWindow().board().texts()).contains("Ich lese das Log"));
+    check("Großes Log: Fenster sofort da und sagt, was es tut", () -> app.isReading() && String.join(" ", app.guideWindow().board().texts()).contains("Vadem liest das Log"));
     while (onScreen(app::isReading)) Thread.sleep(20);
     System.out.println("    Fenster nach " + shown + " ms, gelesen nach " + (System.nanoTime() - begin) / 1_000_000 + " ms");
     check("Danach stimmt der Stand", () -> app.hero().level() == 12 && app.hero().name().equals("Talvi"));

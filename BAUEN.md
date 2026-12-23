@@ -20,12 +20,14 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `Guide`, `Route` | Anleitung einlesen, nächsten Schritt bestimmen |
 | `Maps`, `MapWindow` | Kartenskizzen und Kartenfenster |
 | `Board`, `RichText`, `Names`, `Icons`, `Theme` | Zeichnen, Farben, Symbole |
-| `GuideWindow` | Inhalt des Anleitungsfensters |
+| `GuideWindow` | das Hauptfenster: Kopfzeile, Reiter, welche Karte offen ist |
+| `NowTab`, `HeroTab`, `LookupTab` | Inhalt der Reiter „Jetzt“, „Charakter“ und „Nachschlagen“ |
+| `StepView`, `ItemPage`, `SettingsPage` | ein Schritt der Anleitung, ein kopierter Gegenstand, die Einstellungen |
 | `Build`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Passivbaum und sein Bild, Ausrüstungsstufen |
 | `Updates` | fragt GitHub nach der neuesten Version, einzige Klasse mit Internetzugriff |
 | `Clip` | liest auf Tastendruck einmal die Zwischenablage, einzige Klasse, die das kann |
 | `Item`, `Bases`, `GearCheck` | kopierten Gegenstand verstehen, Grundtypen und Erklärungen, Urteil und Vergleich |
-| `Advice` | was dem Charakter gerade fehlt: Boss-Check, Hilfe beim Festhängen, Einkaufszettel |
+| `Advice` | eine einzige Liste: was den Charakter stärker macht und woher es kommt. Alle Stellen im Fenster zeigen Ausschnitte davon |
 | `Pictures` | Bilder aus `programm/bilder` |
 | `Native` | sechs Windows-Funktionen für die eigenen Fenster und bis zu drei Tasten |
 
@@ -43,7 +45,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh Checks
 ./test.sh UpdateCheck    # Frage nach neuen Versionen, mit "echt" gegen GitHub (Ordner bilder muss da sein)
 ./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)
-./test.sh AdviceTest     # Boss-Check, Hilfe, Einkaufszettel, Skillwechsel (Ordner bilder muss da sein)
+./test.sh AdviceTest     # Tipps mit Bezugsquelle, Fragen zu Boni, neue Skills (Ordner bilder muss da sein)
 ./test.sh Damage
 ./test.sh Campaign test/route.txt
 test/alltag.sh

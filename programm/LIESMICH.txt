@@ -7,13 +7,13 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 Was es macht
   Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne den nächsten Schritt zeigt,
   dazu eine Kartenskizze des Gebiets. Beides lässt sich durchsichtig stellen und ausblenden.
-  Vor jedem Endboss sagt es dir, ob du bereit bist, und in der Stadt, was du kaufen solltest.
+  Außerdem sagt es dir, was deinen Charakter stärker macht und woher du es bekommst.
   Das Spiel muss dafür als "Windowed Fullscreen" oder im Fenster laufen, am besten auf Englisch:
   Level, Punkte und Bosse erkennt Vadem bisher nur in der englischen Fassung.
 
 Was es liest
-  Die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst. Wenn du es im Reiter
-  Ausrüstung einschaltest, auch einen Gegenstand aus der Zwischenablage, einmal pro Tastendruck.
+  Die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst. Wenn du es unter
+  "Charakter", "Ausrüstung" einschaltest, auch einen Gegenstand aus der Zwischenablage, einmal pro Tastendruck.
 
 Was es speichert
   In %APPDATA%\Vadem:

@@ -54,6 +54,7 @@ weiter: G5_5
   ende: Das Rad dreht sich wieder. Elwynian gibt dir dafür einen Trank.
   lohn: +5 % Leben
   bonus: ja
+  frage: Hast du die Nester am Wasserrad zerstört und den Trank von Elwynian getrunken?
   quest: Restoring the Supply
   fertig: increased maximum Life
 - STORY | The Vermin Lord töten
@@ -128,6 +129,7 @@ von: G5_8_1
   ende: Dein Spirit ist 40 höher.
   lohn: +40 Spirit
   bonus: ja
+  frage: Hast du das Heart of the Blight zerstört und den Gemcrust Skull mit rechts angeklickt?
   tipp: Zwei Level schwerer als die Gebiete daneben. Zu hart? Wegpunkt holen und später wiederkommen.
   fertig: hier to [Spirit|Spirit]
 

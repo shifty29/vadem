@@ -57,19 +57,19 @@ final class GearCheck {
 
   Result check(Item item, Bases.Base base, int level) {
     if (item.isUnidentified())
-      return new Result(Verdict.CHECK, "unidentifiziert", List.of(new Finding("pruefen", "Noch nicht identifiziert. Der Hooded One in der Stadt macht das umsonst.", Verdict.CHECK)));
+      return new Result(Verdict.CHECK, "noch nicht identifiziert", List.of(new Finding("pruefen", "Der Hooded One in der Stadt identifiziert es umsonst. Dann zeig es noch einmal.", Verdict.CHECK)));
     var result = switch (base.place()) {
       case "waffe" -> weapon(item, base, level);
       case "life-flask", "mana-flask" -> flask(base, level);
-      case "charm" -> new Result(Verdict.GOOD, "löst von selbst aus", List.of(new Finding("charm", "Charms lösen von selbst aus. Nimm die, die gegen das hilft, woran du gerade stirbst.", Verdict.GOOD)));
+      case "charm" -> new Result(Verdict.GOOD, "wirkt von selbst", List.of(new Finding("charm", "Charms lösen von selbst aus. Nimm die, die gegen das hilft, woran du gerade stirbst.", Verdict.GOOD)));
       case "juwel" -> new Result(Verdict.CHECK, "für den Passivbaum", List.of(new Finding("juwel", "Kommt in einen Jewel Socket im Passivbaum, nicht an den Körper. Bis du dort einen hast, leg es in die Truhe.", Verdict.CHECK)));
       default -> armour(item, base, level);
     };
     var findings = new ArrayList<>(result.findings());
     var verdict = result.verdict();
-    if (item.level() > level) findings.addFirst(new Finding("pruefen", "Tragen kannst du es erst ab Level " + item.level() + ".", Verdict.CHECK));
+    if (item.level() > level) findings.addFirst(new Finding("pruefen", "Tragen kannst du es ab Level " + item.level() + ".", Verdict.CHECK));
     if (item.rarity().equals("Unique")) {
-      findings.add(new Finding("unique", "Ein Unique. Seine besonderen Zeilen kann ich nicht bewerten, die können mehr wert sein als alles andere.", Verdict.CHECK));
+      findings.add(new Finding("unique", "Ein Unique. Seine besonderen Zeilen kann Vadem nicht bewerten. Sie können mehr wert sein als alles andere.", Verdict.CHECK));
       if (verdict == Verdict.BAD) verdict = Verdict.CHECK;
     }
     if (item.hasFreeSocket()) findings.add(new Finding("rune", "Hier ist noch Platz für eine Rune.", Verdict.CHECK));
@@ -79,28 +79,29 @@ final class GearCheck {
   private Result weapon(Item item, Bases.Base base, int level) {
     if (base.value() == 0 && item.damage() == 0) {
       boolean helps = item.has("to Level of all .*Skills") || item.has("increased .*(?:Spell|Fire|Cold|Lightning|Chaos|Elemental) Damage|as Extra .* Damage");
-      return new Result(helps ? Verdict.GOOD : Verdict.CHECK, helps ? "stärkt Zauber" : "ohne Zauberschaden",
-          List.of(new Finding("schaden", helps ? "Für Zauber zählen „+ Level aller Skills“ und mehr Zauberschaden. Davon ist etwas drauf."
+      return new Result(helps ? Verdict.GOOD : Verdict.CHECK, helps ? "stärkt deine Zauber" : "stärkt deine Zauber nicht",
+          List.of(new Finding("schaden", helps ? "Für Zauber zählen „+ Level aller Skills“ und mehr Zauberschaden. Davon hat sie etwas."
               : "Für Zauber zählen „+ Level aller Skills“ und mehr Zauberschaden. Beides fehlt hier.", helps ? Verdict.GOOD : Verdict.CHECK)));
     }
     double damage = item.damage();
     var best = bases.best(base, level);
-    if (best == null) return new Result(Verdict.CHECK, Math.round(damage) + " Schaden/s", List.of());
+    if (best == null) return new Result(Verdict.CHECK, Math.round(damage) + " Schaden pro Sekunde", List.of());
     double ratio = damage / best.value();
     var verdict = ratio >= GOOD_WEAPON ? Verdict.GOOD : ratio >= WEAK_WEAPON ? Verdict.CHECK : Verdict.BAD;
-    String text = Math.round(damage) + " Schaden pro Sekunde. Auf Level " + level + " hat schon eine weiße " + best.name() + " " + Math.round(best.value()) + ". " + switch (verdict) {
-      case GOOD -> "Die kannst du behalten.";
-      case CHECK -> "Das geht noch, eine bessere bringt dir aber sofort mehr.";
-      default -> "Eine neue Waffe hilft dir gerade am meisten.";
+    String simple = "eine einfache " + best.name() + " für dein Level. Die macht " + Math.round(best.value()) + " pro Sekunde. ";
+    String text = switch (verdict) {
+      case GOOD -> "Deutlich mehr als " + simple + "Behalten lohnt sich.";
+      case CHECK -> "Etwa so viel wie " + simple + "Eine bessere bringt dir sofort mehr.";
+      default -> "Weniger als " + simple + "Eine neue Waffe hilft dir gerade am meisten.";
     };
-    return new Result(verdict, Math.round(damage) + " Schaden/s", List.of(new Finding("schaden", text, verdict)));
+    return new Result(verdict, Math.round(damage) + " Schaden pro Sekunde", List.of(new Finding("schaden", text, verdict)));
   }
 
   private Result flask(Bases.Base base, int level) {
     int behind = tiers.flasksBehind(base.name(), level);
     var verdict = behind <= 0 ? Verdict.GOOD : behind == 1 ? Verdict.CHECK : Verdict.BAD;
-    String text = behind <= 0 ? "Das ist die beste Stufe für dein Level." : "Für dein Level gibt es schon " + tiers.flaskName(level) + ". Kauf sie in der Stadt bei dem, der Flaschen verkauft.";
-    return new Result(verdict, behind <= 0 ? "beste Stufe" : tiers.flaskName(level) + " möglich", List.of(new Finding(base.place(), text, verdict)));
+    String text = behind <= 0 ? "Das ist die beste Stufe für dein Level." : "Auf deinem Level gibt es schon die Stufe " + tiers.flaskName(level) + ". Sie füllt mehr auf.";
+    return new Result(verdict, behind <= 0 ? "beste Stufe für dein Level" : tiers.flaskName(level) + " wäre besser", List.of(new Finding(base.place(), text, verdict)));
   }
 
   private Result armour(Item item, Bases.Base base, int level) {
@@ -112,7 +113,7 @@ final class GearCheck {
       double ratio = item.defence() / best.value();
       old = ratio < 0.5;
       points += ratio >= 0.85 ? 1 : old ? -1 : 0;
-      findings.add(new Finding("ruestung", ratio >= 0.85 ? "Der Schutzwert passt zu deinem Level." : "Der Schutzwert ist " + Math.round(100 * ratio) + " % von dem, was ein weißes Teil auf deinem Level hat.",
+      findings.add(new Finding("ruestung", ratio >= 0.85 ? "Der Schutzwert passt zu deinem Level." : "Der Schutzwert ist niedrig: " + Math.round(100 * ratio) + " % von einem einfachen Teil auf deinem Level.",
           ratio >= 0.85 ? Verdict.GOOD : old ? Verdict.BAD : Verdict.CHECK));
     }
     boolean boots = base.place().equals("stiefel");
@@ -134,8 +135,8 @@ final class GearCheck {
     if (item.life() > 0) {
       points++;
       findings.add(new Finding("leben", "+" + item.life() + " Leben.", Verdict.GOOD));
-    } else if (!base.place().equals("zweithand")) findings.add(new Finding("leben", "Kein Leben drauf.", Verdict.CHECK));
-    if (found.isEmpty() && !base.place().equals("zweithand")) findings.add(new Finding("feuerresistenz", "Keine Resistenz drauf.", Verdict.CHECK));
+    } else if (!base.place().equals("zweithand")) findings.add(new Finding("leben", "Gibt kein Leben.", Verdict.CHECK));
+    if (found.isEmpty() && !base.place().equals("zweithand")) findings.add(new Finding("feuerresistenz", "Gibt keine Resistenz.", Verdict.CHECK));
     findings.addAll(found);
     var other = new ArrayList<String>();
     if (item.mana() > 0) other.add("+" + item.mana() + " Mana");
@@ -148,8 +149,8 @@ final class GearCheck {
     if (!other.isEmpty()) findings.add(new Finding("attribute", "Außerdem: " + String.join(", ", other) + ".", Verdict.GOOD));
     boolean slow = boots && item.speed() == 0 && level >= 10;
     var verdict = points >= (level < EARLY ? 2 : 3) && !old && !slow ? Verdict.GOOD : points <= 0 ? Verdict.BAD : Verdict.CHECK;
-    String summary = slow ? "kein Lauftempo" : old ? "veraltet" : item.life() == 0 && resistances == 0 && other.isEmpty() ? "ohne Extras"
-        : verdict == Verdict.GOOD ? "passt" : item.life() == 0 ? "ohne Leben" : resistances == 0 ? "ohne Resistenz" : "geht noch";
+    String summary = slow ? "kein Lauftempo" : old ? "zu schwach für dein Level" : item.life() == 0 && resistances == 0 && other.isEmpty() ? "ohne nützliche Werte"
+        : verdict == Verdict.GOOD ? "gut für dein Level" : item.life() == 0 ? "gibt kein Leben" : resistances == 0 ? "gibt keine Resistenz" : "in Ordnung, besser geht noch";
     return new Result(verdict, summary, findings);
   }
 

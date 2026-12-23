@@ -1,10 +1,10 @@
-# Der Reiter "Hilfe". Gleicher Aufbau wie akt1.txt.
+# Der Bereich "Hilfe". Gleicher Aufbau wie akt1.txt.
 
 == HILFE | Hilfe
 - LOHNT | Woran erkenne ich, dass etwas fertig ist?
   tun: Schau rechts auf die Questliste im Spiel. Steht dort bei der Quest ein neuer Satz, ist der alte Teil erledigt.
   weg: Bei einem Boss ist oben kein Lebensbalken mehr und es liegt Beute da. Bei einem Bonus steht der neue Wert im Charakterfenster (Taste C).
-  tipp: Ich hake nur ab, was das Spiel wirklich meldet. Meldet es nichts, bleibt der Schritt stehen. Dann klickst du selbst auf „Erledigt“.
+  tipp: Vadem hakt nur ab, was das Spiel meldet. Meldet es nichts, bleibt der Schritt stehen. Dann klickst du selbst auf „Erledigt“.
 - LOHNT | Woran erkenne ich, wonach ich suche?
   tun: Bei jedem Schritt steht unter „Weg“ das Zeichen, dem du folgst: Wurzeln, Rauch, Schlangen, Fackeln, Schienen, Pflasterstraße.
   weg: Checkpoints (kleine leuchtende Rücksetzpunkte) stehen oft genau vor Bossen, Eingängen und Truhen. Kommt ein Checkpoint, schau dich dort um.
@@ -16,26 +16,28 @@
   tun: Ein Wegpunkt ist zum Reisen: große blaue Steinplatte. Geh nah heran, dann ist er für immer freigeschaltet und du kannst von jedem anderen Wegpunkt hierher.
   weg: Ein Checkpoint ist nur der Ort, an dem du nach dem Tod wieder aufwachst. Er schaltet sich im Vorbeilaufen ein und füllt dabei deine Flaschen.
   tipp: Klick auf der Karte im Spiel auf einen Checkpoint oder Wegpunkt im selben Gebiet, dann springst du zwischen ihnen hin und her.
-- LOHNT | Was heißt Story, Lohnt sich, Kann weg, Liga?
-  tun: Story ist die Hauptquest, ohne sie geht es nicht weiter. Lohnt sich gibt etwas Dauerhaftes oder spart dir später Weg.
-  weg: Kann weg ist nette Beute. Liga gehört zur Saison mit Varric und ist für die Story egal.
-  tipp: Die Zahl am Reiter sagt, wie viele Schritte darunter in der Liste noch offen sind.
+- LOHNT | Wie ist Vadem aufgebaut?
+  punkt: Jetzt | Der nächste Schritt, wie du hinkommst und was sich in diesem Gebiet noch lohnt.
+  punkt: Charakter | Was dich stärker macht und woher du es bekommst. Darunter Passivbaum, Skills, Ausrüstung und Boni. Die Zahl am Reiter sagt, wie viele Tipps gerade offen sind.
+  punkt: Nachschlagen | Alle Gebiete, das Handbuch und diese Hilfe.
+- LOHNT | Was brauche ich für die Story, was nicht?
+  tun: Unter „Als Nächstes“ steht immer die Hauptquest. Ohne sie geht es nicht weiter.
+  weg: „Lohnt sich hier“ gibt etwas Dauerhaftes oder spart dir später Weg. „Kann warten“ ist nur nette Beute oder gehört zur Saison mit Varric.
+- LOHNT | Warum fragt Vadem, ob ich etwas geholt habe?
+  tun: Manche Boni meldet das Spiel nicht, zum Beispiel den Wolfskopf von Beira. Deshalb fragt Vadem einmal nach, wenn du das Gebiet verlassen hast.
+  weg: Bei „Nein“ erinnert es dich unter „Charakter“ daran. Vertan? Unter „Charakter“, „Dauerhafte Boni“ kannst du jeden Bonus ab- und wieder anhaken.
 - LOHNT | Skillpunkte verteilen
   tun: Taste P drücken und einen Punkt anklicken, der an deine leuchtende Linie anschließt.
-  weg: Mit einem importierten Build zeigt dir das Spiel den Weg im Baum an. Wie das geht, steht im Reiter „Build“.
+  weg: Mit einem Build zeigt dir auch das Spiel den Weg im Baum an. Wie das geht, steht unter „Charakter“, „Build“.
   tipp: Verklickt? Beim Hooded One in der Stadt nimmst du Punkte gegen Gold zurück.
 - LOHNT | Ich sterbe ständig
-  tun: Prüf im Charakterfenster (Taste C) die Resistenzen gegen Feuer, Kälte und Blitz. 75 % ist das Ziel.
-  weg: Dein Level sollte höchstens 3 unter dem Gebiet liegen. Beides steht oben in diesem Fenster.
-  tipp: Nach jedem Akt verlierst du 10 % auf alle drei. Schwere optionale Bosse darfst du auslassen und später holen.
-- LOHNT | Was prüft der Boss-Check?
-  tun: Er steht vor jedem Endboss und sieht sechs Dinge an: Level, freie Punkte, Waffe, Flaschen, die passende Resistenz und liegen gebliebene Boni.
-  weg: Haken heißt gut, Lupe heißt geht noch, Kreuz heißt erst nachhelfen. Steht kein Zeichen da, hast du mir das Teil noch nicht gezeigt.
-  tipp: Das sind Faustregeln, keine Garantie. Resistenzen schätze ich aus deinen Teilen, dem Passivbaum und den Boni. Den genauen Wert zeigt das Spiel mit Taste C.
-- LOHNT | Woher kommt der Einkaufszettel?
-  tun: Er erscheint in der Stadt und im Reiter „Ausrüstung“ und nennt höchstens drei Käufe, das Wichtigste zuerst.
-  weg: Je mehr Teile du mir zeigst, desto genauer wird er. Kenne ich deine Ausrüstung nicht, nenne ich nur, was der Händler seit deinem letzten Besuch neu hat.
-  tipp: „Eingekauft, ausblenden“ räumt ihn weg, bis du wieder ein Level aufsteigst.
+  tun: Nach dem zweiten Tod an derselben Stelle zeigt Vadem unter „Jetzt“, was dir am meisten hilft und woher du es bekommst.
+  weg: Dein Level sollte höchstens drei unter dem Gebiet liegen. Beides steht oben in diesem Fenster.
+  tipp: Schwere freiwillige Bosse darfst du auslassen und später holen.
+- LOHNT | Woher kommen die Tipps unter „Charakter“?
+  tun: Vadem vergleicht dein Level, freie Punkte, deine Skills, deine Ausrüstung, die Resistenz für den Endboss und offene Boni. Das Wichtigste steht oben.
+  weg: Je mehr Teile du zeigst, desto genauer wird es: im Spiel die Maus auf ein Teil halten, Strg+C, dann F6.
+  tipp: Das sind Faustregeln. Resistenzen sind geschätzt, den genauen Wert zeigt das Spiel mit Taste C.
 - LOHNT | Was bedeuten die Farben?
   punkt: Boss | Orange, zum Beispiel The Crowbell.
   punkt: Gebiet | Gold, zum Beispiel Ogham Farmlands.
@@ -45,4 +47,4 @@
 - LOHNT | Wie lese ich die Karte?
   tun: Sie zeigt ungefähr, wo etwas liegt. Dein Gebiet kann gedreht oder gespiegelt sein. Such zuerst deinen Eingang.
   weg: Der große goldene Ring ist der Ausgang, zu dem die Hauptquest will. Ein grüner Stern ist ein dauerhafter Bonus.
-  tipp: Passt die Karte gar nicht, blätter zur nächsten Fassung. Über „Bearbeiten“ setzt du eigene Markierungen.
+  tipp: Passt die Karte gar nicht, blätter zur nächsten Fassung. In den Einstellungen setzt du über „Karte bearbeiten“ eigene Zeichen.

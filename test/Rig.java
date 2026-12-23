@@ -40,6 +40,13 @@ final class Rig {
     Shots.tap(app, name);
   }
 
+  /** Klickt auf etwas unterhalb einer bestimmten Zeile, zum Beispiel auf den Knopf in einer offenen Karte. */
+  void clickBelow(String row, String name) {
+    var spot = app.guideWindow().board().find(row, name);
+    if (spot == null) throw new AssertionError("Nicht da: " + name + " unter " + row);
+    Shots.click(app.guideWindow().board(), spot);
+  }
+
   List<String> texts() {
     return app.guideWindow().board().texts();
   }

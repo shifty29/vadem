@@ -5,7 +5,7 @@
 
 Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne den nächsten Schritt zeigt: was du tun musst, wohin du läufst und woran du merkst, dass du fertig bist.
 
-![Vadem zeigt den nächsten Schritt und eine Kartenskizze](docs/bilder/story.png)
+![Vadem zeigt den nächsten Schritt und eine Kartenskizze](docs/bilder/jetzt.png)
 
 **[Herunterladen für Windows](https://github.com/shifty29/vadem/releases/latest/download/Vadem-Setup.exe)** oder die Kampagne ohne Programm im Browser lesen: [vadem.marvinlorek.de](https://vadem.marvinlorek.de)
 
@@ -13,17 +13,17 @@ Vadem is in German for now and reads the English version of the game. An English
 
 ## Was es kann
 
-- **Story und Optional getrennt.** Die Hauptquest steht für sich, dauerhafte Boni und Beute in einem eigenen Reiter.
+- **Der nächste Schritt steht immer oben.** Darunter, was sich im selben Gebiet noch lohnt. Nette Beute und alles aus der Liga bleiben zugeklappt.
 - **Prüft deine Ausrüstung.** Gegenstand im Spiel mit Strg+C kopieren, F6 drücken: Vadem sagt, was er macht, ob er zu deinem Level passt und ob er besser ist als das, was du trägst.
-- **Sagt dir, ob du bereit bist.** Vor jedem Endboss ein Boss-Check: Level, Punkte, Waffe, Flaschen, Resistenz, vergessene Boni. Stirbst du zweimal an derselben Stelle, steht da, was jetzt am meisten hilft.
-- **Einkaufszettel in der Stadt:** die drei wichtigsten Käufe und bei wem es sie gibt.
+- **Sagt dir, was dich stärker macht und woher du es bekommst.** Freie Punkte, bessere Waffe, Flaschen, die Resistenz für den Endboss, vergessene Boni, neue Skills aus deinem Build. Stirbst du zweimal an derselben Stelle, stehen die drei wichtigsten Tipps gleich beim Schritt, in der Stadt die besten Käufe.
+- **Fragt nach, statt zu raten.** Manche Boni meldet das Spiel nicht. Dann fragt Vadem einmal, ob du sie hast, und erinnert dich nur, wenn sie fehlen.
 - **Schaltet von selbst weiter.** Vadem liest in der Logdatei mit, welches Gebiet du betrittst und was du geschafft hast.
 - **Kartenskizze pro Gebiet** mit Ausgang, Wegpunkt und Bossen. Durchsichtigkeit und Größe stellst du ein, Klicks gehen hindurch.
 - **Weiß nach einer Pause, wo du warst**, auch mit mehreren Charakteren.
 - **Build einlesen:** ein Bild vom Passivbaum mit dem Weg zum nächsten Punkt, dazu Skills und Ausrüstung passend zu deinem Level. Ändert der Build einen Skill, sagt Vadem es dir.
 - **Handbuch** für Währungen, Händler, Resistenzen und die ersten Schritte nach der Kampagne.
 
-![Der Reiter Optional](docs/bilder/optional.png)
+![Der Reiter Charakter mit Tipps und Bezugsquellen](docs/bilder/charakter.png)
 
 ## Installieren
 

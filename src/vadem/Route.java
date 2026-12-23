@@ -108,13 +108,36 @@ record Route(Guide guide, Progress progress) {
     return guide.sections().stream().flatMap(s -> s.steps().stream()).filter(Guide.Step::isBonus).toList();
   }
 
-  /** Dauerhafte Boni aus Gebieten, die schon dran waren. */
+  /** Dauerhafte Boni aus Gebieten, die schon dran waren und sicher noch fehlen. */
   List<Guide.Step> missedBonuses() {
+    return passedBonuses().filter(progress::isMissing).toList();
+  }
+
+  /** Ein Bonus, zu dem das Spiel nichts meldet und zu dem noch niemand gefragt wurde, oder null. */
+  Guide.Step openQuestion() {
+    return unclearBonuses().stream().findFirst().orElse(null);
+  }
+
+  /** Boni aus verlassenen Gebieten, bei denen offen ist, ob der Spieler sie hat. */
+  List<Guide.Step> unclearBonuses() {
+    return passedBonuses().filter(s -> !progress.isMissing(s)).toList();
+  }
+
+  private Stream<Guide.Step> passedBonuses() {
     return bonuses().stream().filter(step -> {
       var section = step.section();
       if (section.id().equals(progress.zone) || section.isTown() || !progress.isOpen(step)) return false;
       return section.index() <= progress.reached() || progress.wasVisited(section.id());
-    }).toList();
+    });
+  }
+
+  /** Der Endboss des Akts, solange er lebt, sonst null. */
+  Guide.Step boss() {
+    return guide.sections().stream().filter(s -> s.act() == act()).flatMap(s -> s.steps().stream()).filter(s -> !s.get("check").isEmpty() && progress.isOpen(s)).findFirst().orElse(null);
+  }
+
+  String townName() {
+    return guide.nameOf("G" + act() + "_town");
   }
 
   /** Das Gebiet, an dem man hängt, oder null. In der Stadt gilt das noch weiter, denn dort lässt sich etwas ändern. */

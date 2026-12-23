@@ -143,6 +143,15 @@ final class Icons {
     return path;
   }
 
+  /** Urteil über ein Teil: gut, besser (es gibt schon etwas Besseres) oder schlecht. */
+  static void sign(Graphics2D g, String name, double x, double y, double size) {
+    switch (name) {
+      case "gut" -> control(g, "haken", x, y, size, Theme.GOOD);
+      case "besser" -> control(g, "pfeil", x, y, size, Theme.GOLD);
+      default -> control(g, "zu", x, y, size, Theme.WARN);
+    }
+  }
+
   /** Bedienzeichen in der Kopfzeile. */
   static void control(Graphics2D graphics, String name, double x, double y, double size, Color color) {
     var g = (Graphics2D) graphics.create();
@@ -202,6 +211,11 @@ final class Icons {
         tick.lineTo(-2, 5);
         tick.lineTo(7, -5);
         g.draw(tick);
+      }
+      case "pfeil" -> {
+        g.draw(new Line2D.Double(0, 7, 0, -6));
+        g.draw(new Line2D.Double(-5.5, -1, 0, -7));
+        g.draw(new Line2D.Double(5.5, -1, 0, -7));
       }
       default -> throw new IllegalArgumentException(name);
     }

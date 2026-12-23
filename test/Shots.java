@@ -58,6 +58,14 @@ public class Shots {
     ImageIO.write(image, "png", OUT.resolve(name + ".png").toFile());
   }
 
+  static void save0(App app, String name) {
+    try {
+      save(shot(app, false), name);
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
   static void click(Component c, Point p) {
     for (int id : new int[] {MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED})
       c.dispatchEvent(new MouseEvent(c, id, 0, 0, p.x, p.y, 1, false, MouseEvent.BUTTON1));
@@ -87,19 +95,19 @@ public class Shots {
         save(shot(app, false), "1-start");
         app.agree();
         app.allowUpdates(false);
-        save(shot(app, true), "2-story");
-        app.guideWindow().show(GuideWindow.Tab.valueOf("OPTIONAL"), "");
-        save(shot(app, true), "3-optional");
-        app.guideWindow().show(GuideWindow.Tab.valueOf("BUILD"), "");
-        save(shot(app, false), "4-build");
-        for (String page : new String[] {"", "gebiete", "akt 1", "boni", "handbuch", "endgame", "hilfe", "meldungen", "ueber"}) {
-          app.guideWindow().show(GuideWindow.Tab.valueOf("MORE"), page);
-          save(shot(app, false), "5-mehr-" + page.replace(" ", ""));
+        save(shot(app, true), "2-jetzt");
+        for (String page : new String[] {"", "teile", "boni", "build"}) {
+          app.guideWindow().show(GuideWindow.Tab.HERO, page);
+          save(shot(app, false), "3-charakter-" + page);
         }
-        app.guideWindow().show(GuideWindow.Tab.MORE, "handbuch");
+        for (String page : new String[] {"", "gebiete", "akt 1", "handbuch", "endgame", "hilfe", "meldungen", "ueber"}) {
+          app.guideWindow().show(GuideWindow.Tab.LOOKUP, page);
+          save(shot(app, false), "4-nachschlagen-" + page.replace(" ", ""));
+        }
+        app.guideWindow().show(GuideWindow.Tab.LOOKUP, "handbuch");
         tap(app, "Welche Währung macht was?");
         save(shot(app, false), "6-handbuch-offen");
-        app.guideWindow().show(GuideWindow.Tab.STORY, "");
+        app.guideWindow().show(GuideWindow.Tab.NOW, "");
         tap(app, "regler");
         save(shot(app, true), "7-regler");
         tap(app, "regler");

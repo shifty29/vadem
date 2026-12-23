@@ -6,11 +6,15 @@ import java.awt.Graphics2D;
 import java.awt.font.FontRenderContext;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** Umbrochener Text, in dem einzelne Wörter eine eigene Farbe haben. */
 final class RichText {
   private static final FontRenderContext SMOOTH = new FontRenderContext(null, true, true);
   private static final double LINE_HEIGHT = 1.28;
+
+  /** Zwischen Zahl und Einheit wird nicht umbrochen. */
+  private static final Pattern UNIT = Pattern.compile("(?<=\\d) (?=%|Uhr\\b)");
 
   private record Run(String text, Font font, Color color, float x) {}
 
@@ -18,7 +22,8 @@ final class RichText {
   private final float size;
   private float widest;
 
-  RichText(String text, Font normal, Font bold, Color base, float width, List<Names.Span> spans) {
+  RichText(String raw, Font normal, Font bold, Color base, float width, List<Names.Span> spans) {
+    String text = UNIT.matcher(raw).replaceAll("\u00a0");
     size = normal.getSize2D();
     var fonts = new Font[text.length()];
     var colors = new Color[text.length()];

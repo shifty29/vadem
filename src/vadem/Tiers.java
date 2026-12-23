@@ -15,6 +15,11 @@ final class Tiers {
   /** wanted ist die Resistenz in Prozent, die für den Endboss gut ist. */
   record Act(String smith, String mage, String resistance, int wanted) {}
 
+  /** Womit sich eine Resistenz gezielt erhöhen lässt. */
+  record Element(String key, String ring, int level, String percent, String rune, int runePercent) {}
+
+  private final List<Element> elements = new ArrayList<>();
+  private final List<Integer> supports = new ArrayList<>();
   private final List<Tier> flasks = new ArrayList<>();
   private final List<Tier> boots = new ArrayList<>();
   private final List<Weapon> weapons = new ArrayList<>();
@@ -31,6 +36,8 @@ final class Tiers {
         case "waffe" -> weapons.add(new Weapon(List.of(parts[0].split(", ")), parts[1],
             List.of(parts[2].split(" ")).stream().map(l -> new Tier(Integer.parseInt(l), "")).toList()));
         case "akt" -> acts.add(new Act(parts[1], parts[2], parts[3], Integer.parseInt(parts[4])));
+        case "element" -> elements.add(new Element(parts[0], parts[1], Integer.parseInt(parts[2]), parts[3], parts[4], Integer.parseInt(parts[5])));
+        case "support" -> List.of(value.split(" ")).forEach(l -> supports.add(Integer.parseInt(l)));
         default -> throw new IOException("stufen.txt nicht verstanden: " + line);
       }
     }
@@ -47,6 +54,15 @@ final class Tiers {
 
   Act act(int number) {
     return acts.get(Math.clamp(number, 1, acts.size()) - 1);
+  }
+
+  Element element(String key) {
+    return elements.stream().filter(e -> e.key().equals(key)).findFirst().orElse(null);
+  }
+
+  /** Ab welchem Gebietslevel Support Gems dieser Stufe fallen. */
+  int supportLevel(int tier) {
+    return tier < 1 || tier > supports.size() ? 0 : supports.get(tier - 1);
   }
 
   List<String> weapons() {

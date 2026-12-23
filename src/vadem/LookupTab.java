@@ -1,0 +1,133 @@
+package vadem;
+
+import java.util.HashSet;
+import java.util.List;
+
+/** Der Reiter „Nachschlagen“: alle Gebiete, Handbuch, Hilfe und Angaben zum Programm. */
+final class LookupTab {
+  private final App app;
+  private final Board board;
+  private final GuideWindow window;
+  private final StepView steps;
+
+  LookupTab(App app, Board board, GuideWindow window, StepView steps) {
+    this.app = app;
+    this.board = board;
+    this.window = window;
+    this.steps = steps;
+  }
+
+  void build(String page) {
+    String[] parts = page.split(" ");
+    switch (parts[0]) {
+      case "" -> {
+        link("gebiete", "Alle Gebiete", "Jeder Schritt von Akt 1 bis 6");
+        link("handbuch", "Handbuch", "Händler, Währung, Skills, Resistenzen");
+        link("endgame", "Nach der Kampagne", "Die ersten Schritte in den Karten");
+        link("hilfe", "Hilfe", "Aufbau von Vadem, Farben, Zeichen auf der Karte");
+        link("ueber", "Über Vadem", "Version, Regeln, Quellen, gemeldete Fehler");
+      }
+      case "gebiete" -> acts();
+      case "akt" -> act(Integer.parseInt(parts[1]));
+      case "gebiet" -> zone(app.guide().sections().get(Integer.parseInt(parts[1])));
+      case "handbuch" -> pages("Handbuch", Guide.MANUAL);
+      case "endgame" -> pages("Nach der Kampagne", Guide.ENDGAME);
+      case "hilfe" -> {
+        pages("Hilfe", Guide.HELP);
+        board.heading("Zeichen auf der Karte");
+        for (var sign : MapWindow.SIGNS) board.legend(sign.type(), sign.meaning());
+      }
+      case "meldungen" -> reports();
+      default -> about();
+    }
+  }
+
+  /** Wohin „Zurück“ führt. */
+  String parent(String page) {
+    String[] parts = page.split(" ");
+    return switch (parts[0]) {
+      case "akt" -> "gebiete";
+      case "gebiet" -> "akt " + app.guide().sections().get(Integer.parseInt(parts[1])).act();
+      case "meldungen" -> "ueber";
+      default -> "";
+    };
+  }
+
+  private void link(String target, String title, String sub) {
+    board.card(new Board.Card("", title, sub, "", "", Theme.GOLD), false, () -> window.show(GuideWindow.Tab.LOOKUP, target));
+    board.gap(5);
+  }
+
+  private void pages(String title, String id) {
+    board.heading(title);
+    steps.rows(app.guide().pages(id), false);
+  }
+
+  private void acts() {
+    board.heading("Alle Gebiete");
+    for (int act = 1; act <= 6; act++) {
+      int number = act;
+      var story = app.guide().sections().stream().filter(s -> s.act() == number).flatMap(s -> s.steps().stream()).filter(Guide.Step::isStory).toList();
+      long done = story.stream().filter(app.progress()::isDone).count();
+      link("akt " + act, "Akt " + act, done == story.size() ? "Hauptquest geschafft" : done == 0 ? "Noch nicht begonnen" : done + " von " + story.size() + " Schritten der Hauptquest geschafft");
+    }
+  }
+
+  /** Ein Gebiet steht hier nur einmal, auch wenn die Story mehrmals hindurchführt. */
+  private void act(int act) {
+    board.heading("Akt " + act);
+    var seen = new HashSet<String>();
+    for (var section : app.guide().sections()) {
+      if (section.act() != act || !seen.add(section.id())) continue;
+      var all = app.guide().pages(section.id());
+      long open = all.stream().filter(s -> !app.progress().isDone(s)).count();
+      String sub = (section.level() > 0 ? "Level " + section.level() + ", " : "") + (all.stream().anyMatch(Guide.Step::isStory) ? "" : "freiwillig, ") + (open == 0 ? "alles geschafft" : open == 1 ? "1 Schritt offen" : open + " Schritte offen");
+      link("gebiet " + section.index(), section.name(), sub);
+    }
+  }
+
+  private void zone(Guide.Section section) {
+    board.heading(section.name());
+    if (section.level() > 0) {
+      board.text("Gebietslevel " + section.level(), 12.5, false, Theme.SOFT);
+      board.gap(5);
+    }
+    steps.rows(app.guide().pages(section.id()), false);
+  }
+
+  private void reports() {
+    board.heading("Gemeldete Fehler");
+    var reports = app.reports();
+    if (reports.isEmpty()) {
+      board.text("Noch nichts gemeldet. Bei jedem Schritt gibt es dafür „Stimmt nicht?“.", 13, false, Theme.TEXT);
+      return;
+    }
+    board.text("Diese Liste liegt nur auf deinem PC. Damit ein Fehler für alle berichtigt wird, trag ihn auf GitHub ein.", 12.5, false, Theme.SOFT);
+    board.gap(4);
+    for (String report : reports.reversed()) {
+      String[] parts = report.split(" \\| ");
+      if (parts.length > 2) board.part("", parts[1] + ": " + parts[2].replace("/", ", "));
+    }
+    board.gap(8);
+    board.buttons(0, List.of(new Board.Button("Auf GitHub eintragen", Board.Look.MAIN, () -> app.openPage(App.REPORTS)),
+        new Board.Button("Ordner öffnen", Board.Look.SECOND, app::openOwnFolder)));
+  }
+
+  private void about() {
+    board.heading(App.NAME + " " + App.VERSION);
+    board.text(GuideWindow.AFFILIATION, 13, true, Theme.TEXT);
+    board.part("Liest", "die Logdatei des Spiels (Client.txt), Build-Dateien, die du auswählst, und auf Wunsch einen kopierten Gegenstand aus der Zwischenablage, einmal pro Tastendruck. Sonst nichts. Chat wird sofort verworfen.");
+    board.part("Merkt", "sich Gebiete, Level, Quests, deine Haken und die Teile, die du trägst, in einem eigenen Ordner.");
+    board.part("Niemals", "schreibt es ins Spiel oder in seine Ordner, liest den Speicher oder Bildschirm aus, drückt Tasten für dich oder verschickt Daten über dich und dein Spiel.");
+    board.part("Internet", "nur für die Frage nach einer neuen Version bei GitHub, und nur wenn du sie in den Einstellungen erlaubst.");
+    board.part("Stand", "Path of Exile 2 1.0, " + App.DATE + ".");
+    board.part("Quellen", "Wege nach poe2-leveling von domistae (MIT) und Guides zu 1.0, in eigenen Worten. Kartenskizzen aus Qutm (Apache 2.0, geändert). "
+        + "Spieldaten aus Path of Building (MIT). Fakten zum Handbuch aus dem PoE2-Wiki. Alle Zeichen und Bilder sind selbst gestaltet, nichts stammt aus dem Spiel.");
+    board.gap(8);
+    link("meldungen", "Gemeldete Fehler", app.reports().isEmpty() ? "Noch keine" : "" + app.reports().size());
+    board.gap(3);
+    board.buttons(0, List.of(new Board.Button("Meine Daten", Board.Look.SECOND, app::openOwnFolder),
+        new Board.Button("Website", Board.Look.SECOND, () -> app.openPage(App.WEBSITE)),
+        new Board.Button("Lizenzen", Board.Look.QUIET, app::openLicenses)));
+  }
+}

@@ -35,6 +35,8 @@ final class Progress {
   private final Map<String, Integer> mapChoice = new HashMap<>();
   private final Map<String, List<Marker>> markers = new HashMap<>();
   private final Set<String> reported = new HashSet<>();
+  /** Boni, zu denen der Spieler gesagt hat, dass sie noch fehlen. */
+  private final Set<String> missing = new HashSet<>();
   private boolean fromStart;
   private int questPoints;
   private int maxAct;
@@ -220,9 +222,10 @@ final class Progress {
     String rest = command.substring(space + 1);
     String[] words = rest.split(" ");
     switch (space < 0 ? command : command.substring(0, space)) {
-      case "haken" -> tick(rest);
-      case "offen" -> reopen(rest);
-      case "gemeldet" -> reported.add(rest);
+      case "haken" -> tick(guide.currentKey(rest));
+      case "offen" -> reopen(guide.currentKey(rest));
+      case "fehlt" -> missing.add(guide.currentKey(rest));
+      case "gemeldet" -> reported.add(guide.currentKey(rest));
       case "hilfe-aus" -> deaths.remove(spot(rest));
       case "karte" -> mapChoice.put(words[0], Integer.parseInt(words[1]));
       case "marke" -> markersOf(words[0]).add(new Marker(words[1], Integer.parseInt(words[2]), Integer.parseInt(words[3])));
@@ -237,6 +240,14 @@ final class Progress {
 
   int mapChoice(String zone) {
     return mapChoice.getOrDefault(zone, 0);
+  }
+
+  /**
+   * Fehlt dieser Bonus sicher? Meldet das Spiel ihn von sich aus, reicht es, dass nichts kam. Sonst muss der
+   * Spieler es gesagt haben.
+   */
+  boolean isMissing(Guide.Step step) {
+    return isOpen(step) && (step.get("frage").isEmpty() || missing.contains(step.key()));
   }
 
   boolean isReported(Guide.Step step) {

@@ -51,6 +51,9 @@ final class Board extends JComponent {
   private transient Item pressed;
   private transient Point grip;
   private boolean moved;
+  private transient Color panelEdge;
+  private int panelTop;
+  private int panelStart;
 
   Board(Consumer<Point> onDrag, Runnable onDrop) {
     this.onDrag = onDrag;
@@ -131,10 +134,10 @@ final class Board extends JComponent {
   void part(String label, String value) {
     if (value.isEmpty()) return;
     int left = px(PAD + 12);
-    int column = label.isEmpty() ? 0 : px(58);
+    int column = label.isEmpty() ? 0 : label.length() == 1 ? px(18) : px(61);
     gap(5);
     var name = RichText.plain(label, Theme.text(12), Theme.SOFT, px(200));
-    var rich = rich(value, 13, false, Theme.TEXT, width - left - column - px(PAD + 4));
+    var rich = rich(value, 13, false, Theme.TEXT, width - left - column - px(PAD + 10));
     int top = y;
     add((label + " " + value).strip(), new Rectangle(left, y, inner(), rich.height()), (g, hot) -> {
       name.paint(g, left, top + px(1), outline());
@@ -148,7 +151,7 @@ final class Board extends JComponent {
     int left = px(PAD + 12);
     gap(6);
     var head = RichText.plain(name, Theme.bold(12.5), Theme.GOLD, inner());
-    var rich = rich(value, 13, false, Theme.TEXT, width - left - px(PAD + 4));
+    var rich = rich(value, 13, false, Theme.TEXT, width - left - px(PAD + 10));
     int top = y;
     add(name + " " + value, new Rectangle(left, y, inner(), head.height() + rich.height()), (g, hot) -> {
       head.paint(g, left, top, outline());
@@ -157,52 +160,81 @@ final class Board extends JComponent {
     y += head.height() + rich.height();
   }
 
-  /** Eine Karte zum Auf- und Zuklappen: farbiger Punkt, Titel, Pfeil. */
-  void row(String title, String right, boolean open, Color color, Runnable click) {
+  /**
+   * Eine Karte. icon ist ein Bild oder leer, dann steht dort ein Balken in der Farbe. sub ist die blassere Zeile unter
+   * dem Titel. sign ist ein Zeichen aus {@link Icons#sign} am rechten Rand und ersetzt den Pfeil.
+   */
+  record Card(String icon, String title, String sub, String right, String sign, Color color) {
+    Card(String title, String right, Color color) {
+      this("", title, "", right, "", color);
+    }
+  }
+
+  /** Eine Karte zum Aufklappen. Ist sie offen, gehört alles bis {@link #endPanel()} dazu und liegt auf derselben Fläche. */
+  void card(Card card, boolean open, Runnable click) {
+    if (open) panel(card.color());
     int x = px(PAD);
     int w = inner();
-    float rightWidth = right.isEmpty() ? 0 : RichText.width(right, Theme.text(12)) + px(8);
-    var rich = rich(title, 13.5, open, Theme.TEXT, w - px(52) - rightWidth);
-    var note = RichText.plain(right, Theme.text(12), Theme.SOFT, w);
-    int h = rich.height() + px(13);
+    boolean picture = !card.icon().isEmpty();
+    int left = x + px(picture ? 40 : 20);
+    float rightWidth = card.right().isEmpty() ? 0 : RichText.width(card.right(), Theme.text(12)) + px(8);
+    float room = x + w - px(26) - left;
+    var title = rich(card.title(), 13.5, open, Theme.TEXT, room - rightWidth);
+    var sub = RichText.plain(card.sub(), Theme.text(12.5), Theme.SOFT, room);
+    var note = RichText.plain(card.right(), Theme.text(12), Theme.SOFT, w);
+    int text = title.height() + (card.sub().isEmpty() ? 0 : sub.height());
+    int h = Math.max(px(picture ? 34 : 0), text + px(13));
     int top = y;
-    add((title + " " + right).strip(), new Rectangle(x, y, w, h), (g, hot) -> {
-      card(g, x, top, w, h, open || hot ? Theme.CARD_OPEN : Theme.CARD, open ? color : null);
-      g.setColor(color);
-      g.fill(new RoundRectangle2D.Double(x + px(8), top + px(8), px(4), h - px(16), px(4), px(4)));
-      rich.paint(g, x + px(20), top + px(6), outline());
-      if (!right.isEmpty()) note.paint(g, x + w - px(26) - rightWidth + px(8), top + px(7), outline());
-      Icons.control(g, open ? "ab" : "rechts", x + w - px(14), top + h / 2.0, px(12), Theme.SOFT);
+    add((card.title() + " " + card.sub() + " " + card.right()).strip().replaceAll(" +", " "), new Rectangle(x, y, w, h), (g, hot) -> {
+      if (!open) card(g, x, top, w, h, hot ? Theme.CARD_OPEN : Theme.CARD, null);
+      if (picture) Pictures.draw(g, card.icon(), x + px(11), top + px(7), px(20));
+      else {
+        g.setColor(card.color());
+        g.fill(new RoundRectangle2D.Double(x + px(8), top + px(8), px(4), h - px(16), px(4), px(4)));
+      }
+      float from = top + (h - text) / 2f;
+      title.paint(g, left, from, outline());
+      if (!card.sub().isEmpty()) sub.paint(g, left, from + title.height(), outline());
+      if (!card.right().isEmpty()) note.paint(g, x + w - px(26) - rightWidth + px(8), top + px(7), outline());
+      if (!card.sign().isEmpty()) Icons.sign(g, card.sign(), x + w - px(15), top + h / 2.0, px(13));
+      else if (click != null) Icons.control(g, open ? "ab" : "rechts", x + w - px(14), top + h / 2.0, px(12), hot ? Theme.TEXT : Theme.SOFT);
     }, click, null);
     y += h;
   }
 
-  /** Wie {@link #row}, mit einem Bild neben dem Farbbalken und einem Zeichen für das Urteil am Ende. */
-  void item(String icon, String title, String right, String sign, boolean open, Color color, Runnable click) {
+  /** Der eine Schritt, um den es gerade geht. Er ist größer geschrieben und immer offen. */
+  void focus(String title) {
+    panel(Theme.GOLD);
+    int x = px(PAD + 12);
+    gap(9);
+    var rich = rich(title, 16, true, Theme.TEXT, inner() - px(24));
+    int top = y;
+    add(title, new Rectangle(x, y, inner(), rich.height()), (g, hot) -> rich.paint(g, x, top, outline()), null, null);
+    y += rich.height();
+  }
+
+  private void panel(Color edge) {
+    panelEdge = edge;
+    panelTop = y;
+    panelStart = items.size();
+  }
+
+  /** Legt die Fläche hinter alles, was seit dem Öffnen dazugekommen ist. */
+  void endPanel() {
+    gap(9);
     int x = px(PAD);
     int w = inner();
-    float rightWidth = right.isEmpty() ? 0 : RichText.width(right, Theme.text(12)) + px(8);
-    var rich = rich(title, 13.5, open, Theme.TEXT, w - px(78) - rightWidth);
-    var note = RichText.plain(right, Theme.text(12), Theme.SOFT, w);
-    int h = Math.max(px(32), rich.height() + px(13));
-    int top = y;
-    add((title + " " + right).strip(), new Rectangle(x, y, w, h), (g, hot) -> {
-      card(g, x, top, w, h, open || hot ? Theme.CARD_OPEN : Theme.CARD, open ? color : null);
-      g.setColor(color);
-      g.fill(new RoundRectangle2D.Double(x + px(8), top + px(8), px(4), h - px(16), px(4), px(4)));
-      Pictures.draw(g, icon, x + px(18), top + (h - px(20)) / 2.0, px(20));
-      rich.paint(g, x + px(44), top + (h - rich.height()) / 2f, outline());
-      if (!right.isEmpty()) note.paint(g, x + w - px(30) - rightWidth + px(8), top + (h - note.height()) / 2f, outline());
-      Pictures.draw(g, sign, x + w - px(24), top + (h - px(15)) / 2.0, px(15));
-    }, click, null);
-    y += h;
+    int top = panelTop;
+    int h = y - top;
+    var edge = panelEdge;
+    items.add(panelStart, new Item("", new Rectangle(x, top, w, h), (g, hot) -> card(g, x, top, w, h, Theme.CARD, edge), null, null, fixedHeight < 0));
   }
 
   /** Bild und Text daneben, für einzelne Befunde. */
   void fact(String icon, String text, Color color) {
     int left = px(PAD + 12);
     gap(5);
-    var rich = rich(text, 13, false, color, width - left - px(24) - px(PAD + 4));
+    var rich = rich(text, 13, false, color, width - left - px(24) - px(PAD + 10));
     int top = y;
     int h = Math.max(rich.height(), px(17));
     add(text, new Rectangle(left, y, inner(), h), (g, hot) -> {
@@ -212,23 +244,40 @@ final class Board extends JComponent {
     y += h;
   }
 
-  /** Eine Zeile einer Prüfliste: Bild, Stichwort fett, Befund dahinter und am Rand das Zeichen für das Urteil. */
-  void check(String icon, String title, String text, Color color, String sign) {
-    int left = px(PAD + 12);
-    int right = width - px(PAD + 4) - px(15);
-    gap(6);
-    String line = title + "  " + text;
-    var spans = new ArrayList<>(coloring.apply(line));
-    spans.add(new Names.Span(0, title.length(), Theme.TEXT, true));
-    var rich = new RichText(line, Theme.text(13), Theme.bold(13), color, right - left - px(32), spans);
-    int top = y;
-    int h = Math.max(rich.height(), px(17));
-    add(title + " " + text, new Rectangle(left, y, inner(), h), (g, hot) -> {
-      Pictures.draw(g, icon, left, top + px(1), px(16));
-      rich.paint(g, left + px(24), top, outline());
-      Pictures.draw(g, sign, right, top + px(1), px(15));
-    }, null, null);
+  /** Der Weg zurück zur Übersicht, immer an derselben Stelle. */
+  void back(Runnable click) {
+    text("‹ Zurück", 12.5, true, Theme.GOLD, click);
+  }
+
+  /** Verweise nebeneinander, erkennbar am kleinen Pfeil dahinter. Ist kein Platz mehr, geht es darunter weiter. */
+  void links(int indent, List<Choice> links) {
+    int left = px(PAD + indent);
+    int end = width - left;
+    int x = left;
+    int h = 0;
+    for (var link : links) {
+      var plain = RichText.plain(link.name(), Theme.text(12.5), Theme.SOFT, end - left - px(16));
+      var bright = RichText.plain(link.name(), Theme.text(12.5), Theme.TEXT, end - left - px(16));
+      int w = (int) plain.widest() + px(18);
+      if (x > left && x + w > end) {
+        x = left;
+        y += h;
+      }
+      h = plain.height() + px(4);
+      int from = x;
+      int top = y;
+      int bottom = y + h;
+      add(link.name(), new Rectangle(x, y, w, h), (g, hot) -> {
+        (hot ? bright : plain).paint(g, from, top + px(2), outline());
+        Icons.control(g, "rechts", from + plain.widest() + px(9), bottom - px(10), px(9), hot ? Theme.TEXT : Theme.GOLD);
+      }, link.click(), null);
+      x += w + px(14);
+    }
     y += h;
+  }
+
+  void link(String text, int indent, Runnable click) {
+    links(indent, List.of(new Choice(text, false, click)));
   }
 
   record Value(String icon, String text, String name, Color color) {}
@@ -265,19 +314,20 @@ final class Board extends JComponent {
     g.draw(shape);
   }
 
-  /** Hinweis in einem goldenen Rahmen, optional mit Knopf zum Wegklicken. */
-  void notice(String text, Color color, Runnable dismiss) {
-    int x = px(PAD);
-    int w = inner();
-    var rich = rich(text, 13, false, color, w - px(dismiss == null ? 20 : 40));
-    int h = rich.height() + px(12);
+  /** Hinweis in einem Rahmen, wenn nötig mit Knöpfen darunter. */
+  void notice(String text, Color color, List<Button> answers) {
+    panel(color == Theme.TEXT ? Theme.GOLD : color);
+    int left = px(PAD + 12);
+    gap(8);
+    var rich = rich(text, 13, false, color, inner() - px(24));
     int top = y;
-    add(text, new Rectangle(x, y, w, h), (g, hot) -> {
-      card(g, x, top, w, h, Theme.CARD, color == Theme.TEXT ? Theme.GOLD : color);
-      rich.paint(g, x + px(10), top + px(5), outline());
-      if (dismiss != null) Icons.control(g, "zu", x + w - px(15), top + px(14), px(11), hot ? Theme.TEXT : Theme.SOFT);
-    }, dismiss, null);
-    y += h;
+    add(text, new Rectangle(left, y, inner(), rich.height()), (g, hot) -> rich.paint(g, left, top, outline()), null, null);
+    y += rich.height();
+    if (!answers.isEmpty()) {
+      gap(8);
+      buttons(12, answers);
+    }
+    endPanel();
   }
 
   /** Zwischenüberschrift mit feiner Linie dahinter. */
@@ -461,8 +511,12 @@ final class Board extends JComponent {
 
   /** Eine Einstellung mit einem Wert, der sich nach links und rechts durchblättern lässt. */
   void stepper(String name, String value, Runnable back, Runnable forward) {
-    int x = px(PAD);
-    int w = inner();
+    stepper(name, value, 0, back, forward);
+  }
+
+  void stepper(String name, String value, int indent, Runnable back, Runnable forward) {
+    int x = px(PAD + indent);
+    int w = inner() - 2 * px(indent);
     int h = px(26);
     int top = y;
     int size = px(24);
@@ -636,8 +690,17 @@ final class Board extends JComponent {
 
   /** Mitte der anklickbaren Fläche, deren Text so anfängt, oder null. Für Tests. */
   Point find(String start) {
-    for (var item : items) if (item.name().startsWith(start) && (item.click() != null || item.slide() != null))
-      return new Point((int) item.area().getCenterX(), (int) item.area().getCenterY() - (item.fixed() ? 0 : scroll));
+    return find("", start);
+  }
+
+  /** Wie {@link #find(String)}, aber erst unterhalb einer Zeile, deren Text mit after anfängt. */
+  Point find(String after, String start) {
+    boolean reached = false;
+    for (var item : items) {
+      reached |= item.name().startsWith(after);
+      if (reached && item.name().startsWith(start) && (item.click() != null || item.slide() != null))
+        return new Point((int) item.area().getCenterX(), (int) item.area().getCenterY() - (item.fixed() ? 0 : scroll));
+    }
     return null;
   }
 

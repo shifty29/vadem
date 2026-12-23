@@ -92,7 +92,7 @@ public class GearTest {
     var wand = new Item(WAND);
     same(GearCheck.Verdict.GOOD, check.check(wand, bases.of(wand), 3).verdict(), "Zauberwaffe");
     var unknown = new Item(OLD_CROSSBOW.replace("--------\nItem Level: 6", "--------\nUnidentified"));
-    same("unidentifiziert", check.check(unknown, bases.of(unknown), 5).summary(), "Unidentifiziert");
+    same("noch nicht identifiziert", check.check(unknown, bases.of(unknown), 5).summary(), "Unidentifiziert");
     for (int level = 1; level <= 100; level++) for (var base : bases.all()) check.check(old, base, level);
     System.out.println("ok  Jeder Grundtyp auf jedem Level ohne Absturz");
 
@@ -128,8 +128,9 @@ public class GearTest {
         var rig = new Rig(folder.resolve("daten"), log, true);
         var app = rig.app;
         rig.click("Nein");
+        rig.click("Charakter");
         rig.click("Ausrüstung");
-        rig.has(true, "Erst dann sehe ich einmal in die Zwischenablage");
+        rig.has(true, "Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage");
         Shots.save(Shots.shot(app, false), "ausruestung-frage");
         Checks.check(!app.mayReadItems(), "Ohne Zustimmung aus");
         rig.click("Einschalten");
@@ -155,10 +156,10 @@ public class GearTest {
         app.showItem(RING);
         rig.has(true, "Das trägst du gerade (Ring links)");
         rig.click("Trage ich, rechts");
-        rig.has(true, "Feuer 42 %");
+        rig.has(true, "Feuer etwa 42 %");
         app.showItem(OLD_CROSSBOW);
         rig.has(true, "Schlechter als dein jetziges Teil");
-        rig.click("Schließen");
+        rig.click("‹ Zurück");
         Shots.save(Shots.shot(app, false), "ausruestung-liste");
         rig.click("Laced Boots");
         rig.has(true, "Lauftempo, möglich sind");
@@ -167,13 +168,14 @@ public class GearTest {
         rig.has(true, "Gibt einem blauen Teil");
         Shots.save(Shots.shot(app, false), "ausruestung-waehrung");
         app.showItem(GEM);
-        rig.has(true, "Dieses hier geht bis Level 5");
+        rig.has(true, "Dieses geht bis Level 5");
         app.showItem(QUEST);
-        rig.has(true, "Dazu habe ich noch keine Erklärung");
-        rig.click("Schließen");
+        rig.has(true, "Dazu gibt es hier noch keine Erklärung");
+        rig.click("‹ Zurück");
         app.wear(GearCheck.Place.WEAPON, new Item(OLD_CROSSBOW));
         rig.zone("G1_town", 15, 1);
-        rig.has(true, "Deine hat 20. Bei Renly.");
+        rig.click("Crossbow ersetzen");
+        rig.has(true, "Deine macht 20 Schaden pro Sekunde.");
         var again = new Rig(folder.resolve("daten2"), log, true);
         Checks.check(again.app.worn(GearCheck.Place.WEAPON) == null, "Neuer Datenordner ist leer");
         Files.createDirectories(folder.resolve("daten3"));

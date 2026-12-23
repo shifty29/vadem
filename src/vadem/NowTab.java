@@ -1,0 +1,235 @@
+package vadem;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+/** Der Reiter „Jetzt“: der nächste Schritt immer zuoberst, darunter Hilfe, der Rest des Gebiets und Freiwilliges. */
+final class NowTab {
+  private static final int MOST_TIPS = 3;
+
+  private final App app;
+  private final Board board;
+  private final GuideWindow window;
+  private final StepView steps;
+  private boolean showDone;
+  private boolean showMinor;
+
+  NowTab(App app, Board board, GuideWindow window, StepView steps) {
+    this.app = app;
+    this.board = board;
+    this.window = window;
+    this.steps = steps;
+  }
+
+  void reset() {
+    showDone = false;
+    showMinor = false;
+  }
+
+  void build() {
+    if (app.progress().zone.isEmpty()) {
+      waiting();
+      return;
+    }
+    news();
+    lastPlayed();
+    var route = app.route();
+    var story = route.here(true);
+    var next = route.next();
+    if (next == null) finished();
+    else {
+      board.heading("Als Nächstes");
+      steps.focus(next, () -> readiness(next));
+    }
+    question();
+    var buys = route.isInTown() && !app.hero().isListClosed() ? app.advice().shopping().stream().limit(MOST_TIPS).toList() : List.<Advice.Tip>of();
+    if (!buys.isEmpty()) shopping(buys);
+    stuck(route, buys);
+    var rest = story.stream().filter(s -> !s.equals(next)).toList();
+    if (!rest.isEmpty()) {
+      board.heading("Danach in diesem Gebiet");
+      steps.rows(rest, false);
+    }
+    if (next != null) elsewhere(route.elsewhere().stream().filter(s -> !s.equals(next)).toList(), next);
+    optional(route.here(false));
+    if (next != null && rest.isEmpty()) afterwards(route, story, next);
+    footer(route);
+  }
+
+  /** Bevor das Spiel läuft. */
+  private void waiting() {
+    if (app.logFile() == null) {
+      board.text("Vadem findet Path of Exile 2 nicht. Wähl die Datei „Client.txt“ aus. Sie liegt im Ordner des Spiels unter „logs“.", 13.5, false, Theme.TEXT);
+      board.gap(8);
+      board.buttons(0, List.of(new Board.Button("Client.txt auswählen", Board.Look.MAIN, app::chooseLog)));
+    } else board.text("Starte Path of Exile 2 und lade deinen Charakter. Danach geht es hier von selbst los.", 13.5, false, Theme.TEXT);
+  }
+
+  private void finished() {
+    board.heading("Die Kampagne ist geschafft");
+    board.text("So geht es danach weiter:", 13, false, Theme.TEXT);
+    board.gap(6);
+    steps.rows(app.guide().pages(Guide.ENDGAME).stream().filter(s -> !app.progress().isDone(s)).toList(), false);
+  }
+
+  // ---------- Hinweise und Fragen, immer nur eine auf einmal ----------
+
+  /** Hinweise zum Programm. */
+  private void news() {
+    String version = app.newVersion();
+    if (!version.isEmpty()) {
+      ask("Vadem " + version + " ist da, du hast " + App.VERSION + ". Beim Aktualisieren bleibt dein Stand erhalten.",
+          new Board.Button("Zur neuen Version", Board.Look.MAIN, () -> app.openPage(Updates.LATEST)), new Board.Button("Später", Board.Look.QUIET, () -> app.offerUpdate("")));
+    } else if (app.isUpdateQuestionOpen()) {
+      ask("Darf Vadem beim Start nachsehen, ob es eine neue Version gibt? Es fragt dafür nur bei GitHub nach und verschickt nichts über dich oder dein Spiel. GitHub sieht dabei deine IP-Adresse, wie jede Website.",
+          new Board.Button("Ja", Board.Look.MAIN, () -> app.allowUpdates(true)), new Board.Button("Nein", Board.Look.SECOND, () -> app.allowUpdates(false)));
+    } else if (app.hero().isForeign() && app.setting("sprachhinweis", 1) == 1) {
+      ask("Vadem sieht dein Level nicht. Läuft das Spiel auf Deutsch? Level, Punkte und Bosse erkennt es nur in der englischen Fassung. Die Gebiete stimmen trotzdem.",
+          new Board.Button("Verstanden", Board.Look.SECOND, window.then(() -> app.set("sprachhinweis", 0))));
+    }
+  }
+
+  /** Manche Boni meldet das Spiel nicht. Statt zu raten, fragt Vadem einmal nach. */
+  private void question() {
+    var step = app.route().openQuestion();
+    if (step == null) return;
+    String gain = step.get("lohn");
+    board.heading("Kurze Frage");
+    ask(step.get("frage") + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + "."),
+        new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
+        new Board.Button("Nein, noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))));
+  }
+
+  private void ask(String text, Board.Button... answers) {
+    board.notice(text, Theme.TEXT, List.of(answers));
+    board.gap(4);
+  }
+
+  /** Nach einer längeren Pause steht da, wann zuletzt gespielt wurde und was geschafft war. */
+  private void lastPlayed() {
+    String since = app.hero().pauseSince(LocalDateTime.now());
+    if (since.isEmpty()) return;
+    var last = app.route().lastDone();
+    board.gap(3);
+    board.text("Zuletzt gespielt " + when(Hero.time(since)) + "." + (last == null ? "" : " Geschafft war: " + last.title() + "."), 12.5, false, Theme.SOFT);
+  }
+
+  static String when(LocalDateTime time) {
+    long days = Duration.between(time.toLocalDate().atStartOfDay(), LocalDate.now().atStartOfDay()).toDays();
+    String clock = " um " + time.format(DateTimeFormatter.ofPattern("HH:mm")) + " Uhr";
+    if (days == 0) return "heute" + clock;
+    if (days == 1) return "gestern" + clock;
+    return days < 14 ? "vor " + days + " Tagen" : "am " + time.format(DateTimeFormatter.ofPattern("d.M.yyyy"));
+  }
+
+  // ---------- Hilfe ----------
+
+  /** Vor einem Endboss: fehlt noch etwas? Die Tipps selbst stehen unter „Charakter“. */
+  private void readiness(Guide.Step step) {
+    if (step.get("check").isEmpty() || app.route().stuck() != null) return;
+    int count = app.advice().beforeBoss().size();
+    board.gap(7);
+    if (count == 0) board.fact("gut", "Dein Charakter ist bereit für diesen Kampf.", Theme.TEXT);
+    else board.link(count == 1 ? "1 Tipp macht diesen Kampf leichter" : count + " Tipps machen diesen Kampf leichter", 12, () -> window.show(GuideWindow.Tab.HERO, ""));
+  }
+
+  /** Nach mehreren Toden an derselben Stelle: was am meisten hilft und woher man es bekommt. */
+  private void stuck(Route route, List<Advice.Tip> shown) {
+    var place = route.stuck();
+    if (place == null) return;
+    var tips = app.advice().help(place).stream().filter(t -> !shown.contains(t)).toList();
+    if (tips.isEmpty()) return;
+    board.heading(app.progress().deaths() + "-mal gestorben" + (route.isInTown() ? " in " + place.name() : "") + ": Das hilft");
+    window.tips(tips.stream().limit(MOST_TIPS).toList());
+    var links = new ArrayList<Board.Choice>();
+    if (tips.size() > MOST_TIPS) links.add(new Board.Choice("Alle Tipps", false, () -> window.show(GuideWindow.Tab.HERO, "")));
+    links.add(new Board.Choice("Hilfe ausblenden", false, window.then(() -> app.remember("hilfe-aus " + place.id()))));
+    board.links(0, links);
+    board.gap(3);
+  }
+
+  private void shopping(List<Advice.Tip> list) {
+    board.heading("Hier einkaufen");
+    window.tips(list);
+    board.link("Schon eingekauft", 0, window.then(() -> app.remember("eingekauft")));
+    board.gap(3);
+  }
+
+  // ---------- Listen ----------
+
+  /** Offene Schritte der Hauptquest woanders: im selben Gebiet wie der nächste, in freier Reihenfolge oder liegen geblieben. */
+  private void elsewhere(List<Guide.Step> open, Guide.Step next) {
+    var section = next.section();
+    String group = section.get("gruppe");
+    var together = open.stream().filter(s -> s.section().equals(section)).toList();
+    var free = open.stream().filter(s -> !group.isEmpty() && s.section().get("gruppe").equals(group) && !together.contains(s)).toList();
+    var left = open.stream().filter(s -> !together.contains(s) && !free.contains(s)).toList();
+    if (!together.isEmpty()) {
+      board.heading("Danach in " + section.name());
+      steps.rows(together, false);
+    }
+    if (!free.isEmpty()) {
+      board.heading("Geht auch zuerst");
+      steps.rows(free, true);
+    }
+    if (left.isEmpty()) return;
+    board.heading("Noch nicht abgehakt");
+    board.text("Schon geschafft? Aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);
+    board.gap(5);
+    steps.rows(left, true);
+  }
+
+  private void optional(List<Guide.Step> open) {
+    var good = open.stream().filter(s -> s.kind() == Guide.Kind.LOHNT).toList();
+    var minor = open.stream().filter(s -> s.kind() != Guide.Kind.LOHNT).toList();
+    if (!good.isEmpty()) {
+      board.heading("Lohnt sich hier");
+      steps.rows(good, false);
+    }
+    if (minor.isEmpty()) return;
+    if (good.isEmpty()) board.gap(4);
+    board.link("Kann warten: " + minor.size() + (showMinor ? " ausblenden" : " anzeigen"), 0, window.then(() -> showMinor = !showMinor));
+    if (!showMinor) return;
+    board.gap(4);
+    steps.rows(minor, false);
+  }
+
+  private void afterwards(Route route, List<Guide.Step> story, Guide.Step next) {
+    var parent = route.sideParent();
+    var all = Stream.concat(story.stream(), route.elsewhere().stream()).toList();
+    var after = parent == null ? route.after(all) : null;
+    if (parent == null && after == null) return;
+    board.gap(3);
+    board.text("Danach: " + (parent != null ? "zurück nach " + parent.name() : after.title() + (after.section().id().equals(next.section().id()) ? "" : " (" + after.section().name() + ")")), 12.5, false, Theme.SOFT);
+  }
+
+  // ---------- Unten ----------
+
+  private void footer(Route route) {
+    var done = Stream.concat(route.doneHere(true).stream(), route.doneHere(false).stream()).toList();
+    board.gap(4);
+    if (!done.isEmpty()) board.link("Erledigt: " + done.size() + (showDone ? " ausblenden" : " anzeigen"), 0, window.then(() -> showDone = !showDone));
+    if (showDone) {
+      board.gap(4);
+      steps.rows(done, false);
+    }
+    map();
+  }
+
+  /** Andere Fassung der Karte wählen, oder ein Hinweis, wenn es keine gibt. */
+  private void map() {
+    var progress = app.progress();
+    if (!app.isMapOn() || app.route().isInTown()) return;
+    int count = app.maps().of(progress.zone).size();
+    if (count == 0 && progress.markersOf(progress.zone).isEmpty() && !app.mapWindow().isEditing())
+      board.link("Keine Karte für dieses Gebiet. Eigene anlegen", 0, window.then(() -> app.mapWindow().setEditing(true)));
+    if (count < 2) return;
+    int now = Math.min(progress.mapChoice(progress.zone), count - 1);
+    board.link("Karte passt nicht? Nächste zeigen (" + (now + 1) + " von " + count + ")", 0, window.then(() -> app.remember("karte " + progress.zone + " " + (now + 1) % count)));
+  }
+}

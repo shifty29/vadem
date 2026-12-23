@@ -53,8 +53,9 @@ gruppe: Inseln
   boss: Er hinterlässt Becken mit Piranhas und wirft Wirbel aus Haien.
   lohn: dauerhafter Bonus nach Wahl
   bonus: ja
+  frage: Hast du den Great White One besiegt und Kaimana die Shark Fin gebracht?
   quest: Tribal Medicine
-  warum: Kaom's Lesson gibt 30 % mehr Rüstung, Ausweichen und Energieschild. Rakiata's Lesson ist für besondere Builds. Die Wahl gilt für immer.
+  tipp: Kaom's Lesson gibt 30 % mehr Rüstung, Ausweichen und Energieschild. Rakiata's Lesson ist für besondere Builds. Die Wahl gilt für immer.
 - LOHNT | Kartenstück beim Petrified Pirate
   tun: Anklicken und mitnehmen.
   weg: An der Küste.
@@ -107,6 +108,7 @@ gruppe: Inseln
   weg: Kapelle neben einem Checkpoint.
   lohn: +30 % Leben oder Mana aus Flaschen
   bonus: ja
+  frage: Hast du im Abandoned Prison die Statue der Goddess of Justice angeklickt?
   tipp: Die Wahl kannst du hier später ändern.
   fertig: Recovery from [Flask|Flasks]
 
@@ -205,6 +207,7 @@ reise: Schiff in Kingsmarch, Makoru
   weg: Seitenraum hinter einem Checkpoint, kurz vor dem Ende.
   lohn: +5 % Mana
   bonus: ja
+  frage: Hast du in der Silent Hall gebetet und mit Navali geredet?
   fertig: increased maximum Mana
 - KANN | Truhe hinter dem Wasserfall
   karte: Shrouded Falls
@@ -220,7 +223,8 @@ von: G4_4_1
   weg: Die Tests liegen in Seitenbereichen. An der linken Wand bleiben, dann kommst du an allen vorbei.
   lohn: 3 dauerhafte Boni
   bonus: ja
-  warum: Nimm die Resistenz, wenn du unter 75 % bist. Die Wahl gilt für immer. Tawhoa: Blitz, Tasalio: Kälte, Ngamahu: Feuer.
+  frage: Hast du alle drei Tests in den Halls of the Dead geschafft?
+  tipp: Nimm die Resistenz, wenn du unter 75 % bist. Die Wahl gilt für immer. Tawhoa: Blitz, Tasalio: Kälte, Ngamahu: Feuer.
 - LOHNT | Yama the White besiegen
   tun: Silbermünze (Silver Coin) aufheben, dann weiter zum Trial of the Ancestors.
   weg: Am Rand des Gebiets entlang.
@@ -263,7 +267,7 @@ weiter: G4_8b
   tun: Hinsegeln, Expedition mit Dannig machen, Deserted Post öffnen, Farrow rufen.
   quest: The Runeseeker
   lohn: Verisium Anvil
-  warum: Du hast dort nur einen Versuch. Stirbst du, ist er weg.
+  tipp: Du hast dort nur einen Versuch. Stirbst du, ist er weg.
   fertig: gebiet G4_13
 
 == G4_8b | Arastas
@@ -332,4 +336,4 @@ weiter: G5_1
 - STORY | Hooded One, dann mit Makoru nach Oriath
   tun: Damit beginnt Akt 5.
   quest: The Search
-  tipp: Schau vorher unter „Optional“, ob noch ein dauerhafter Bonus fehlt.
+  tipp: Fehlt dir noch ein dauerhafter Bonus, steht er unter „Charakter“.

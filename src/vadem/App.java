@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +33,7 @@ import javax.swing.filechooser.FileSystemView;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.5.0";
+  static final String VERSION = "1.6.0";
   static final String DATE = "23.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
@@ -404,11 +405,14 @@ public final class App {
     refresh();
   }
 
-  /** Die Waffe, für die es Kauftipps gibt: selbst gewählt, sonst aus dem Build, sonst die übliche der Klasse. */
+  /** Die Waffe, für die es Kauftipps gibt: selbst gewählt, sonst die getragene, sonst aus dem Build, sonst die übliche der Klasse. */
   String weapon() {
+    var worn = worn(GearCheck.Place.WEAPON);
+    var base = worn == null ? null : gearCheck.bases().of(worn);
+    String carried = base == null ? "" : tiers.weapons().stream().filter(w -> base.group().toLowerCase().contains(w.toLowerCase())).max(Comparator.comparingInt(String::length)).orElse("");
     String planned = build == null ? "" : build.gear().stream().filter(g -> g.id().startsWith("Weapon"))
         .flatMap(g -> tiers.weapons().stream().filter(w -> Pattern.compile("\\b" + w + "\\b").matcher(g.text()).find())).findFirst().orElse("");
-    return storage.get("waffe." + hero().name(), planned.isEmpty() ? tiers.usual(hero().type()) : planned);
+    return storage.get("waffe." + hero().name(), !carried.isEmpty() ? carried : planned.isEmpty() ? tiers.usual(hero().type()) : planned);
   }
 
   void changeWeapon(int step) {

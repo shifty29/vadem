@@ -56,7 +56,7 @@ von: G2_10_1
   weg: Die Mine ist eine Raute, Rudja sitzt am anderen Ende, meist ganz oben. Folge den verbundenen Schienen.
   boss: Feuer. Raus aus Giftgas und Öl, denn ihr Flammenwerfer zündet das Öl an.
   quest: The Trail of Corruption
-  warum: Ein Ruby Charm oder Feuer-Resistenz hilft hier sehr.
+  tipp: Ein Ruby Charm oder Feuer-Resistenz hilft hier sehr.
 - STORY | Risu im Käfig ansprechen, dann in die Stadt
   tun: Käfig neben dem Boss, danach Portal.
   quest: The Trail of Corruption
@@ -119,6 +119,7 @@ weiter: G2_5_1
   boss: Treffer kosten „Honour“. Ist sie weg, ist der Lauf vorbei. Vorsichtig spielen. Boss: Rattlecage.
   lohn: Aufstiegsklasse und 2 Punkte
   bonus: ja
+  frage: Hast du die Trial of the Sekhemas geschafft und deine Aufstiegsklasse gewählt?
   quest: Ascent to Power
   tipp: Etwa Level 22 reicht, mit 28 wird es leichter. Fernkämpfer tun sich hier leichter als Nahkämpfer. Du kannst es auch später machen.
   wenn: gebiet G2_2
@@ -156,6 +157,7 @@ gruppe: Horn
   ende: Sun Clan Relic liegt im Inventar.
   lohn: Teil 1 für den zweiten Charm-Platz
   bonus: ja
+  frage: Hast du das Sun Clan Relic aus den Bone Pits?
   quest: Ancient Vows
   fertig: gebiet G2_7
 
@@ -191,6 +193,7 @@ weiter: G2_4_2
   ende: Kabala Clan Relic liegt im Inventar.
   lohn: Teil 2 für den zweiten Charm-Platz
   bonus: ja
+  frage: Hast du das Kabala Clan Relic aus Keth?
   quest: Ancient Vows
   fertig: gebiet G2_7
 
@@ -262,6 +265,7 @@ weiter: G2_7
   weg: Der Altar (Relic Altar) steht beim Wegpunkt, an einem Seitenweg zu einem der Siegel.
   lohn: +1 Charm-Platz
   bonus: ja
+  frage: Hast du beide Relikte im Valley of the Titans in den Altar gelegt?
   quest: Ancient Vows
   tipp: Den gewählten Zusatzbonus kannst du hier später wieder ändern.
   fertig: increased [Charm]
@@ -339,6 +343,7 @@ von: G2_9_1
   ende: 10 % mehr Blitz-Resistenz im Charakterfenster.
   lohn: +10 % Blitz-Resistenz
   bonus: ja
+  frage: Hast du in den Spires of Deshar die Statue der Sisters of Garukhan angeklickt?
   warum: Der Endboss von Akt 2 macht Blitzschaden.
   fertig: has received +10% to [Resistances|Lightning Resistance]
 
@@ -348,7 +353,8 @@ weiter: G2_12
 - STORY | Mit Asala reden, dann zum Dreadnought
   tun: Desert Map, goldenes Zeichen.
   quest: The Trail of Corruption
-- LOHNT | Final Letter dabei? Zu Shambrin
+- LOHNT | Shambrin den Final Letter geben
+  hiess: Final Letter dabei? Zu Shambrin
   tun: Brief geben, Buch mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum
   quest: Tradition's Toll
@@ -377,5 +383,5 @@ weiter: G3_1
   quest: The Trail of Corruption
 - STORY | Mit Asala reden und nach Akt 3 reisen
   tun: „Travel to the Sandswept Marsh“ auswählen.
-  tipp: Schau vorher unter „Optional“, ob noch ein dauerhafter Bonus fehlt.
+  tipp: Fehlt dir noch ein dauerhafter Bonus, steht er unter „Charakter“.
   quest: The Trail of Corruption

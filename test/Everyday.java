@@ -32,27 +32,27 @@ public class Everyday {
             ok(!Files.exists(data.resolve("verlauf.txt")), "Auch nicht beim Warten");
             ok(!map.window().isVisible(), "Karte noch zu");
             rig.click("Einverstanden");
-            rig.has(true, "Talvi  ·  Level 12  ·  Gebiet 12");
+            rig.has(true, "Talvi, Level 12  ·  Gebiet 12");
             ok(map.window().isVisible() && app.guideWindow().window().isVisible(), "Beide Fenster da");
+            rig.has(true, "Noch nicht abgehakt");
             rig.click("Una den Ring");
-            rig.click("Erledigt");
+            rig.clickBelow("Una den Ring", "Erledigt");
             rig.has(false, "Una den Ring");
-            rig.click("Stimmt nicht");
-            rig.has(true, "Was passt nicht?");
+            rig.click("Stimmt nicht?");
+            rig.has(true, "Was stimmt hier nicht?");
             rig.click("Weg stimmt nicht");
-            rig.has(true, "Gemeldet, danke");
-            rig.click("Gemeldet, danke");
+            rig.click("Gemeldet");
             rig.has(true, "Weg stimmt nicht: G1_13_1, Eingang zu Ogham Village finden");
             System.out.println("    " + Files.readString(data.resolve("stimmt-nicht.txt")).strip());
-            rig.click("Optional");
-            rig.click("Boni aus anderen Gebieten");
-            rig.has(true, "Beira töten und ihren Kopf benutzen");
+            rig.click("Charakter");
+            rig.click("Dauerhafte Boni");
+            rig.has(true, "+10 % Kälte-Resistenz Beira töten und ihren Kopf benutzen, Clearfell");
             rig.click("Talvi");
             rig.click("Korben");
-            rig.has(true, "Korben  ·  Level 26");
+            rig.has(true, "Korben, Level 26");
             rig.click("Korben");
             rig.click("Talvi");
-            rig.has(true, "Talvi  ·  Level 12");
+            rig.has(true, "Talvi, Level 12");
             // Karte
             rig.click("karte");
             ok(!map.window().isVisible(), "Karte aus");
@@ -85,7 +85,7 @@ public class Everyday {
             rig.has(false, "Una den Ring");
             ok(app.setting("anleitung.sichtbar", 88) == 50 && app.key("karte") == 0, "Einstellungen noch da");
             ok(app.progress().markersOf("G1_13_1").size() == 1, "Eigenes Zeichen noch da");
-            rig.has(false, "Willkommen zurück");
+            rig.has(false, "Zuletzt gespielt");
             rig.line("[WINDOW] Lost focus");
             ok(!map.window().isVisible() && !app.guideWindow().window().isVisible(), "Spiel nicht vorn: beide weg");
             rig.line("[WINDOW] Gained focus");
@@ -97,31 +97,42 @@ public class Everyday {
             ok(app.guideWindow().window().isVisible() && !Files.exists(data.resolve("zeigen")), "Zweiter Start holt das Fenster zurück");
             rig.line(": Talvi has been slain.");
             rig.line(": You have received 2 Passive Skill Points.");
-            rig.has(true, "5 Punkte frei (P)");
+            rig.has(true, "5 Punkte frei");
             rig.click("5 Punkte frei");
-            rig.has(true, "Build importieren");
-            rig.click("Story");
+            rig.has(true, "Dafür braucht Vadem einen Build");
+            rig.click("Build laden");
+            rig.has(true, "Build Planner Export");
+            rig.click("Jetzt");
             rig.line(": Talvi (Ranger) is now level 16");
             rig.zone("G1_town", 15, 1);
-            rig.has(true, "Bow Seit deinem letzten Einkauf gibt es eine bessere Stufe. Bei Renly.");
-            rig.has(true, "Flaschen Grand Life und Mana Flask. Bei Una.");
-            rig.has(true, "Stiefel Mit Lauftempo, jetzt sind bis 15 % möglich. Bei Renly.");
-            rig.click("Eingekauft, ausblenden");
-            rig.has(false, "Einkaufszettel");
+            rig.has(true, "Bow ansehen Renly (Clearfell Encampment)");
+            rig.has(true, "Grand Life und Mana Flask holen Una (Clearfell Encampment)");
+            rig.has(true, "Nach Stiefeln mit Lauftempo sehen Renly (Clearfell Encampment)");
+            rig.click("Schon eingekauft");
+            rig.has(false, "Hier einkaufen");
             rig.zone("G1_13_1", 12, 77);
           }
           case "3" -> {
             rig.has(true, "Ogham Farmlands");
             rig.has(false, "Una den Ring");
-            rig.has(true, "Talvi  ·  Level 16");
+            rig.has(true, "Talvi, Level 16");
             rig.line("nichts");
-            for (String page : new String[] {"Alle Gebiete", "Dauerhafte Boni", "Handbuch", "Nach der Kampagne", "Hilfe", "Gemeldete Fehler", "Über das Programm"}) {
-              rig.click("Mehr");
+            for (String page : new String[] {"Alle Gebiete", "Handbuch", "Nach der Kampagne", "Hilfe", "Über Vadem"}) {
+              rig.click("Nachschlagen");
               rig.click(page);
               rig.has(true, "‹ Zurück");
             }
             rig.has(true, GuideWindow.AFFILIATION);
-            rig.click("Mehr");
+            rig.click("Gemeldete Fehler");
+            rig.has(true, "Weg stimmt nicht: G1_13_1");
+            rig.click("‹ Zurück");
+            rig.has(true, GuideWindow.AFFILIATION);
+            for (String page : new String[] {"Ausrüstung", "Dauerhafte Boni", "Build"}) {
+              rig.click("Charakter");
+              rig.click(page);
+              rig.has(true, "‹ Zurück");
+            }
+            rig.click("Nachschlagen");
             rig.click("Alle Gebiete");
             rig.click("Akt 3");
             rig.click("Utzaal");
@@ -130,9 +141,9 @@ public class Everyday {
             rig.click("‹ Zurück");
             rig.has(true, "Aggorat");
             rig.zone("G5_2", 54, 9);
-            rig.has(true, "Noch keine Kartenskizze");
+            rig.has(true, "Keine Karte für dieses Gebiet");
             ok(!map.window().isVisible(), "Ohne Skizze kein Kartenfenster");
-            rig.click("Noch keine Kartenskizze");
+            rig.click("Keine Karte für dieses Gebiet");
             ok(map.window().isVisible() && map.isEditing(), "Eigene Karte anlegen");
             rig.zone("G_Endgame_Town", 65, 9);
           }

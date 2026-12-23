@@ -13,14 +13,11 @@ public class Situations {
         var folder = Files.createTempDirectory("shots");
         Rig.sample(folder.resolve("Client.txt"), Shots.YESTERDAY);
         var rig = new Rig(folder.resolve("d"), folder.resolve("Client.txt"), true);
-        rig.click("Stimmt nicht");
+        rig.click("Stimmt nicht?");
         Shots.save(Shots.shot(rig.app, true), "melden");
-        rig.click("Talvi");
-        rig.click("Optional");
         rig.click("Talvi");
         Shots.save(Shots.shot(rig.app, true), "wechseln");
         rig.click("Talvi");
-        rig.click("Story");
         rig.line(": Talvi (Ranger) is now level 16");
         rig.zone("G1_town", 15, 1);
         Shots.save(Shots.shot(rig.app, true), "stadt");
