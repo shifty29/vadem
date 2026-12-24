@@ -35,11 +35,13 @@ final class Advice {
   private static final List<GearCheck.Place> RINGS = List.of(GearCheck.Place.RING, GearCheck.Place.RING2);
 
   private final App app;
+  private final Belongings own;
   private final Tiers.Act act;
   private final String town;
 
   Advice(App app) {
     this.app = app;
+    own = app.own();
     act = app.tiers().act(app.route().act());
     town = app.route().townName();
   }
@@ -95,27 +97,27 @@ final class Advice {
 
   /** Der Unterschied zwischen den eingelesenen Skills und dem Build, leer wenn die eigenen nicht bekannt sind. */
   List<Gap> gaps() {
-    var own = app.ownSkills();
+    var built = own.skills();
     var out = new ArrayList<Gap>();
-    if (own.isEmpty() || app.build() == null) return out;
+    if (built.isEmpty() || app.build() == null) return out;
     int zone = Math.max(app.progress().zoneLevel, level());
     for (var skill : app.build().skills()) {
-      String name = app.gem(skill.id());
+      String name = app.gems().name(skill.id());
       if (!skill.isFor(level()) || out.stream().anyMatch(g -> g.skill().equals(name))) continue;
-      var planned = skill.supports().stream().filter(s -> s.isFor(level()) && app.tiers().supportLevel(app.gemTier(s.id())) <= zone).map(s -> app.gem(s.id())).distinct().toList();
-      var mine = own.getOrDefault(name, List.of());
+      var planned = skill.supports().stream().filter(s -> s.isFor(level()) && app.tiers().supportLevel(app.gems().tier(s.id())) <= zone).map(s -> app.gems().name(s.id())).distinct().toList();
+      var mine = built.getOrDefault(name, List.of());
       var more = planned.stream().filter(s -> !mine.contains(s)).toList();
-      if (own.containsKey(name) && more.isEmpty()) continue;
-      out.add(new Gap(name, !own.containsKey(name), planned, more, mine.stream().filter(s -> !planned.contains(s)).toList()));
+      if (built.containsKey(name) && more.isEmpty()) continue;
+      out.add(new Gap(name, !built.containsKey(name), planned, more, mine.stream().filter(s -> !planned.contains(s)).toList()));
     }
     return out;
   }
 
   private void skills(List<Tip> out) {
     var build = app.build();
-    int level = app.level();
+    int level = own.level();
     if (build == null || level == 0) return;
-    if (!app.ownSkills().isEmpty()) {
+    if (!own.skills().isEmpty()) {
       var gaps = gaps();
       if (gaps.isEmpty()) return;
       var first = gaps.stream().filter(Gap::isNew).findFirst().orElse(gaps.getFirst());
@@ -123,11 +125,11 @@ final class Advice {
           first.isNew() ? "Aus einem Uncut Gem" : first.skill() + ": " + String.join(", ", first.more()), "Das sieht dein Build auf Level " + level + " vor, und du hast es noch nicht.", List.of(), 68, false, null));
       return;
     }
-    var changes = build.changes(app.skillsSeen(), level);
+    var changes = build.changes(own.skillsSeen(), level);
     if (changes.isEmpty()) return;
     var fresh = changes.stream().filter(Build.Change::isNew).findFirst().orElse(null);
-    String where = fresh == null ? String.join(", ", changes.stream().map(c -> app.gem(c.id())).toList())
-        : app.gem(fresh.id()) + ", aus einem Uncut " + app.gemType(fresh.id()) + " Gem";
+    String where = fresh == null ? String.join(", ", changes.stream().map(c -> app.gems().name(c.id())).toList())
+        : app.gems().name(fresh.id()) + ", aus einem Uncut " + app.gems().type(fresh.id()) + " Gem";
     out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : "Neuen Skill einbauen", where, "Dein Build sieht das ab deinem Level vor.", List.of(), 68, false, null));
   }
 
@@ -149,10 +151,10 @@ final class Advice {
   // ---------- Ausrüstung ----------
 
   private void weapon(List<Tip> out) {
-    var item = app.worn(GearCheck.Place.WEAPON);
+    var item = own.worn(GearCheck.Place.WEAPON);
     var base = base(item);
     if (base == null) {
-      if (isNew(app.weapon())) out.add(buy("waffe", app.weapon() + " ansehen", act.smith(), "Seit deinem letzten Einkauf gibt es eine bessere Stufe.", List.of(), 55));
+      if (isNew(own.weapon())) out.add(buy("waffe", own.weapon() + " ansehen", act.smith(), "Seit deinem letzten Einkauf gibt es eine bessere Stufe.", List.of(), 55));
       return;
     }
     var verdict = check(item, base).verdict();
@@ -171,7 +173,7 @@ final class Advice {
     String best = app.tiers().flaskName(level());
     boolean known = false;
     for (var place : List.of(GearCheck.Place.LIFE_FLASK, GearCheck.Place.MANA_FLASK)) {
-      var item = app.worn(place);
+      var item = own.worn(place);
       var base = base(item);
       if (base == null) continue;
       known = true;
@@ -185,7 +187,7 @@ final class Advice {
   private void armour(List<Tip> out) {
     int possible = app.tiers().bootSpeed(level());
     for (var place : OTHERS) {
-      var item = app.worn(place);
+      var item = own.worn(place);
       var base = base(item);
       if (base == null) continue;
       boolean bad = check(item, base).verdict() == GearCheck.Verdict.BAD;
@@ -197,13 +199,13 @@ final class Advice {
       String who = isJewellery(place) ? act.mage() : place == GearCheck.Place.BELT ? act.smith() + " oder " + act.mage() : act.smith();
       out.add(buy(place.icon, place.title + " ersetzen", who, "Was du trägst, bringt auf deinem Level fast nichts mehr. Achte auf Leben und Resistenzen.", List.of(who + at(), "Beute: gelbe und blaue Teile"), 50));
     }
-    if (app.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel")) out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), "Seit deinem letzten Einkauf sind bis " + possible + " % möglich.", List.of(), 34));
+    if (own.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel")) out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), "Seit deinem letzten Einkauf sind bis " + possible + " % möglich.", List.of(), 34));
   }
 
   /** Plätze, an denen sicher nichts getragen wird. Neben einer Waffe für zwei Hände bleibt die zweite Hand leer. */
   List<GearCheck.Place> barePlaces() {
-    var weapon = base(app.worn(GearCheck.Place.WEAPON));
-    return Stream.of(GearCheck.Place.values()).filter(app::isBare).filter(p -> p != GearCheck.Place.OFFHAND || weapon != null && !GearCheck.isTwoHanded(weapon)).toList();
+    var weapon = base(own.worn(GearCheck.Place.WEAPON));
+    return Stream.of(GearCheck.Place.values()).filter(own::isBare).filter(p -> p != GearCheck.Place.OFFHAND || weapon != null && !GearCheck.isTwoHanded(weapon)).toList();
   }
 
   /** An einem leeren Platz hilft jedes Teil. */
@@ -222,15 +224,15 @@ final class Advice {
   private void unknown(List<Tip> out) {
     var missing = missing();
     if (missing.isEmpty()) return;
-    boolean all = OTHERS.stream().noneMatch(p -> app.worn(p) != null) && app.worn(GearCheck.Place.WEAPON) == null;
+    boolean all = OTHERS.stream().noneMatch(p -> own.worn(p) != null) && own.worn(GearCheck.Place.WEAPON) == null;
     String names = String.join(", ", missing.stream().map(p -> p.title).toList());
     out.add(new Tip(Topic.SHOW, "zweithand", all ? "Deine Ausrüstung zeigen" : "Die restlichen Teile zeigen", all ? "Geht mit Strg+C im Spiel" : names, all ? "Dann steht hier, was dir fehlt und woher du es bekommst." : "Diese kennt Vadem noch nicht: " + names + ". Vielleicht steckt dort noch eine leichte Verbesserung.", List.of(), 10, false, null));
   }
 
   /** Plätze, zu denen noch nichts gezeigt wurde. Bei einer Waffe für zwei Hände bleibt die zweite Hand leer. */
   List<GearCheck.Place> missing() {
-    var weapon = base(app.worn(GearCheck.Place.WEAPON));
-    return Stream.of(GearCheck.Place.values()).filter(p -> base(app.worn(p)) == null && !app.isBare(p))
+    var weapon = base(own.worn(GearCheck.Place.WEAPON));
+    return Stream.of(GearCheck.Place.values()).filter(p -> base(own.worn(p)) == null && !own.isBare(p))
         .filter(p -> p != GearCheck.Place.OFFHAND || weapon == null || !GearCheck.isTwoHanded(weapon)).toList();
   }
 
@@ -239,7 +241,7 @@ final class Advice {
   /** Die Resistenz, die für den Endboss fehlt. Gibt zurück, um welche es geht, damit kein Bonus doppelt auftaucht. */
   private List<String> resistances(List<Tip> out) {
     var boss = app.route().boss();
-    if (boss == null || app.level() < boss.section().level() - BOSS_NEAR || knownPieces() == 0) return List.of();
+    if (boss == null || own.level() < boss.section().level() - BOSS_NEAR || knownPieces() == 0) return List.of();
     var wanted = List.of(boss.get("check").split(", "));
     var found = new ArrayList<String>();
     for (String[] element : GearCheck.ELEMENTS) {
@@ -261,10 +263,10 @@ final class Advice {
     var out = new ArrayList<String>();
     var source = app.tiers().element(element[0]);
     for (var step : app.route().missedBonuses()) if (bonus(step, element[1]) > 0) out.add(step.section().name() + ": " + step.title() + ", gibt +" + bonus(step, element[1]) + " % für immer.");
-    boolean room = RINGS.stream().map(app::worn).anyMatch(r -> r == null || r.resistance(element[0]) < 15);
+    boolean room = RINGS.stream().map(own::worn).anyMatch(r -> r == null || r.resistance(element[0]) < 15);
     if (source != null && room && level() >= source.level()) out.add(app.route().isInTown() ? 0 : out.size(), act.mage() + at() + ": " + source.ring() + ", hat immer " + source.percent() + " %.");
     if (source != null) for (var place : OTHERS) {
-      var item = app.worn(place);
+      var item = own.worn(place);
       if (item != null && item.hasFreeSocket()) {
         out.add("Freier Runen-Platz (" + place.title + "): " + source.rune() + ", gibt " + source.runePercent() + " %.");
         break;
@@ -285,12 +287,12 @@ final class Advice {
   }
 
   private long knownPieces() {
-    return OTHERS.stream().filter(p -> base(app.worn(p)) != null || app.isBare(p)).count();
+    return OTHERS.stream().filter(p -> base(own.worn(p)) != null || own.isBare(p)).count();
   }
 
   /** Geschätzt aus gezeigten Teilen, Passivbaum und geholten Boni, abzüglich dessen, was das Spiel nach jedem Akt wegnimmt. */
   int resistance(String[] element) {
-    int gear = OTHERS.stream().map(app::worn).filter(i -> i != null).mapToInt(i -> i.resistance(element[0])).sum();
+    int gear = OTHERS.stream().map(own::worn).filter(i -> i != null).mapToInt(i -> i.resistance(element[0])).sum();
     int bonuses = app.route().bonuses().stream().filter(app.progress()::isDone).mapToInt(s -> bonus(s, element[1])).sum();
     return gear + fromTree(element[0]) + bonuses - LOSS_PER_ACT * (Math.max(1, app.route().act()) - 1);
   }
@@ -330,7 +332,7 @@ final class Advice {
 
   /** Beim Händler gibt es davon eine bessere Stufe als beim letzten Einkauf. */
   private boolean isNew(String what) {
-    return app.tiers().news(app.weapon(), app.hero().shoppedLevel(), app.hero().level()).contains(what);
+    return app.tiers().news(own.weapon(), app.hero().shoppedLevel(), app.hero().level()).contains(what);
   }
 
   private static boolean isJewellery(GearCheck.Place place) {
@@ -338,7 +340,7 @@ final class Advice {
   }
 
   private int level() {
-    return Math.max(1, app.level());
+    return Math.max(1, own.level());
   }
 
   private Bases.Base base(Item item) {

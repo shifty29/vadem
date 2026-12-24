@@ -113,9 +113,9 @@ public class AdviceTest {
     rig.has(true, "Das macht dich stärker");
     rig.has(true, "Deine Ausrüstung zeigen");
     app.allowItems(true);
-    app.wear(GearCheck.Place.WEAPON, new Item(GearTest.OLD_CROSSBOW));
-    app.wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK));
-    app.wear(GearCheck.Place.BODY, new Item(SHIRT));
+    app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.OLD_CROSSBOW));
+    app.own().wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK));
+    app.own().wear(GearCheck.Place.BODY, new Item(SHIRT));
     rig.click("Crossbow ersetzen");
     rig.has(true, "Deine macht 20 Schaden pro Sekunde. Eine einfache Sturdy Crossbow ohne Zusätze schafft schon 26.");
     rig.has(true, "Woher Renly (Clearfell Encampment): Nach jedem Levelaufstieg gibt es neue Ware.");
@@ -134,12 +134,12 @@ public class AdviceTest {
     var devourer = app.guide().sections().stream().flatMap(x -> x.steps().stream()).filter(x -> x.title().startsWith("The Devourer")).findFirst().orElseThrow();
     app.remember("haken G1_2/Mud Burrow mit The Devourer");
     same(true, app.progress().isDone(devourer), "Alter Haken gilt für den umbenannten Schritt");
-    for (var place : List.of(GearCheck.Place.RING, GearCheck.Place.RING2)) app.wear(place, new Item(GearTest.RING));
+    for (var place : List.of(GearCheck.Place.RING, GearCheck.Place.RING2)) app.own().wear(place, new Item(GearTest.RING));
     rig.has(false, "Kälte-Resistenz erhöhen");
     same(64, app.advice().resistance(GearCheck.ELEMENTS[1]), "Kälte aus Teilen und Boni");
 
     // Das Wichtigste zuerst, und beim Händler nur, was es dort gibt
-    app.wear(GearCheck.Place.BOOTS, new Item(GearTest.BARE_BOOTS));
+    app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BARE_BOOTS));
     same(List.of("Crossbow ersetzen", "Stiefel mit Lauftempo holen", "Greater Mana Flask holen"), titles(app.advice().shopping()), "Einkauf");
     var weights = app.advice().tips().stream().map(Advice.Tip::weight).toList();
     same(weights.stream().sorted(java.util.Comparator.reverseOrder()).toList(), weights, "Reihenfolge der Tipps");
@@ -154,9 +154,9 @@ public class AdviceTest {
     rig.click("Jetzt");
     rig.line(": Talvi (Ranger) is now level 15");
     rig.has(true, "Hier einkaufen");
-    app.wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
-    app.wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
-    app.wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater")));
+    app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
+    app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
+    app.own().wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater")));
     Checks.check(app.advice().shopping().isEmpty(), "Alles gut, nichts zu kaufen: " + titles(app.advice().shopping()));
 
     rig.has(false, "Er bringt dich nach Akt 2");

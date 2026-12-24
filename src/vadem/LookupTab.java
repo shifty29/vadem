@@ -118,7 +118,7 @@ final class LookupTab {
 
   private void reports() {
     board.heading("Gemeldete Fehler");
-    var reports = app.reports();
+    var reports = app.session().reports();
     if (reports.isEmpty()) {
       board.text("Noch nichts gemeldet. Bei jedem Schritt gibt es dafür „Stimmt nicht?“.", 13, false, Theme.TEXT);
       return;
@@ -130,8 +130,8 @@ final class LookupTab {
       if (parts.length > 2) board.part("", parts[1] + ": " + parts[2].replace("/", ", "));
     }
     board.gap(8);
-    board.buttons(0, List.of(new Board.Button("Auf GitHub eintragen", Board.Look.MAIN, () -> app.openPage(App.REPORTS)),
-        new Board.Button("Ordner öffnen", Board.Look.SECOND, app::openOwnFolder)));
+    board.buttons(0, List.of(new Board.Button("Auf GitHub eintragen", Board.Look.MAIN, () -> app.opener().page(App.REPORTS)),
+        new Board.Button("Ordner öffnen", Board.Look.SECOND, app.opener()::ownFolder)));
   }
 
   private void about() {
@@ -145,10 +145,10 @@ final class LookupTab {
     board.part("Quellen", "Wege nach poe2-leveling von domistae (MIT) und Guides zu 1.0, in eigenen Worten. Kartenskizzen aus Qutm (Apache 2.0, geändert). "
         + "Spieldaten aus Path of Building (MIT). Fakten zum Handbuch aus dem PoE2-Wiki. Alle Zeichen und Bilder sind selbst gestaltet, nichts stammt aus dem Spiel.");
     board.gap(8);
-    link("meldungen", "Gemeldete Fehler", app.reports().isEmpty() ? "Noch keine" : "" + app.reports().size());
+    link("meldungen", "Gemeldete Fehler", app.session().reports().isEmpty() ? "Noch keine" : "" + app.session().reports().size());
     board.gap(3);
-    board.buttons(0, List.of(new Board.Button("Meine Daten", Board.Look.SECOND, app::openOwnFolder),
-        new Board.Button("Website", Board.Look.SECOND, () -> app.openPage(App.WEBSITE)),
-        new Board.Button("Lizenzen", Board.Look.QUIET, app::openLicenses)));
+    board.buttons(0, List.of(new Board.Button("Meine Daten", Board.Look.SECOND, app.opener()::ownFolder),
+        new Board.Button("Website", Board.Look.SECOND, () -> app.opener().page(App.WEBSITE)),
+        new Board.Button("Lizenzen", Board.Look.QUIET, app.opener()::licenses)));
   }
 }

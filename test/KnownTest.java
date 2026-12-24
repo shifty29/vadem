@@ -88,16 +88,16 @@ public class KnownTest {
     name(rig, 14);
     app.guideWindow().showCharacter(code(true, true));
     rig.click("Für Talvi übernehmen");
-    var boots = app.worn(GearCheck.Place.BOOTS).text();
-    var skills = app.ownSkills();
+    var boots = app.own().worn(GearCheck.Place.BOOTS).text();
+    var skills = app.own().skills();
     int points = app.progress().passives().size();
     Checks.check(!skills.isEmpty() && points > 10, "Erst ist alles da: " + skills.size() + " Skills, " + points + " Punkte");
     app.guideWindow().showCharacter(code(true, false));
     rig.has(true, "Items and Skills");
     rig.has(true, "bleiben");
     rig.click("Für Talvi übernehmen");
-    Checks.check(app.worn(GearCheck.Place.BOOTS) != null && app.worn(GearCheck.Place.BOOTS).text().equals(boots), "Nur der Baum im Code: Die Stiefel sind noch da");
-    same(skills, app.ownSkills(), "und die Skills auch");
+    Checks.check(app.own().worn(GearCheck.Place.BOOTS) != null && app.own().worn(GearCheck.Place.BOOTS).text().equals(boots), "Nur der Baum im Code: Die Stiefel sind noch da");
+    same(skills, app.own().skills(), "und die Skills auch");
     app.guideWindow().showCharacter(code(false, true));
     rig.has(true, "Passive Tree and Jewels");
     rig.click("Für Talvi übernehmen");
@@ -116,19 +116,19 @@ public class KnownTest {
     var app = rig.app;
     rig.zone("G1_4", 5, 1);
     name(rig, 14);
-    app.wear(GearCheck.Place.WEAPON, new Item(WAND));
-    app.wear(GearCheck.Place.OFFHAND, new Item(FOCUS));
-    app.wear(GearCheck.Place.RING, new Item(GearTest.RING));
+    app.own().wear(GearCheck.Place.WEAPON, new Item(WAND));
+    app.own().wear(GearCheck.Place.OFFHAND, new Item(FOCUS));
+    app.own().wear(GearCheck.Place.RING, new Item(GearTest.RING));
     same(31, app.advice().resistance(COLD), "Ring und Focus zählen");
-    app.wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
+    app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
     same(21, app.advice().resistance(COLD), "Mit einer Crossbow zählt nur noch der Ring");
     rig.app.guideWindow().show(GuideWindow.Tab.HERO, "teile");
     rig.has(false, "Zweithand");
-    app.wear(GearCheck.Place.WEAPON, new Item(WAND));
-    Checks.check(app.worn(GearCheck.Place.OFFHAND) == null && app.advice().missing().contains(GearCheck.Place.OFFHAND), "Danach ist die zweite Hand unbekannt, nicht wieder der alte Focus");
-    app.wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
-    app.wear(GearCheck.Place.OFFHAND, new Item(FOCUS));
-    Checks.check(app.worn(GearCheck.Place.OFFHAND) != null && app.worn(GearCheck.Place.WEAPON) == null, "Wer einen Focus zeigt, hält keine Crossbow mehr");
+    app.own().wear(GearCheck.Place.WEAPON, new Item(WAND));
+    Checks.check(app.own().worn(GearCheck.Place.OFFHAND) == null && app.advice().missing().contains(GearCheck.Place.OFFHAND), "Danach ist die zweite Hand unbekannt, nicht wieder der alte Focus");
+    app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
+    app.own().wear(GearCheck.Place.OFFHAND, new Item(FOCUS));
+    Checks.check(app.own().worn(GearCheck.Place.OFFHAND) != null && app.own().worn(GearCheck.Place.WEAPON) == null, "Wer einen Focus zeigt, hält keine Crossbow mehr");
     var check = app.gearCheck();
     var maul = new Item("Item Class: Two Hand Maces\nRarity: Normal\nFelled Greatclub\n--------\nPhysical Damage: 10-20\nAttacks per Second: 1.10\n--------\nItem Level: 5\n");
     var bow = new Item("Item Class: Bows\nRarity: Normal\nCrude Bow\n--------\nPhysical Damage: 6-9\nAttacks per Second: 1.20\n--------\nItem Level: 5\n");
@@ -140,7 +140,7 @@ public class KnownTest {
     Checks.check(check.fits(bow, quiver, false) && !check.fits(bow, focus, false) && !check.fits(new Item(WAND), quiver, false), "Quiver nur zum Bogen");
     Checks.check(check.fits(null, focus, false), "Ohne bekannte Waffe gilt, was der Spieler gezeigt hat");
     // So lag es in älteren Ständen: beides gemerkt.
-    app.set("teil.Talvi.weapon", GearTest.CROSSBOW.replace("\n", " ¶ "));
+    app.settings().set("teil.Talvi.weapon", GearTest.CROSSBOW.replace("\n", " ¶ "));
     same(21, app.advice().resistance(COLD), "Auch ein alter Stand zählt nur, was zusammen geht");
   }
 
@@ -186,11 +186,11 @@ public class KnownTest {
     rig.has(false, "kennt Vadem noch nicht");
     rig.has(false, "bereit für diesen Kampf");
     for (var step : app.route().missedBonuses()) app.remember("haken " + step.key());
-    app.wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
-    app.wear(GearCheck.Place.RING2, new Item(GearTest.RING));
-    app.wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater")));
-    app.wear(GearCheck.Place.LIFE_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater").replace("Mana", "Life")));
-    app.wear(GearCheck.Place.AMULET, new Item("Item Class: Amulets\nRarity: Rare\nGrim Locket\nAmber Amulet\n--------\nItem Level: 15\n--------\n+30 to maximum Life\n+20% to Cold Resistance\n+20% to Fire Resistance\n"));
+    app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
+    app.own().wear(GearCheck.Place.RING2, new Item(GearTest.RING));
+    app.own().wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater")));
+    app.own().wear(GearCheck.Place.LIFE_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater").replace("Mana", "Life")));
+    app.own().wear(GearCheck.Place.AMULET, new Item("Item Class: Amulets\nRarity: Rare\nGrim Locket\nAmber Amulet\n--------\nItem Level: 15\n--------\n+30 to maximum Life\n+20% to Cold Resistance\n+20% to Fire Resistance\n"));
     rig.click("Jetzt");
     same(List.of(), app.advice().beforeBoss().stream().map(Advice.Tip::title).toList(), "Nichts mehr offen");
     rig.has(true, "Soweit Vadem deinen Charakter kennt, bist du bereit für diesen Kampf.");
@@ -263,7 +263,7 @@ public class KnownTest {
     var rig = rig(folder, "taste");
     var app = rig.app;
     app.allowItems(true);
-    while (app.key("gegenstand") != 0) app.changeKey("gegenstand", -1);
+    while (app.keys().number("gegenstand") != 0) app.keys().change("gegenstand", -1);
     app.guideWindow().show(GuideWindow.Tab.HERO, "teile");
     rig.has(false, "F0");
     app.allowItems(false);
@@ -280,11 +280,11 @@ public class KnownTest {
     var app = new App(Path.of("programm").toAbsolutePath(), storage, null);
     app.agree();
     app.allowUpdates(false);
-    Checks.check(app.logFile() == null && app.guideWindow().board().texts().toString().contains("findet Path of Exile 2 nicht"), "Beim Start ist kein Log da");
+    Checks.check(app.session().logFile() == null && app.guideWindow().board().texts().toString().contains("findet Path of Exile 2 nicht"), "Beim Start ist kein Log da");
     Files.createDirectories(log.getParent());
     Rig.sample(log, LocalDateTime.now().minusMinutes(5));
     for (int i = 0; i < 200; i++) app.tick();
-    Checks.check(log.equals(app.logFile()), "Später findet Vadem es von selbst");
+    Checks.check(log.equals(app.session().logFile()), "Später findet Vadem es von selbst");
     Checks.check(app.guideWindow().board().texts().toString().contains("Ogham Farmlands"), "und liest es");
   }
 

@@ -13,6 +13,7 @@ final class HeroTab {
   private static final int MOST_SOURCES = 3;
 
   private final App app;
+  private final Belongings own;
   private final Board board;
   private final GuideWindow window;
   private final StepView steps;
@@ -21,6 +22,7 @@ final class HeroTab {
 
   HeroTab(App app, Board board, GuideWindow window, StepView steps) {
     this.app = app;
+    own = app.own();
     this.board = board;
     this.window = window;
     this.steps = steps;
@@ -43,7 +45,7 @@ final class HeroTab {
   }
 
   private int level() {
-    return Math.max(1, app.level());
+    return Math.max(1, own.level());
   }
 
   // ---------- Übersicht ----------
@@ -63,18 +65,18 @@ final class HeroTab {
     if (build != null) {
       var planned = planned(build);
       link("baum", "Passivbaum", planned.stream().filter(app.progress().passives()::contains).count() + " von " + planned.size() + " Punkten aus dem Build");
-      link("skills", "Skills", String.join(", ", build.skills().stream().filter(s -> s.isFor(level())).map(s -> app.gem(s.id())).distinct().toList()));
+      link("skills", "Skills", String.join(", ", build.skills().stream().filter(s -> s.isFor(level())).map(s -> app.gems().name(s.id())).distinct().toList()));
     }
     int places = GearCheck.Place.values().length;
     int missing = app.advice().missing().size();
-    int taken = app.takenAt();
+    int taken = own.takenAt();
     link(GuideWindow.IMPORT, "Charakter einlesen", taken == 0 ? "Alles auf einmal aus Path of Building" : "Zuletzt auf Level " + taken + (level() > taken ? ", du bist jetzt " + level() : ""));
     link("teile", "Ausrüstung", missing == places ? "Noch nichts gezeigt" : missing == 0 ? "Alles bekannt" : missing == 1 ? "1 Teil kennt Vadem noch nicht" : missing + " Teile kennt Vadem noch nicht");
     var due = due();
     long got = due.stream().filter(app.progress()::isDone).count();
     int unclear = app.route().unclearBonuses().size();
     link("boni", "Dauerhafte Boni", got + " von " + due.size() + " bis hierher geholt" + (unclear > 0 ? ", " + unclear + " unklar" : ""));
-    link("build", "Build", build != null ? build.name() : app.builds().isEmpty() ? "Keiner geladen" : "Noch keiner für diesen Charakter");
+    link("build", "Build", build != null ? build.name() : app.builds().all().isEmpty() ? "Keiner geladen" : "Noch keiner für diesen Charakter");
   }
 
   private void link(String page, String title, String sub) {
@@ -104,13 +106,13 @@ final class HeroTab {
           : "Alle Punkte aus dem Build sind verteilt. Oder der Build gehört zu einer anderen Klasse, dann hängt keiner davon an deinem Baum.", 13, false, Theme.TEXT);
       return;
     }
-    var path = paths.stream().filter(p -> p.getLast().id().equals(app.goal())).findFirst().orElse(paths.getFirst());
+    var path = paths.stream().filter(p -> p.getLast().id().equals(own.goal())).findFirst().orElse(paths.getFirst());
     var goal = path.getLast();
     int free = app.progress().freePoints();
     board.text("Dein nächstes Ziel: " + goal.name(), 13.5, true, Theme.TEXT);
     board.text((path.size() == 1 ? "Es liegt direkt neben deinen Punkten." : "Bis dahin sind es " + path.size() + " Punkte.") + (free > 0 ? " Du hast gerade " + free + " frei." : ""), 12.5, false, Theme.SOFT);
     board.gap(6);
-    var view = new TreeView(tree, owned, planned, path, app::setGoal);
+    var view = new TreeView(tree, owned, planned, path, own::setGoal);
     board.picture(TreeView.HEIGHT, view);
     board.part("Bringt", goal.stats());
     board.part("Finden", view.directions());
@@ -126,7 +128,7 @@ final class HeroTab {
     if (others.isEmpty()) return;
     board.heading("Anderes Ziel wählen");
     for (var other : others) {
-      board.card(new Board.Card(other.getLast().name(), other.size() + (other.size() == 1 ? " Punkt" : " Punkte"), Theme.GOLD), false, () -> app.setGoal(other.getLast().id()));
+      board.card(new Board.Card(other.getLast().name(), other.size() + (other.size() == 1 ? " Punkt" : " Punkte"), Theme.GOLD), false, () -> own.setGoal(other.getLast().id()));
       board.gap(4);
     }
   }
@@ -151,11 +153,11 @@ final class HeroTab {
       noBuild();
       return;
     }
-    if (!app.ownSkills().isEmpty()) {
+    if (!own.skills().isEmpty()) {
       ownSkills(build);
       return;
     }
-    var changes = build.changes(app.skillsSeen(), level());
+    var changes = build.changes(own.skillsSeen(), level());
     board.heading("Skills für Level " + level());
     for (var skill : build.skills()) {
       if (!skill.isFor(level())) continue;
@@ -164,12 +166,12 @@ final class HeroTab {
       if (change != null && change.isNew()) parts.add(origin(skill.id()));
       parts.add(supports(skill.supports().stream().filter(s -> s.isFor(level())).map(Build.Entry::id).toList(), "Support Gems: ", Math.max(app.progress().zoneLevel, level())));
       if (change != null && !change.less().isEmpty()) parts.add("Nimm heraus: " + names(change.less()) + ".");
-      board.point(app.gem(skill.id()) + (change == null ? "" : change.isNew() ? " (neu)" : " (geändert)"), note(skill) + String.join(" ", parts));
+      board.point(app.gems().name(skill.id()) + (change == null ? "" : change.isNew() ? " (neu)" : " (geändert)"), note(skill) + String.join(" ", parts));
     }
-    for (var change : changes) if (change.isGone()) board.point(app.gem(change.id()) + " (fällt weg)", "Brauchst du nicht mehr.");
+    for (var change : changes) if (change.isGone()) board.point(app.gems().name(change.id()) + " (fällt weg)", "Brauchst du nicht mehr.");
     if (!changes.isEmpty()) {
       board.gap(9);
-      board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, app::seeSkills)));
+      board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
       sources(changes);
     }
     comingSkills(build);
@@ -179,24 +181,24 @@ final class HeroTab {
   private void ownSkills(Build build) {
     var gaps = app.advice().gaps();
     var planned = build.skills().stream().filter(s -> s.isFor(level())).toList();
-    var names = planned.stream().map(s -> app.gem(s.id())).distinct().toList();
+    var names = planned.stream().map(s -> app.gems().name(s.id())).distinct().toList();
     board.heading("Skills für Level " + level());
     for (String name : names) {
       var gap = gaps.stream().filter(g -> g.skill().equals(name)).findFirst().orElse(null);
-      var plan = planned.stream().filter(s -> app.gem(s.id()).equals(name)).findFirst().orElseThrow();
+      var plan = planned.stream().filter(s -> app.gems().name(s.id()).equals(name)).findFirst().orElseThrow();
       String note = note(plan);
       if (gap == null) board.point(name, note + "Passt zu deinem Build.");
       else if (gap.isNew()) board.point(name + " (fehlt dir)", note + origin(plan.id()) + (gap.planned().isEmpty() ? "" : " Support Gems dazu: " + String.join(", ", gap.planned()) + "."));
       else board.point(name, note + "Es fehlt: " + String.join(", ", gap.more()) + "." + (gap.less().isEmpty() ? "" : " Raus kann: " + String.join(", ", gap.less()) + "."));
     }
-    var extra = app.ownSkills().keySet().stream().filter(n -> !names.contains(n)).toList();
+    var extra = own.skills().keySet().stream().filter(n -> !names.contains(n)).toList();
     if (!extra.isEmpty()) {
       board.gap(7);
       board.text("Nicht aus deinem Build: " + String.join(", ", extra) + ".", 12.5, false, Theme.SOFT);
     }
     if (!gaps.isEmpty()) {
       board.gap(9);
-      board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, app::seeSkills)));
+      board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
       gemSources();
     }
     comingSkills(build);
@@ -207,7 +209,7 @@ final class HeroTab {
     if (next == 0) return;
     board.heading("Das kommt ab Level " + next);
     for (var change : build.changes(level(), next)) {
-      String name = app.gem(change.id());
+      String name = app.gems().name(change.id());
       if (change.isGone()) board.point(name + " (fällt weg)", "Brauchst du dann nicht mehr.");
       else board.point(name + (change.isNew() ? " (neu)" : ""), (change.more().isEmpty() ? "" : supports(change.more(), change.isNew() ? "Support Gems: " : "Neue Support Gems: ", next))
           + (change.less().isEmpty() ? "" : " Dafür heraus: " + names(change.less()) + "."));
@@ -220,22 +222,22 @@ final class HeroTab {
   }
 
   private String names(List<String> ids) {
-    return ids.stream().map(app::gem).collect(Collectors.joining(", "));
+    return ids.stream().map(app.gems()::name).collect(Collectors.joining(", "));
   }
 
   private String origin(String id) {
-    int gemLevel = app.gemTier(id);
-    return "Rechtsklick auf ein Uncut " + app.gemType(id) + " Gem" + (gemLevel > 0 ? " mit Level " + gemLevel + " oder höher" : "") + ", dann " + app.gem(id) + " auswählen.";
+    int gemLevel = app.gems().tier(id);
+    return "Rechtsklick auf ein Uncut " + app.gems().type(id) + " Gem" + (gemLevel > 0 ? " mit Level " + gemLevel + " oder höher" : "") + ", dann " + app.gems().name(id) + " auswählen.";
   }
 
   /** Support Gems einer hohen Stufe fallen erst in späteren Gebieten. Das steht dann dabei, damit niemand danach sucht. */
   private String supports(List<String> ids, String start, int zone) {
-    var now = ids.stream().filter(id -> app.tiers().supportLevel(app.gemTier(id)) <= zone).toList();
+    var now = ids.stream().filter(id -> app.tiers().supportLevel(app.gems().tier(id)) <= zone).toList();
     var out = new ArrayList<String>();
     if (!now.isEmpty()) out.add(start + names(now) + ".");
     for (String id : ids) {
-      int from = app.tiers().supportLevel(app.gemTier(id));
-      if (from > zone) out.add(app.gem(id) + " gibt es erst in Gebieten ab Level " + from + ".");
+      int from = app.tiers().supportLevel(app.gems().tier(id));
+      if (from > zone) out.add(app.gems().name(id) + " gibt es erst in Gebieten ab Level " + from + ".");
     }
     return out.isEmpty() ? "Ohne Support Gems." : String.join(" ", out);
   }
@@ -259,15 +261,15 @@ final class HeroTab {
 
   private void gearPage() {
     board.heading("Ausrüstung");
-    if (!app.mayReadItems()) {
+    if (!app.settings().mayReadItems()) {
       gearQuestion();
-      if (app.takenAt() == 0) return;
+      if (own.takenAt() == 0) return;
     } else {
-      board.text("So prüfst du ein Teil: im Spiel die Maus darauf halten, Strg+C, " + app.pressKey("gegenstand") + ".", 13, false, Theme.TEXT);
-      if (app.areKeysRefused()) board.text("Windows gibt eine deiner Tasten nicht frei. Wähl in den Einstellungen eine andere.", 12.5, false, Theme.WARN);
+      board.text("So prüfst du ein Teil: im Spiel die Maus darauf halten, Strg+C, " + app.keys().press("gegenstand") + ".", 13, false, Theme.TEXT);
+      if (app.keys().isRefused()) board.text("Windows gibt eine deiner Tasten nicht frei. Wähl in den Einstellungen eine andere.", 12.5, false, Theme.WARN);
       board.link("Oder alles auf einmal einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
     }
-    var worn = List.of(GearCheck.Place.values()).stream().filter(p -> app.worn(p) != null && app.gearCheck().bases().of(app.worn(p)) != null).toList();
+    var worn = List.of(GearCheck.Place.values()).stream().filter(p -> own.worn(p) != null && app.gearCheck().bases().of(own.worn(p)) != null).toList();
     if (!worn.isEmpty()) board.heading("Das trägst du");
     for (var place : worn) wornCard(place);
     var missing = app.advice().missing();
@@ -302,14 +304,14 @@ final class HeroTab {
 
   private void gearQuestion() {
     board.text("Vadem kann dir sagen, ob deine Ausrüstung noch zu deinem Level passt, was besser wäre und woher du es bekommst.", 13, false, Theme.TEXT);
-    board.part("Ablauf", "Du kopierst einen Gegenstand im Spiel mit Strg+C, " + app.pressKey("gegenstand") + ". Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage.");
+    board.part("Ablauf", "Du kopierst einen Gegenstand im Spiel mit Strg+C, " + app.keys().press("gegenstand") + ". Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage.");
     board.part("Merkt", "sich nur Teile, bei denen du auf „Trage ich“ klickst, und nur auf deinem PC. Alles andere wird sofort vergessen.");
     board.gap(8);
     board.buttons(0, List.of(new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowItems(true))));
   }
 
   private void wornCard(GearCheck.Place place) {
-    var item = app.worn(place);
+    var item = own.worn(place);
     var base = app.gearCheck().bases().of(item);
     var result = app.gearCheck().check(item, base, level());
     boolean open = window.isOpen(place.name());
@@ -317,7 +319,7 @@ final class HeroTab {
     if (open) {
       findings(result);
       board.gap(9);
-      board.buttons(12, List.of(new Board.Button("Trage ich nicht mehr", Board.Look.SECOND, () -> app.wear(place, null))));
+      board.buttons(12, List.of(new Board.Button("Trage ich nicht mehr", Board.Look.SECOND, () -> own.wear(place, null))));
       board.endPanel();
     }
     board.gap(4);
@@ -340,10 +342,10 @@ final class HeroTab {
   private void shoppingRules() {
     var tiers = app.tiers();
     var act = tiers.act(app.route().act());
-    if (!app.weapon().isEmpty()) {
+    if (!own.weapon().isEmpty()) {
       board.gap(5);
-      board.stepper("Deine Waffe", app.weapon(), 12, () -> app.changeWeapon(-1), () -> app.changeWeapon(1));
-      board.part("Waffe", "Bei Angriffen zählt der Schaden pro Sekunde, bei Zaubern „+ Level aller Skills“ und Zauberschaden. " + tiers.weapon(app.weapon(), level()));
+      board.stepper("Deine Waffe", own.weapon(), 12, () -> own.changeWeapon(-1), () -> own.changeWeapon(1));
+      board.part("Waffe", "Bei Angriffen zählt der Schaden pro Sekunde, bei Zaubern „+ Level aller Skills“ und Zauberschaden. " + tiers.weapon(own.weapon(), level()));
     }
     board.part("Flaschen", tiers.flask(level()));
     board.part("Stiefel", tiers.boots(level()));
@@ -460,15 +462,15 @@ final class HeroTab {
         board.gap(6);
         section("beschreibung", "Beschreibung", () -> board.part("", build.description()));
       }
-      if (!build.link().isEmpty()) board.link("Seite zum Build öffnen (" + build.site() + ")", 0, () -> app.openPage(build.link()));
-    } else board.text(app.builds().isEmpty() ? "Es ist noch keiner geladen." : "Für " + (app.hero().type().isEmpty() ? "diesen Charakter" : app.hero().type()) + " ist noch keiner geladen.", 13, false, Theme.TEXT);
-    var others = app.builds().stream().filter(b -> b != build).toList();
+      if (!build.link().isEmpty()) board.link("Seite zum Build öffnen (" + build.site() + ")", 0, () -> app.opener().page(build.link()));
+    } else board.text(app.builds().all().isEmpty() ? "Es ist noch keiner geladen." : "Für " + (app.hero().type().isEmpty() ? "diesen Charakter" : app.hero().type()) + " ist noch keiner geladen.", 13, false, Theme.TEXT);
+    var others = app.builds().all().stream().filter(b -> b != build).toList();
     if (!others.isEmpty()) {
       board.heading("Zu einem anderen wechseln");
       board.text("Jeder Charakter hat seinen eigenen Build. Ein Klick gilt nur für den, den du gerade spielst.", 12.5, false, Theme.SOFT);
       board.gap(5);
       for (var other : others) {
-        board.card(new Board.Card("", other.name(), other.type().isEmpty() ? "" : "Für " + other.type(), "", "", app.fits(other) ? Theme.GOLD : Theme.SOFT), false, () -> app.useBuild(other));
+        board.card(new Board.Card("", other.name(), other.type().isEmpty() ? "" : "Für " + other.type(), "", "", app.builds().fits(other) ? Theme.GOLD : Theme.SOFT), false, () -> app.builds().use(other));
         board.gap(5);
       }
     }
@@ -480,7 +482,7 @@ final class HeroTab {
     board.heading("Auch im Spiel anzeigen");
     board.part("1", "Leg dieselbe Datei in den Ordner des Spiels.");
     board.gap(6);
-    board.buttons(12, List.of(new Board.Button("Ordner öffnen", Board.Look.SECOND, app::openGameBuilds)));
+    board.buttons(12, List.of(new Board.Button("Ordner öffnen", Board.Look.SECOND, app.opener()::gameBuilds)));
     board.part("2", "Drück im Spiel P, klick oben links auf das blaue Symbol und wähl den Build.");
   }
 }

@@ -25,7 +25,7 @@ final class ItemPage {
   void build() {
     board.gap(5);
     if (copied.isEmpty()) {
-      board.notice("In der Zwischenablage liegt kein Gegenstand. Halte im Spiel die Maus auf einen, drück Strg+C, " + app.pressKey("gegenstand") + ".", Theme.WARN, List.of());
+      board.notice("In der Zwischenablage liegt kein Gegenstand. Halte im Spiel die Maus auf einen, drück Strg+C, " + app.keys().press("gegenstand") + ".", Theme.WARN, List.of());
       return;
     }
     if (Item.isForeign(copied)) {
@@ -40,7 +40,7 @@ final class ItemPage {
   }
 
   private int level() {
-    return Math.max(1, app.level());
+    return Math.max(1, app.own().level());
   }
 
   /** Ein Ausrüstungsteil: Urteil, Vergleich mit dem getragenen und die Frage, ob es jetzt getragen wird. */
@@ -55,13 +55,13 @@ final class ItemPage {
     for (var place : places)
       buttons.add(new Board.Button(places.size() == 1 ? "Trage ich" : "Trage ich, " + place.title.toLowerCase().replace("ring ", ""), Board.Look.MAIN, () -> {
         window.show(GuideWindow.Tab.HERO, "teile");
-        app.wear(place, item);
+        app.own().wear(place, item);
       }));
     if (!buttons.isEmpty()) board.buttons(12, buttons);
   }
 
   private void compare(Item item, GearCheck.Place place, boolean twice) {
-    var now = app.worn(place);
+    var now = app.own().worn(place);
     if (now == null) return;
     String where = twice ? " (" + place.title + ")" : "";
     if (now.text().equals(item.text())) {
@@ -97,7 +97,7 @@ final class ItemPage {
     var build = app.build();
     if (gemLevel > 0) board.part("Level", "Dieses geht bis Level " + gemLevel + ". Es lohnt sich für Skills, die darunter liegen.");
     if (build == null) return;
-    String planned = build.skills().stream().filter(s -> s.isFor(level())).map(s -> app.gem(s.id())).distinct().collect(Collectors.joining(", "));
+    String planned = build.skills().stream().filter(s -> s.isFor(level())).map(s -> app.gems().name(s.id())).distinct().collect(Collectors.joining(", "));
     if (!planned.isEmpty()) board.part("Dein Build", "In dieser Reihenfolge: " + planned + ".");
   }
 }

@@ -28,12 +28,12 @@ public class TreeShots {
         rig.click("‹ Zurück");
         rig.click("Ausrüstung");
         rig.app.allowItems(true);
-        rig.app.wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
+        rig.app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
         rig.click("Worauf du achten");
-        Checks.check(rig.app.weapon().equals("Crossbow"), "Die getragene Waffe zählt mehr als die übliche der Klasse");
-        rig.app.changeWeapon(1);
-        rig.has(true, rig.app.weapon());
-        rig.app.changeWeapon(-1);
+        Checks.check(rig.app.own().weapon().equals("Crossbow"), "Die getragene Waffe zählt mehr als die übliche der Klasse");
+        rig.app.own().changeWeapon(1);
+        rig.has(true, rig.app.own().weapon());
+        rig.app.own().changeWeapon(-1);
         Shots.save(Shots.shot(rig.app, false), "baum-3");
         rig.click("regler");
         rig.has(true, "fett");

@@ -59,7 +59,7 @@ final class MapWindow {
     var guide = app.guideWindow().window().bounds();
     int right = guide.x + guide.width + GAP;
     boolean fits = right + side() <= app.guideWindow().window().screenRight();
-    window.place(app.setting("karte.x", -1), app.setting("karte.y", -1), new Point(fits ? right : guide.x - side() - GAP, guide.y));
+    window.place(app.settings().get("karte.x", -1), app.settings().get("karte.y", -1), new Point(fits ? right : guide.x - side() - GAP, guide.y));
   }
 
   boolean isEditing() {
@@ -68,11 +68,11 @@ final class MapWindow {
 
   void setEditing(boolean on) {
     editing = on;
-    if (on && !app.isMapOn()) app.toggleMap();
+    if (on && !app.settings().isMapOn()) app.toggleMap();
   }
 
   private int side() {
-    return app.setting("karte.groesse", 260);
+    return app.settings().get("karte.groesse", 260);
   }
 
   private static int head() {
@@ -120,10 +120,10 @@ final class MapWindow {
       var g = Theme.smooth(graphics);
       g.setComposite(AlphaComposite.Clear);
       g.fillRect(0, 0, getWidth(), getHeight());
-      double solid = Math.max(app.setting("karte.sichtbar", 45) / 100.0, editing ? 0.7 : 0);
+      double solid = Math.max(app.settings().get("karte.sichtbar", 45) / 100.0, editing ? 0.7 : 0);
       g.setComposite(AlphaComposite.SrcOver);
       if (solid > 0) Board.frame(g, getWidth(), getHeight(), solid);
-      g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, editing ? 1 : Math.clamp(app.setting("karte.zeichen", 100) / 100f, 0.2f, 1)));
+      g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, editing ? 1 : Math.clamp(app.settings().get("karte.zeichen", 100) / 100f, 0.2f, 1)));
       content(g);
       g.dispose();
     }

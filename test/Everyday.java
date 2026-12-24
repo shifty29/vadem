@@ -72,11 +72,11 @@ public class Everyday {
             ok(!map.isEditing(), "Bearbeiten aus");
             var spot = app.guideWindow().board().find("Hintergrund Regler");
             Shots.click(app.guideWindow().board(), spot);
-            ok(app.setting("anleitung.sichtbar", 88) == 50, "Regler auf der Mitte ergibt 50 %");
+            ok(app.settings().get("anleitung.sichtbar", 88) == 50, "Regler auf der Mitte ergibt 50 %");
             rig.click("Karte ein oder aus rechts");
-            ok(app.key("karte") == 9, "F8 ist belegt, also F9");
+            ok(app.keys().number("karte") == 9, "F8 ist belegt, also F9");
             rig.click("Karte ein oder aus links");
-            ok(app.key("karte") == 7, "und zurück auf F7");
+            ok(app.keys().number("karte") == 7, "und zurück auf F7");
             for (int i = 0; i < 6; i++) rig.click("Karte ein oder aus links");
             rig.has(true, "keine");
             rig.click("regler");
@@ -84,7 +84,7 @@ public class Everyday {
           case "2" -> {
             rig.has(true, "Ogham Farmlands");
             rig.has(false, "Una den Ring");
-            ok(app.setting("anleitung.sichtbar", 88) == 50 && app.key("karte") == 0, "Einstellungen noch da");
+            ok(app.settings().get("anleitung.sichtbar", 88) == 50 && app.keys().number("karte") == 0, "Einstellungen noch da");
             ok(app.progress().markersOf("G1_13_1").size() == 1, "Eigenes Zeichen noch da");
             rig.has(false, "Zuletzt gespielt");
             rig.line("[WINDOW] Lost focus");

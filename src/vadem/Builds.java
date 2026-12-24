@@ -1,0 +1,129 @@
+package vadem;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+
+/** Die gespeicherten Build-Dateien und welche davon gerade gilt. Jeder Charakter hat seinen eigenen Build. */
+final class Builds {
+  private final Storage storage;
+  private final Settings settings;
+  private final Messages messages;
+  private final Tiers tiers;
+  private final Supplier<Hero> hero;
+  private final Runnable changed;
+  private List<Build> all = List.of();
+  private Build current;
+  private String problem = "";
+  /** Für welchen Charakter der Build ausgesucht ist. */
+  private String owner = "";
+
+  Builds(Storage storage, Settings settings, Messages messages, Tiers tiers, Supplier<Hero> hero, Runnable changed) {
+    this.storage = storage;
+    this.settings = settings;
+    this.messages = messages;
+    this.tiers = tiers;
+    this.hero = hero;
+    this.changed = changed;
+    read();
+  }
+
+  /** Der Build des Charakters, null wenn es keinen gibt. */
+  Build current() {
+    return current;
+  }
+
+  List<Build> all() {
+    return all;
+  }
+
+  /** Welche Datei sich nicht lesen ließ, leer wenn alles in Ordnung ist. */
+  String problem() {
+    return problem;
+  }
+
+  /** Sucht neu aus, wenn inzwischen ein anderer Charakter spielt. */
+  void update() {
+    if (!owner.equals(owner())) read();
+  }
+
+  private String owner() {
+    return hero.get().name() + "/" + hero.get().type();
+  }
+
+  /** Hat der Charakter noch keinen Build, gilt der zuletzt geladene für seine Klasse, sonst irgendeiner, der passt. */
+  private void read() {
+    owner = owner();
+    problem = "";
+    var found = new ArrayList<Build>();
+    try {
+      for (Path file : storage.builds()) {
+        try {
+          found.add(Build.load(file));
+        } catch (IOException | RuntimeException e) {
+          problem = file.getFileName() + " lässt sich nicht lesen. Wähl die Datei noch einmal aus.";
+        }
+      }
+    } catch (IOException e) {
+      problem = "Die gespeicherten Builds lassen sich nicht lesen.";
+    }
+    all = found;
+    keepOldChoice();
+    current = named(ownKey()).or(() -> named("klassenbuild." + tiers.baseClass(hero.get().type())))
+        .or(() -> found.stream().filter(this::fits).findFirst()).orElse(null);
+  }
+
+  private String ownKey() {
+    return "build." + hero.get().name();
+  }
+
+  /** Bis Version 1.7 gab es nur einen Build für alle. Er bleibt dem Charakter, zu dessen Klasse er passt. */
+  private void keepOldChoice() {
+    var old = named("build").filter(this::fits);
+    if (old.isEmpty()) return;
+    if (settings.get(ownKey(), "").isEmpty()) settings.set(ownKey(), old.get().file().getFileName());
+    if (!hero.get().name().isEmpty()) settings.forget("build");
+  }
+
+  /** Der Build, dessen Datei unter diesem Schlüssel in den Einstellungen steht. */
+  private Optional<Build> named(String key) {
+    String file = settings.get(key, "");
+    return all.stream().filter(b -> b.file().getFileName().toString().equals(file)).findFirst();
+  }
+
+  /** Gehört der Build zur Klasse des Charakters? Ist eine von beiden unbekannt, spricht nichts dagegen. */
+  boolean fits(Build build) {
+    String mine = tiers.baseClass(hero.get().type());
+    return mine.isEmpty() || build.type().isEmpty() || mine.equals(build.type());
+  }
+
+  void use(Build chosen) {
+    settings.set(ownKey(), chosen.file().getFileName());
+    read();
+    changed.run();
+  }
+
+  /** Eine Datei, die der Spieler ausgewählt hat. */
+  void add(Path chosen) {
+    try {
+      keep(chosen);
+    } catch (IOException | RuntimeException e) {
+      problem = chosen.getFileName() + " lässt sich nicht lesen. Lade die Datei noch einmal herunter.";
+    }
+    changed.run();
+  }
+
+  /** Speichert eine Build-Datei. Passt sie nicht zur Klasse, wartet sie auf einen Charakter, zu dem sie passt. */
+  void keep(Path chosen) throws IOException {
+    var fresh = Build.load(chosen);
+    var file = storage.keepBuild(chosen).getFileName();
+    var hero = this.hero.get();
+    if (!fresh.type().isEmpty()) settings.set("klassenbuild." + fresh.type(), file);
+    if (fits(fresh)) settings.set(ownKey(), file);
+    else messages.hint("„" + fresh.name() + "“ ist gespeichert, aber für " + fresh.type() + ". " + hero.name() + " ist " + hero.type() + ". Spielst du einen Charakter dieser Klasse, nimmt Vadem den Build von selbst.");
+    read();
+  }
+}

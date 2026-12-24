@@ -168,7 +168,7 @@ final class StepView {
     board.part("", "Was stimmt hier nicht?");
     board.gap(6);
     board.buttons(12, REASONS.stream().map(reason -> new Board.Button(reason, Board.Look.SECOND, () -> {
-      app.report(step, reason);
+      app.session().report(step, reason);
       reporting = "";
       if (reason.equals(REASONS.getFirst())) app.remember("haken " + step.key());
       app.refresh();

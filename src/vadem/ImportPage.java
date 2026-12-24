@@ -48,7 +48,7 @@ final class ImportPage {
     board.part("5", "Klick hier auf „Einfügen“.");
     board.gap(9);
     board.buttons(12, List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter),
-        new Board.Button("Path of Building laden", Board.Look.SECOND, () -> app.openPage(App.PATH_OF_BUILDING))));
+        new Board.Button("Path of Building laden", Board.Look.SECOND, () -> app.opener().page(App.PATH_OF_BUILDING))));
     board.gap(8);
     board.text("Bei diesem Klick sieht Vadem einmal in die Zwischenablage. Dein Passwort sieht es nie: Angemeldet wird im Browser bei GGG. Alles bleibt auf deinem PC.", 12.5, false, Theme.SOFT);
   }
@@ -61,8 +61,8 @@ final class ImportPage {
     board.text("Gefunden: " + kind + ", Level " + offer.level(), 14, true, Theme.TEXT);
     board.part("Teile", offer.gear().isEmpty() ? "Nicht im Code" : offer.gear().size() + " von " + GearCheck.Place.values().length + " Plätzen belegt");
     board.part("Skills", offer.skills().isEmpty() ? "Nicht im Code" : String.join(", ", offer.skills().keySet()));
-    board.part("Baum", offer.nodes().isEmpty() ? "Nicht im Code" : app.ownPoints(offer).size() + " Punkte verteilt");
-    int bonuses = app.bonusesIn(offer).size();
+    board.part("Baum", offer.nodes().isEmpty() ? "Nicht im Code" : app.importer().points(offer).size() + " Punkte verteilt");
+    int bonuses = app.importer().bonuses(offer).size();
     board.part("Boni", bonuses > 0 ? bonuses + " aus der Kampagne" : "Keine gefunden, deine Haken bleiben deshalb, wie sie sind. Hast du schon welche geholt, ist dein Path of Building älter als Version 0.27.");
     String doubt = doubt(hero);
     if (!doubt.isEmpty()) {
@@ -75,7 +75,7 @@ final class ImportPage {
       var taken = offer;
       offer = null;
       window.show(GuideWindow.Tab.HERO, "");
-      app.take(taken);
+      app.importer().take(taken);
     }));
     buttons.add(new Board.Button("Verwerfen", Board.Look.QUIET, window.then(() -> offer = null)));
     board.buttons(12, buttons);

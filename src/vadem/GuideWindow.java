@@ -58,7 +58,7 @@ final class GuideWindow {
   }
 
   void placeAtStart() {
-    window.place(app.setting("anleitung.x", -1), app.setting("anleitung.y", -1), START);
+    window.place(app.settings().get("anleitung.x", -1), app.settings().get("anleitung.y", -1), START);
   }
 
   // ---------- Was gerade zu sehen ist ----------
@@ -84,7 +84,7 @@ final class GuideWindow {
     collapsed = false;
     this.tab = tab;
     this.page = page;
-    app.clearHint();
+    app.messages().hint("");
     reset();
     app.refresh();
   }
@@ -132,10 +132,10 @@ final class GuideWindow {
   // ---------- Aufbau ----------
 
   void render() {
-    double solid = app.isAgreed() ? app.setting("anleitung.sichtbar", 88) / 100.0 : 1;
-    board.begin(Theme.px(WIDTH), solid, app.isColored() ? app.names()::find : t -> List.of());
-    if (!app.isAgreed()) welcome();
-    else if (app.isReading()) reading();
+    double solid = app.settings().isAgreed() ? app.settings().get("anleitung.sichtbar", 88) / 100.0 : 1;
+    board.begin(Theme.px(WIDTH), solid, app.settings().isColored() ? app.names()::find : t -> List.of());
+    if (!app.settings().isAgreed()) welcome();
+    else if (app.session().isReading()) reading();
     else if (collapsed) header();
     else {
       header();
@@ -159,7 +159,7 @@ final class GuideWindow {
     String title = zone.isEmpty() ? "Warte auf das Spiel" : app.guide().nameOf(zone);
     if (collapsed && step != null) title = step.title();
     board.header(title, collapsed ? Theme.bold(13.5) : Theme.title(20), collapsed ? Theme.TEXT : Theme.GOLD, List.of(
-        new Board.Control("karte", app.isMapOn(), app::toggleMap),
+        new Board.Control("karte", app.settings().isMapOn(), app::toggleMap),
         new Board.Control("regler", settings, then(() -> {
           settings = !settings;
           collapsed = false;
@@ -172,12 +172,12 @@ final class GuideWindow {
   private void heroLine() {
     var hero = app.hero();
     String line = hero.name().isEmpty() ? "Charakter noch unbekannt" : hero.name();
-    if (app.level() > 0) line += ", Level " + app.level() + (hero.level() > 0 ? "" : " beim Einlesen");
+    if (app.own().level() > 0) line += ", Level " + app.own().level() + (hero.level() > 0 ? "" : " beim Einlesen");
     if (!app.progress().zone.isEmpty() && !app.route().isInTown()) line += "  ·  Gebietslevel " + app.progress().zoneLevel;
     int free = app.progress().freePoints();
     board.pair(line, then(() -> showHeroes = !showHeroes), free > 0 ? free + (free == 1 ? " Punkt frei" : " Punkte frei") : "", Theme.GOLD, () -> show(Tab.HERO, "baum"));
     if (!showHeroes) return;
-    var others = app.roster().named().stream().filter(h -> h != hero).toList();
+    var others = app.session().roster().named().stream().filter(h -> h != hero).toList();
     board.gap(4);
     board.text(others.isEmpty() ? "Andere Charaktere erscheinen hier, sobald sie ein Level aufsteigen."
         : "Falscher Charakter? Klick auf den richtigen.", 12.5, false, Theme.SOFT);
@@ -195,19 +195,19 @@ final class GuideWindow {
     board.tabs(List.of(tab("Jetzt", Tab.NOW), tab("Charakter" + (tips > 0 ? " " + tips : ""), Tab.HERO), tab("Nachschlagen", Tab.LOOKUP)));
     board.gap(6);
     board.startScrolling();
-    if (!app.problem().isEmpty()) {
-      board.notice(app.problem(), Theme.WARN, List.of());
+    if (!app.messages().problem().isEmpty()) {
+      board.notice(app.messages().problem(), Theme.WARN, List.of());
       board.gap(4);
     }
-    if (!app.hint().isEmpty()) {
-      board.notice(app.hint(), Theme.WARN, List.of());
+    if (!app.messages().hint().isEmpty()) {
+      board.notice(app.messages().hint(), Theme.WARN, List.of());
       board.gap(4);
     }
-    if (tab == Tab.HERO && !app.buildProblem().isEmpty()) {
-      board.notice(app.buildProblem(), Theme.WARN, List.of());
+    if (tab == Tab.HERO && !app.builds().problem().isEmpty()) {
+      board.notice(app.builds().problem(), Theme.WARN, List.of());
       board.gap(4);
     }
-    if (tab == Tab.HERO && app.build() != null && !app.fits(app.build())) {
+    if (tab == Tab.HERO && app.build() != null && !app.builds().fits(app.build())) {
       board.notice("Der Build „" + app.build().name() + "“ ist für " + app.build().type() + ", " + app.hero().name() + " ist " + app.hero().type() + ".", Theme.WARN,
           page.equals("build") ? List.of() : List.of(new Board.Button("Build wechseln", Board.Look.SECOND, () -> show(Tab.HERO, "build"))));
       board.gap(4);
@@ -295,7 +295,7 @@ final class GuideWindow {
     board.part("Sendet", "nichts über dich oder dein Spiel. Ob es nach neuen Versionen sehen darf, fragt es dich gleich. Ins Spiel oder in seine Ordner schreibt es nichts.");
     board.gap(8);
     board.text(AFFILIATION, 12, false, Theme.SOFT);
-    if (app.logFile() == null) {
+    if (app.session().logFile() == null) {
       board.gap(6);
       board.text("Vadem hat die Logdatei nicht gefunden. Du kannst sie gleich selbst auswählen.", 12.5, false, Theme.WARN);
     }

@@ -80,7 +80,7 @@ final class NowTab {
 
   /** Bevor das Spiel läuft. */
   private void waiting() {
-    if (app.logFile() == null) {
+    if (app.session().logFile() == null) {
       board.text("Vadem findet Path of Exile 2 nicht. Wähl die Datei „Client.txt“ aus. Sie liegt im Ordner des Spiels unter „logs“.", 13.5, false, Theme.TEXT);
       board.gap(8);
       board.buttons(0, List.of(new Board.Button("Client.txt auswählen", Board.Look.MAIN, app::chooseLog)));
@@ -101,13 +101,13 @@ final class NowTab {
     String version = app.newVersion();
     if (!version.isEmpty()) {
       ask("Vadem " + version + " ist da, du hast " + App.VERSION + ". Beim Aktualisieren bleibt dein Stand erhalten.",
-          new Board.Button("Zur neuen Version", Board.Look.MAIN, () -> app.openPage(Updates.LATEST)), new Board.Button("Später", Board.Look.QUIET, () -> app.offerUpdate("")));
-    } else if (app.isUpdateQuestionOpen()) {
+          new Board.Button("Zur neuen Version", Board.Look.MAIN, () -> app.opener().page(Updates.LATEST)), new Board.Button("Später", Board.Look.QUIET, () -> app.offerUpdate("")));
+    } else if (app.settings().isUpdateQuestionOpen()) {
       ask("Darf Vadem beim Start nachsehen, ob es eine neue Version gibt? Es fragt dafür nur bei GitHub nach und verschickt nichts über dich oder dein Spiel. GitHub sieht dabei deine IP-Adresse, wie jede Website.",
           new Board.Button("Ja", Board.Look.MAIN, () -> app.allowUpdates(true)), new Board.Button("Nein", Board.Look.SECOND, () -> app.allowUpdates(false)));
-    } else if (app.hero().isForeign() && app.setting("sprachhinweis", 1) == 1) {
+    } else if (app.hero().isForeign() && app.settings().get("sprachhinweis", 1) == 1) {
       ask("Vadem sieht dein Level nicht. Läuft das Spiel auf Deutsch? Level, Punkte und Bosse erkennt es nur in der englischen Fassung. Die Gebiete stimmen trotzdem.",
-          new Board.Button("Verstanden", Board.Look.SECOND, window.then(() -> app.set("sprachhinweis", 0))));
+          new Board.Button("Verstanden", Board.Look.SECOND, window.then(() -> app.settings().set("sprachhinweis", 0))));
     }
   }
 
@@ -271,7 +271,7 @@ final class NowTab {
   /** Andere Fassung der Karte wählen, oder ein Hinweis, wenn es keine gibt. */
   private void map() {
     var progress = app.progress();
-    if (!app.isMapOn() || app.route().isInTown()) return;
+    if (!app.settings().isMapOn() || app.route().isInTown()) return;
     int count = app.maps().of(progress.zone).size();
     if (count == 0 && progress.markersOf(progress.zone).isEmpty() && !app.mapWindow().isEditing())
       board.link("Keine Karte für dieses Gebiet. Eigene anlegen", 0, window.then(() -> app.mapWindow().setEditing(true)));

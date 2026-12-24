@@ -132,7 +132,7 @@ public class GearTest {
         rig.click("Ausrüstung");
         rig.has(true, "Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage");
         Shots.save(Shots.shot(app, false), "ausruestung-frage");
-        Checks.check(!app.mayReadItems(), "Ohne Zustimmung aus");
+        Checks.check(!app.settings().mayReadItems(), "Ohne Zustimmung aus");
         rig.click("Einschalten");
         rig.has(true, "Strg+C, dann F6");
         app.showItem("");
@@ -172,16 +172,16 @@ public class GearTest {
         app.showItem(QUEST);
         rig.has(true, "Dazu gibt es hier noch keine Erklärung");
         rig.click("‹ Zurück");
-        app.wear(GearCheck.Place.WEAPON, new Item(OLD_CROSSBOW));
+        app.own().wear(GearCheck.Place.WEAPON, new Item(OLD_CROSSBOW));
         rig.zone("G1_town", 15, 1);
         rig.click("Crossbow ersetzen");
         rig.has(true, "Deine macht 20 Schaden pro Sekunde.");
         var again = new Rig(folder.resolve("daten2"), log, true);
-        Checks.check(again.app.worn(GearCheck.Place.WEAPON) == null, "Neuer Datenordner ist leer");
+        Checks.check(again.app.own().worn(GearCheck.Place.WEAPON) == null, "Neuer Datenordner ist leer");
         Files.createDirectories(folder.resolve("daten3"));
         for (String file : List.of("einstellungen.txt", "verlauf.txt")) Files.copy(folder.resolve("daten").resolve(file), folder.resolve("daten3").resolve(file));
         var saved = new App(Path.of("programm").toAbsolutePath(), new Storage(folder.resolve("daten3")), log);
-        Checks.check(new Item(OLD_CROSSBOW).text().equals(saved.worn(GearCheck.Place.WEAPON).text()), "Nach dem Neustart noch da, Zeile für Zeile gleich");
+        Checks.check(new Item(OLD_CROSSBOW).text().equals(saved.own().worn(GearCheck.Place.WEAPON).text()), "Nach dem Neustart noch da, Zeile für Zeile gleich");
       } catch (Exception e) {
         throw new IllegalStateException(e);
       }

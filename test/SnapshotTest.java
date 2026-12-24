@@ -126,9 +126,9 @@ public class SnapshotTest {
     var beira = app.route().bonuses().stream().filter(s -> s.title().contains("Beira")).findFirst().orElseThrow();
     app.remember("haken " + beira.key());
     var old = Snapshot.parse(Files.readString(Path.of("test/charakter.xml")).replace(",34570,", ",").replace(",46213,", ","), bases());
-    same(0, app.bonusesIn(old).size(), "Keine Boni im Code");
+    same(0, app.importer().bonuses(old).size(), "Keine Boni im Code");
     var unclear = app.route().unclearBonuses().stream().map(Guide.Step::title).toList();
-    app.take(old);
+    app.importer().take(old);
     Checks.check(app.progress().isDone(beira), "Der Haken beim Wolfskopf bleibt");
     same(unclear, app.route().unclearBonuses().stream().map(Guide.Step::title).toList(), "Was offen war, bleibt eine Frage");
   }
@@ -171,7 +171,7 @@ public class SnapshotTest {
     same(15, app.progress().passives().size(), "Punkte im Passivbaum");
     same(35, app.advice().resistance(GearCheck.ELEMENTS[1]) - 10, "Kälte: Ring 25, Rune 10, dazu der Wolfskopf mit 10");
     Checks.check(app.route().openQuestion() == null || !app.route().openQuestion().title().contains("Beira"), "Der Wolfskopf ist geklärt");
-    Checks.check(app.isBare(GearCheck.Place.AMULET) && app.worn(GearCheck.Place.AMULET) == null, "Kein Amulett angelegt");
+    Checks.check(app.own().isBare(GearCheck.Place.AMULET) && app.own().worn(GearCheck.Place.AMULET) == null, "Kein Amulett angelegt");
     rig.has(true, "Leere Plätze füllen");
     rig.has(false, "Die restlichen Teile zeigen");
     rig.has(true, "Zuletzt auf Level 14");
@@ -184,7 +184,7 @@ public class SnapshotTest {
     // Nach dem Neustart steht alles noch da
     var again = new Rig(AdviceTest.copy(folder, "ganz", "ganz2"), rig.log, true);
     same(15, again.app.progress().passives().size(), "Nach dem Neustart noch alle Punkte");
-    same(app.ownSkills(), again.app.ownSkills(), "Nach dem Neustart dieselben Skills");
+    same(app.own().skills(), again.app.own().skills(), "Nach dem Neustart dieselben Skills");
 
     // Ein fremder Charakter fällt auf
     var other = start(folder, "fremd");
@@ -219,14 +219,14 @@ public class SnapshotTest {
   private static void nameless(Path folder) throws Exception {
     var rig = new Rig(folder.resolve("neu"), folder.resolve("neu.txt"), true);
     rig.zone("G1_1", 1, 42);
-    rig.app.wear(GearCheck.Place.RING, new Item(GearTest.RING));
+    rig.app.own().wear(GearCheck.Place.RING, new Item(GearTest.RING));
     rig.line(": Neuling (Witch) is now level 2");
     same("Neuling", rig.app.hero().name(), "Name erkannt");
-    Checks.check(rig.app.worn(GearCheck.Place.RING) != null, "Der Ring ist noch da");
-    rig.app.changeWeapon(1);
-    String chosen = rig.app.weapon();
-    rig.app.wear(GearCheck.Place.WEAPON, Snapshot.read(code(), bases()).gear().get(GearCheck.Place.WEAPON));
-    same("Crossbow", rig.app.weapon(), "Eine neue Waffe zählt mehr als die alte Wahl " + chosen);
+    Checks.check(rig.app.own().worn(GearCheck.Place.RING) != null, "Der Ring ist noch da");
+    rig.app.own().changeWeapon(1);
+    String chosen = rig.app.own().weapon();
+    rig.app.own().wear(GearCheck.Place.WEAPON, Snapshot.read(code(), bases()).gear().get(GearCheck.Place.WEAPON));
+    same("Crossbow", rig.app.own().weapon(), "Eine neue Waffe zählt mehr als die alte Wahl " + chosen);
   }
 
   /** Mit eingelesenen Skills sagt der Tipp genau, was fehlt. */

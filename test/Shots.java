@@ -112,12 +112,12 @@ public class Shots {
         save(shot(app, true), "7-regler");
         tap(app, "regler");
         for (int[] v : new int[][] {{0, 0}, {40, 0}, {100, 100}}) {
-          app.set("anleitung.sichtbar", v[0]);
-          app.set("karte.sichtbar", v[1]);
+          app.settings().set("anleitung.sichtbar", v[0]);
+          app.settings().set("karte.sichtbar", v[1]);
           save(shot(app, true), "8-sicht-" + v[0]);
         }
-        app.set("anleitung.sichtbar", 88);
-        app.set("karte.sichtbar", 45);
+        app.settings().set("anleitung.sichtbar", 88);
+        app.settings().set("karte.sichtbar", 45);
         app.mapWindow().setEditing(true);
         app.refresh();
         click(app.mapWindow().view(), new Point(70, 220));

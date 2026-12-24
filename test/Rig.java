@@ -23,7 +23,7 @@ final class Rig {
     this.log = log;
     if (!Files.exists(log)) Files.writeString(log, "");
     app = new App(Path.of("programm").toAbsolutePath(), new Storage(data), log);
-    if (agreed && !app.isAgreed()) app.agree();
+    if (agreed && !app.settings().isAgreed()) app.agree();
     app.refresh();
   }
 

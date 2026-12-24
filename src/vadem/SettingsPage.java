@@ -5,11 +5,13 @@ import java.util.List;
 /** Die Einstellungen: Aussehen von Fenster und Karte, Tasten und Programm. */
 final class SettingsPage {
   private final App app;
+  private final Settings settings;
   private final Board board;
   private final GuideWindow window;
 
   SettingsPage(App app, Board board, GuideWindow window) {
     this.app = app;
+    settings = app.settings();
     this.board = board;
     this.window = window;
   }
@@ -17,20 +19,20 @@ final class SettingsPage {
   void build() {
     board.heading("Dieses Fenster");
     percent("Hintergrund", "anleitung.sichtbar", 88, 0, 100);
-    board.slider("Schriftgröße", app.setting("schrift", 100) + " %", app.setting("schrift", 100), 80, 150, v -> {
+    board.slider("Schriftgröße", settings.get("schrift", 100) + " %", settings.get("schrift", 100), 80, 150, v -> {
       int step = Math.round(v / 5f) * 5;
-      if (step == app.setting("schrift", 100)) return;
+      if (step == settings.get("schrift", 100)) return;
       app.setScale(step);
       app.refresh();
     });
-    board.stepper("Schriftdicke", Theme.weightName(app.setting("schriftdicke", 0)), () -> app.changeWeight(-1), () -> app.changeWeight(1));
-    board.toggle("Namen farbig markieren", app.isColored(), () -> app.toggle("farben"));
+    board.stepper("Schriftdicke", Theme.weightName(settings.get("schriftdicke", 0)), () -> app.changeWeight(-1), () -> app.changeWeight(1));
+    board.toggle("Namen farbig markieren", settings.isColored(), () -> app.toggle("farben"));
     board.heading("Karte");
-    board.toggle("Karte anzeigen", app.isMapOn(), app::toggleMap);
+    board.toggle("Karte anzeigen", settings.isMapOn(), app::toggleMap);
     percent("Hintergrund", "karte.sichtbar", 45, 0, 100);
     percent("Linien, Zeichen", "karte.zeichen", 100, 20, 100);
-    board.slider("Größe", app.setting("karte.groesse", 260) + "", app.setting("karte.groesse", 260), MapWindow.SMALLEST, 480, v -> {
-      app.set("karte.groesse", Math.round(v / 10f) * 10);
+    board.slider("Größe", settings.get("karte.groesse", 260) + "", settings.get("karte.groesse", 260), MapWindow.SMALLEST, 480, v -> {
+      settings.set("karte.groesse", Math.round(v / 10f) * 10);
       app.refresh();
     });
     board.gap(3);
@@ -41,34 +43,34 @@ final class SettingsPage {
     board.heading("Tasten im Spiel");
     key("Karte ein oder aus", "karte");
     key("Fenster ein oder aus", "anleitung");
-    if (app.mayReadItems()) key("Gegenstand prüfen", "gegenstand");
+    if (settings.mayReadItems()) key("Gegenstand prüfen", "gegenstand");
     board.gap(3);
-    board.text(app.areKeysRefused() ? "Windows gibt eine der Tasten nicht frei. Nimm eine andere."
-        : "Die Tasten gelten nur, solange das Spiel im Vordergrund ist. Benutzt das Spiel eine davon schon, nimm eine andere.", 12.5, false, app.areKeysRefused() ? Theme.WARN : Theme.SOFT);
+    board.text(app.keys().isRefused() ? "Windows gibt eine der Tasten nicht frei. Nimm eine andere."
+        : "Die Tasten gelten nur, solange das Spiel im Vordergrund ist. Benutzt das Spiel eine davon schon, nimm eine andere.", 12.5, false, app.keys().isRefused() ? Theme.WARN : Theme.SOFT);
     board.heading("Programm");
-    board.toggle("Gegenstände auf Tastendruck prüfen", app.mayReadItems(), () -> app.allowItems(!app.mayReadItems()));
+    board.toggle("Gegenstände auf Tastendruck prüfen", settings.mayReadItems(), () -> app.allowItems(!settings.mayReadItems()));
     board.gap(3);
-    board.toggle("Beim Start nach neuer Version sehen", app.mayLookForUpdates(), () -> app.allowUpdates(!app.mayLookForUpdates()));
+    board.toggle("Beim Start nach neuer Version sehen", settings.mayLookForUpdates(), () -> app.allowUpdates(!settings.mayLookForUpdates()));
     board.gap(3);
-    board.toggle("Nur zeigen, wenn das Spiel im Vordergrund ist", app.isOnlyInGame(), () -> app.toggle("nurimspiel"));
+    board.toggle("Nur zeigen, wenn das Spiel im Vordergrund ist", settings.isOnlyInGame(), () -> app.toggle("nurimspiel"));
     board.gap(4);
-    board.text("Log: " + (app.logFile() == null ? "nicht gefunden" : app.logFile()), 12, false, Theme.SOFT);
+    board.text("Log: " + (app.session().logFile() == null ? "nicht gefunden" : app.session().logFile()), 12, false, Theme.SOFT);
     board.gap(6);
     board.buttons(0, List.of(new Board.Button("Fenster zurücksetzen", Board.Look.SECOND, app::resetWindows),
         new Board.Button("Andere Logdatei", Board.Look.QUIET, app::chooseLog)));
   }
 
   private void percent(String name, String key, int standard, int min, int max) {
-    int value = app.setting(key, standard);
+    int value = settings.get(key, standard);
     board.slider(name, value + " %", value, min, max, v -> {
-      app.set(key, v);
+      settings.set(key, v);
       app.refresh();
     });
   }
 
   private void key(String name, String action) {
-    int key = app.key(action);
-    board.stepper(name, key == 0 ? "keine" : "F" + key, () -> app.changeKey(action, -1), () -> app.changeKey(action, 1));
+    int key = app.keys().number(action);
+    board.stepper(name, key == 0 ? "keine" : "F" + key, () -> app.keys().change(action, -1), () -> app.keys().change(action, 1));
     board.gap(3);
   }
 }

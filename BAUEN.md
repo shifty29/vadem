@@ -13,9 +13,11 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 
 | Klasse | Aufgabe |
 |---|---|
-| `App` | Start, liest das Log alle 250 ms, hält alles zusammen |
+| `App` | Start, setzt alles zusammen, sieht viermal pro Sekunde nach Neuem und zeigt die beiden Fenster |
 | `Storage` | der eigene Datenordner, einzige Klasse, die schreibt |
-| `LogTail`, `Entry` | neue Zeilen lesen, Chat verwerfen |
+| `Settings`, `Messages` | Einstellungen, und was gerade nicht geht |
+| `Session` | liest das Log ein und führt den Stand: welcher Charakter spielt und was abgehakt ist |
+| `GameLog`, `LogTail`, `Entry` | Logdatei finden, neue Zeilen lesen, Chat verwerfen |
 | `Roster`, `Hero`, `Progress` | Charaktere auseinanderhalten, Stand aus den Meldungen ableiten |
 | `Guide`, `Route` | Anleitung einlesen, nächsten Schritt bestimmen |
 | `Maps`, `MapWindow` | Kartenskizzen und Kartenfenster |
@@ -23,14 +25,17 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `GuideWindow` | das Hauptfenster: Kopfzeile, Reiter, welche Karte offen ist |
 | `NowTab`, `HeroTab`, `LookupTab` | Inhalt der Reiter „Jetzt“, „Charakter“ und „Nachschlagen“ |
 | `StepView`, `ItemPage`, `SettingsPage` | ein Schritt der Anleitung, ein kopierter Gegenstand, die Einstellungen |
-| `Build`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Passivbaum und sein Bild, Ausrüstungsstufen |
+| `Belongings` | was Vadem sonst über den Charakter weiß: Ausrüstung, Skills, Ziel im Passivbaum |
+| `Builds` | gespeicherte Build-Dateien und welche für welchen Charakter gilt |
+| `Build`, `Gems`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Namen der Gems, Passivbaum und sein Bild, Ausrüstungsstufen |
 | `Updates` | fragt GitHub nach der neuesten Version, einzige Klasse mit Internetzugriff |
 | `Clip` | liest auf Tastendruck oder Klick einmal die Zwischenablage, einzige Klasse, die das kann |
-| `Snapshot`, `ImportPage` | Charakter aus einem Code von Path of Building lesen, Seite „Charakter einlesen“ |
+| `Snapshot`, `Importer`, `ImportPage` | Charakter aus einem Code von Path of Building lesen, übernehmen, Seite „Charakter einlesen“ |
 | `Item`, `Bases`, `GearCheck` | kopierten Gegenstand verstehen, Grundtypen und Erklärungen, Urteil und Vergleich |
 | `Advice` | eine einzige Liste: was den Charakter stärker macht und woher es kommt. Alle Stellen im Fenster zeigen Ausschnitte davon |
 | `Pictures` | Bilder aus `programm/bilder` |
-| `Native` | sechs Windows-Funktionen für die eigenen Fenster und bis zu drei Tasten |
+| `Keys`, `Native` | welche F-Taste was auslöst, und die sechs Windows-Funktionen für Tasten und die eigenen Fenster |
+| `Opener`, `Tray` | Ordner, Webseiten und Dateiauswahl öffnen, Zeichen neben der Uhr |
 
 ## Anleitung ändern
 

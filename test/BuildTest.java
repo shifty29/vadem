@@ -48,11 +48,11 @@ public class BuildTest {
     rig.app.allowUpdates(false);
     rig.zone("G1_1", 1, 11);
     rig.line(": Talvi (Ranger) is now level 2");
-    rig.app.keep(build(from, "Bogen", "Ranger1", "dexterity97"));
+    rig.app.builds().keep(build(from, "Bogen", "Ranger1", "dexterity97"));
     rig.app.refresh();
     is(rig, "Bogen", "Der erste Build gilt für Talvi");
-    rig.app.keep(build(from, "Zweihand", "Duelist1", "strength97"));
-    rig.app.keep(build(from, "Schwert", "Duelist1", "strength97"));
+    rig.app.builds().keep(build(from, "Zweihand", "Duelist1", "strength97"));
+    rig.app.builds().keep(build(from, "Schwert", "Duelist1", "strength97"));
     rig.app.refresh();
     is(rig, "Bogen", "Ein Build für eine andere Klasse ändert bei Talvi nichts");
     rig.has(true, "ist gespeichert, aber für Duelist");
@@ -60,7 +60,7 @@ public class BuildTest {
     rig.zone("G1_1", 1, 22);
     rig.line(": Borin (Duelist) is now level 2");
     is(rig, "Schwert", "Ein neuer Duelist bekommt den zuletzt geladenen von selbst");
-    rig.app.keep(build(from, "Axt", "Duelist2", "strength97"));
+    rig.app.builds().keep(build(from, "Axt", "Duelist2", "strength97"));
     is(rig, "Axt", "Borin wechselt");
     rig.app.guideWindow().show(GuideWindow.Tab.HERO, "build");
     rig.has(true, "Für Ranger");
@@ -100,7 +100,7 @@ public class BuildTest {
     before.line("Async connecting to fra.login.pathofexile2.com:21267");
     before.zone("G1_1", 1, 22);
     before.line(": Xeno (Ranger) is now level 2");
-    before.app.keep(build(from, "Zweiter", "Ranger1", "dexterity97"));
+    before.app.builds().keep(build(from, "Zweiter", "Ranger1", "dexterity97"));
     is(before, "Zweiter", "Ein zweiter Ranger lädt seinen eigenen");
     before.line("Async connecting to fra.login.pathofexile2.com:21267");
     before.zone("G1_1", 1, 11);
@@ -126,7 +126,7 @@ public class BuildTest {
     Files.writeString(data.resolve("Builds").resolve("Kaputt.build"), "{\"name\": ");
     var rig = new Rig(data, Files.createTempDirectory("log").resolve("Client.txt"), true);
     is(rig, "Gut", "Eine kaputte Datei stört die anderen nicht");
-    Checks.check(rig.app.buildProblem().startsWith("Kaputt.build"), "Und wird genannt: " + rig.app.buildProblem());
+    Checks.check(rig.app.builds().problem().startsWith("Kaputt.build"), "Und wird genannt: " + rig.app.builds().problem());
   }
 
   private static void links() throws Exception {
@@ -179,10 +179,10 @@ public class BuildTest {
     var log = Files.createTempDirectory("log").resolve("Client.txt");
     var rig = new Rig(data, log, true);
     rig.zone("G1_1", 1, 11);
-    rig.app.wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Normal\nIron Ring\n--------\nItem Level: 1"));
+    rig.app.own().wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Normal\nIron Ring\n--------\nItem Level: 1"));
     Files.writeString(log, Files.readAllLines(log).getLast().substring(0, 19) + " 1 abc [INFO Client 1] : Talvi (Ranger) is now level 2\r\n", java.nio.file.StandardOpenOption.APPEND);
     var again = new Rig(copy(data), log, true);
-    Checks.check(again.app.hero().name().equals("Talvi") && again.app.worn(GearCheck.Place.RING) != null, "Gezeigte Teile gehören jetzt Talvi");
+    Checks.check(again.app.hero().name().equals("Talvi") && again.app.own().worn(GearCheck.Place.RING) != null, "Gezeigte Teile gehören jetzt Talvi");
   }
 
   private static void items() {

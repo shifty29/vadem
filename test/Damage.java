@@ -30,7 +30,7 @@ public class Damage {
     Path bomb = data();
     Files.createDirectories(bomb.resolve("Builds"));
     Files.writeString(bomb.resolve("Builds/x.build"), "[".repeat(200_000));
-    check("Startet mit kaputtem Build", () -> start(bomb, log).buildProblem().startsWith("x.build lässt sich nicht lesen"));
+    check("Startet mit kaputtem Build", () -> start(bomb, log).builds().problem().startsWith("x.build lässt sich nicht lesen"));
     settings();
     missingLog(log);
     links();
@@ -67,11 +67,11 @@ public class Damage {
   private static void missingLog(Path sample) throws Exception {
     Path log = Files.createTempDirectory("spiel").resolve("Client.txt");
     var app = start(data(), log);
-    check("Fehlendes Log wird gemeldet", () -> app.problem().startsWith("Das Log lässt sich gerade nicht lesen"));
+    check("Fehlendes Log wird gemeldet", () -> app.messages().problem().startsWith("Das Log lässt sich gerade nicht lesen"));
     Files.copy(sample, log);
     check("Sobald es da ist, geht es weiter", () -> {
       for (int i = 0; i < 20; i++) app.tick();
-      return app.problem().isEmpty() && app.hero().level() == 12;
+      return app.messages().problem().isEmpty() && app.hero().level() == 12;
     });
   }
 
@@ -105,8 +105,8 @@ public class Damage {
     long begin = System.nanoTime();
     var app = start(data, log);
     long shown = (System.nanoTime() - begin) / 1_000_000;
-    check("Großes Log: Fenster sofort da und sagt, was es tut", () -> app.isReading() && String.join(" ", app.guideWindow().board().texts()).contains("Vadem liest das Log"));
-    while (onScreen(app::isReading)) Thread.sleep(20);
+    check("Großes Log: Fenster sofort da und sagt, was es tut", () -> app.session().isReading() && String.join(" ", app.guideWindow().board().texts()).contains("Vadem liest das Log"));
+    while (onScreen(app.session()::isReading)) Thread.sleep(20);
     System.out.println("    Fenster nach " + shown + " ms, gelesen nach " + (System.nanoTime() - begin) / 1_000_000 + " ms");
     check("Danach stimmt der Stand", () -> app.hero().level() == 12 && app.hero().name().equals("Talvi"));
     Files.delete(log);
