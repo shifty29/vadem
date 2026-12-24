@@ -1,8 +1,6 @@
 package vadem;
 
 import java.awt.Color;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -45,7 +43,7 @@ final class HeroTab {
   }
 
   private int level() {
-    return Math.max(1, app.hero().level());
+    return Math.max(1, app.level());
   }
 
   // ---------- Übersicht ----------
@@ -76,7 +74,7 @@ final class HeroTab {
     long got = due.stream().filter(app.progress()::isDone).count();
     int unclear = app.route().unclearBonuses().size();
     link("boni", "Dauerhafte Boni", got + " von " + due.size() + " bis hierher geholt" + (unclear > 0 ? ", " + unclear + " unklar" : ""));
-    link("build", "Build", build == null ? "Keiner geladen" : build.name());
+    link("build", "Build", build != null ? build.name() : app.builds().isEmpty() ? "Keiner geladen" : "Noch keiner für diesen Charakter");
   }
 
   private void link(String page, String title, String sub) {
@@ -166,7 +164,7 @@ final class HeroTab {
       if (change != null && change.isNew()) parts.add(origin(skill.id()));
       parts.add(supports(skill.supports().stream().filter(s -> s.isFor(level())).map(Build.Entry::id).toList(), "Support Gems: ", Math.max(app.progress().zoneLevel, level())));
       if (change != null && !change.less().isEmpty()) parts.add("Nimm heraus: " + names(change.less()) + ".");
-      board.point(app.gem(skill.id()) + (change == null ? "" : change.isNew() ? " (neu)" : " (geändert)"), String.join(" ", parts));
+      board.point(app.gem(skill.id()) + (change == null ? "" : change.isNew() ? " (neu)" : " (geändert)"), note(skill) + String.join(" ", parts));
     }
     for (var change : changes) if (change.isGone()) board.point(app.gem(change.id()) + " (fällt weg)", "Brauchst du nicht mehr.");
     if (!changes.isEmpty()) {
@@ -185,10 +183,11 @@ final class HeroTab {
     board.heading("Skills für Level " + level());
     for (String name : names) {
       var gap = gaps.stream().filter(g -> g.skill().equals(name)).findFirst().orElse(null);
-      String id = planned.stream().filter(s -> app.gem(s.id()).equals(name)).findFirst().orElseThrow().id();
-      if (gap == null) board.point(name, "Passt zu deinem Build.");
-      else if (gap.isNew()) board.point(name + " (fehlt dir)", origin(id) + (gap.planned().isEmpty() ? "" : " Support Gems dazu: " + String.join(", ", gap.planned()) + "."));
-      else board.point(name, "Es fehlt: " + String.join(", ", gap.more()) + "." + (gap.less().isEmpty() ? "" : " Raus kann: " + String.join(", ", gap.less()) + "."));
+      var plan = planned.stream().filter(s -> app.gem(s.id()).equals(name)).findFirst().orElseThrow();
+      String note = note(plan);
+      if (gap == null) board.point(name, note + "Passt zu deinem Build.");
+      else if (gap.isNew()) board.point(name + " (fehlt dir)", note + origin(plan.id()) + (gap.planned().isEmpty() ? "" : " Support Gems dazu: " + String.join(", ", gap.planned()) + "."));
+      else board.point(name, note + "Es fehlt: " + String.join(", ", gap.more()) + "." + (gap.less().isEmpty() ? "" : " Raus kann: " + String.join(", ", gap.less()) + "."));
     }
     var extra = app.ownSkills().keySet().stream().filter(n -> !names.contains(n)).toList();
     if (!extra.isEmpty()) {
@@ -213,6 +212,11 @@ final class HeroTab {
       else board.point(name + (change.isNew() ? " (neu)" : ""), (change.more().isEmpty() ? "" : supports(change.more(), change.isNew() ? "Support Gems: " : "Neue Support Gems: ", next))
           + (change.less().isEmpty() ? "" : " Dafür heraus: " + names(change.less()) + "."));
     }
+  }
+
+  /** Was der Build selbst zu diesem Skill schreibt, in einer eigenen Zeile. */
+  private static String note(Build.Entry skill) {
+    return skill.text().isEmpty() ? "" : skill.text() + "\n";
   }
 
   private String names(List<String> ids) {
@@ -259,9 +263,7 @@ final class HeroTab {
       gearQuestion();
       if (app.takenAt() == 0) return;
     } else {
-      int number = app.key("gegenstand");
-      board.text(number == 0 ? "Wähl in den Einstellungen eine Taste, um Gegenstände zu prüfen."
-          : "So prüfst du ein Teil: im Spiel die Maus darauf halten, Strg+C, dann F" + number + ".", 13, false, Theme.TEXT);
+      board.text("So prüfst du ein Teil: im Spiel die Maus darauf halten, Strg+C, " + app.pressKey("gegenstand") + ".", 13, false, Theme.TEXT);
       if (app.areKeysRefused()) board.text("Windows gibt eine deiner Tasten nicht frei. Wähl in den Einstellungen eine andere.", 12.5, false, Theme.WARN);
       board.link("Oder alles auf einmal einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
     }
@@ -271,12 +273,12 @@ final class HeroTab {
     var missing = app.advice().missing();
     if (!missing.isEmpty()) {
       board.heading(worn.isEmpty() ? "Zeig der Reihe nach" : "Kennt Vadem noch nicht");
-      board.values(missing.stream().map(p -> new Board.Value(p.icon, p.title, "Fehlt", Theme.SOFT)).toList());
+      board.values(missing.stream().map(p -> new Board.Value(p.icon, p.title, "", Theme.SOFT)).toList());
     }
     var bare = app.advice().barePlaces();
     if (!bare.isEmpty()) {
-      board.heading("Leer");
-      board.values(bare.stream().map(p -> new Board.Value(p.icon, p.title, "Leer", Theme.SOFT)).toList());
+      board.heading("Dort trägst du nichts");
+      board.values(bare.stream().map(p -> new Board.Value(p.icon, p.title, "", Theme.SOFT)).toList());
     }
     if (!worn.isEmpty()) resistances();
     board.heading("Beim Einkaufen");
@@ -300,7 +302,7 @@ final class HeroTab {
 
   private void gearQuestion() {
     board.text("Vadem kann dir sagen, ob deine Ausrüstung noch zu deinem Level passt, was besser wäre und woher du es bekommst.", 13, false, Theme.TEXT);
-    board.part("Ablauf", "Du kopierst einen Gegenstand im Spiel mit Strg+C und drückst dann F" + app.key("gegenstand") + ". Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage.");
+    board.part("Ablauf", "Du kopierst einen Gegenstand im Spiel mit Strg+C, " + app.pressKey("gegenstand") + ". Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage.");
     board.part("Merkt", "sich nur Teile, bei denen du auf „Trage ich“ klickst, und nur auf deinem PC. Alles andere wird sofort vergessen.");
     board.gap(8);
     board.buttons(0, List.of(new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowItems(true))));
@@ -454,18 +456,23 @@ final class HeroTab {
     if (build != null) {
       board.text(build.name(), 14, true, Theme.TEXT);
       if (!build.author().isEmpty()) board.text("Von " + build.author(), 12.5, false, Theme.SOFT);
-    } else board.text("Es ist noch keiner geladen.", 13, false, Theme.TEXT);
-    if (app.buildCount() > 1) {
-      board.gap(6);
-      board.buttons(0, List.of(new Board.Button("Zum nächsten wechseln (" + app.buildCount() + " gespeichert)", Board.Look.SECOND, window.then(() -> {
-        try {
-          app.nextBuild();
-        } catch (IOException e) {
-          throw new UncheckedIOException(e);
-        }
-      }))));
+      if (!build.description().isEmpty()) {
+        board.gap(6);
+        section("beschreibung", "Beschreibung", () -> board.part("", build.description()));
+      }
+      if (!build.link().isEmpty()) board.link("Seite zum Build öffnen (" + build.site() + ")", 0, () -> app.openPage(build.link()));
+    } else board.text(app.builds().isEmpty() ? "Es ist noch keiner geladen." : "Für " + (app.hero().type().isEmpty() ? "diesen Charakter" : app.hero().type()) + " ist noch keiner geladen.", 13, false, Theme.TEXT);
+    var others = app.builds().stream().filter(b -> b != build).toList();
+    if (!others.isEmpty()) {
+      board.heading("Zu einem anderen wechseln");
+      board.text("Jeder Charakter hat seinen eigenen Build. Ein Klick gilt nur für den, den du gerade spielst.", 12.5, false, Theme.SOFT);
+      board.gap(5);
+      for (var other : others) {
+        board.card(new Board.Card("", other.name(), other.type().isEmpty() ? "" : "Für " + other.type(), "", "", app.fits(other) ? Theme.GOLD : Theme.SOFT), false, () -> app.useBuild(other));
+        board.gap(5);
+      }
     }
-    board.heading(build == null ? "Build laden" : "Anderen Build laden");
+    board.heading(build == null ? "Build laden" : "Neuen Build laden");
     board.part("1", "Lade eine Datei mit der Endung .build herunter. Auf mobalytics.gg heißt der Knopf „Build Planner Export“.");
     board.part("2", "Wähl sie hier aus.");
     board.gap(6);

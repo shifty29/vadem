@@ -1,22 +1,18 @@
-- Neu aufgeteilt in drei Reiter: „Jetzt“ zeigt den nächsten Schritt und was sich im Gebiet lohnt, „Charakter“ alles rund um deinen Charakter, „Nachschlagen“ Gebiete, Handbuch und Hilfe
-- Unter „Charakter“ steht in einer Liste, was dich stärker macht: freie Punkte, bessere Waffe und Flaschen, die Resistenz für den Endboss, vergessene Boni, neue Skills aus dem Build. Bei jedem Tipp steht, woher du es bekommst
-- Charakter einlesen: Mit einem Code aus Path of Building (ab Version 0.27) kennt Vadem auf einen Schlag deine Ausrüstung, Skills, den Passivbaum und welche Boni der Kampagne du schon hast. Danach steht da genau, welcher Skill fehlt und welcher Platz leer ist
-- Nach einem Tod bei Count Geonor oder Jamanra steht da, welcher Angriff es war. Beide kündigen viele Angriffe mit einem Satz an, unter „Mehr dazu“ stehen alle
-- Zweimal an derselben Stelle gestorben? Dann stehen die wichtigsten Tipps gleich beim nächsten Schritt, in der Stadt dazu die besten Käufe
-- Boni, die das Spiel nicht meldet, gelten nicht mehr als vergessen. Vadem fragt einmal nach. Weißt du es nicht mehr, steht da, unter welchem Namen du den Bonus im Passivbaum findest
-- Die Aufstiegsprüfung in Akt 2 hakt sich ab, sobald du deine Aufstiegsklasse hast
-- Support Gems, die es in deinem Gebiet noch gar nicht gibt, sind gekennzeichnet
-- Wer vor Count Geonor oder Tavakai noch einmal in die Stadt geht, bekommt dort nicht mehr schon die Abreise gezeigt
-- Ogham Manor: Der Weg nach unten hakt sich erst im dritten Stockwerk ab, nicht schon vorher
-- Eine neue Waffe zählt jetzt auch dann, wenn du vorher eine von Hand ausgewählt hast
-- Teile, die du einem ganz neuen Charakter zeigst, bleiben nach dem ersten Levelaufstieg erhalten
-- Viele Texte klarer formuliert
-- Ausrüstung prüfen: Gegenstand im Spiel mit Strg+C kopieren, F6 drücken, und Vadem sagt dir, was er taugt, was die Währung macht und ob er besser ist als dein jetziges Teil. Schaltest du selbst ein
-- Auf Wunsch sieht Vadem beim Start nach, ob es eine neue Version gibt, und sagt es dir. Laden und installieren tust du selbst
-- Der Passivbaum steht jetzt als Bild da: wo du bist, der Weg zum nächsten Punkt nummeriert, dazu eine Wegbeschreibung
-- Andere geplante Punkte lassen sich als Ziel anklicken
-- Schriftdicke in drei Stufen einstellbar
-- Die Kauftipps richten sich nach der Waffe, die du trägst
+- Jeder Charakter hat jetzt seinen eigenen Build. Wechselst du den Charakter, wechseln Passivbaum und Skills mit. Ein neuer Charakter bekommt von selbst den Build, der zu seiner Klasse passt, und bei einem falschen warnt Vadem
+- Auf der Seite „Skills“ steht jetzt auch, was der Build selbst zu jedem Skill schreibt, zum Beispiel wann du ihn benutzt. Unter „Build“ findest du die Beschreibung und den Link dazu
+- Nach einem Tod zeigt Vadem bei jedem Boss, was kurz davor zu hören war. Ist es wieder derselbe Satz, weißt du, wann du ausweichen musst. Was die Sätze bedeuten, weiß es weiter nur bei Count Geonor und Jamanra
+- Akt 2: Die drei Wege nach den Halani Gates starten alle auf Level 21 und werden schwerer, je mehr du schon geschafft hast. Die Level waren falsch, und die Begründung für die Reihenfolge auch. Dasselbe gilt für die Inseln in Akt 4 und die beiden Grüfte in Akt 1
+- Eine erhöhte Obergrenze („Maximum Fire Resistance“) zählt nicht mehr als Resistenz
+- Lauftempo auf Stiefeln zählt auch, wenn dahinter noch ein Vermerk steht
+- Liest du aus Path of Building nur die Hälfte ein, bleibt die andere, wie sie war. Bisher waren danach Ausrüstung und Skills weg
+- Vor einem Endboss steht nur noch, dass du bereit bist, wenn Vadem deine Ausrüstung kennt. Sonst sagt es, welche Resistenz du im Spiel nachsehen solltest
+- Unterwegs ist der Reiter „Jetzt“ kürzer. Fragen zu alten Boni und Liegengebliebenes stehen dort in einer Zeile und erst in der Stadt wieder ganz da
+- In Ogham Village zeigt die Karte nach dem Henker auf Leitis und nicht schon auf den Ausgang. Das verkleinerte Fenster nennt immer dasselbe Ziel wie die Karte
+- Trägst du eine Waffe für zwei Hände, zählt das Teil aus der zweiten Hand nicht mehr mit
+- Unter „Nachschlagen“ zählen Schritte, die erst später kommen, nicht mehr als offen
+- Fehlt die Logdatei beim Start, sucht Vadem von selbst weiter
+- Unter „Woher“ stehen alle Zeilen wieder untereinander
+- Teile, die du einem ganz neuen Charakter zeigst, bleiben auch erhalten, wenn er sein erstes Level aufsteigt, während Vadem aus ist
 
 **Vadem-Setup.exe** ist die Datei zum Installieren, auch zum Aktualisieren. Dein Stand bleibt. Wie es geht, steht in der [Anleitung](https://github.com/shifty29/vadem#installieren).
 

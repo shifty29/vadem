@@ -77,7 +77,7 @@ final class Advice {
     var out = new ArrayList<>(beforeBoss());
     if (!out.isEmpty()) return out;
     out.addAll(tips());
-    out.addFirst(place.hasStory() ? levelUp(place, "Deine Werte passen. Jedes weitere Level bringt mehr Leben und einen Punkt im Passivbaum.")
+    out.addFirst(place.hasStory() ? levelUp(place, "An deinen Werten fällt Vadem nichts auf. Jedes weitere Level bringt mehr Leben und einen Punkt im Passivbaum.")
         : new Tip(Topic.LEVEL, "unique", "Später wiederkommen", "Erst mit der Hauptquest weitermachen", "Dieses Gebiet ist freiwillig. Mit ein paar Leveln mehr wird es leicht.", List.of(), 0, false, null));
     return out;
   }
@@ -113,7 +113,7 @@ final class Advice {
 
   private void skills(List<Tip> out) {
     var build = app.build();
-    int level = app.hero().level();
+    int level = app.level();
     if (build == null || level == 0) return;
     if (!app.ownSkills().isEmpty()) {
       var gaps = gaps();
@@ -239,7 +239,7 @@ final class Advice {
   /** Die Resistenz, die für den Endboss fehlt. Gibt zurück, um welche es geht, damit kein Bonus doppelt auftaucht. */
   private List<String> resistances(List<Tip> out) {
     var boss = app.route().boss();
-    if (boss == null || app.hero().level() < boss.section().level() - BOSS_NEAR || knownPieces() == 0) return List.of();
+    if (boss == null || app.level() < boss.section().level() - BOSS_NEAR || knownPieces() == 0) return List.of();
     var wanted = List.of(boss.get("check").split(", "));
     var found = new ArrayList<String>();
     for (String[] element : GearCheck.ELEMENTS) {
@@ -248,7 +248,7 @@ final class Advice {
       int good = act.wanted();
       if (value >= good) continue;
       found.add(element[1]);
-      boolean sure = knownPieces() >= MOST_PIECES;
+      boolean sure = knowsResistances();
       String why = boss.title().replace(" töten", "") + " macht viel " + element[1] + "schaden. " + (sure ? "Du hast etwa " : "Nach den bisher gezeigten Teilen hast du etwa ") + value + " %, gut sind " + good + " %.";
       var ways = ways(element);
       out.add(new Tip(Topic.GEAR, element[2], element[1] + "-Resistenz erhöhen", ways.getFirst().replaceFirst(",.*", ""), why, ways, value * 2 >= good ? 65 : sure ? 90 : 72, true, null));
@@ -272,6 +272,16 @@ final class Advice {
     }
     out.add(act.smith() + " oder Beute: Rüstung mit „to " + element[0] + " Resistance“");
     return out;
+  }
+
+  /** Kennt Vadem genug Teile, um die Resistenzen einzuschätzen? */
+  boolean knowsResistances() {
+    return knownPieces() >= MOST_PIECES;
+  }
+
+  /** So viel Prozent sollten es vor dem Endboss dieses Akts sein. */
+  int wantedResistance() {
+    return act.wanted();
   }
 
   private long knownPieces() {
@@ -328,7 +338,7 @@ final class Advice {
   }
 
   private int level() {
-    return Math.max(1, app.hero().level());
+    return Math.max(1, app.level());
   }
 
   private Bases.Base base(Item item) {

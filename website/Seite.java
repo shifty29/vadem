@@ -157,7 +157,7 @@ public final class Seite {
       String id = anchor(section);
       list.append("<li><a href=\"#").append(id).append("\"").append(section.hasStory() ? "" : " class=\"nebenweg\"").append(">").append(escape(section.name())).append("</a></li>\n");
       zones.append("<section class=\"gebiet").append(section.hasStory() ? "" : " nebenweg").append("\" id=\"").append(id).append("\">\n<header><h2>").append(escape(section.name())).append("</h2>");
-      if (section.level() > 0) zones.append("<p class=\"leise\">").append(text("gebietslevel")).append(' ').append(section.level()).append("</p>");
+      if (section.level() > 0) zones.append("<p class=\"leise\">").append(text("gebietslevel")).append(section.get("steigt").equals("ja") ? " " + text("ab") + " " : " ").append(section.level()).append("</p>");
       zones.append("</header>\n");
       if (seen.add(section.id())) zones.append(sketches(section));
       zones.append("<ul class=\"schritte\">\n");

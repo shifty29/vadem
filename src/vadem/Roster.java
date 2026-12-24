@@ -33,6 +33,11 @@ final class Roster {
     return current;
   }
 
+  /** Der Name des einzigen Charakters, leer, wenn es mehrere gibt oder der eine noch keinen hat. */
+  String onlyName() {
+    return heroes.size() == 1 ? heroes.getFirst().name() : "";
+  }
+
   /** Bekannte Charaktere mit Namen, zuletzt gespielte zuerst. */
   List<Hero> named() {
     return heroes.reversed().stream().filter(h -> !h.name().isEmpty()).toList();

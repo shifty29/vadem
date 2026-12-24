@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.swing.JOptionPane;
@@ -35,8 +36,8 @@ import javax.swing.filechooser.FileSystemView;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.7.0";
-  static final String DATE = "23.12.2026";
+  static final String VERSION = "1.8.0";
+  static final String DATE = "24.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
   static final String PATH_OF_BUILDING = "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/latest";
@@ -45,11 +46,13 @@ public final class App {
   private static final long LARGE_LOG = 20_000_000;
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
+  /** So viele Takte liegen zwischen zwei Suchen, solange die Logdatei fehlt, das sind 20 Sekunden. */
+  private static final int LOG_SEARCH = 80;
   /** Steht in den Einstellungen für einen Platz, an dem sicher nichts getragen wird. */
   private static final String NOTHING = "nichts";
   private static final int SKILLS_BACK = 3;
   /** Was zu einem Charakter gehört. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann zieht es um. */
-  private static final List<String> PERSONAL = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.");
+  private static final List<String> PERSONAL = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "build.");
 
   /** Name eines Gems, die Stufe, ab der ein Uncut Gem dafür reicht (0 heißt unbekannt), und dessen Art. */
   private record Gem(String name, int tier, String type) {}
@@ -69,7 +72,10 @@ public final class App {
   private Path logFile;
   private LogTail log;
   private Roster roster;
+  private List<Build> builds = List.of();
   private Build build;
+  /** Für welchen Charakter der Build ausgesucht ist. Wechselt der Charakter, wird neu ausgesucht. */
+  private String buildFor = "";
   private String problem = "";
   private String buildProblem = "";
   private String hint = "";
@@ -219,6 +225,7 @@ public final class App {
       }
       if (log != null) changed |= readLog();
       if (++ticks % 240 == 0) changed = true;
+      if (logFile == null && ticks % LOG_SEARCH == 0) logFile = savedLog();
       if (ticks % 20 == 0 && log == null && logFile != null && isAgreed() && !reading) {
         replay();
         changed = true;
@@ -282,6 +289,8 @@ public final class App {
     log = result.log();
     problem = "";
     storage.append(result.fresh());
+    // Stieg ein neuer Charakter auf, während Vadem aus war, gehört ihm, was noch ohne Namen gemerkt ist.
+    if (!roster.onlyName().isEmpty()) storage.rename("", roster.onlyName(), PERSONAL);
   }
 
   private static String unreadable(String reason) {
@@ -453,12 +462,12 @@ public final class App {
 
   /** Bis zu diesem Level hat der Spieler die Skills des Builds schon gesehen. Am Anfang gilt ein kleiner Rückblick. */
   int skillsSeen() {
-    return storage.get(skillsKey(), Math.max(1, hero().level() - SKILLS_BACK));
+    return storage.get(skillsKey(), Math.max(1, level() - SKILLS_BACK));
   }
 
   /** Der Spieler hat seine Skills so umgestellt, wie der Build es vorsieht. */
   void seeSkills() {
-    set(skillsKey(), hero().level());
+    set(skillsKey(), level());
     if (!ownSkills().isEmpty() && build != null) {
       var own = new LinkedHashMap<>(ownSkills());
       for (var gap : advice().gaps()) own.put(gap.skill(), gap.planned());
@@ -509,10 +518,20 @@ public final class App {
     return "teil." + hero.name() + "." + place.name().toLowerCase();
   }
 
-  /** Was der Charakter dort trägt, soweit es bekannt ist, sonst null. */
+  /** Was der Charakter dort trägt, soweit es bekannt ist, sonst null. Neben einer Waffe für zwei Hände zählt in der zweiten nichts. */
   Item worn(GearCheck.Place place) {
+    var item = saved(place);
+    return place == GearCheck.Place.OFFHAND && item != null && !gearCheck.fits(saved(GearCheck.Place.WEAPON), item, hasGiantsBlood()) ? null : item;
+  }
+
+  private Item saved(GearCheck.Place place) {
     String text = storage.get(placeKey(hero(), place), "");
     return text.isEmpty() || text.equals(NOTHING) ? null : new Item(text.replace(LINE_END, "\n"));
+  }
+
+  /** Mit diesem Punkt im Passivbaum passt neben große Äxte, Keulen und Schwerter noch etwas in die zweite Hand. */
+  private boolean hasGiantsBlood() {
+    return progress().passives().stream().map(tree::node).anyMatch(n -> n != null && n.name().equals("Giant's Blood"));
   }
 
   /** Trägt der Charakter dort sicher nichts? */
@@ -520,10 +539,15 @@ public final class App {
     return storage.get(placeKey(hero(), place), "").equals(NOTHING);
   }
 
-  /** Merkt sich ein Teil an einem Platz, null macht ihn unbekannt. Eine andere Waffe ersetzt auch die von Hand gewählte Art. */
+  /**
+   * Merkt sich ein Teil an einem Platz, null macht ihn unbekannt. Eine andere Waffe ersetzt auch die von Hand
+   * gewählte Art. Was nicht mehr in die andere Hand passt, trägt der Charakter nicht mehr, und was dort jetzt ist, weiß Vadem nicht.
+   */
   void wear(GearCheck.Place place, Item item) {
     if (place == GearCheck.Place.WEAPON) forget("waffe." + hero().name());
     set(placeKey(hero(), place), item == null ? "" : item.text().replace("\n", LINE_END));
+    if (saved(GearCheck.Place.OFFHAND) != null && worn(GearCheck.Place.OFFHAND) == null)
+      forget(placeKey(hero(), place == GearCheck.Place.OFFHAND ? GearCheck.Place.WEAPON : GearCheck.Place.OFFHAND));
     refresh();
   }
 
@@ -544,14 +568,19 @@ public final class App {
     return route().bonuses().stream().filter(s -> !s.marks().isEmpty() && s.marks().stream().allMatch(m -> snapshot.nodes().contains(m.node()))).toList();
   }
 
-  /** Übernimmt den ganzen Charakter. Danach gilt, was Path of Building sagt, bis der Spieler etwas Neueres zeigt. */
+  /**
+   * Übernimmt den Charakter. Danach gilt, was Path of Building sagt, bis der Spieler etwas Neueres zeigt. Fehlt im
+   * Code die ganze Ausrüstung oder der ganze Baum, wurde er dort nicht mit geladen. Dann bleibt, was Vadem schon weiß.
+   */
   void take(Snapshot snapshot) {
-    for (var place : GearCheck.Place.values()) {
-      var item = snapshot.gear().get(place);
-      set(placeKey(hero(), place), item == null ? NOTHING : item.text().replace("\n", LINE_END));
+    if (!snapshot.gear().isEmpty()) {
+      for (var place : GearCheck.Place.values()) {
+        var item = snapshot.gear().get(place);
+        set(placeKey(hero(), place), item == null ? NOTHING : item.text().replace("\n", LINE_END));
+      }
+      forget("waffe." + hero().name());
     }
-    forget("waffe." + hero().name());
-    saveSkills(snapshot.skills());
+    if (!snapshot.skills().isEmpty()) saveSkills(snapshot.skills());
     set("eingelesen." + hero().name(), snapshot.level());
     var points = ownPoints(snapshot);
     if (!points.isEmpty()) remember("punkte " + String.join(" ", points));
@@ -572,6 +601,11 @@ public final class App {
   /** Auf welchem Level der Charakter zuletzt eingelesen wurde, 0 wenn noch nie. */
   int takenAt() {
     return storage.get("eingelesen." + hero().name(), 0);
+  }
+
+  /** Das Level aus dem Log. Hat das Spiel noch keins gemeldet, gilt das vom letzten Einlesen, sonst 0. */
+  int level() {
+    return hero().level() > 0 ? hero().level() : takenAt();
   }
 
   private void saveSkills(Map<String, List<String>> skills) {
@@ -605,6 +639,11 @@ public final class App {
   /** 0 heißt keine Taste, sonst F1 bis F12. */
   int key(String action) {
     return storage.get("taste." + action, USUAL.get(ACTIONS.indexOf(action)));
+  }
+
+  /** Die Taste mit einem Satzteil davor, zum Beispiel „dann F6“. Ohne Taste steht da, wo man eine auswählt. */
+  String pressKey(String action) {
+    return key(action) == 0 ? "dann die Taste, die du dafür in den Einstellungen auswählst" : "dann F" + key(action);
   }
 
   void changeKey(String action, int step) {
@@ -657,6 +696,7 @@ public final class App {
   // ---------- Fenster ----------
 
   void refresh() {
+    if (!buildFor.equals(owner())) readBuild();
     String zone = progress().zone;
     if (!zone.equals(shownZone)) {
       shownZone = zone;
@@ -703,13 +743,21 @@ public final class App {
     Path chosen = choose("Build-Datei auswählen (.build)", "*.build", Path.of(System.getProperty("user.home"), "Downloads"));
     if (chosen == null) return;
     try {
-      Build.load(chosen);
-      set("build", storage.keepBuild(chosen).getFileName());
-      readBuild();
+      keep(chosen);
     } catch (IOException | RuntimeException e) {
       buildProblem = chosen.getFileName() + " lässt sich nicht lesen. Lade die Datei noch einmal herunter.";
     }
     refresh();
+  }
+
+  /** Speichert eine Build-Datei. Passt sie nicht zur Klasse, wartet sie auf einen Charakter, zu dem sie passt. */
+  void keep(Path chosen) throws IOException {
+    var fresh = Build.load(chosen);
+    var file = storage.keepBuild(chosen).getFileName();
+    if (!fresh.type().isEmpty()) set("klassenbuild." + fresh.type(), file);
+    if (fits(fresh)) set("build." + hero().name(), file);
+    else hint = "„" + fresh.name() + "“ ist gespeichert, aber für " + fresh.type() + ". " + hero().name() + " ist " + hero().type() + ". Spielst du einen Charakter dieser Klasse, nimmt Vadem den Build von selbst.";
+    readBuild();
   }
 
   private static Path choose(String title, String pattern, Path folder) {
@@ -736,7 +784,7 @@ public final class App {
   void openPage(String address) {
     try {
       Desktop.getDesktop().browse(URI.create(address));
-    } catch (IOException e) {
+    } catch (IOException | IllegalArgumentException | UnsupportedOperationException e) {
       hint = "Der Browser ließ sich nicht öffnen. Die Adresse ist " + address;
       refresh();
     }
@@ -756,33 +804,61 @@ public final class App {
     }
   }
 
+  private String owner() {
+    return hero().name() + "/" + hero().type();
+  }
+
+  /** Jeder Charakter hat seinen eigenen Build. Hat er noch keinen, gilt der zuletzt geladene für seine Klasse, sonst irgendeiner, der passt. */
   private void readBuild() {
-    build = null;
+    buildFor = owner();
     buildProblem = "";
+    var found = new ArrayList<Build>();
     try {
-      var files = storage.builds();
-      if (files.isEmpty()) return;
-      String wanted = storage.get("build", "");
-      build = Build.load(files.stream().filter(f -> f.getFileName().toString().equals(wanted)).findFirst().orElse(files.getFirst()));
-    } catch (IOException | RuntimeException e) {
-      buildProblem = "Der Build lässt sich nicht lesen. Wähl die Datei noch einmal aus.";
-    }
-  }
-
-  /** Blättert zum nächsten eigenen Build. */
-  void nextBuild() throws IOException {
-    var files = storage.builds();
-    int now = build == null ? -1 : files.indexOf(build.file());
-    set("build", files.get((now + 1) % files.size()).getFileName());
-    readBuild();
-  }
-
-  int buildCount() {
-    try {
-      return storage.builds().size();
+      for (Path file : storage.builds()) {
+        try {
+          found.add(Build.load(file));
+        } catch (IOException | RuntimeException e) {
+          buildProblem = file.getFileName() + " lässt sich nicht lesen. Wähl die Datei noch einmal aus.";
+        }
+      }
     } catch (IOException e) {
-      return 0;
+      buildProblem = "Die gespeicherten Builds lassen sich nicht lesen.";
     }
+    builds = found;
+    keepOldChoice();
+    build = named("build." + hero().name()).or(() -> named("klassenbuild." + tiers.baseClass(hero().type())))
+        .or(() -> found.stream().filter(this::fits).findFirst()).orElse(null);
+  }
+
+  /** Bis Version 1.7 gab es nur einen Build für alle. Er bleibt dem Charakter, zu dessen Klasse er passt. */
+  private void keepOldChoice() {
+    var old = named("build").filter(this::fits);
+    if (old.isEmpty()) return;
+    if (storage.get("build." + hero().name(), "").isEmpty()) set("build." + hero().name(), old.get().file().getFileName());
+    if (!hero().name().isEmpty()) forget("build");
+  }
+
+  /** Der Build, dessen Datei unter diesem Schlüssel in den Einstellungen steht. */
+  private Optional<Build> named(String key) {
+    String file = storage.get(key, "");
+    return builds.stream().filter(b -> b.file().getFileName().toString().equals(file)).findFirst();
+  }
+
+  /** Alle gespeicherten Builds. */
+  List<Build> builds() {
+    return builds;
+  }
+
+  /** Gehört der Build zur Klasse des Charakters? Ist eine von beiden unbekannt, spricht nichts dagegen. */
+  boolean fits(Build build) {
+    String mine = tiers.baseClass(hero().type());
+    return mine.isEmpty() || build.type().isEmpty() || mine.equals(build.type());
+  }
+
+  void useBuild(Build chosen) {
+    set("build." + hero().name(), chosen.file().getFileName());
+    readBuild();
+    refresh();
   }
 
   // ---------- Zugriff für die Fenster ----------

@@ -1,0 +1,201 @@
+package vadem;
+
+import java.awt.EventQueue;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Jeder Charakter mit eigenem Build, Sätze unbekannter Bosse vor einem Tod und Kleinigkeiten an Gegenständen. */
+public class BuildTest {
+  private static final String FILE = """
+      {"name": "%s", "ascendancy": "%s", "description": "%s", "link": "%s",
+       "passives": [{"id": "%s"}],
+       "skills": [{"id": "Metadata/Items/Gems/SkillGemRapidShot", "additional_text": "Gedrückt halten"}]}""";
+
+  public static void main(String[] args) throws Exception {
+    Thread.setDefaultUncaughtExceptionHandler((t, e) -> { e.printStackTrace(); System.exit(1); });
+    EventQueue.invokeAndWait(() -> {
+      try {
+        twoCharacters();
+        broken();
+        links();
+        words();
+        nameless();
+        items();
+        levels();
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
+    System.out.println("Alles stimmt");
+    System.exit(0);
+  }
+
+  private static Path build(Path folder, String name, String type, String node) throws Exception {
+    return Files.writeString(Files.createDirectories(folder).resolve(name + ".build"), FILE.formatted(name, type, "Erst Schaden, dann Leben.", "https://mobalytics.gg/poe-2/builds/probe", node));
+  }
+
+  private static void is(Rig rig, String wanted, String what) {
+    String found = rig.app.build() == null ? "keiner" : rig.app.build().name();
+    Checks.check(found.equals(wanted), what + ": " + found);
+  }
+
+  private static void twoCharacters() throws Exception {
+    var from = Files.createTempDirectory("quelle");
+    var data = Files.createTempDirectory("stand");
+    var log = Files.createTempDirectory("log").resolve("Client.txt");
+    var rig = new Rig(data, log, true);
+    rig.app.allowUpdates(false);
+    rig.zone("G1_1", 1, 11);
+    rig.line(": Talvi (Ranger) is now level 2");
+    rig.app.keep(build(from, "Bogen", "Ranger1", "dexterity97"));
+    rig.app.refresh();
+    is(rig, "Bogen", "Der erste Build gilt für Talvi");
+    rig.app.keep(build(from, "Zweihand", "Duelist1", "strength97"));
+    rig.app.keep(build(from, "Schwert", "Duelist1", "strength97"));
+    rig.app.refresh();
+    is(rig, "Bogen", "Ein Build für eine andere Klasse ändert bei Talvi nichts");
+    rig.has(true, "ist gespeichert, aber für Duelist");
+    rig.line("Async connecting to fra.login.pathofexile2.com:21267");
+    rig.zone("G1_1", 1, 22);
+    rig.line(": Borin (Duelist) is now level 2");
+    is(rig, "Schwert", "Ein neuer Duelist bekommt den zuletzt geladenen von selbst");
+    rig.app.keep(build(from, "Axt", "Duelist2", "strength97"));
+    is(rig, "Axt", "Borin wechselt");
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, "build");
+    rig.has(true, "Für Ranger");
+    rig.has(true, "Seite zum Build öffnen (mobalytics.gg)");
+    rig.click("Beschreibung");
+    rig.has(true, "Erst Schaden, dann Leben.");
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, "skills");
+    rig.has(true, "Gedrückt halten\n");
+    rig.line("Async connecting to fra.login.pathofexile2.com:21267");
+    rig.zone("G1_1", 1, 11);
+    is(rig, "Bogen", "Zurück bei Talvi");
+    rig.click("Charakter");
+    rig.has(false, "ist für");
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, "build");
+    rig.click("Axt");
+    is(rig, "Axt", "Von Hand geht auch ein fremder Build");
+    rig.has(true, "Der Build „Axt“ ist für Duelist, Talvi ist Ranger.");
+    rig.click("Bogen");
+    var again = new Rig(copy(data), log, true);
+    is(again, "Bogen", "Nach dem Neustart noch da");
+    again.line("Async connecting to fra.login.pathofexile2.com:21267");
+    again.zone("G1_1", 1, 22);
+    is(again, "Axt", "Auch bei Borin");
+    again.line(": Borin (Knight) is now level 3");
+    is(again, "Axt", "Mit Aufstiegsklasse bleibt es dabei");
+
+    var old = Files.createTempDirectory("alt");
+    build(old.resolve("Builds"), "Alt", "Ranger1", "dexterity97");
+    build(old.resolve("Builds"), "Neuer", "Ranger2", "dexterity97");
+    Files.writeString(old.resolve("einstellungen.txt"), "build=Alt.build\neinverstanden=ja\nupdates=0\n");
+    var before = new Rig(old, Files.createTempDirectory("log").resolve("Client.txt"), true);
+    is(before, "Alt", "Die Wahl aus einer älteren Version gilt weiter");
+    before.app.allowUpdates(false);
+    before.zone("G1_1", 1, 11);
+    before.line(": Talvi (Ranger) is now level 2");
+    is(before, "Alt", "Auch sobald der Charakter einen Namen hat");
+    before.line("Async connecting to fra.login.pathofexile2.com:21267");
+    before.zone("G1_1", 1, 22);
+    before.line(": Xeno (Ranger) is now level 2");
+    before.app.keep(build(from, "Zweiter", "Ranger1", "dexterity97"));
+    is(before, "Zweiter", "Ein zweiter Ranger lädt seinen eigenen");
+    before.line("Async connecting to fra.login.pathofexile2.com:21267");
+    before.zone("G1_1", 1, 11);
+    is(before, "Alt", "Der erste behält seinen");
+  }
+
+  /** Der erste Rig hält den Ordner noch gesperrt, deshalb arbeitet der Neustart mit einer Kopie. */
+  private static Path copy(Path data) throws Exception {
+    var to = Files.createTempDirectory("kopie");
+    try (var files = Files.walk(data)) {
+      for (var file : files.filter(Files::isRegularFile).toList()) {
+        var target = to.resolve(data.relativize(file));
+        Files.createDirectories(target.getParent());
+        Files.copy(file, target);
+      }
+    }
+    return to;
+  }
+
+  private static void broken() throws Exception {
+    var data = Files.createTempDirectory("stand");
+    build(data.resolve("Builds"), "Gut", "Ranger1", "dexterity97");
+    Files.writeString(data.resolve("Builds").resolve("Kaputt.build"), "{\"name\": ");
+    var rig = new Rig(data, Files.createTempDirectory("log").resolve("Client.txt"), true);
+    is(rig, "Gut", "Eine kaputte Datei stört die anderen nicht");
+    Checks.check(rig.app.buildProblem().startsWith("Kaputt.build"), "Und wird genannt: " + rig.app.buildProblem());
+  }
+
+  private static void links() throws Exception {
+    var folder = Files.createTempDirectory("links");
+    for (String bad : List.of("http://mobalytics.gg/x", "file:///C:/Windows/notepad.exe", "javascript:alert(1)", "https://", "kein link", "https://gg@boese.example/x", "https://boese.example/%zz"))
+      Checks.check(Build.load(Files.writeString(folder.resolve("a.build"), FILE.formatted("a", "", "", bad, "x"))).link().isEmpty(), "Kein Link: " + bad);
+    Checks.check(Build.load(build(folder, "b", "Witch3b", "x")).type().equals("Witch"), "Klasse aus der Kennung");
+  }
+
+  private static void words() throws Exception {
+    var data = Files.createTempDirectory("stand");
+    var log = Files.createTempDirectory("log").resolve("Client.txt");
+    var rig = new Rig(data, log, true);
+    rig.app.allowUpdates(false);
+    rig.zone("G1_1", 1, 11);
+    rig.line(": Talvi (Ranger) is now level 13");
+    rig.zone("G1_13_2", 13, 5);
+    rig.line("The Executioner: Be crushed!");
+    rig.has(false, "Kurz vor deinem Tod");
+    rig.line(": Talvi has been slain.");
+    show(rig);
+    rig.has(true, "Kurz vor deinem Tod war „Be crushed!“ zu hören.");
+    rig.line("Viperfan: Be crushed! lol");
+    rig.line(": Talvi has been slain.");
+    show(rig);
+    rig.has(true, "Schon 2-mal war kurz vor deinem Tod „Be crushed!“ zu hören.");
+    rig.line("The Executioner: <i>{Rith}!");
+    rig.line(": Brakk has been slain.");
+    show(rig);
+    rig.has(false, "Rith");
+    rig.line(": Talvi has been slain.");
+    show(rig);
+    rig.has(true, "Kurz vor deinem Tod war „Rith!“ zu hören.");
+    var saved = Files.readString(data.resolve("verlauf.txt"));
+    Checks.check(saved.contains("The Executioner: Be crushed!") && !saved.contains("Viperfan"), "Gemerkt werden nur Sätze von Bossen, kein Chat");
+    var again = new Rig(copy(data), Files.createTempDirectory("log").resolve("leer.txt"), true);
+    show(again);
+    again.has(true, "Kurz vor deinem Tod war „Rith!“ zu hören.");
+  }
+
+  private static void show(Rig rig) {
+    var step = rig.app.guide().pages("G1_13_2").stream().filter(s -> s.isAbout("The Executioner")).findFirst().orElseThrow();
+    rig.app.guideWindow().show(GuideWindow.Tab.NOW, "");
+    if (!rig.app.guideWindow().focus().equals(step)) rig.click(step.title());
+  }
+
+  /** Der erste Levelaufstieg passiert, während Vadem aus ist. */
+  private static void nameless() throws Exception {
+    var data = Files.createTempDirectory("stand");
+    var log = Files.createTempDirectory("log").resolve("Client.txt");
+    var rig = new Rig(data, log, true);
+    rig.zone("G1_1", 1, 11);
+    rig.app.wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Normal\nIron Ring\n--------\nItem Level: 1"));
+    Files.writeString(log, Files.readAllLines(log).getLast().substring(0, 19) + " 1 abc [INFO Client 1] : Talvi (Ranger) is now level 2\r\n", java.nio.file.StandardOpenOption.APPEND);
+    var again = new Rig(copy(data), log, true);
+    Checks.check(again.app.hero().name().equals("Talvi") && again.app.worn(GearCheck.Place.RING) != null, "Gezeigte Teile gehören jetzt Talvi");
+  }
+
+  private static void items() {
+    var item = new Item("Item Class: Boots\nRarity: Rare\nDoom Track\nStraw Sandals\n--------\n30% increased Movement Speed (fractured)\n+2% to Maximum Fire Resistance\n+20% to Fire and Cold Resistances (desecrated)");
+    Checks.check(item.speed() == 30, "Lauftempo mit Vermerk dahinter: " + item.speed());
+    Checks.check(item.resistance("Fire") == 20 && item.resistance("Cold") == 20, "Die Obergrenze zählt nicht als Resistenz: " + item.resistance("Fire"));
+  }
+
+  private static void levels() throws Exception {
+    var guide = Guide.load(Path.of("programm/anleitung"));
+    var keth = guide.sections().stream().filter(s -> s.id().equals("G2_4_1")).findFirst().orElseThrow();
+    Checks.check(keth.levelText().equals("ab Level 21"), "Keth: " + keth.levelText());
+    Checks.check(guide.speaker("Geonor, the Putrid Wolf: Desolation.").equals("Geonor") && guide.speaker("Beira of the Rotten Pack: Be still!").equals("Beira")
+        && guide.speaker("Finn: Trust me.").isEmpty() && guide.speaker("Beirafan: hi").isEmpty() && guide.speaker("Sekhema Asala: Hold them back!").isEmpty() && guide.speaker("Doryani, Royal Thaumaturge: Die!").equals("Doryani"), "Bosse werden an ihrem kurzen Namen erkannt, andere nicht");
+  }
+}

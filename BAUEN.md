@@ -47,7 +47,9 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh UpdateCheck    # Frage nach neuen Versionen, mit "echt" gegen GitHub (Ordner bilder muss da sein)
 ./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)
 ./test.sh AdviceTest     # Tipps mit Bezugsquelle, Fragen zu Boni, neue Skills (Ordner bilder muss da sein)
+./test.sh KnownTest      # Unbekanntes steht nie als leer, passend oder geschafft da (Ordner bilder muss da sein)
 ./test.sh SnapshotTest   # Charakter einlesen, Ansagen vor dem Tod (Ordner bilder muss da sein)
+./test.sh BuildTest      # eigener Build je Charakter, unbekannte Sätze vor einem Tod
 ./test.sh Damage
 ./test.sh Campaign test/route.txt
 test/alltag.sh

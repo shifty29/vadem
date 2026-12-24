@@ -35,6 +35,7 @@ public class Everyday {
             rig.has(true, "Talvi, Level 12  ·  Gebietslevel 12");
             ok(map.window().isVisible() && app.guideWindow().window().isVisible(), "Beide Fenster da");
             rig.has(true, "Noch nicht abgehakt");
+            rig.click("Noch nicht abgehakt");
             rig.click("Una den Ring");
             rig.clickBelow("Una den Ring", "Erledigt");
             rig.has(false, "Una den Ring");

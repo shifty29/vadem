@@ -69,7 +69,7 @@ final class LookupTab {
       int number = act;
       var story = app.guide().sections().stream().filter(s -> s.act() == number).flatMap(s -> s.steps().stream()).filter(Guide.Step::isStory).toList();
       long done = story.stream().filter(app.progress()::isDone).count();
-      link("akt " + act, "Akt " + act, done == story.size() ? "Hauptquest geschafft" : done == 0 ? "Noch nicht begonnen" : done + " von " + story.size() + " Schritten der Hauptquest geschafft");
+      link("akt " + act, "Akt " + act, done == story.size() ? "Hauptquest geschafft" : done == 0 ? "Noch nichts geschafft" : done + " von " + story.size() + " Schritten der Hauptquest geschafft");
     }
   }
 
@@ -80,19 +80,40 @@ final class LookupTab {
     for (var section : app.guide().sections()) {
       if (section.act() != act || !seen.add(section.id())) continue;
       var all = app.guide().pages(section.id());
-      long open = all.stream().filter(s -> !app.progress().isDone(s)).count();
-      String sub = (section.level() > 0 ? "Level " + section.level() + ", " : "") + (all.stream().anyMatch(Guide.Step::isStory) ? "" : "freiwillig, ") + (open == 0 ? "alles geschafft" : open == 1 ? "1 Schritt offen" : open + " Schritte offen");
+      String sub = (section.level() > 0 ? section.levelText() + ", " : "") + (all.stream().anyMatch(Guide.Step::isStory) ? "" : "freiwillig, ") + left(all);
       link("gebiet " + section.index(), section.name(), sub);
     }
+  }
+
+  /** Was in einem Gebiet noch zu tun ist. Schritte, die erst später dazukommen, zählen nicht als offen. */
+  private String left(List<Guide.Step> steps) {
+    long open = steps.stream().filter(app.progress()::isOpen).count();
+    long later = steps.stream().filter(this::comesLater).count();
+    if (open + later == 0) return "alles geschafft";
+    String now = open == 0 ? "" : open == 1 ? "1 Schritt offen" : open + " Schritte offen";
+    return now + (later == 0 ? "" : (now.isEmpty() ? "" : ", ") + later + " später");
+  }
+
+  private boolean comesLater(Guide.Step step) {
+    return !app.progress().isVisible(step) && !app.progress().isDone(step);
   }
 
   private void zone(Guide.Section section) {
     board.heading(section.name());
     if (section.level() > 0) {
-      board.text("Gebietslevel " + section.level(), 12.5, false, Theme.SOFT);
+      board.text("Gebiet " + section.levelText() + (section.get("steigt").equals("ja") ? ". Es wird schwerer, je mehr der anderen Wege du hier schon geschafft hast." : ""), 12.5, false, Theme.SOFT);
       board.gap(5);
     }
-    steps.rows(app.guide().pages(section.id()), false);
+    var all = app.guide().pages(section.id());
+    steps.rows(all.stream().filter(app.progress()::isOpen).toList(), false);
+    group("Kommt später", all.stream().filter(this::comesLater).toList());
+    group("Schon geschafft", all.stream().filter(app.progress()::isDone).toList());
+  }
+
+  private void group(String title, List<Guide.Step> list) {
+    if (list.isEmpty()) return;
+    board.heading(title);
+    steps.rows(list, false);
   }
 
   private void reports() {
@@ -117,7 +138,7 @@ final class LookupTab {
     board.heading(App.NAME + " " + App.VERSION);
     board.text(GuideWindow.AFFILIATION, 13, true, Theme.TEXT);
     board.part("Liest", "die Logdatei des Spiels (Client.txt), Build-Dateien, die du auswählst, und auf Wunsch aus der Zwischenablage einen kopierten Gegenstand oder deinen Charakter als Code aus Path of Building, einmal pro Tastendruck oder Klick. Sonst nichts. Chat wird sofort verworfen.");
-    board.part("Merkt", "sich Gebiete, Level, Quests, deine Haken und, was du ihm von deinem Charakter zeigst, in einem eigenen Ordner.");
+    board.part("Merkt", "sich Gebiete, Level, Quests, Sätze von Bossen, deine Haken und, was du ihm von deinem Charakter zeigst, in einem eigenen Ordner.");
     board.part("Niemals", "schreibt es ins Spiel oder in seine Ordner, liest den Speicher oder Bildschirm aus, drückt Tasten für dich oder verschickt Daten über dich und dein Spiel.");
     board.part("Internet", "nur für die Frage nach einer neuen Version bei GitHub, und nur wenn du sie in den Einstellungen erlaubst.");
     board.part("Stand", "Path of Exile 2 1.0, " + App.DATE + ".");

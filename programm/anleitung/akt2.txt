@@ -12,6 +12,7 @@ wp: nein
   quest: Earning Passage
   fertig: gebiet G2_town
 - STORY | Mit Zarka reden, dann in die Karawane
+  karte: The Ardura Caravan
   tun: Portal nehmen oder zurücklaufen. Zarka steht am Eingang.
   lohn: Skill Gem
   quest: Earning Passage
@@ -113,7 +114,7 @@ weiter: G2_5_1
   tun: Asala schaltet drei Ziele frei. Reise zuerst zu den Mastodon Badlands.
   lohn: Skill Gem
   quest: The Trail of Corruption
-  warum: In der Reihenfolge Mastodon, Keth, Titans passt dein Level am besten.
+  warum: Die drei Wege gehen in jeder Reihenfolge. Jeder geschaffte macht die Gegner in den anderen stärker: erst Level 21, dann 24, zuletzt bis 26. Mastodon vor Keth bringt dir in Keth bessere Gems. Die Titanen kommen zuletzt, weil du dort die Relikte aus den beiden anderen Gebieten brauchst.
 - LOHNT | Aufstiegsprüfung: Trial of the Sekhemas
   tun: Mit dem Schlüssel auf der Desert Map hinreisen, Etage 1 schaffen, am Altar die Aufstiegsklasse wählen.
   boss: Treffer kosten „Honour“. Ist sie weg, ist der Lauf vorbei. Vorsichtig spielen. Boss: Rattlecage.
@@ -127,7 +128,8 @@ weiter: G2_5_1
   wenn: gebiet G2_2
 
 == G2_5_1 | Mastodon Badlands
-level: 24
+level: 21
+steigt: ja
 von: G2_town
 gruppe: Horn
 reise: Desert Map vorn am Wagen
@@ -145,7 +147,8 @@ weiter: G2_5_2
   lohn: Support Gem
 
 == G2_5_2 | The Bone Pits
-level: 25
+level: 22
+steigt: ja
 von: G2_5_1
 gruppe: Horn
 - STORY | Iktab und Ekbab töten, Stoßzähne nehmen
@@ -172,6 +175,7 @@ weiter: G2_4_1
 
 == G2_4_1 | Keth
 level: 21
+steigt: ja
 von: G2_town
 gruppe: Horn
 reise: Desert Map vorn am Wagen
@@ -184,6 +188,7 @@ weiter: G2_4_2
   tun: Buch aufheben und mit rechts anklicken.
   weg: Folge den Schlangen, die gibt es nur auf dem Weg zu ihr. Ihre Grube heißt Venom Pit.
   boss: Taucht sie ab, schließen sich Knochenwände bis auf eine Lücke. Raus durch die Lücke oder eine Wand zerschlagen.
+  tipp: Sie lässt auch ein Uncut Skill Gem fallen. Hast du Mastodon oder Titans schon geschafft, ist es eine Stufe höher.
   ende: „You have received 2 Passive Skill Points“
   lohn: +2 Punkte im Passivbaum
   bonus: ja
@@ -199,6 +204,7 @@ weiter: G2_4_2
 
 == G2_4_2 | The Lost City
 level: 22
+steigt: ja
 von: G2_4_1
 gruppe: Horn
 weiter: G2_4_3
@@ -214,6 +220,7 @@ weiter: G2_4_3
 
 == G2_4_3 | Buried Shrines
 level: 23
+steigt: ja
 von: G2_4_2
 gruppe: Horn
 - STORY | The Heart of Keth finden
@@ -251,7 +258,8 @@ weiter: G2_6
   quest: The City of Seven Waters
 
 == G2_6 | Valley of the Titans
-level: 26
+level: 21
+steigt: ja
 von: G2_town
 gruppe: Horn
 reise: Desert Map vorn am Wagen
@@ -273,7 +281,8 @@ weiter: G2_7
   fertig: increased [Charm]
 
 == G2_7 | The Titan Grotto
-level: 27
+level: 22
+steigt: ja
 von: G2_6
 gruppe: Horn
 - STORY | Zalmarath töten, Flame Ruby nehmen

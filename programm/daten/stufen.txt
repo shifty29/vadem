@@ -1,6 +1,17 @@
 # Ab welchem Level es beim Händler die nächste Stufe gibt. Quelle: Spieldaten 1.0 aus Path of Building (0.27.0).
 flaschen: 1 Lesser, 4 Medium, 10 Greater, 16 Grand, 23 Giant, 30 Colossal, 40 Gargantuan, 50 Transcendent, 60 Ultimate
 stiefel: 1 10 %, 16 15 %, 33 20 %, 46 25 %, 65 30 %
+# Klasse | ihre Aufstiegsklassen. Quelle: Export des Passivbaums von GGG, 1.0
+klasse: Ranger | Deadeye, Pathfinder
+klasse: Huntress | Amazon, Spirit Walker, Ritualist
+klasse: Warrior | Titan, Warbringer, Smith of Kitava
+klasse: Mercenary | Tactician, Witchhunter, Gemling Legionnaire
+klasse: Monk | Martial Artist, Invoker, Acolyte of Chayula
+klasse: Duelist | Master at Arms, Knight
+klasse: Shadow | Assassin, Infiltrator
+klasse: Witch | Infernalist, Blood Mage, Lich, Abyssal Lich
+klasse: Sorceress | Stormweaver, Chronomancer, Disciple of Varashta
+klasse: Druid | Oracle, Shaman
 # Klasse und ihre Aufstiegsklassen | übliche Waffe, Name wie im Spiel | Stufen
 waffe: Ranger, Deadeye, Pathfinder | Bow | 1 5 11 16 22 28 33 39 45 50 54 58 61
 waffe: Huntress, Amazon, Spirit Walker, Ritualist | Spear | 1 5 10 16 21 26 33 40 45 51 54 58 61

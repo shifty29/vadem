@@ -38,7 +38,8 @@ weiter: G4_3_1
   fertig: gebiet G4_3_2 || gebiet G4_5_2 || gebiet G4_2_2 || gebiet G4_1_2
 
 == G4_3_1 | Whakapanu Island
-level: 48
+level: 46
+steigt: ja
 von: G4_town
 weiter: G4_3_2
 reise: Schiff in Kingsmarch, Makoru
@@ -63,7 +64,8 @@ gruppe: Inseln
   lohn: Torn Map Piece, eins von vier
 
 == G4_3_2 | Singing Caverns
-level: 49
+level: 47
+steigt: ja
 von: G4_3_1
 gruppe: Inseln
 - STORY | Diamora, Song of Death töten
@@ -78,7 +80,8 @@ gruppe: Inseln
   lohn: Amulett mit allen Resistenzen
 
 == G4_7 | Shrike Island
-level: 51
+level: 46
+steigt: ja
 von: G4_town
 reise: Schiff in Kingsmarch, Makoru
 gruppe: Inseln
@@ -95,7 +98,8 @@ gruppe: Inseln
   lohn: Torn Map Piece, eins von vier
 
 == G4_5_1 | Abandoned Prison
-level: 47
+level: 46
+steigt: ja
 von: G4_town
 weiter: G4_5_2
 reise: Schiff in Kingsmarch, Makoru
@@ -116,7 +120,8 @@ gruppe: Inseln
   fertig: Recovery from [Flask|Flasks]
 
 == G4_5_2 | Solitary Confinement
-level: 48
+level: 47
+steigt: ja
 von: G4_5_1
 gruppe: Inseln
 - STORY | The Prisoner töten
@@ -129,6 +134,7 @@ gruppe: Inseln
 
 == G4_2_1 | Kedge Bay
 level: 46
+steigt: ja
 von: G4_town
 reise: Schiff in Kingsmarch, Makoru
 - LOHNT | Eingang zu Journey's End finden
@@ -143,6 +149,7 @@ reise: Schiff in Kingsmarch, Makoru
 
 == G4_2_2 | Journey's End
 level: 47
+steigt: ja
 von: G4_2_1
 - LOHNT | Captain Hartlin töten, Verisium nehmen
   tun: Erst mit Tujen reden, dann den Boss. Danach das Verisium in der Stadt Dannig geben.
@@ -160,7 +167,8 @@ von: G4_2_1
   fertig: in G4_town You have received 2 Passive Skill Points
 
 == G4_1_1 | Isle of Kin
-level: 50
+level: 46
+steigt: ja
 von: G4_town
 reise: Schiff in Kingsmarch, Makoru
 - LOHNT | Eingang zu Volcanic Warrens finden
@@ -181,7 +189,8 @@ reise: Schiff in Kingsmarch, Makoru
   lohn: Greater Rune
 
 == G4_1_2 | Volcanic Warrens
-level: 51
+level: 47
+steigt: ja
 von: G4_1_1
 - LOHNT | Krutog töten und Matiki befreien
   tun: Nach dem Boss den Käfig mit Matiki anklicken, dann auf dem Schiff mit ihm reden.
@@ -195,7 +204,8 @@ von: G4_1_1
   lohn: Resistenz-Ring
 
 == G4_4_1 | Eye of Hinekora
-level: 49
+level: 46
+steigt: ja
 von: G4_town
 reise: Schiff in Kingsmarch, Makoru
 - LOHNT | Drei Prüfungen bestehen
@@ -220,7 +230,8 @@ reise: Schiff in Kingsmarch, Makoru
   lohn: Spirit Gem
 
 == G4_4_2 | Halls of the Dead
-level: 50
+level: 47
+steigt: ja
 von: G4_4_1
 - LOHNT | Drei Tests für Tattoos
   karte: Tawhoa's Test, Tasalio's Test, Ngamahu's Test

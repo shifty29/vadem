@@ -49,5 +49,5 @@
   punkt: Schaden | Feuer rot, Kälte blau, Blitz gelb, Chaos und Gift violett.
 - LOHNT | Wie lese ich die Karte?
   tun: Sie zeigt ungefähr, wo etwas liegt. Dein Gebiet kann gedreht oder gespiegelt sein. Such zuerst deinen Eingang.
-  weg: Der große goldene Ring ist der Ausgang, zu dem die Hauptquest will. Ein grüner Stern ist ein dauerhafter Bonus.
+  weg: Der goldene Ring markiert das Ziel des Schritts, der gerade dran ist. Klappst du einen anderen Schritt in diesem Gebiet auf, zeigt er dessen Ziel. Ein grüner Stern ist ein dauerhafter Bonus.
   tipp: Passt die Karte gar nicht, blätter zur nächsten Fassung. In den Einstellungen setzt du über „Karte bearbeiten“ eigene Zeichen.

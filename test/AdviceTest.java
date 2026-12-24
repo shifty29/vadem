@@ -173,6 +173,8 @@ public class AdviceTest {
   private static void questions(Rig rig) {
     var app = rig.app;
     var beira = bonus(app, "Kälte-Resistenz");
+    rig.has(false, "Hast du den Wolfskopf von Beira");
+    rig.click("Kurze Frage");
     rig.has(true, "Hast du den Wolfskopf von Beira");
     Checks.check(!app.route().missedBonuses().contains(beira), "Ohne Antwort gilt nichts als vergessen");
     rig.has(false, "Kälte-Resistenz nachholen");

@@ -9,11 +9,14 @@ final class StepView {
   private static final List<String> REASONS = List.of("Ist schon erledigt", "Weg stimmt nicht", "Reihenfolge stimmt nicht", "Text ist unklar", "Karte passt nicht");
 
   private static final int MOST_LINES = 2;
+  /** Davor, woran man das Ende erkennt. Mit Fragezeichen, damit es nicht klingt, als wäre der Schritt schon getan. */
+  private static final String FINISH = "Fertig?";
 
   private final App app;
   private final Board board;
   private final GuideWindow window;
-  private boolean details;
+  /** Der Schritt, bei dem „Mehr dazu“ offen ist, leer wenn keiner. */
+  private String details = "";
   private String reporting = "";
 
   StepView(App app, Board board, GuideWindow window) {
@@ -23,14 +26,17 @@ final class StepView {
   }
 
   void reset() {
-    details = false;
+    details = "";
     reporting = "";
   }
 
-  /** Der Schritt, der gerade dran ist. before steht noch vor den Knöpfen. */
+  /**
+   * Der Schritt, der gerade dran ist. before steht noch vor den Knöpfen. Liegt er woanders, reicht erst einmal der
+   * Weg dorthin. Was der Boss macht, steht da, sobald man bei ihm ist, und vorher unter „Mehr dazu“.
+   */
   void focus(Guide.Step step, Runnable before) {
     board.focus(step.title());
-    body(step, before);
+    body(step, before, isElsewhere(step));
     board.endPanel();
     board.gap(5);
   }
@@ -53,11 +59,19 @@ final class StepView {
     }
   }
 
-  /** Was zu tun ist, wo es ist und was der Boss macht. Alles Weitere steht unter „Mehr dazu“. */
+  private boolean isElsewhere(Guide.Step step) {
+    return step.section().isPlace() && !step.section().id().equals(app.progress().zone);
+  }
+
   void body(Guide.Step step, Runnable before) {
+    body(step, before, false);
+  }
+
+  /** Was zu tun ist, wo es ist und was der Boss macht. Alles Weitere steht unter „Mehr dazu“. */
+  private void body(Guide.Step step, Runnable before, boolean brief) {
     var section = step.section();
     boolean page = List.of(Guide.HELP, Guide.MANUAL).contains(section.id());
-    if (section.isPlace() && !section.id().equals(app.progress().zone)) board.part("Hin", app.route().travel(section));
+    if (isElsewhere(step)) board.part("Hin", app.route().travel(section));
     board.part("", step.get("tun"));
     board.part(page ? "" : "Weg", step.get("weg"));
     for (String line : step.get("punkt").split("\n")) if (!line.isEmpty()) {
@@ -65,11 +79,10 @@ final class StepView {
       board.point(parts[0].strip(), parts[1].strip());
     }
     counter(step);
-    board.part("Boss", step.get("boss"));
-    var cue = app.progress().lastCue(step);
-    if (cue != null) board.part("Zuletzt", "Kurz vor deinem Tod rief er „" + cue.spoken(app.progress().wordsBeforeDeath()) + "“. Das ist: " + cue.name() + ". " + cue.advice());
+    boolean open = details.equals(step.key());
+    if (!brief || open) boss(step);
     if (page || !section.isPlace()) {
-      board.part(page ? "" : "Geschafft", step.get("ende"));
+      board.part(page ? "" : FINISH, step.get("ende"));
       board.part("Tipp", step.get("tipp"));
       board.part("Warum", step.get("warum"));
       if (page) return;
@@ -77,13 +90,30 @@ final class StepView {
     if (section.isPlace() && step.get("fertig").isEmpty()) finish(step);
     before.run();
     if (app.route().unclearBonuses().contains(step)) board.part("Prüfen", step.marks().isEmpty() ? step.get("nachsehen") : "Such im Ring nach " + String.join(", ", step.marks().stream().map(m -> "„" + m.name() + "“").toList()) + ".");
-    if (details && section.isPlace()) details(step);
+    if (open && section.isPlace()) details(step);
     board.gap(10);
-    buttons(step);
+    buttons(step, brief);
     if (reporting.equals(step.key())) report(step);
   }
 
-  /** Der ganze Text, ohne Knöpfe. Für die Liste der Boni. */
+  /** Was der Boss macht und was kurz vor dem letzten Tod zu hören war. */
+  private void boss(Guide.Step step) {
+    board.part("Boss", step.get("boss"));
+    var cue = app.progress().lastCue(step);
+    if (cue != null) board.part("Zuletzt", "Kurz vor deinem Tod rief er „" + cue.spoken(app.progress().wordsBeforeDeath()) + "“. Das ist: " + cue.name() + ". " + cue.advice());
+    else unknownWords(app.progress().saidBeforeDeaths(step));
+  }
+
+  /** Zu diesem Boss kennt die Anleitung keine Ansagen. Dann sagt Vadem, was vor den eigenen Toden zu hören war. */
+  private void unknownWords(List<String> words) {
+    if (words.isEmpty()) return;
+    String last = words.getLast();
+    long often = words.stream().filter(last::equals).count();
+    board.part("Zuletzt", often > 1 ? "Schon " + often + "-mal war kurz vor deinem Tod „" + last + "“ zu hören. Hörst du das wieder, hör auf anzugreifen und weich aus."
+        : "Kurz vor deinem Tod war „" + last + "“ zu hören. Vielleicht kündigt das einen Angriff an. Achte beim nächsten Versuch darauf, was danach kommt.");
+  }
+
+  /** Was unter „Mehr dazu“ steht. */
   private void details(Guide.Step step) {
     if (!step.get("fertig").isEmpty()) finish(step);
     board.part("Tipp", step.get("tipp"));
@@ -95,7 +125,7 @@ final class StepView {
   }
 
   private void finish(Guide.Step step) {
-    board.part("Geschafft", app.route().finish(step));
+    board.part(FINISH, app.route().finish(step));
   }
 
   private void counter(Guide.Step step) {
@@ -104,15 +134,15 @@ final class StepView {
     if (count > 0) board.part("Bisher", count + " gemeldet. Das Spiel meldet nicht jeden, zähl selbst mit.");
   }
 
-  private void buttons(Guide.Step step) {
+  private void buttons(Guide.Step step, boolean brief) {
     boolean done = app.progress().isDone(step);
     var buttons = new ArrayList<Board.Button>();
     boolean unclear = app.route().unclearBonuses().contains(step);
     buttons.add(new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : "Erledigt", done ? Board.Look.SECOND : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key())));
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
-    boolean more = Stream.of("tipp", "warum", "quest", "ende", "ansage").anyMatch(k -> !step.get(k).isEmpty());
-    if (more && step.section().isPlace()) buttons.add(new Board.Button(details ? "Weniger" : "Mehr dazu", Board.Look.SECOND, () -> {
-      details = !details;
+    boolean more = Stream.of("tipp", "warum", "quest", "ende", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || brief && !step.get("boss").isEmpty();
+    if (more && step.section().isPlace()) buttons.add(new Board.Button(details.equals(step.key()) ? "Weniger" : "Mehr dazu", Board.Look.SECOND, () -> {
+      details = details.equals(step.key()) ? "" : step.key();
       app.refresh();
     }));
     boolean reported = app.progress().isReported(step);

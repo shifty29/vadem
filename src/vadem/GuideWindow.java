@@ -123,7 +123,7 @@ final class GuideWindow {
     };
   }
 
-  /** Der aufgeklappte Schritt, wenn er hier zu tun ist, sonst der nächste. Danach richtet sich die Karte. */
+  /** Der aufgeklappte Schritt, wenn er hier zu tun ist, sonst der nächste. Danach richten sich die Karte und das verkleinerte Fenster. */
   Guide.Step focus() {
     var route = app.route();
     return Stream.concat(route.here(true).stream(), route.here(false).stream()).filter(s -> isOpen(s.key())).findFirst().orElse(route.next());
@@ -154,10 +154,10 @@ final class GuideWindow {
   }
 
   private void header() {
-    var next = app.route().next();
+    var step = focus();
     String zone = app.progress().zone;
     String title = zone.isEmpty() ? "Warte auf das Spiel" : app.guide().nameOf(zone);
-    if (collapsed && next != null) title = next.title();
+    if (collapsed && step != null) title = step.title();
     board.header(title, collapsed ? Theme.bold(13.5) : Theme.title(20), collapsed ? Theme.TEXT : Theme.GOLD, List.of(
         new Board.Control("karte", app.isMapOn(), app::toggleMap),
         new Board.Control("regler", settings, then(() -> {
@@ -172,7 +172,7 @@ final class GuideWindow {
   private void heroLine() {
     var hero = app.hero();
     String line = hero.name().isEmpty() ? "Charakter noch unbekannt" : hero.name();
-    if (hero.level() > 0) line += ", Level " + hero.level();
+    if (app.level() > 0) line += ", Level " + app.level() + (hero.level() > 0 ? "" : " beim Einlesen");
     if (!app.progress().zone.isEmpty() && !app.route().isInTown()) line += "  ·  Gebietslevel " + app.progress().zoneLevel;
     int free = app.progress().freePoints();
     board.pair(line, then(() -> showHeroes = !showHeroes), free > 0 ? free + (free == 1 ? " Punkt frei" : " Punkte frei") : "", Theme.GOLD, () -> show(Tab.HERO, "baum"));
@@ -205,6 +205,11 @@ final class GuideWindow {
     }
     if (tab == Tab.HERO && !app.buildProblem().isEmpty()) {
       board.notice(app.buildProblem(), Theme.WARN, List.of());
+      board.gap(4);
+    }
+    if (tab == Tab.HERO && app.build() != null && !app.fits(app.build())) {
+      board.notice("Der Build „" + app.build().name() + "“ ist für " + app.build().type() + ", " + app.hero().name() + " ist " + app.hero().type() + ".", Theme.WARN,
+          page.equals("build") ? List.of() : List.of(new Board.Button("Build wechseln", Board.Look.SECOND, () -> show(Tab.HERO, "build"))));
       board.gap(4);
     }
     if (!page.isEmpty()) board.back(() -> show(tab, parent()));

@@ -4,13 +4,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
-record Guide(List<Section> sections, List<String> signals, List<Cue> cues) {
+record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<String> bosses) {
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
@@ -33,6 +34,11 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues) {
 
     int level() {
       return get("level").isEmpty() ? 0 : Integer.parseInt(get("level"));
+    }
+
+    /** Das Gebietslevel in Worten. Manche Gebiete werden schwerer, je mehr der anderen Wege schon geschafft sind (Feld „steigt“). */
+    String levelText() {
+      return level() == 0 ? "" : (get("steigt").equals("ja") ? "ab Level " : "Level ") + level();
     }
 
     /** Hilfe, Handbuch und Endgame gehören zu keinem Gebiet. */
@@ -73,6 +79,11 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues) {
       return kind == Kind.STORY;
     }
 
+    /** Geht es in diesem Schritt um den Kampf gegen diesen Boss? */
+    boolean isAbout(String boss) {
+      return !get("boss").isEmpty() && title().contains(boss.startsWith("The ") ? boss.substring(4) : boss);
+    }
+
     boolean isBonus() {
       return get("bonus").equals("ja");
     }
@@ -110,6 +121,19 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues) {
   /** Kündigt ein Boss mit diesem Satz einen Angriff an? */
   boolean isCue(String text) {
     return cues.stream().anyMatch(c -> c.isIn(text));
+  }
+
+  /** Welcher Boss diese Zeile sagt, mit dem kurzen Namen aus der Anleitung, sonst leer. Im Log steht oft noch ein Beiname dahinter. */
+  String speaker(String text) {
+    int colon = text.indexOf(": ");
+    if (colon < 1) return "";
+    String name = text.substring(0, colon);
+    return bosses.stream().filter(b -> name.startsWith(b) && (name.length() == b.length() || " ,".indexOf(name.charAt(b.length())) >= 0)).findFirst().orElse("");
+  }
+
+  /** Fragt die Anleitung nach diesem Satz? */
+  boolean asks(String text) {
+    return signals.stream().anyMatch(text::contains);
   }
 
   /** Der heutige Schlüssel eines Schritts, auch wenn er beim Abhaken noch anders hieß (Feld „hiess“). */
@@ -160,7 +184,22 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues) {
         }
       }
     }
-    return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).toList());
+    return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).toList(), bosses(folder.resolveSibling("daten").resolve("namen.txt"), sections));
+  }
+
+  /** Die kurzen Namen aller, gegen die man in einem Schritt kämpft, lange zuerst. Manche sind sonst eine Person der Story, bei ihnen muss es ausdrücklich dastehen. */
+  private static List<String> bosses(Path file, List<Section> sections) throws IOException {
+    var fights = sections.stream().flatMap(s -> s.steps().stream()).filter(s -> !s.get("boss").isEmpty()).toList();
+    var out = new ArrayList<String>();
+    for (String line : Files.readAllLines(file)) {
+      boolean person = line.startsWith("person:");
+      if (!person && !line.startsWith("boss:")) continue;
+      for (String part : line.substring(line.indexOf(':') + 1).split(",")) {
+        String name = part.strip();
+        if (!name.isEmpty() && Character.isUpperCase(name.charAt(0)) && fights.stream().anyMatch(s -> s.isAbout(name) && (!person || s.title().contains(name + " töten")))) out.add(name);
+      }
+    }
+    return out.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).toList();
   }
 
   /** Alle Sätze des Spiels, nach denen die Anleitung fragt. */

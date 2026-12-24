@@ -14,6 +14,7 @@ gebiete: Gebiete
 storyschritte: Story-Schritte
 stand: {n} von {alle} Story-Schritten erledigt
 gebietslevel: Gebietslevel
+ab: ab
 weiter: Weiter mit
 weiter.endgame: Weiter: Nach der Kampagne
 karte: Kartenskizze

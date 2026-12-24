@@ -17,12 +17,12 @@ Vadem is in German for now and reads the English version of the game. An English
 - **Liest deinen Charakter auf einmal ein.** Mit einem kopierten Code aus [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) kennt Vadem Ausrüstung, Skills, Passivbaum und alle Boni der Kampagne. Es sagt dir dann genau, was noch fehlt.
 - **Prüft deine Ausrüstung.** Gegenstand im Spiel mit Strg+C kopieren, F6 drücken: Vadem sagt, was er macht, ob er zu deinem Level passt und ob er besser ist als das, was du trägst.
 - **Sagt dir, was dich stärker macht und woher du es bekommst.** Freie Punkte, bessere Waffe, Flaschen, die Resistenz für den Endboss, vergessene Boni, neue Skills aus deinem Build. Stirbst du zweimal an derselben Stelle, stehen die drei wichtigsten Tipps gleich beim Schritt, in der Stadt die besten Käufe.
-- **Erklärt, woran du gestorben bist.** Count Geonor und Jamanra kündigen viele Angriffe mit einem Satz an. Vadem sagt dir nach einem Tod, welcher es war und was dagegen hilft.
+- **Erklärt, woran du gestorben bist.** Count Geonor und Jamanra kündigen viele Angriffe mit einem Satz an. Vadem sagt dir nach einem Tod, welcher es war und was dagegen hilft. Bei allen anderen Bossen zeigt es, was kurz davor zu hören war, und erkennt, wenn es jedes Mal derselbe Satz ist.
 - **Fragt nach, statt zu raten.** Manche Boni meldet das Spiel nicht. Dann fragt Vadem einmal, ob du sie hast, und erinnert dich nur, wenn sie fehlen.
 - **Schaltet von selbst weiter.** Vadem liest in der Logdatei mit, welches Gebiet du betrittst und was du geschafft hast.
 - **Kartenskizze pro Gebiet** mit Ausgang, Wegpunkt und Bossen. Durchsichtigkeit und Größe stellst du ein, Klicks gehen hindurch.
 - **Weiß nach einer Pause, wo du warst**, auch mit mehreren Charakteren.
-- **Build einlesen:** ein Bild vom Passivbaum mit dem Weg zum nächsten Punkt, dazu Skills und Ausrüstung passend zu deinem Level. Ändert der Build einen Skill, sagt Vadem es dir.
+- **Build einlesen:** ein Bild vom Passivbaum mit dem Weg zum nächsten Punkt, dazu Skills und Ausrüstung passend zu deinem Level. Ändert der Build einen Skill, sagt Vadem es dir. Jeder Charakter behält seinen eigenen Build.
 - **Handbuch** für Währungen, Händler, Resistenzen und die ersten Schritte nach der Kampagne.
 
 ![Der Reiter Charakter mit Tipps und Bezugsquellen](docs/bilder/charakter.png)

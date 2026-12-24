@@ -60,16 +60,21 @@ final class Progress {
   private String lastWordsTime = "";
   /** Was zuletzt zu hören war, bevor der Spieler starb. Leer, wenn es länger her war. */
   private String wordsBeforeDeath = "";
+  /** Der letzte Satz eines Bosses, zu dem die Anleitung nichts weiß. */
+  private String said = "";
+  private String saidTime = "";
+  /** Je Gebiet und Boss, was kurz vor einem Tod zu hören war, in der Reihenfolge der Tode. */
+  private final Map<String, List<String>> fatal = new HashMap<>();
 
   Progress(Guide guide) {
     this.guide = guide;
   }
 
-  /** Zählt diese Meldung für den Spielstand? Gesprochenes nur, wenn die Anleitung danach fragt. */
+  /** Zählt diese Meldung für den Spielstand? Gesprochenes nur, wenn die Anleitung danach fragt oder ein Boss es sagt. */
   static boolean isRelevant(String text, Guide guide) {
     if (text.startsWith("!")) return true;
     return Stream.of(AREA, LEVEL, PASSIVE, POINTS, SLAIN).anyMatch(p -> p.matcher(text).find())
-        || guide.signals().stream().anyMatch(text::contains);
+        || guide.asks(text) || !guide.speaker(text).isEmpty();
   }
 
   void accept(String time, String text, String ownName) {
@@ -89,6 +94,7 @@ final class Progress {
       if (events.isEmpty() && id.equals(FIRST_ZONE)) fromStart = true;
       zone = id;
       lastWords = "";
+      said = "";
       missing.removeIf(key -> key.startsWith(id + "/"));
       if (!isInTown() && !id.equals(deathZone)) deathZone = "";
       zoneLevel = Integer.parseInt(area.group(1));
@@ -109,7 +115,8 @@ final class Progress {
       if (slain.group(1).equals(ownName)) {
         deathZone = zone;
         deaths.merge(spot(zone), 1, Integer::sum);
-        wordsBeforeDeath = !lastWords.isEmpty() && Duration.between(Hero.time(lastWordsTime), Hero.time(now)).toSeconds() <= ECHO ? lastWords : "";
+        wordsBeforeDeath = isEcho(lastWords, lastWordsTime) ? lastWords : "";
+        if (wordsBeforeDeath.isEmpty() && isEcho(said, saidTime)) fatal.computeIfAbsent(zone + "/" + guide.speaker(said), k -> new ArrayList<>()).add(sentence(said));
       }
       return;
     }
@@ -125,12 +132,31 @@ final class Progress {
       lastWordsTime = now;
       return;
     }
+    if (!guide.speaker(text).isEmpty()) {
+      said = text;
+      saidTime = now;
+      if (!guide.asks(text)) return;
+    }
     events.add(new Event(zone, text));
     doneCache.clear();
   }
 
+  private boolean isEcho(String words, String time) {
+    return !words.isEmpty() && Duration.between(Hero.time(time), Hero.time(now)).toSeconds() <= ECHO;
+  }
+
+  /** Nur das Gesprochene, ohne den Namen davor und ohne die Schriftbefehle des Spiels wie {@code <i>{Text}}. */
+  private static String sentence(String text) {
+    return text.substring(text.indexOf(": ") + 2).replaceAll("<[^<>]*>\\{([^{}]*)}", "$1").strip();
+  }
+
   String wordsBeforeDeath() {
     return wordsBeforeDeath;
+  }
+
+  /** Was dieser Boss vor den Toden hier zuletzt gesagt hat, der jüngste Tod am Ende. Nur Sätze, zu denen die Anleitung nichts weiß. */
+  List<String> saidBeforeDeaths(Guide.Step step) {
+    return fatal.entrySet().stream().filter(e -> e.getKey().startsWith(step.section().id() + "/") && step.isAbout(e.getKey().substring(step.section().id().length() + 1))).flatMap(e -> e.getValue().stream()).toList();
   }
 
   /** Die Ansage dieses Bosses kurz vor dem letzten Tod, oder null. */

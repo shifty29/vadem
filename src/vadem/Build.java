@@ -8,10 +8,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Ein Build im offiziellen Format des Spiels (*.build). */
-record Build(Path file, String name, String author, List<Entry> passives, List<Entry> skills, List<Entry> gear) {
+/** Ein Build im offiziellen Format des Spiels (*.build). type ist die Klasse, link eine Seite dazu, beides leer, wenn es fehlt. */
+record Build(Path file, String name, String author, String type, String description, String link, List<Entry> passives, List<Entry> skills, List<Entry> gear) {
   /** Ein Eintrag gilt von Level from bis Level to. */
   record Entry(String id, int from, int to, String text, List<Entry> supports) {
     boolean isFor(int level) {
@@ -21,6 +22,7 @@ record Build(Path file, String name, String author, List<Entry> passives, List<E
 
   private static final long MAX_SIZE = 5_000_000;
   private static final int MAX_LEVEL = 100;
+  private static final Pattern PAGE = Pattern.compile("https://(?:www\\.)?([a-z0-9-]+(?:\\.[a-z0-9-]+)+)(?:/(?:[\\w./?=&#+~-]|%[0-9A-Fa-f]{2})*)?");
 
   static Build load(Path file) throws IOException {
     if (Files.size(file) > MAX_SIZE) throw new IllegalArgumentException("Zu groß für einen Build");
@@ -28,8 +30,20 @@ record Build(Path file, String name, String author, List<Entry> passives, List<E
       throw new IllegalArgumentException("Das ist kein Build");
     String name = text(root, "name");
     return new Build(file, name.isEmpty() ? file.getFileName().toString() : name, text(root, "author"),
+        text(root, "ascendancy").replaceFirst("\\d.*$", ""), plain(text(root, "description")), page(text(root, "link")),
         entries(root.get("passives"), "id"), entries(root.get("skills"), "id"),
         entries(root.get("inventory_slots"), "inventory_id"));
+  }
+
+  /** Alles, was in einer fremden Datei keine gewöhnliche https-Adresse ist, zählt nicht als Link. */
+  private static String page(String link) {
+    return PAGE.matcher(link).matches() ? link : "";
+  }
+
+  /** Der Name der verlinkten Seite, zum Beispiel mobalytics.gg. */
+  String site() {
+    var match = PAGE.matcher(link);
+    return match.matches() ? match.group(1) : "";
   }
 
   Set<String> planned(int level) {

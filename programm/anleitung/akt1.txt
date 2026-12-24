@@ -2,7 +2,7 @@
 #
 # So ist die Datei aufgebaut. Nach dem Ändern das Programm neu starten.
 #   == Gebiets-ID | Name        ein Abschnitt der Route, Reihenfolge = Reihenfolge der Story
-#     level: Level des Gebiets
+#     level: Level des Gebiets      steigt: ja = wird schwerer, je mehr der anderen Wege schon geschafft sind
 #     von: Gebiet davor    weiter: nächstes Hauptgebiet    wp: nein = kein Wegpunkt
 #     wenn: Abschnitt erst zeigen, wenn das im Log stand
 #     zaehlt: Betreten gilt erst danach als Fortschritt     seite: ja = gilt nie als Fortschritt
@@ -267,6 +267,7 @@ weiter: G1_11
 
 == G1_8 | Mausoleum of the Praetor
 level: 8
+steigt: ja
 von: G1_7
 seite: ja
 - STORY | Draven finden
@@ -291,7 +292,8 @@ seite: ja
   lohn: Gold
 
 == G1_9 | Tomb of the Consort
-level: 9
+level: 8
+steigt: ja
 von: G1_7
 seite: ja
 - STORY | Asinia finden
@@ -438,6 +440,7 @@ weiter: G1_14
   boss: Leuchtet seine Axt rot, kommt eine Explosion. Aus den Schlägen herausrollen, Soldaten sofort töten.
   quest: The Trail of Corruption
 - STORY | Hebel ziehen und Leitis befreien
+  karte: The Executioner
   tun: Treppe hoch, Hebel ziehen, mit ihr reden.
   weg: Auf der Plattform direkt beim Boss.
   ende: Leitis steht danach in der Stadt.

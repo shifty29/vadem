@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Ab welchem Level es beim Händler die nächste Stufe Flaschen, Waffen und Stiefel gibt. */
 final class Tiers {
@@ -24,6 +26,8 @@ final class Tiers {
   private final List<Tier> boots = new ArrayList<>();
   private final List<Weapon> weapons = new ArrayList<>();
   private final List<Act> acts = new ArrayList<>();
+  /** Aufstiegsklasse zu Klasse, jede Klasse auch zu sich selbst. */
+  private final Map<String, String> classes = new HashMap<>();
 
   Tiers(Path file) throws IOException {
     for (String line : Files.readAllLines(file)) {
@@ -36,6 +40,9 @@ final class Tiers {
         case "waffe" -> weapons.add(new Weapon(List.of(parts[0].split(", ")), parts[1],
             List.of(parts[2].split(" ")).stream().map(l -> new Tier(Integer.parseInt(l), "")).toList()));
         case "akt" -> acts.add(new Act(parts[1], parts[2], parts[3], Integer.parseInt(parts[4])));
+        case "klasse" -> {
+          for (String name : value.split("\\s*[|,]\\s*")) classes.put(name, parts[0]);
+        }
         case "element" -> elements.add(new Element(parts[0], parts[1], Integer.parseInt(parts[2]), parts[3], parts[4], Integer.parseInt(parts[5])));
         case "support" -> List.of(value.split(" ")).forEach(l -> supports.add(Integer.parseInt(l)));
         default -> throw new IOException("stufen.txt nicht verstanden: " + line);
@@ -50,6 +57,11 @@ final class Tiers {
       out.add(new Tier(Integer.parseInt(part.substring(0, space)), part.substring(space + 1)));
     }
     return out;
+  }
+
+  /** Die Klasse zu dem, was das Spiel beim Levelaufstieg nennt. Leer, wenn sie unbekannt ist. */
+  String baseClass(String type) {
+    return classes.getOrDefault(type, "");
   }
 
   Act act(int number) {

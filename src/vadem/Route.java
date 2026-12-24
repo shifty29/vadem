@@ -185,7 +185,7 @@ record Route(Guide guide, Progress progress) {
     return "Wegpunkt „" + guide.nameOf(from) + "“, von dort zu Fuß nach " + name + ".";
   }
 
-  /** Orte auf der Kartenskizze, um die es in diesem Schritt geht. */
+  /** Orte auf der Kartenskizze, um die es in diesem Schritt geht. Nennt der Schritt keinen, bleibt es leer, denn ein geratenes Ziel schickt weg. */
   Set<Maps.Place> targets(Guide.Step step, Maps.Sketch sketch) {
     String fixed = step.get("karte");
     if (!fixed.isEmpty()) {
@@ -196,7 +196,7 @@ record Route(Guide guide, Progress progress) {
       var found = named(text, sketch);
       if (!found.isEmpty()) return found;
     }
-    return step.isStory() ? named(guide.nameOf(step.section().get("weiter")), sketch) : Set.of();
+    return Set.of();
   }
 
   /** Geht es woanders weiter: der Ausgang dorthin, sonst der Wegpunkt. */

@@ -149,6 +149,7 @@ public class SnapshotTest {
     rig.click("Salvage Bench");
     rig.has(true, "Prüfen Geh zu Renly");
     rig.click("Jetzt");
+    rig.click("Kurze Frage");
     rig.has(true, "Hast du den Wolfskopf von Beira");
     rig.click("Weiß ich nicht");
     rig.has(true, "Findest du „Head of the Winter Wolf“, hast du ihn.");
@@ -175,8 +176,8 @@ public class SnapshotTest {
     rig.has(false, "Die restlichen Teile zeigen");
     rig.has(true, "Zuletzt auf Level 14");
     rig.click("Ausrüstung");
-    rig.has(true, "Leer Amulett");
-    rig.has(false, "Leer Zweithand");
+    rig.has(true, "Dort trägst du nichts\nAmulett");
+    rig.has(false, "Zweithand");
     rig.click("Jetzt");
     rig.has(false, "Wolfskopf");
 

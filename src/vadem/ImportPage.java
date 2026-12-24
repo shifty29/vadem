@@ -59,9 +59,9 @@ final class ImportPage {
     String name = hero.name().isEmpty() ? "deinen Charakter" : hero.name();
     String kind = offer.ascendancy().isEmpty() ? offer.type() : offer.ascendancy();
     board.text("Gefunden: " + kind + ", Level " + offer.level(), 14, true, Theme.TEXT);
-    board.part("Teile", offer.gear().isEmpty() ? "Keine. Hast du „Items and Skills“ angeklickt?" : offer.gear().size() + " von " + GearCheck.Place.values().length + " Plätzen belegt");
-    board.part("Skills", offer.skills().isEmpty() ? "Keine" : String.join(", ", offer.skills().keySet()));
-    board.part("Baum", offer.nodes().isEmpty() ? "Keine Punkte. Hast du „Passive Tree and Jewels“ angeklickt?" : app.ownPoints(offer).size() + " Punkte verteilt");
+    board.part("Teile", offer.gear().isEmpty() ? "Nicht im Code" : offer.gear().size() + " von " + GearCheck.Place.values().length + " Plätzen belegt");
+    board.part("Skills", offer.skills().isEmpty() ? "Nicht im Code" : String.join(", ", offer.skills().keySet()));
+    board.part("Baum", offer.nodes().isEmpty() ? "Nicht im Code" : app.ownPoints(offer).size() + " Punkte verteilt");
     int bonuses = app.bonusesIn(offer).size();
     board.part("Boni", bonuses > 0 ? bonuses + " aus der Kampagne" : "Keine gefunden, deine Haken bleiben deshalb, wie sie sind. Hast du schon welche geholt, ist dein Path of Building älter als Version 0.27.");
     String doubt = doubt(hero);
@@ -81,12 +81,18 @@ final class ImportPage {
     board.buttons(12, buttons);
   }
 
+  private static String half(String what, String button) {
+    return what + " im Code. Klick in Path of Building noch auf „" + button + "“, dann auf „Generate“ und „Copy“. Übernimmst du ihn so, bleiben die Angaben dazu, wie sie sind.";
+  }
+
   private String doubt(Hero hero) {
-    if (offer.nodes().isEmpty() || offer.gear().isEmpty()) return "Da fehlt die Hälfte. Übernimm es besser erst, wenn du beide Knöpfe in Path of Building angeklickt hast.";
+    if (offer.gear().isEmpty()) return half("Deine Ausrüstung fehlt", "Items and Skills");
+    if (offer.nodes().isEmpty()) return half("Dein Passivbaum fehlt", "Passive Tree and Jewels");
+    String who = hero.name().isEmpty() ? "dein Charakter" : hero.name();
     boolean other = !hero.type().isEmpty() && !hero.type().equals(offer.type()) && !hero.type().equals(offer.ascendancy());
-    if (other) return hero.name() + " ist " + hero.type() + ", der Code gehört zu " + offer.type() + ". Ist es der richtige Charakter?";
-    if (hero.level() > 0 && offer.level() > hero.level()) return "Der Code ist von Level " + offer.level() + ", " + hero.name() + " ist Level " + hero.level() + ". Ist es der richtige Charakter?";
-    if (hero.level() - offer.level() > 4) return "Der Code ist schon älter: " + hero.name() + " ist inzwischen Level " + hero.level() + ".";
+    if (other) return who + " ist " + hero.type() + ", der Code gehört zu " + offer.type() + ". Ist es der richtige Charakter?";
+    if (hero.level() > 0 && offer.level() > hero.level()) return "Der Code ist von Level " + offer.level() + ", " + who + " ist Level " + hero.level() + ". Ist es der richtige Charakter?";
+    if (hero.level() - offer.level() > 4) return "Der Code ist schon älter: " + who + " ist inzwischen Level " + hero.level() + ".";
     return "";
   }
 }

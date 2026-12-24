@@ -55,6 +55,18 @@ final class GearCheck {
     return base.group().equals("Crossbow") || base.group().startsWith("Two Hand") || base.group().startsWith("Staff") || base.group().startsWith("Talisman");
   }
 
+  /**
+   * Geht das zusammen: diese Waffe und dieses Teil in der zweiten Hand? Ein Quiver gehört zu einem Bow, alles andere
+   * neben eine Waffe für eine Hand. giant steht für „Giant's Blood“, damit reicht auch für große Waffen eine Hand.
+   */
+  boolean fits(Item weapon, Item offhand, boolean giant) {
+    var first = weapon == null ? null : bases.of(weapon);
+    var second = bases.of(offhand);
+    if (first == null || second == null) return true;
+    if (first.group().equals("Bow") || second.group().equals("Quiver")) return first.group().equals("Bow") && second.group().equals("Quiver");
+    return !isTwoHanded(first) || giant && first.group().startsWith("Two Hand");
+  }
+
   Result check(Item item, Bases.Base base, int level) {
     if (item.isUnidentified())
       return new Result(Verdict.CHECK, "noch nicht identifiziert", List.of(new Finding("pruefen", "Der Hooded One in der Stadt identifiziert es umsonst. Dann zeig es noch einmal.", Verdict.CHECK)));

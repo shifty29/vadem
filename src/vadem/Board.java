@@ -130,11 +130,11 @@ final class Board extends JComponent {
     y += rich.height();
   }
 
-  /** Beschriftung links, Text rechts daneben. Leeres fällt weg. */
+  /** Beschriftung links, Text rechts daneben. Leeres fällt weg. Eine Ziffer bekommt eine schmale Spalte, ein Leerzeichen hält die normale frei. */
   void part(String label, String value) {
     if (value.isEmpty()) return;
     int left = px(PAD + 12);
-    int column = label.isEmpty() ? 0 : label.length() == 1 ? px(18) : px(61);
+    int column = label.isEmpty() ? 0 : label.matches("\\d") ? px(18) : px(61);
     gap(5);
     var name = RichText.plain(label, Theme.text(12), Theme.SOFT, px(200));
     var rich = rich(value, 13, false, Theme.TEXT, width - left - column - px(PAD + 10));
@@ -282,7 +282,7 @@ final class Board extends JComponent {
 
   record Value(String icon, String text, String name, Color color) {}
 
-  /** Bilder mit einer Zahl dahinter, bei Platzmangel in der nächsten Zeile. */
+  /** Bilder mit einer Zahl oder einem Namen dahinter, bei Platzmangel in der nächsten Zeile. */
   void values(List<Value> values) {
     int x = px(PAD);
     int h = px(24);
@@ -295,7 +295,7 @@ final class Board extends JComponent {
       int from = x;
       int top = y;
       var number = RichText.plain(value.text(), Theme.bold(13), value.color(), width);
-      add(value.name() + " " + value.text(), new Rectangle(x, y, w, h), (g, hot) -> {
+      add((value.name() + " " + value.text()).strip(), new Rectangle(x, y, w, h), (g, hot) -> {
         Pictures.draw(g, value.icon(), from, top + px(2), px(18));
         number.paint(g, from + px(23), top + px(2), outline());
       }, null, null);

@@ -5,7 +5,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Der Reiter „Jetzt“: der nächste Schritt immer zuoberst, darunter Hilfe, der Rest des Gebiets und Freiwilliges. */
@@ -16,8 +18,8 @@ final class NowTab {
   private final Board board;
   private final GuideWindow window;
   private final StepView steps;
-  private boolean showDone;
-  private boolean showMinor;
+  /** Welche der zugeklappten Listen gerade offen sind. */
+  private final Set<String> unfolded = new HashSet<>();
   /** Der Spieler weiß es nicht mehr: Die Anleitung zum Nachsehen steht dabei. */
   private boolean unsure;
   /** Bis zum nächsten Programmstart nicht mehr fragen. Die offenen Boni stehen weiter unter „Charakter“. */
@@ -31,8 +33,7 @@ final class NowTab {
   }
 
   void reset() {
-    showDone = false;
-    showMinor = false;
+    unfolded.clear();
   }
 
   void build() {
@@ -50,19 +51,31 @@ final class NowTab {
       board.heading("Als Nächstes");
       steps.focus(next, () -> readiness(next));
     }
-    question();
     var buys = route.isInTown() && !app.hero().isListClosed() ? app.advice().shopping().stream().limit(MOST_TIPS).toList() : List.<Advice.Tip>of();
     if (!buys.isEmpty()) shopping(buys);
     stuck(route, buys);
+    if (isAsking() && isResting(route)) {
+      board.heading("Kurze Frage");
+      question();
+    }
     var rest = story.stream().filter(s -> !s.equals(next)).toList();
     if (!rest.isEmpty()) {
       board.heading("Danach in diesem Gebiet");
       steps.rows(rest, false);
     }
-    if (next != null) elsewhere(route.elsewhere().stream().filter(s -> !s.equals(next)).toList(), next);
+    var left = next == null ? List.<Guide.Step>of() : elsewhere(route.elsewhere().stream().filter(s -> !s.equals(next)).toList(), next);
+    if (!left.isEmpty() && isResting(route)) {
+      board.heading("Noch nicht abgehakt");
+      unticked(left);
+    }
     optional(route.here(false));
     if (next != null && rest.isEmpty()) afterwards(route, story, next);
-    footer(route);
+    footer(route, left);
+  }
+
+  /** In der Stadt oder nach mehreren Toden ist Zeit für Fragen und Liegengebliebenes. Unterwegs steht dafür nur eine Zeile ganz unten. */
+  private static boolean isResting(Route route) {
+    return route.isInTown() || route.stuck() != null;
   }
 
   /** Bevor das Spiel läuft. */
@@ -102,11 +115,13 @@ final class NowTab {
    * Manche Boni meldet das Spiel nicht. Statt zu raten, fragt Vadem einmal nach. Wer es nicht mehr weiß, erfährt, wo
    * man im Spiel nachsieht. Das bleibt dann bei allen weiteren Fragen stehen, denn der Blick lohnt sich für alle auf einmal.
    */
+  private boolean isAsking() {
+    return !askLater && app.route().openQuestion() != null;
+  }
+
   private void question() {
     var step = app.route().openQuestion();
-    if (step == null || askLater) return;
     String gain = step.get("lohn");
-    board.heading("Kurze Frage");
     ask(step.get("frage") + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + Route.lookUp(step) : ""),
         new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
         new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
@@ -142,10 +157,22 @@ final class NowTab {
   /** Vor einem Endboss: fehlt noch etwas? Die Tipps selbst stehen unter „Charakter“. */
   private void readiness(Guide.Step step) {
     if (step.get("check").isEmpty() || app.route().stuck() != null) return;
-    int count = app.advice().beforeBoss().size();
+    var advice = app.advice();
+    int count = advice.beforeBoss().size();
     board.gap(7);
-    if (count == 0) board.fact("gut", "Dein Charakter ist bereit für diesen Kampf.", Theme.TEXT);
-    else board.link(count == 1 ? "1 Tipp macht diesen Kampf leichter" : count + " Tipps machen diesen Kampf leichter", 12, () -> window.show(GuideWindow.Tab.HERO, ""));
+    if (!advice.knowsResistances()) {
+      var elements = List.of(step.get("check").split(", "));
+      String icon = Stream.of(GearCheck.ELEMENTS).filter(e -> e[1].equals(elements.getFirst())).map(e -> e[2]).findFirst().orElse("pruefen");
+      board.fact(icon, "Deine Resistenz gegen " + together(elements) + " kennt Vadem noch nicht. Sieh vorher im Spiel mit Taste C nach. Gut sind " + (elements.size() > 1 ? "je " : "") + advice.wantedResistance() + " %.", Theme.TEXT);
+    } else if (count == 0) board.fact("gut", "Soweit Vadem deinen Charakter kennt, bist du bereit für diesen Kampf.", Theme.TEXT);
+    if (count == 0) return;
+    if (!advice.knowsResistances()) board.gap(3);
+    board.link(count == 1 ? "1 Tipp macht diesen Kampf leichter" : count + " Tipps machen diesen Kampf leichter", 12, () -> window.show(GuideWindow.Tab.HERO, ""));
+  }
+
+  private static String together(List<String> names) {
+    int last = names.size() - 1;
+    return last == 0 ? names.getFirst() : String.join(", ", names.subList(0, last)) + " und " + names.get(last);
   }
 
   /** Nach mehreren Toden an derselben Stelle: was am meisten hilft und woher man es bekommt. */
@@ -172,8 +199,8 @@ final class NowTab {
 
   // ---------- Listen ----------
 
-  /** Offene Schritte der Hauptquest woanders: im selben Gebiet wie der nächste, in freier Reihenfolge oder liegen geblieben. */
-  private void elsewhere(List<Guide.Step> open, Guide.Step next) {
+  /** Offene Schritte der Hauptquest woanders: im selben Gebiet wie der nächste oder in freier Reihenfolge. Gibt zurück, was liegen geblieben ist. */
+  private List<Guide.Step> elsewhere(List<Guide.Step> open, Guide.Step next) {
     var section = next.section();
     String group = section.get("gruppe");
     var together = open.stream().filter(s -> s.section().equals(section)).toList();
@@ -187,8 +214,10 @@ final class NowTab {
       board.heading("Geht auch zuerst");
       steps.rows(free, true);
     }
-    if (left.isEmpty()) return;
-    board.heading("Noch nicht abgehakt");
+    return left;
+  }
+
+  private void unticked(List<Guide.Step> left) {
     board.text("Schon geschafft? Aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);
     board.gap(5);
     steps.rows(left, true);
@@ -203,10 +232,18 @@ final class NowTab {
     }
     if (minor.isEmpty()) return;
     if (good.isEmpty()) board.gap(4);
-    board.link("Kann warten: " + minor.size() + (showMinor ? " ausblenden" : " anzeigen"), 0, window.then(() -> showMinor = !showMinor));
-    if (!showMinor) return;
+    fold("Kann warten", minor.size(), () -> steps.rows(minor, false));
+  }
+
+  /** Eine Zeile für alles, was gerade nicht dran ist. Ein Klick zeigt es darunter. */
+  private void fold(String name, int count, Runnable body) {
+    boolean open = unfolded.contains(name);
+    board.link(name + ": " + count + (open ? " ausblenden" : " anzeigen"), 0, window.then(() -> {
+      if (!unfolded.remove(name)) unfolded.add(name);
+    }));
+    if (!open) return;
     board.gap(4);
-    steps.rows(minor, false);
+    body.run();
   }
 
   private void afterwards(Route route, List<Guide.Step> story, Guide.Step next) {
@@ -220,14 +257,14 @@ final class NowTab {
 
   // ---------- Unten ----------
 
-  private void footer(Route route) {
+  private void footer(Route route, List<Guide.Step> left) {
     var done = Stream.concat(route.doneHere(true).stream(), route.doneHere(false).stream()).toList();
     board.gap(4);
-    if (!done.isEmpty()) board.link("Erledigt: " + done.size() + (showDone ? " ausblenden" : " anzeigen"), 0, window.then(() -> showDone = !showDone));
-    if (showDone) {
-      board.gap(4);
-      steps.rows(done, false);
+    if (!isResting(route)) {
+      if (!left.isEmpty()) fold("Noch nicht abgehakt", left.size(), () -> unticked(left));
+      if (isAsking()) fold("Kurze Frage", 1, this::question);
     }
+    if (!done.isEmpty()) fold("Erledigt", done.size(), () -> steps.rows(done, false));
     map();
   }
 

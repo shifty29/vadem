@@ -25,7 +25,7 @@ final class ItemPage {
   void build() {
     board.gap(5);
     if (copied.isEmpty()) {
-      board.notice("In der Zwischenablage liegt kein Gegenstand. Halte im Spiel die Maus auf einen, drück Strg+C und dann F" + app.key("gegenstand") + ".", Theme.WARN, List.of());
+      board.notice("In der Zwischenablage liegt kein Gegenstand. Halte im Spiel die Maus auf einen, drück Strg+C, " + app.pressKey("gegenstand") + ".", Theme.WARN, List.of());
       return;
     }
     if (Item.isForeign(copied)) {
@@ -40,7 +40,7 @@ final class ItemPage {
   }
 
   private int level() {
-    return Math.max(1, app.hero().level());
+    return Math.max(1, app.level());
   }
 
   /** Ein Ausrüstungsteil: Urteil, Vergleich mit dem getragenen und die Frage, ob es jetzt getragen wird. */

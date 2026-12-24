@@ -13,7 +13,7 @@ final class Item {
   private static final Pattern LIMITS = Pattern.compile("(?<=\\d)\\(-?[\\d.]+(?:-[\\d.]+)?\\)");
   private static final Pattern DAMAGE = Pattern.compile("^(?:Physical|Elemental|Fire|Cold|Lightning|Chaos) Damage: (.*)");
   private static final Pattern RANGE = Pattern.compile("([\\d,.]+)-([\\d,.]+)");
-  private static final Pattern RESISTANCE = Pattern.compile("^([+-]\\d+)% to (.*?) Resistances?\\b");
+  private static final Pattern RESISTANCE = Pattern.compile("^([+-]\\d+)% to (?!Maximum )(.*?) Resistances?\\b");
 
   private final String text;
   private final List<String> lines = new ArrayList<>();
@@ -97,7 +97,7 @@ final class Item {
 
   /** Mittlerer Schaden, den eine Waffe selbst dazubekommt. */
   double added(String kind) {
-    var pattern = Pattern.compile("^Adds ([\\d.]+) to ([\\d.]+) " + kind + " Damage(?: \\(rune\\))?$");
+    var pattern = Pattern.compile("^Adds ([\\d.]+) to ([\\d.]+) " + kind + " Damage(?: \\(\\w+\\))?$");
     return lines.stream().map(pattern::matcher).filter(m -> m.find()).mapToDouble(m -> (number(m.group(1)) + number(m.group(2))) / 2).sum();
   }
 
@@ -132,7 +132,7 @@ final class Item {
   }
 
   int speed() {
-    return (int) sum("^(\\d+)% increased Movement Speed$");
+    return (int) sum("^(\\d+)% increased Movement Speed(?: \\(\\w+\\))?$");
   }
 
   int spirit() {

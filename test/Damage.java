@@ -30,7 +30,7 @@ public class Damage {
     Path bomb = data();
     Files.createDirectories(bomb.resolve("Builds"));
     Files.writeString(bomb.resolve("Builds/x.build"), "[".repeat(200_000));
-    check("Startet mit kaputtem Build", () -> start(bomb, log).buildProblem().startsWith("Der Build lässt sich nicht lesen"));
+    check("Startet mit kaputtem Build", () -> start(bomb, log).buildProblem().startsWith("x.build lässt sich nicht lesen"));
     settings();
     missingLog(log);
     links();

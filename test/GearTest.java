@@ -143,7 +143,7 @@ public class GearTest {
         rig.has(true, "Eine neue Waffe hilft dir gerade am meisten");
         rig.click("Trage ich");
         rig.has(true, "Tense Crossbow");
-        rig.has(true, "Fehlt Helm");
+        rig.has(true, "Kennt Vadem noch nicht\nHelm");
         rig.has(false, "Zweithand");
         app.showItem(CROSSBOW);
         rig.has(true, "Besser als dein jetziges Teil");
