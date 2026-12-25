@@ -58,8 +58,8 @@ public class EndgameTest {
     ok(next().startsWith("The Beast"), "Letzter Boss der Kampagne ist dran");
     town();
     ok(next().startsWith("Mit Doryani reden und Buch"), "In der Stadt zuerst das Buch");
-    rig.line(": You have received 2 Weapon Set Passive Skill Points.");
-    ok(next().startsWith("Waystone holen"), "Buch wird auch als Punkte für Waffensets erkannt, dann der Waystone");
+    rig.line(": You have received 2 Passive Skill Points.");
+    ok(next().startsWith("Waystone holen"), "Buch benutzt: jetzt der Waystone");
     rig.has(true, "The Ziggurat Refuge");
     rig.has(false, "Renly");
     rig.has(false, "Noch nicht abgehakt");

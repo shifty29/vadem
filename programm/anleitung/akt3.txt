@@ -280,6 +280,14 @@ weiter: G3_16
   tun: Der schwerste Kampf im Akt. Vorher ein, zwei Level machen schadet nicht.
   weg: Aufbau wie The Drowned City. Folge der gepflasterten Straße aus flachen Steinblöcken.
   boss: Am Anfang auf die andere Seite der Schildwand. Kälte-Zauberer hier treffen hart.
+  punkt: Reihen aus Speeren | Hör auf anzugreifen und roll im Takt hindurch. Das ist ihr tödlichster Angriff.
+  punkt: Giftlache am Boden | Raus und warten, bis sie zu dir kommt. Die Lache bleibt lange liegen.
+  ansage: Yaomac take you; Serpent's Bite; Serpent's bite | Speerstoß mit Gift | Sie wartet kurz, bevor sie zustößt. Roll also nicht zu früh.
+  ansage: Storm of Xopec; Xopec's spear | Blitzspeer | Zur Seite rollen. Die Splitter kommen zurück.
+  ansage: Bow to your Queen; The Viper strikes; I will not relent | mehrere Schläge hintereinander | Halt Abstand und roll beim letzten.
+  ansage: You will fall before us | Speer im Boden mit Giftlache | Geh aus dem Gift heraus.
+  ansage: Feel Arakali's sting; Arakali's web | Reihen aus Speeren | Hör auf anzugreifen und roll im Takt hindurch.
+  ansage: I shall crush you | Sprung mit Gift | Lauf los, sobald sie springt, und roll weg.
   quest: Legacy of the Vaal
 - STORY | Eingang zu Aggorat finden
   tun: Treppe hinter dem nächsten Checkpoint.
@@ -315,6 +323,9 @@ von: G3_16
   tun: Endboss von Akt 3. Danach Portal in die Stadt.
   weg: Drei Bereiche mit Brücken. Bleib in der Mitte und lauf gegenüber vom Eingang, die Brücken bauen sich vor dir auf.
   boss: Feuer und Blitz. In der Maschine rechts neben dem Laser stehen, er dreht im Uhrzeigersinn. Auf Blitzfallen achten.
+  punkt: Rote Kristalle (Phase 1) | Lauf weit weg oder um ihn herum. Gleich kommt ein breiter Blitz.
+  punkt: Beide Arme oben (Phase 2) | Weg von der Stelle, auf die er zielt. Der zweite Schlag ist der schlimme.
+  ansage: Five moves ahead; Five Moves Ahead; The best laid plans; The Best Laid Plans | fünf Blitzfallen | Lauf über alle fünf, dann sind sie weg. Der Schaden kommt mit Verzögerung.
   check: Feuer, Blitz
   quest: Legacy of the Vaal
 

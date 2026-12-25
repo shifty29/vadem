@@ -144,7 +144,7 @@ public class Shots {
     rig.zone("G1_1", 1, 5);
     rig.line(": ICH (Deadeye) is now level 67");
     rig.zone("G_Endgame_Town", 65, 1);
-    rig.line(": You have received 2 Weapon Set Passive Skill Points.");
+    rig.line(": You have received 2 Passive Skill Points.");
     save(shot(app, true), "10-endgame-stadt");
     rig.zone("MapBluff", 65, 11);
     rig.zone("HideoutFelled", 65, 7);

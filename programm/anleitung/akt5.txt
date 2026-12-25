@@ -236,5 +236,7 @@ weiter: G6_town
   tun: Endboss von Akt 5. Vorher mit dem Hooded One reden.
   weg: Bis ans Ende des Platzes.
   boss: Erst raus aus den markierten Kreisen. In Phase 2 Strahlen wegrollen und raus aus den Feuer- und Blitzringen. Blitz-Resistenz zuerst, dann Feuer.
+  punkt: Goldene Linien am Boden | Runter davon, dort knallt es am Ende jedes Rings.
+  punkt: Kreise folgen dir | Lauf weiter, bis der große kommt. Danach kannst du angreifen.
   check: Blitz, Feuer
   tipp: Hol vorher alle Belohnungen im Hideaway ab: Trank, Buch und Skill Gem.

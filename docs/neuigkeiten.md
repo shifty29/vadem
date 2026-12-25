@@ -5,10 +5,10 @@ Nach der Kampagne geht es jetzt weiter: Vadem führt dich auch durch das Endgame
 - **Nach einer Karte der Hauptquest fragt Vadem einmal**, ob du sie geschafft hast. Das Spiel meldet das nicht
 - **Was sich nebenbei lohnt:** Hilda, die dritte und vierte Aufstiegsprüfung, ein Versuch mehr in jeder Karte
 - **Zweimal in derselben Karte gestorben?** Dann stehen dort die wichtigsten Tipps, im Endgame auch, auf welche Stufe du zurückgehst
+- **Mehr Hilfe bei schweren Bossen:** Viper Napuatzi, Doryani, Lumerius und The Beast. Bei Viper und Doryani sagt Vadem nach einem Tod auch, welcher Angriff es war
 - **Nachschlagen, „Nach der Kampagne“** erklärt Waystones, Tablets, den Atlas-Baum und wofür welche Mechanik gut ist
 - Behoben: Im Endgame standen die Händler aus Akt 1 da, und statt des Namens der Karte ihre Kennung
 - Behoben: Wer sich im Hideout einloggte, wurde als neuer Charakter ohne Namen gezählt
-- Behoben: Das letzte Buch von Doryani hakte sich nicht ab. Es gibt Punkte für die Waffensets, nicht für den ganzen Passivbaum
 
 Die Schritte im Endgame sind nach Spieldaten und Guides geschrieben, aber noch nicht von vorn bis hinten selbst gespielt. Passt etwas nicht, klick beim Schritt auf „Stimmt nicht?“.
 
