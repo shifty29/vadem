@@ -38,10 +38,12 @@ final class Progress {
 
   private final List<Event> events = new ArrayList<>();
   private final Set<String> passives = new LinkedHashSet<>();
-  private final Set<String> ticked = new HashSet<>();
-  private final Set<String> reopened = new HashSet<>();
+  /** Abgehakte und wieder geöffnete Schritte und wie viele Meldungen es da schon gab. Was nach dem Öffnen kommt, zählt wieder. */
+  private final Map<String, Integer> ticked = new HashMap<>();
+  private final Map<String, Integer> reopened = new HashMap<>();
   private final Map<Guide.Step, Boolean> doneCache = new HashMap<>();
-  private final Set<Integer> entered = new HashSet<>();
+  /** Abschnitte der Hauptquest, in denen man war, und die Stelle im Verlauf, an der man zuletzt hineinging. */
+  private final Map<Integer, Integer> entered = new HashMap<>();
   private final Guide guide;
   private final Map<String, Integer> mapChoice = new HashMap<>();
   private final Map<String, List<Marker>> markers = new HashMap<>();
@@ -188,7 +190,16 @@ final class Progress {
 
   /** Im Endgame ist das Hideout so gut wie die Stadt: Dort stehen Händler und Map Device. */
   boolean isInTown() {
-    return inHideout || zone.toLowerCase().endsWith("_town");
+    return inHideout || isTown(zone);
+  }
+
+  private static boolean isTown(String id) {
+    return id.toLowerCase().endsWith("_town");
+  }
+
+  /** Das Gebiet außerhalb der Städte, in dem man zuletzt war, leer vor dem ersten. */
+  String lastField() {
+    return events.reversed().stream().filter(e -> e.text().startsWith("@") && !isTown(e.zone()) && !e.zone().equals(HIDEOUT)).map(Event::zone).findFirst().orElse("");
   }
 
   boolean isInHideout() {
@@ -251,7 +262,7 @@ final class Progress {
   /** Ein betretenes Gebiet zählt als Fortschritt, wenn dort die Hauptquest weitergeht. */
   private void enter(String id) {
     Guide.Section section = null;
-    for (var s : guide.sections()) if (s.id().equals(id) && isVisible(s)) section = s;
+    for (var s : guide.sections()) if (s.id().equals(id) && isVisible(s) && !waits(s)) section = s;
     if (section == null) return;
     if (section.act() > maxAct) {
       maxAct = section.act();
@@ -263,7 +274,7 @@ final class Progress {
     boolean counts = section.hasStory() && !section.isTown() && !isSide(section)
         && (section.get("zaehlt").isEmpty() || matches(section.id(), section.get("zaehlt")));
     if (!counts) return;
-    entered.add(section.index());
+    entered.put(section.index(), events.size() - 1);
     reached = Math.max(reached, section.index());
   }
 
@@ -272,21 +283,32 @@ final class Progress {
   }
 
   boolean isPassed(Guide.Section section) {
-    if (section.act() > 0 && section.act() < maxAct) return true;
-    for (int i : entered) {
-      if (i <= section.index()) continue;
-      String group = guide.sections().get(i).get("gruppe");
-      if (group.isEmpty() || !group.equals(section.get("gruppe"))) return true;
-    }
-    return false;
+    return section.act() > 0 && section.act() < maxAct || isPassed(section, 0);
+  }
+
+  /** Ging es seit dieser Stelle im Verlauf hinter dem Abschnitt weiter? In einer Gruppe ist die Reihenfolge frei, dort beweist das nichts. */
+  private boolean isPassed(Guide.Section section, int since) {
+    return entered.entrySet().stream().filter(e -> e.getValue() >= since && e.getKey() > section.index()).map(e -> guide.sections().get(e.getKey()).get("gruppe"))
+        .anyMatch(group -> group.isEmpty() || !group.equals(section.get("gruppe")));
   }
 
   boolean isDone(Guide.Step step) {
-    if (reopened.contains(step.key())) return false;
-    if (ticked.contains(step.key())) return true;
+    if (reopened.containsKey(step.key())) return isDoneAgain(step, reopened.get(step.key()));
+    if (ticked.containsKey(step.key())) return true;
     String with = step.get("mit");
     if (!with.isEmpty() && guide.sections().stream().flatMap(s -> s.steps().stream()).anyMatch(s -> s.title().equals(with) && isDone(s))) return true;
     return doneCache.computeIfAbsent(step, this::isDoneByLog);
+  }
+
+  /** Hat der Spieler den Schritt selbst abgehakt? */
+  boolean isTicked(Guide.Step step) {
+    return ticked.containsKey(step.key());
+  }
+
+  /** Nach dem Wieder-Öffnen zählt nur, was danach kam. Eine neuere Meldung des Spiels gewinnt gegen den älteren Klick. */
+  private boolean isDoneAgain(Guide.Step step, int since) {
+    String signals = step.get("fertig");
+    return !signals.isEmpty() && end(step.section().id(), signals, since) >= 0 || step.isStory() && !step.get("bleibt").equals("ja") && isPassed(step.section(), since);
   }
 
   private boolean isDoneByLog(Guide.Step step) {
@@ -295,11 +317,18 @@ final class Progress {
     if (!signals.isEmpty() && matches(section.id(), signals)) return true;
     if (step.isStory()) {
       if (step.get("bleibt").equals("ja")) return false;
-      if (isPassed(section)) return true;
+      if (isPassed(section) || section.steps().stream().dropWhile(s -> !s.equals(step)).skip(1).anyMatch(this::isTold)) return true;
+      if (section.isTown() && !section.get("gruppe").isEmpty()) return signals.isEmpty() && leftTownAfter(section);
       return signals.isEmpty() && !section.get("weiter").isEmpty() && !section.get("weiter").endsWith("_town")
           && wasIn(section.get("weiter"), section);
     }
     return signals.isEmpty() && section.isTown() && visitedAndLeft(step);
+  }
+
+  /** Hat das Spiel diesen Pflichtschritt mit einem Satz gemeldet? Dann ist auch geschafft, was im selben Gebiet davor kommt. */
+  private boolean isTold(Guide.Step step) {
+    String signals = step.get("fertig");
+    return step.isStory() && !signals.isEmpty() && !signals.contains("gebiet ") && matches(step.section().id(), signals);
   }
 
   /** War man in diesem Abschnitt, seit er sichtbar ist? */
@@ -332,6 +361,25 @@ final class Progress {
     return false;
   }
 
+  /** War man nach den Kämpfen, von denen dieser Abschnitt handelt, in der Stadt und ist wieder losgezogen? Dann ist dort abgegeben, was man mitgebracht hat. */
+  private boolean leftTownAfter(Guide.Section town) {
+    int from = 0;
+    for (var fight : guide.before(town)) {
+      int won = ticked.getOrDefault(fight.key(), fight.get("fertig").isEmpty() ? -1 : end(fight.section().id(), fight.get("fertig")));
+      if (won < 0) return false;
+      from = Math.max(from, won);
+    }
+    boolean there = false;
+    for (int i = 0; i < events.size(); i++) {
+      var event = events.get(i);
+      if (!event.text().startsWith("@")) continue;
+      boolean here = event.zone().equals(town.id());
+      if (i >= from && there && !here) return true;
+      there = here;
+    }
+    return false;
+  }
+
   private int start(Guide.Section section) {
     return section.get("wenn").isEmpty() ? 0 : end(section.id(), section.get("wenn"));
   }
@@ -341,7 +389,15 @@ final class Progress {
   }
 
   boolean isVisible(Guide.Step step) {
-    return isVisible(step.section()) && (step.get("wenn").isEmpty() || matches(step.section().id(), step.get("wenn")));
+    return isVisible(step.section()) && (step.get("wenn").isEmpty() || matches(step.section().id(), step.get("wenn"))) && !(step.isStory() && waits(step.section()));
+  }
+
+  /**
+   * Fehlt vor diesem Abschnitt noch ein Kampf? Im Gebiet des Bosses gewesen zu sein ist kein Sieg. Wo Vadem danach
+   * fragt, gilt der Kampf bis zur Antwort als offen, überall sonst nur, wenn der Spieler „Noch nicht“ gesagt hat.
+   */
+  private boolean waits(Guide.Section section) {
+    return guide.before(section).stream().anyMatch(s -> !isDone(s) && (guide.asksIn(section.id()) || isDenied(s)));
   }
 
   boolean isOpen(Guide.Step step) {
@@ -349,7 +405,12 @@ final class Progress {
   }
 
   boolean wasVisited(String id) {
-    return events.stream().anyMatch(e -> e.text().equals("@" + id));
+    return lastVisit(id) >= 0;
+  }
+
+  /** Die Stelle im Verlauf, an der man zuletzt in dieses Gebiet kam, oder -1. */
+  int lastVisit(String id) {
+    return events.lastIndexOf(new Event(id, "@" + id));
   }
 
   private void own(String command) {
@@ -404,12 +465,12 @@ final class Progress {
 
   private void tick(String key) {
     reopened.remove(key);
-    ticked.add(key);
+    ticked.put(key, events.size());
   }
 
   private void reopen(String key) {
     ticked.remove(key);
-    reopened.add(key);
+    reopened.put(key, events.size());
   }
 
   boolean isFromStart() {
@@ -454,12 +515,18 @@ final class Progress {
   }
 
   private int end(String here, String signals) {
+    return end(here, signals, 0);
+  }
+
+  /** Ebenso, aber das letzte Ereignis muss an oder nach dieser Stelle im Verlauf stehen. */
+  private int end(String here, String signals, int since) {
     int best = -1;
     for (String way : signals.split("\\|\\|")) {
       int all = 0;
       for (String part : way.split("&&")) {
         int from = 0;
-        for (String signal : part.split("->")) if (from >= 0) from = after(from, signal.strip(), here);
+        String[] steps = part.split("->");
+        for (int i = 0; i < steps.length && from >= 0; i++) from = after(i == steps.length - 1 ? Math.max(from, since) : from, steps[i].strip(), here);
         all = all < 0 || from < 0 ? -1 : Math.max(all, from);
       }
       if (all > 0 && (best < 0 || all < best)) best = all;

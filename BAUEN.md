@@ -58,6 +58,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh EndgameTest    # Karten, Hideout, Hauptquest nach der Kampagne, Tausende Karten im Verlauf
 ./test.sh BuildTest      # eigener Build je Charakter, unbekannte Sätze vor einem Tod
 ./test.sh Damage
+./test.sh RouteTest      # nach Niederlagen, bei freier Reihenfolge und nach Siegen stimmt der nächste Schritt
 ./test.sh Campaign test/route.txt
 test/alltag.sh
 ./test.sh Shots          # Bilder aller Ansichten im Ordner bilder

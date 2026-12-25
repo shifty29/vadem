@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
@@ -16,6 +17,7 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
   private static final List<String> PAGES = List.of(HELP, MANUAL, ENDGAME);
+  private static final Pattern ZONES = Pattern.compile("gebiet ([\\w,]+)");
 
   enum Kind { STORY, LOHNT, KANN, LIGA }
 
@@ -53,6 +55,11 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
 
     boolean hasStory() {
       return steps.stream().anyMatch(s -> s.kind() == Kind.STORY);
+    }
+
+    /** Die Gebiete außer Städten, die unter „wenn“ stehen, also die, nach denen dieser Abschnitt erst drankommt. */
+    private List<String> after() {
+      return !get("wenn").contains("gebiet ") ? List.of() : ZONES.matcher(get("wenn")).results().flatMap(m -> Stream.of(m.group(1).split(","))).filter(z -> !z.equals(id) && !z.toLowerCase().endsWith("_town")).distinct().toList();
     }
   }
 
@@ -122,6 +129,11 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
     @Override public int hashCode() {
       return key().hashCode();
     }
+
+    /** Kurz, denn Schritt und Gebiet enthalten sich gegenseitig. */
+    @Override public String toString() {
+      return key();
+    }
   }
 
   /** Nummer des Akts aus Kennungen wie G2_10_1, für Karten und ihre Stadt die nach dem letzten Akt, sonst 0. */
@@ -132,6 +144,21 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
 
   List<Step> pages(String id) {
     return sections.stream().filter(s -> s.id().equals(id)).flatMap(s -> s.steps().stream()).toList();
+  }
+
+  /**
+   * Die Pflichtschritte, die vor diesem Abschnitt der Kampagne geschafft sein müssen: der jeweils letzte aus den
+   * Gebieten unter „wenn“, meist ein Kampf.
+   */
+  List<Step> before(Section section) {
+    if (section.act() < 1 || section.act() >= Atlas.ACT) return List.of();
+    return section.after().stream().flatMap(zone -> sections.stream().filter(s -> s.id().equals(zone) && s.index() < section.index()).flatMap(s -> s.steps().stream()).filter(Step::isStory)
+        .reduce((a, b) -> b).stream()).toList();
+  }
+
+  /** Hier fragt Vadem, wie ein Kampf ausging: in der Stadt und in Gebieten, von denen mehrere Kämpfe abgehen. */
+  boolean asksIn(String zone) {
+    return sections.stream().anyMatch(s -> s.id().equals(zone) && (s.isTown() || s.steps().stream().anyMatch(x -> x.isStory() && !x.get("mit").isEmpty())));
   }
 
   /** Kündigt ein Boss mit diesem Satz einen Angriff an? */

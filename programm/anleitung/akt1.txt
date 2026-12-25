@@ -4,13 +4,16 @@
 #   == Gebiets-ID | Name        ein Abschnitt der Route, Reihenfolge = Reihenfolge der Story
 #     level: Level des Gebiets      steigt: ja = wird schwerer, je mehr der anderen Wege schon geschafft sind
 #     von: Gebiet davor    weiter: nächstes Hauptgebiet    wp: nein = kein Wegpunkt
-#     wenn: Abschnitt erst zeigen, wenn das im Log stand
+#     wenn: Abschnitt erst zeigen, wenn das im Log stand. Steht dort ein Gebiet, wartet ein Abschnitt in der Stadt
+#           außerdem, bis der letzte Pflichtschritt aus diesem Gebiet geschafft ist. Betreten allein ist kein Sieg.
 #     zaehlt: Betreten gilt erst danach als Fortschritt     seite: ja = gilt nie als Fortschritt
-#     gruppe: Gebiete, deren Reihenfolge egal ist           reise: eigener Hinweis zum Hinkommen
+#     gruppe: Gebiete, deren Reihenfolge egal ist, samt den Abgaben in der Stadt dazwischen
+#     reise: womit man hinkommt, wenn nicht zu Fuß          erstmals: der Weg beim ersten Mal, als ganzer Satz
 #   - ART | Titel               ART: STORY, LOHNT, KANN, LIGA
 #     tun, weg, boss            immer sichtbar        ende, tipp, warum, quest   unter "Mehr dazu"
 #     lohn: Belohnung           bonus: ja = dauerhafter Bonus, wird später noch erinnert
-#     frage: Meldet das Spiel den Bonus nicht, fragt das Programm nach dem Gebiet einmal mit diesem Satz
+#     frage: Meldet das Spiel den Bonus nicht, fragt das Programm nach dem Gebiet einmal mit diesem Satz.
+#            Beim letzten Pflichtschritt eines Gebiets fragt es damit in der Stadt, ob der Kampf gewonnen ist.
 #     ring: 34570 Name          Symbol im Ring des Passivbaums: Nummer und Name. Mehrere mit ; getrennt
 #     nachsehen: Wo man im Spiel sieht, ob man es hat, wenn es kein Symbol im Ring gibt
 #     ansage: Satz; Satz | Angriff | Rat      womit ein Boss einen Angriff ankündigt, für die Hilfe nach einem Tod
@@ -153,6 +156,7 @@ von: G1_4
   boss: Nach zwei Peitschenhieben kommt eine Salve, dazu Ringe aus Schwertern. Seine Krieger zuerst töten.
   ende: In der Questliste steht, dass du die Runen zu Renly bringen sollst.
   quest: Secrets in the Dark
+  frage: Ist The Rust King besiegt?
   wenn: The Rust King:
   fertig: Una: Good. Now the others!
 - LOHNT | Waffe aus Refined Arms nehmen
@@ -161,16 +165,16 @@ von: G1_4
   lohn: Waffe
 
 == G1_town | Clearfell Encampment
-wenn: The Rust King:
+wenn: The Rust King: && gebiet G1_5
 - STORY | Runen zu Renly bringen
   tun: Renly schmiedet daraus die Runed Spikes. Nimm sie und reise per Wegpunkt nach The Grelwood.
   ende: Die Stacheln liegen im Inventar.
   quest: Secrets in the Dark
-  fertig: Una: Good. Now the others! || The Rust King: -> gebiet G1_town -> gebiet G1_4
+  fertig: Una: Good. Now the others!
 
 == G1_4 | The Grelwood
 level: 4
-wenn: The Rust King: -> gebiet G1_town
+wenn: The Rust King: -> gebiet G1_town && gebiet G1_5
 - STORY | Drei Siegel am Tree of Souls zerstören
   karte: checkpoint
   tun: Die drei Runic Seals direkt am Baum anklicken, dann mit Una reden.
@@ -517,7 +521,7 @@ weiter: G2_1
   fertig: has received +20 to maximum Life
 
 == G1_town | Clearfell Encampment
-wenn: gebiet G1_15 -> gebiet G1_town
+wenn: gebiet G1_15
 - STORY | Mit dem Hooded One reden und abreisen
   tun: Er bringt dich nach Akt 2. Rede vorher mit allen anderen, einige haben noch Belohnungen.
   quest: The Mad Wolf of Ogham

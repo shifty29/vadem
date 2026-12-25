@@ -3,6 +3,7 @@
 == G2_1 | Vastiri Outskirts
 level: 16
 von: G1_town
+erstmals: Der Hooded One im Clearfell Encampment bringt dich hin.
 weiter: G2_town
 wp: nein
 - STORY | Rathbreaker töten
@@ -61,9 +62,10 @@ von: G2_10_1
 - STORY | Risu im Käfig ansprechen, dann in die Stadt
   tun: Käfig neben dem Boss, danach Portal.
   quest: The Trail of Corruption
+  frage: Ist Rudja besiegt und Risu frei?
 
 == G2_town | The Ardura Caravan
-wenn: gebiet G2_10_2 -> gebiet G2_town
+wenn: gebiet G2_10_2
 weiter: G2_2
 - STORY | Risu und Asala ansprechen
   tun: Dann auf der Desert Map nach Traitor's Passage reisen.
@@ -108,7 +110,7 @@ von: G2_2
   fertig: We will finish this, but not today.
 
 == G2_town | The Ardura Caravan
-wenn: We will finish this, but not today. || gebiet G2_3 -> gebiet G2_town
+wenn: gebiet G2_3
 weiter: G2_5_1
 - STORY | Zarka und Asala ansprechen
   tun: Asala schaltet drei Ziele frei. Reise zuerst zu den Mastodon Badlands.
@@ -156,7 +158,7 @@ gruppe: Horn
   weg: Durch den Knochenbogen und geradeaus bis zur gegenüberliegenden Wand.
   boss: Iktab zuerst. Er wirft Blitze und Meteore. Wer übrig bleibt, wird stärker.
   quest: A Theft of Ivory
-  fertig: gebiet G2_5_2 -> gebiet G2_town -> gebiet G2_4_1,G2_4_2,G2_4_3,G2_6
+  frage: Sind Iktab und Ekbab besiegt?
 - LOHNT | Sun Clan Relic sammeln
   tun: Hyänen töten, bis das Relikt fällt. Die großen lassen es öfter fallen.
   ende: Sun Clan Relic liegt im Inventar.
@@ -166,10 +168,11 @@ gruppe: Horn
   fertig: gebiet G2_7
 
 == G2_town | The Ardura Caravan
-wenn: gebiet G2_5_2 -> gebiet G2_town
-weiter: G2_4_1
-- STORY | Stoßzähne zu Zarka, dann nach Keth
-  tun: Belohnung nehmen und auf der Desert Map nach Keth reisen.
+wenn: gebiet G2_5_2
+gruppe: Horn
+- STORY | Stoßzähne zu Zarka
+  hiess: Stoßzähne zu Zarka, dann nach Keth
+  tun: Belohnung nehmen, dann auf der Desert Map zum nächsten Ziel.
   lohn: Support Gem
   quest: A Theft of Ivory
 
@@ -250,10 +253,11 @@ gruppe: Horn
   lohn: Support Gem
 
 == G2_town | The Ardura Caravan
-wenn: At last... death... Thank you... || gebiet G2_4_3 -> gebiet G2_town
-weiter: G2_6
-- STORY | Essence of Water zu Zarka, dann ins Valley of the Titans
-  tun: Belohnung nehmen, Desert Map.
+wenn: gebiet G2_4_3
+gruppe: Horn
+- STORY | Essence of Water zu Zarka
+  hiess: Essence of Water zu Zarka, dann ins Valley of the Titans
+  tun: Belohnung nehmen, dann auf der Desert Map zum nächsten Ziel.
   lohn: Support Gem
   quest: The City of Seven Waters
 
@@ -290,17 +294,22 @@ gruppe: Horn
   weg: Enge Gänge. Lauf weg vom Eingang bis zur Wand gegenüber, dort führt eine Treppe zum Boss.
   boss: Triff seine Hand, wenn du den Körper nicht erreichst. Beim Strahl hinter dem Dolch verstecken. Fliegende Steine zerstören.
   quest: A Crown of Stone
-  fertig: gebiet G2_7 -> gebiet G2_town -> gebiet G2_4_1,G2_4_2,G2_4_3,G2_5_1
+  frage: Ist Zalmarath besiegt?
 
 == G2_town | The Ardura Caravan
-wenn: gebiet G2_7 -> gebiet G2_town
-weiter: G2_8
-- STORY | Flame Ruby zu Zarka, Horn nehmen
-  tun: Sie baut das Horn of the Vastiri.
+wenn: gebiet G2_7
+gruppe: Horn
+- STORY | Flame Ruby zu Zarka
+  hiess: Flame Ruby zu Zarka, Horn nehmen
+  tun: Hat sie auch Stoßzähne und Essence of Water, baut sie dir aus allen dreien das Horn of the Vastiri.
   lohn: Support Gem
   quest: The Trail of Corruption
+
+== G2_town | The Ardura Caravan
+wenn: gebiet G2_5_2 && gebiet G2_4_3 && gebiet G2_7
+weiter: G2_8
 - STORY | Horn am Sandsturm blasen
-  tun: Auf der Desert Map zum goldenen Zeichen am Sandsturm reisen (bei The Halani Gates). Nicht hineingehen, sondern oben vorn auf dem Wagen das Horn benutzen.
+  tun: Das Horn of the Vastiri bekommst du von Zarka. Auf der Desert Map zum goldenen Zeichen am Sandsturm reisen (bei The Halani Gates). Nicht hineingehen, sondern oben vorn auf dem Wagen das Horn benutzen.
   ende: Der Sturm verschwindet. Mit Asala reden, dann nach Deshar reisen.
   quest: The Trail of Corruption
 
@@ -349,6 +358,7 @@ von: G2_9_1
   weg: Schnurgerade gegenüber vom Eingang, mit eigenem Checkpoint.
   boss: Steh auf der Seite, in die er nicht atmet. Gift lässt Skelette aufstehen. Unter der Hälfte kommen Feuerwirbel.
   quest: The Trail of Corruption
+  frage: Ist Tor Gul besiegt?
 - LOHNT | Statue der Sisters of Garukhan anklicken
   hiess: Sisters of Garukhan
   tun: Statue anklicken. Danach greifen dich Statuen an, also erst den Checkpoint beim Boss holen.
@@ -362,7 +372,7 @@ von: G2_9_1
   fertig: has received +10% to [Resistances|Lightning Resistance]
 
 == G2_town | The Ardura Caravan
-wenn: gebiet G2_9_2 -> gebiet G2_town
+wenn: gebiet G2_9_2
 weiter: G2_12
 - STORY | Mit Asala reden, dann zum Dreadnought
   tun: Desert Map, goldenes Zeichen.
@@ -374,6 +384,7 @@ weiter: G2_12
   quest: Tradition's Toll
   fertig: in G2_town You have received 2 Passive Skill Points
 - LOHNT | Vor dem Endboss: Blitz-Resistenz und Level
+  mit: Jamanra, the Abomination töten
   tun: Level 28 oder mehr ist gut. Beim Händler nach Stiefeln mit Lauftempo und besseren Flaschen schauen.
   fertig: gebiet G3_1
 
@@ -391,9 +402,10 @@ reise: Desert Map vorn am Wagen
   ansage: Winds! To me | Wirbelstürme | Sie machen dich langsam. Halt Abstand.
   check: Blitz
   quest: The Trail of Corruption
+  frage: Ist Jamanra besiegt?
 
 == G2_town | The Ardura Caravan
-wenn: gebiet G2_12 -> gebiet G2_town
+wenn: gebiet G2_12
 weiter: G3_1
 - STORY | Mit dem Hooded One im Schrein reden
   tun: Aus der Karawane hinauslaufen und kurz zusehen.

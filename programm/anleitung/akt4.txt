@@ -4,6 +4,7 @@
 
 == G4_town | Kingsmarch
 von: G3_town
+erstmals: Alva im Ziggurat Encampment bringt dich hin.
 weiter: G4_3_1
 - STORY | Boat Charter holen und zu Makoru
   tun: Doryani, Alva und Rog ansprechen. Den Boat Charter von Rog gibst du Makoru am Schiff, dann suchst du dir eine Insel aus.
@@ -74,7 +75,7 @@ gruppe: Inseln
   boss: Kälte. Ihr Gesang und ihr Blick versteinern dich, ein Thawing Charm hilft.
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
-  fertig: gebiet G4_3_2 -> gebiet G4_town -> gebiet G4_7,G4_5_1,G4_2_1,G4_1_1,G4_4_1
+  frage: Ist Diamora besiegt?
 - KANN | Beckoning Clam
   tun: Humming Pearl nehmen und Rog in der Stadt geben.
   lohn: Amulett mit allen Resistenzen
@@ -91,7 +92,7 @@ gruppe: Inseln
   boss: Immer in Bewegung bleiben, die kleinen Seuchenwesen zuerst töten.
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
-  fertig: gebiet G4_7 -> gebiet G4_town -> gebiet G4_3_1,G4_5_1,G4_2_1,G4_1_1,G4_4_1
+  frage: Ist der Scourge of the Skies besiegt?
 - LOHNT | Kartenstück im Corpse Nest
   tun: Aufgespießten Karui (Impaled Karui) anklicken.
   weg: Höhle mit einem Checkpoint davor.
@@ -130,7 +131,7 @@ gruppe: Inseln
   boss: Bei etwa 50, 25 und 10 % heilt er sich. Schieß dann mit der Balliste am Rand auf ihn.
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
-  fertig: gebiet G4_5_2 -> gebiet G4_town -> gebiet G4_3_1,G4_7,G4_2_1,G4_1_1,G4_4_1
+  frage: Ist The Prisoner besiegt?
 
 == G4_2_1 | Kedge Bay
 level: 46
@@ -274,7 +275,7 @@ wenn: gebiet G4_2_2 -> gebiet G4_town
   fertig: in G4_town You have received 2 Passive Skill Points
 
 == G4_town | Kingsmarch
-wenn: gebiet G4_3_2 || gebiet G4_7 || gebiet G4_5_2
+wenn: gebiet G4_3_2 && gebiet G4_7 && gebiet G4_5_2
 weiter: G4_8b
 - STORY | Mit drei Waffenteilen zum Hooded One, dann nach Arastas
   hiess: Alle drei Waffenteile? Zum Hooded One, dann nach Arastas
@@ -282,6 +283,9 @@ weiter: G4_8b
   ende: Die Questliste sagt „Travel to Arastas“.
   quest: The Search
   tipp: Arastas fehlt auf der Karte? Dann fehlt noch ein Waffenteil. Die Questliste zählt mit.
+
+== G4_town | Kingsmarch
+wenn: gebiet G4_3_1 && gebiet G4_7 && gebiet G4_2_1 && gebiet G4_1_1
 - LOHNT | Mit vier Kartenstücken zu Makoru: Plunder's Point
   hiess: Alle vier Kartenstücke? Zu Makoru: Plunder's Point
   tun: Hinsegeln, Expedition mit Dannig machen, Deserted Post öffnen, Farrow rufen.
@@ -315,9 +319,10 @@ weiter: G4_11_1b
   weg: Nimm eine Wand und bleib daran.
   boss: Bei der ersten Explosion direkt unter ihn stellen, dann durch die leuchtende Lücke aus jedem Steinring heraus.
   quest: The Search
+  frage: Ist Benedictus besiegt?
 
 == G4_town | Kingsmarch
-wenn: gebiet G4_10 -> gebiet G4_town
+wenn: gebiet G4_10
 weiter: G4_11_1b
 - STORY | Mit Rhodri nach Ngakanu segeln
   tun: Erst mit dem Hooded One reden, dann mit Rhodri.
@@ -351,7 +356,7 @@ von: G4_11_1b
   fertig: What... what have I done?
 
 == G4_town | Kingsmarch
-wenn: What... what have I done? || gebiet G4_11_2 -> gebiet G4_town
+wenn: gebiet G4_11_2
 weiter: G5_1
 - STORY | Hooded One, dann mit Makoru nach Oriath
   tun: Damit beginnt Akt 5.

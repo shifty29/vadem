@@ -46,7 +46,9 @@ final class NowTab {
     var route = app.route();
     var story = route.here(true);
     var next = route.next();
+    var fight = route.unsure();
     if (route.justLeft() != null) cameFrom(route.justLeft());
+    if (fight != null) howDidItGo(fight);
     if (route.isInOrdinaryMap()) thisMap();
     if (next == null) finished(route);
     else {
@@ -56,7 +58,7 @@ final class NowTab {
     var buys = route.isInTown() && !app.hero().isListClosed() ? app.advice().shopping().stream().limit(MOST_TIPS).toList() : List.<Advice.Tip>of();
     if (!buys.isEmpty()) shopping(buys);
     stuck(route, buys);
-    if (isAsking() && isResting(route)) {
+    if (isAsking() && isResting(route) && fight == null) {
       board.heading("Kurze Frage");
       question();
     }
@@ -117,6 +119,13 @@ final class NowTab {
     String asked = step.get("frage").isEmpty() ? "Hast du „" + step.title() + "“ geschafft?" : step.get("frage");
     ask(asked, new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
         new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))));
+  }
+
+  /** Nach einem Kampf der Kampagne, dessen Ausgang das Spiel nicht meldet. „Noch nicht“ gilt, bis man das Gebiet wieder betritt. */
+  private void howDidItGo(Guide.Step fight) {
+    ask(fight.get("frage") + "\nDaran erkennst du es: " + app.route().finish(fight),
+        new Board.Button("Ja, weiter", Board.Look.MAIN, window.then(() -> fight.section().steps().stream().filter(s -> s.isStory() && app.progress().isOpen(s)).toList().forEach(s -> app.remember("haken " + s.key())))),
+        new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + fight.key()))));
   }
 
   private void beside(Route route) {
@@ -242,7 +251,7 @@ final class NowTab {
     String group = section.get("gruppe");
     var together = open.stream().filter(s -> s.section().equals(section)).toList();
     var free = open.stream().filter(s -> !group.isEmpty() && s.section().get("gruppe").equals(group) && !together.contains(s)).toList();
-    var left = open.stream().filter(s -> !together.contains(s) && !free.contains(s)).toList();
+    var left = open.stream().filter(s -> !together.contains(s) && !free.contains(s) && app.progress().wasIn(s.section())).toList();
     if (!together.isEmpty()) {
       board.heading("Danach in " + section.name());
       steps.rows(together, false);
@@ -295,7 +304,7 @@ final class NowTab {
   // ---------- Unten ----------
 
   private void footer(Route route, List<Guide.Step> left) {
-    var done = Stream.concat(route.doneHere(true).stream(), route.doneHere(false).stream()).toList();
+    var done = Stream.of(route.tickedBefore(), route.doneHere(true), route.doneHere(false)).flatMap(List::stream).toList();
     board.gap(4);
     if (!isResting(route)) {
       if (!left.isEmpty()) fold("Noch nicht abgehakt", left.size(), () -> unticked(left));

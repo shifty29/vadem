@@ -4,6 +4,7 @@
 == G5_1 | Oriath Harbour
 level: 54
 von: G4_town
+erstmals: Makoru bringt dich mit dem Schiff von Kingsmarch hin.
 weiter: G5_town
 - STORY | Cedrus an der Stadtmauer befreien
   tun: Mit dem Hooded One reden, dann den Gefangenen losmachen und mit ihm sprechen.

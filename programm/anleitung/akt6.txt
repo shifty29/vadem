@@ -2,6 +2,7 @@
 
 == G6_town | All That Remains
 von: G5_16
+erstmals: Nach dem Sieg über Lumerius kommst du von selbst hin.
 weiter: G6_1
 - STORY | Mit dem Hooded One reden
   tun: Öffne auch die Truhe Lumerius's Loot, darin liegt die Beute vom letzten Boss.
@@ -15,13 +16,13 @@ von: G6_town
 - STORY | Asala's Dream machen
   tun: Eingang finden und hinein.
   weg: Alle Träume gehen von hier ab. Die Reihenfolge ist egal.
-  fertig: gebiet G6_2 -> gebiet G6_1
+  mit: Asala töten, Kokon öffnen
 - STORY | Doryani's Dream machen
   tun: Eingang finden und hinein.
-  fertig: gebiet G6_3 -> gebiet G6_1
+  mit: Doryani töten, Kokon öffnen
 - STORY | Tavakai's Dream machen
   tun: Eingang finden und hinein. Gilt als der schwerste der drei.
-  fertig: gebiet G6_4 -> gebiet G6_1
+  mit: Tavakai töten, Kokon öffnen
 
 == G6_2 | Asala's Dream
 level: 61
@@ -31,6 +32,7 @@ seite: ja
   tun: Danach mit ihr reden und zurück.
   weg: Ganz im Norden, Dream of Worship.
   boss: Kälte. Weg von den Eiswänden, bevor sie platzen. Dem Pfeilregen ausweichen.
+  frage: Ist Asala frei?
 - LOHNT | Kaladi, the Water Priestess
   tun: „Take Gift“ wählen und ein Unique aussuchen.
   weg: Eingang neben einem Wasserfall, in der Nähe eines Checkpoints.
@@ -44,6 +46,7 @@ seite: ja
   tun: Danach mit ihm reden und zurück.
   weg: Dream of Eternity.
   boss: Erst Blitz, dann Feuer. Laser und Flammenwerfer wegrollen, weg von Kristallen und Säulen.
+  frage: Ist Doryani frei?
 
 == G6_4 | Tavakai's Dream
 level: 61
@@ -53,6 +56,7 @@ seite: ja
   tun: Danach mit ihm reden und zurück.
   weg: Dream of Legacy.
   boss: Runter von der Jade am Boden, sie explodiert. Nach seinem Sprung wegrollen.
+  frage: Ist Tavakai frei?
 
 == G6_1 | Corrupted Expanse
 level: 61
@@ -100,6 +104,7 @@ weiter: G_Endgame_Town
 
 == G_Endgame_Town | The Ziggurat Refuge
 von: G6_6_2
+erstmals: Auf der Weltkarte (Taste U) The Ziggurat Refuge anklicken.
 - STORY | Mit Doryani reden und Buch benutzen
   tun: Ansprechen, ihm die Treppe runter folgen, nochmal ansprechen. Buch mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum

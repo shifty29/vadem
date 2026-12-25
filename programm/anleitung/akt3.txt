@@ -3,6 +3,7 @@
 == G3_1 | Sandswept Marsh
 level: 33
 von: G2_town
+erstmals: Sekhema Asala in The Ardura Caravan bringt dich hin.
 weiter: G3_town
 wp: nein
 - STORY | Das Ziggurat Encampment finden
@@ -148,6 +149,7 @@ von: G3_6_1
   tun: Zurück zum Start, großen Kern anklicken, Boss töten, Kern aufheben. Dann Wegpunkt zu den Jungle Ruins.
   boss: Blitz. Beim Dreieck-Schlag außen neben die Ecken stellen. Nicht zwischen leuchtenden Säulen stehen.
   quest: Legacy of the Vaal
+  frage: Hast du den Large Soul Core von Zicoatl?
 
 == G3_3 | Jungle Ruins
 level: 34
@@ -157,7 +159,7 @@ weiter: G3_2_2
   tun: Altar anklicken. Der Eingang zu The Matlan Waterways taucht auf.
   weg: Der Altar steht beim Wegpunkt.
   quest: Legacy of the Vaal
-  tipp: Kein Altar beim Wegpunkt? Dann rechts in der Questliste nachsehen, welches Gebiet genannt wird.
+  tipp: Noch kein Large Soul Core? Den lässt Zicoatl in Jiquani's Sanctum fallen. Kein Altar beim Wegpunkt? Dann rechts in der Questliste nachsehen, welches Gebiet genannt wird.
 
 == G3_2_2 | The Matlan Waterways
 level: 39
@@ -167,6 +169,7 @@ von: G3_3
   tun: Über alle Druckplatten laufen, sie lassen das Wasser ab. Am Ende Hebel ziehen, Portal in die Stadt.
   weg: Immer am Kanal entlang.
   quest: Legacy of the Vaal
+  frage: Hast du den großen Hebel am Ende gezogen?
 - LOHNT | Eingang zu The Azak Bog finden
   tun: Hineingehen, dort gibt es +30 Spirit.
   weg: Etwa auf halber Strecke beim Wegpunkt.
@@ -195,7 +198,7 @@ von: G3_2_2
   lohn: Feuer-Resistenz auf Zeit
 
 == G3_town | Ziggurat Encampment
-wenn: gebiet G3_2_2 -> gebiet G3_town
+wenn: gebiet G3_2_2
 weiter: G3_8
 - STORY | Mit Alva reden, dann in The Drowned City
   tun: Die Stadt liegt jetzt trocken.
@@ -243,12 +246,13 @@ von: G3_8
   weg: Zur Plattform in der Mitte, durch den Bogen zum Checkpoint, dann über die kleine Brücke. Sie ist an der oberen Wand, ganz links oder rechts.
   boss: Bleib nah dran, sonst rollt sie über dich. Pilze früh überlaufen, bevor sie dich einschließen.
   quest: Legacy of the Vaal
+  frage: Ist The Queen of Filth besiegt?
 - KANN | Cauldron Keeper
   tun: Drei Pilze finden und in den Kessel werfen.
   lohn: verbesserte Flaschen
 
 == G3_town | Ziggurat Encampment
-wenn: gebiet G3_11 -> gebiet G3_town
+wenn: gebiet G3_11
 weiter: G3_12
 - STORY | Idol zu Alva, dann in den Temple of Kopec
   tun: Alva öffnet die Tür hinter ihr.
@@ -264,6 +268,7 @@ wp: nein
   weg: Jedes Stockwerk ist ein Dreieck, die Treppe ist in einer Ecke. Prüf zuerst die Ecke ganz hinten.
   boss: Feuer. Bleib im Schatten, das Sonnenlicht verbrennt dich.
   quest: Legacy of the Vaal
+  frage: Ist Ketzuli besiegt?
 
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_12
@@ -275,6 +280,7 @@ weiter: G3_14
 == G3_14 | Utzaal
 level: 43
 von: G3_town
+erstmals: Durch das Zeitportal im Ziggurat Encampment, danach die Treppe hinunter.
 weiter: G3_16
 - STORY | Viper Napuatzi töten
   tun: Der schwerste Kampf im Akt. Vorher ein, zwei Level machen schadet nicht.
@@ -328,9 +334,10 @@ von: G3_16
   ansage: Five moves ahead; Five Moves Ahead; The best laid plans; The Best Laid Plans | fünf Blitzfallen | Lauf über alle fünf, dann sind sie weg. Der Schaden kommt mit Verzögerung.
   check: Feuer, Blitz
   quest: Legacy of the Vaal
+  frage: Ist Doryani besiegt?
 
 == G3_town | Ziggurat Encampment
-wenn: gebiet G3_17 -> gebiet G3_town
+wenn: gebiet G3_17
 weiter: G4_town
 - STORY | Doryani, Hooded One und Alva ansprechen
   tun: Doryani zweimal ansprechen. Alva bringt dich dann nach Kingsmarch.

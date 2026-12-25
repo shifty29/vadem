@@ -44,5 +44,7 @@ jobs:
         run: ./test.sh Damage
       - name: Alltag mit Neustarts
         run: test/alltag.sh
+      - name: Weg durch die Kampagne mit Niederlagen und in freier Reihenfolge
+        run: ./test.sh RouteTest
       - name: Ganze Kampagne
         run: ./test.sh Campaign test/route.txt

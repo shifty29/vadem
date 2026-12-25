@@ -17,18 +17,33 @@ record Route(Guide guide, Progress progress) {
 
   /** Offene Schritte im Gebiet, in dem man steht. */
   List<Guide.Step> here(boolean story) {
-    return sectionsHere().filter(s -> !story || !waitsForBoss(s)).flatMap(s -> s.steps().stream()).filter(s -> s.isStory() == story && progress.isOpen(s)).toList();
+    return sectionsHere().flatMap(s -> s.steps().stream()).filter(s -> s.isStory() == story && progress.isOpen(s)).toList();
   }
 
-  /** Wer vor dem Endboss noch einmal in die Stadt geht, soll dort nicht schon abreisen. Gilt nur, wenn das Spiel den Sieg meldet. */
-  private boolean waitsForBoss(Guide.Section town) {
-    return town.isTown() && guide.sections().stream().filter(s -> s.act() == town.act() && s.index() < town.index()).flatMap(s -> s.steps().stream())
-        .anyMatch(s -> !s.get("check").isEmpty() && !s.get("fertig").isEmpty() && progress.isOpen(s));
+  /**
+   * Ein Kampf aus einem Gebiet, aus dem man gerade kommt und dessen Ausgang das Spiel nicht meldet, oder null. Danach
+   * fragt Vadem, statt einen Sieg anzunehmen. Sind es mehrere, kommt der aus dem zuletzt besuchten Gebiet zuerst.
+   */
+  Guide.Step unsure() {
+    if (isEndgame() || !guide.asksIn(progress.zone)) return null;
+    return guide.sections().stream().filter(s -> s.act() < Atlas.ACT && !s.id().equals(progress.zone) && progress.wasIn(s)).flatMap(s -> s.steps().stream())
+        .filter(s -> s.isStory() && !s.get("frage").isEmpty() && progress.isOpen(s) && !progress.isDenied(s) && wasReached(s))
+        .max(Comparator.comparingInt(s -> progress.lastVisit(s.section().id()))).orElse(null);
+  }
+
+  /** Kam alles, was das Spiel vor diesem Kampf meldet? Sonst war man noch gar nicht dort. */
+  private boolean wasReached(Guide.Step fight) {
+    return fight.section().steps().stream().takeWhile(s -> !s.equals(fight)).noneMatch(s -> s.isStory() && !s.get("fertig").isEmpty() && progress.isOpen(s));
   }
 
   List<Guide.Step> doneHere(boolean story) {
     return sectionsHere().filter(progress::isVisible).flatMap(s -> s.steps().stream())
         .filter(s -> s.isStory() == story && progress.isVisible(s) && progress.isDone(s)).toList();
+  }
+
+  /** In der Stadt: was man im Gebiet davor selbst abgehakt hat. So lässt sich ein falsches „Ja, weiter“ gleich zurücknehmen. */
+  List<Guide.Step> tickedBefore() {
+    return !isInTown() || isEndgame() ? List.of() : guide.sections().stream().filter(s -> s.id().equals(progress.lastField())).flatMap(s -> s.steps().stream()).filter(s -> s.isStory() && progress.isTicked(s)).toList();
   }
 
   private Stream<Guide.Section> sectionsHere() {
@@ -91,19 +106,16 @@ record Route(Guide guide, Progress progress) {
   List<Guide.Step> elsewhere() {
     if (isEndgame()) return here(true).isEmpty() ? quest() : List.of();
     var here = here(true);
-    var open = guide.sections().stream()
-        .filter(s -> !Progress.isSide(s) && !s.id().equals(progress.zone)).flatMap(s -> s.steps().stream())
-        .filter(s -> s.isStory() && progress.isOpen(s)).toList();
+    var open = openElsewhere();
     int end = here.isEmpty() ? -1 : here.getFirst().section().index() - 1;
     var side = sideParent();
     if (side != null) end = Math.min(end, side.index() - 1);
     String group = "";
-    if (here.isEmpty())
-      for (var step : open) if (step.section().index() >= progress.reached()) {
-        end = step.section().index();
-        group = step.section().get("gruppe");
-        break;
-      }
+    var ahead = here.isEmpty() ? ahead(open) : null;
+    if (ahead != null) {
+      end = ahead.section().index();
+      group = ahead.section().get("gruppe");
+    }
     var out = new ArrayList<Guide.Step>();
     for (var step : open) {
       var section = step.section();
@@ -114,14 +126,31 @@ record Route(Guide guide, Progress progress) {
     return out;
   }
 
+  private List<Guide.Step> openElsewhere() {
+    return guide.sections().stream().filter(s -> !Progress.isSide(s) && !s.id().equals(progress.zone)).flatMap(s -> s.steps().stream()).filter(s -> s.isStory() && progress.isOpen(s)).toList();
+  }
+
   /** Der eine Schritt, der als Nächstes dran ist, oder null nach dem Ende der Kampagne. */
   Guide.Step next() {
     var here = here(true);
     if (!here.isEmpty()) return here.getFirst();
     var elsewhere = elsewhere();
     if (isEndgame()) return elsewhere.isEmpty() ? null : elsewhere.getFirst();
-    return elsewhere.stream().filter(s -> s.section().index() >= progress.reached()).findFirst()
-        .orElse(elsewhere.isEmpty() ? null : elsewhere.getFirst());
+    return ahead(elsewhere);
+  }
+
+  /**
+   * Womit es weitergeht: mit dem, was im zuletzt besuchten Gebiet offen blieb, sonst ab dem Punkt, bis zu dem man
+   * gekommen ist. Bei freier Reihenfolge geht es erst dahinter weiter, wenn alle Wege geschafft sind.
+   */
+  private Guide.Step ahead(List<Guide.Step> open) {
+    String group = guide.sections().get(progress.reached()).get("gruppe");
+    int end = group.isEmpty() ? -1 : open.stream().map(Guide.Step::section).filter(s -> s.get("gruppe").equals(group)).mapToInt(Guide.Section::index).max().orElse(-1);
+    var free = open.stream().filter(s -> s.section().index() <= end).toList();
+    var ways = free.isEmpty() ? open : free;
+    String last = progress.lastField();
+    return ways.stream().filter(s -> s.section().id().equals(last)).findFirst()
+        .or(() -> ways.stream().filter(s -> s.section().index() >= progress.reached()).findFirst()).or(() -> ways.stream().findFirst()).orElse(null);
   }
 
   /** In Nebengebieten der Hauptquest: der Abschnitt, in den man danach zurückgeht. */
@@ -131,12 +160,14 @@ record Route(Guide guide, Progress progress) {
     return null;
   }
 
-  /** Der nächste Schritt der Hauptquest, der noch nicht in der Liste steht. */
+  /** Der nächste Schritt der Hauptquest, der noch nicht in der Liste steht. Fehlt dafür noch ein anderer Kampf, ist erst der dran. */
   Guide.Step after(List<Guide.Step> shown) {
     int last = shown.stream().mapToInt(s -> s.section().index()).max().orElse(0);
     for (var section : guide.sections()) {
       if (section.index() < last || Progress.isSide(section) || !section.isPlace()) continue;
-      for (var step : section.steps()) if (step.isStory() && !shown.contains(step) && !progress.isDone(step)) return step;
+      for (var step : section.steps()) if (step.isStory() && !shown.contains(step) && !progress.isDone(step))
+        return guide.before(section).stream().allMatch(s -> progress.isDone(s) || shown.stream().anyMatch(x -> x.equals(s) || x.get("mit").equals(s.title()))) ? step
+            : ahead(openElsewhere().stream().filter(s -> !shown.contains(s)).toList());
     }
     return null;
   }
@@ -227,16 +258,29 @@ record Route(Guide guide, Progress progress) {
 
   /** Wie man in das Gebiet kommt, je nachdem was schon besucht wurde. */
   String travel(Guide.Section target) {
-    String name = target.name();
     if (!target.get("hin").isEmpty()) return target.get("hin");
-    if (target.isTown()) return "Portal in die Stadt, nach " + name + ".";
+    boolean known = progress.wasVisited(target.id()) || target.isTown() && target.index() < progress.reached();
+    if (known && target.isTown()) return "Portal in die Stadt, nach " + target.name() + ".";
     String from = target.get("von");
-    if (progress.wasVisited(target.id()) && !target.get("wp").equals("nein"))
-      return "Wegpunkt „" + name + "“ auf der Weltkarte anklicken." + (from.isEmpty() ? "" : " Fehlt er dir, dann zu Fuß über " + guide.nameOf(from) + ".");
+    if (known && !target.get("wp").equals("nein"))
+      return "Wegpunkt „" + target.name() + "“ auf der Weltkarte anklicken." + (from.isEmpty() ? "" : isOnFoot(target) ? " Fehlt er dir, dann zu Fuß über " + guide.nameOf(from) + "." : " Fehlt er dir: " + way(target));
+    return way(target);
+  }
+
+  /** Der Weg ohne eigenen Wegpunkt: zu Fuß aus dem Gebiet davor, mit Karte oder Schiff, oder jemand bringt einen hin. */
+  private String way(Guide.Section target) {
+    String name = target.name();
+    String from = target.get("von");
+    if (!target.get("erstmals").isEmpty()) return target.get("erstmals");
     if (!target.get("reise").isEmpty()) return target.get("reise") + ", Ziel " + name + ".";
     if (from.isEmpty()) return "Nach " + name + ".";
     if (from.equals(progress.zone)) return "Von hier zu Fuß nach " + name + ".";
-    return "Wegpunkt „" + guide.nameOf(from) + "“, von dort zu Fuß nach " + name + ".";
+    boolean hasWaypoint = guide.sections().stream().noneMatch(s -> s.id().equals(from) && s.get("wp").equals("nein"));
+    return hasWaypoint ? "Wegpunkt „" + guide.nameOf(from) + "“, von dort zu Fuß nach " + name + "." : "Zu Fuß über " + guide.nameOf(from) + " nach " + name + ".";
+  }
+
+  private static boolean isOnFoot(Guide.Section target) {
+    return target.get("erstmals").isEmpty() && target.get("reise").isEmpty();
   }
 
   /** Orte auf der Kartenskizze, um die es in diesem Schritt geht. Nennt der Schritt keinen, bleibt es leer, denn ein geratenes Ziel schickt weg. */
