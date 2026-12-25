@@ -268,7 +268,7 @@ final class GuideWindow {
     String target = switch (tip.topic()) {
       case TREE -> "baum";
       case SKILLS -> "skills";
-      case GEAR, SHOW -> "teile";
+      case GEAR, BOSS, SHOW -> "teile";
       default -> "";
     };
     if (target.isEmpty()) return;

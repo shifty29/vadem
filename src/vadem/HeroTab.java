@@ -11,6 +11,8 @@ final class HeroTab {
   private static final int MOST_TIPS = 5;
   private static final int MOST_GOALS = 4;
   private static final int MOST_SOURCES = 3;
+  /** So viele Level hält Ausrüstung in der Kampagne ungefähr. Danach fragt Vadem nach neuen Teilen. */
+  private static final int GEAR_LASTS = 6;
 
   private final App app;
   private final Belongings own;
@@ -52,13 +54,26 @@ final class HeroTab {
 
   private void overview() {
     var tips = app.advice().tips();
-    board.heading("Das macht dich stärker");
-    if (tips.isEmpty()) {
+    var boss = tips.stream().filter(t -> t.topic() == Advice.Topic.BOSS).toList();
+    var show = tips.stream().filter(t -> t.topic() == Advice.Topic.SHOW).toList();
+    var rest = tips.stream().filter(t -> !boss.contains(t) && !show.contains(t)).toList();
+    if (!boss.isEmpty()) {
+      board.heading("Vor dem nächsten Boss");
+      window.tips(boss);
+    }
+    // Die Tipps zum Boss zählen mit, sonst wird die Seite gerade dann lang, wenn es eilig ist.
+    int most = allTips ? rest.size() : Math.min(rest.size(), MOST_TIPS - boss.size());
+    if (!rest.isEmpty() || boss.isEmpty()) board.heading("Bringt am meisten");
+    if (rest.isEmpty() && boss.isEmpty()) {
       board.text("Gerade passt alles. Nach dem nächsten Levelaufstieg lohnt es sich, wieder hier hineinzusehen.", 13, false, Theme.TEXT);
       board.gap(5);
     }
-    window.tips(tips.stream().limit(allTips ? tips.size() : MOST_TIPS).toList());
-    if (tips.size() > MOST_TIPS && !allTips) board.link((tips.size() - MOST_TIPS) + " weitere anzeigen", 0, window.then(() -> allTips = true));
+    window.tips(rest.subList(0, most));
+    if (most < rest.size()) board.link((rest.size() - most) + " weitere anzeigen", 0, window.then(() -> allTips = true));
+    board.gap(2);
+    board.heading(show.isEmpty() ? "Ausrüstung aktuell halten" : "Ausrüstung vervollständigen");
+    window.tips(show);
+    if (show.isEmpty()) newPiece();
     board.gap(2);
     board.heading("Dein Charakter");
     var build = app.build();
@@ -77,6 +92,25 @@ final class HeroTab {
     int unclear = app.route().unclearBonuses().size();
     link("boni", "Dauerhafte Boni", got + " von " + due.size() + " bis hierher geholt" + (unclear > 0 ? ", " + unclear + " unklar" : ""));
     link("build", "Build", build != null ? build.name() : app.builds().all().isEmpty() ? "Keiner geladen" : "Noch keiner für diesen Charakter");
+  }
+
+  /** Kennt Vadem alles, geht es hier weiter: So kommt ein neues Teil dazu. Es zählt nicht als Tipp. */
+  private void newPiece() {
+    int shown = own.shownAt();
+    boolean old = shown > 0 && level() - shown >= GEAR_LASTS;
+    boolean open = window.isOpen("neues teil");
+    board.card(new Board.Card("zweithand", old ? "Trägst du inzwischen etwas Neues?" : "Neues Teil gefunden?", old ? "Vadem rechnet noch mit deinen Teilen von Level " + shown : "Mit deinem vergleichen", "", "", Theme.GOLD), open, () -> window.toggle("neues teil"));
+    if (open) {
+      if (app.settings().mayReadItems()) {
+        board.part("", "Halte im Spiel die Maus darauf, drück Strg+C, " + app.keys().press("gegenstand") + ". Vadem zeigt, was besser und was schlechter wird.");
+        board.part("Anziehen", "Klick auf „Trage ich“. Das neue Teil ersetzt das alte, und alle Tipps rechnen sofort damit.");
+      } else board.part("", "Lies deinen Charakter noch einmal ein. Danach rechnen alle Tipps mit der neuen Ausrüstung.");
+      board.gap(9);
+      board.buttons(12, List.of(app.settings().mayReadItems() ? new Board.Button("Meine Ausrüstung", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "teile"))
+          : new Board.Button("Charakter einlesen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT))));
+      board.endPanel();
+    }
+    board.gap(5);
   }
 
   private void link(String page, String title, String sub) {

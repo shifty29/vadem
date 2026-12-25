@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  */
 final class Belongings {
   /** Womit alle Einträge beginnen, die zu einem Charakter gehören. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann ziehen sie um. */
-  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "build.");
+  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "gezeigt.", "build.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
   /** Steht in den Einstellungen für einen Platz, an dem sicher nichts getragen wird. */
@@ -81,6 +81,7 @@ final class Belongings {
   void wear(GearCheck.Place place, Item item) {
     if (place == GearCheck.Place.WEAPON) settings.forget("waffe." + name());
     save(place, item, "");
+    if (item != null) settings.set("gezeigt." + name(), level());
     if (saved(GearCheck.Place.OFFHAND) != null && worn(GearCheck.Place.OFFHAND) == null)
       settings.forget(key(place == GearCheck.Place.OFFHAND ? GearCheck.Place.WEAPON : GearCheck.Place.OFFHAND));
     changed.run();
@@ -159,6 +160,7 @@ final class Belongings {
     if (!snapshot.gear().isEmpty()) {
       for (var place : GearCheck.Place.values()) save(place, snapshot.gear().get(place), NOTHING);
       settings.forget("waffe." + name());
+      settings.set("gezeigt." + name(), snapshot.level());
     }
     if (!snapshot.skills().isEmpty()) saveSkills(snapshot.skills());
     settings.set("eingelesen." + name(), snapshot.level());
@@ -167,6 +169,11 @@ final class Belongings {
   /** Auf welchem Level der Charakter zuletzt eingelesen wurde, 0 wenn noch nie. */
   int takenAt() {
     return settings.get("eingelesen." + name(), 0);
+  }
+
+  /** Auf welchem Level zuletzt Ausrüstung dazukam, gezeigt oder eingelesen. 0 wenn Vadem es nicht weiß. */
+  int shownAt() {
+    return settings.get("gezeigt." + name(), 0);
   }
 
   /** Das Level aus dem Log. Hat das Spiel noch keins gemeldet, gilt das vom letzten Einlesen, sonst 0. */

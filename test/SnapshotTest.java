@@ -175,6 +175,8 @@ public class SnapshotTest {
     rig.has(true, "Leere Plätze füllen");
     rig.has(false, "Die restlichen Teile zeigen");
     rig.has(true, "Zuletzt auf Level 14");
+    same(14, app.own().shownAt(), "Eingelesen zählt wie gezeigt");
+    rig.has(true, "Neues Teil gefunden?");
     rig.click("Ausrüstung");
     rig.has(true, "Dort trägst du nichts\nAmulett");
     rig.has(false, "Zweithand");

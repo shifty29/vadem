@@ -111,7 +111,9 @@ public class AdviceTest {
     int before = app.advice().beforeBoss().size();
     rig.has(true, before + " Tipps machen diesen Kampf leichter");
     rig.click(before + " Tipps machen");
-    rig.has(true, "Das macht dich stärker");
+    rig.has(true, "Bringt am meisten");
+    rig.has(true, "Ausrüstung vervollständigen");
+    rig.has(false, "Vor dem nächsten Boss");
     rig.has(true, "Deine Ausrüstung zeigen");
     app.allowItems(true);
     app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.OLD_CROSSBOW));
@@ -164,6 +166,84 @@ public class AdviceTest {
     rig.line("The Hooded One: Allow me to clear your mind.");
     rig.has(true, "Er bringt dich nach Akt 2");
     skills(folder);
+    groups(folder);
+  }
+
+  /** Die drei Gruppen auf der Seite des Charakters, und wie es weitergeht, wenn alle Teile bekannt sind. */
+  private static void groups(Path folder) throws Exception {
+    var rig = rig(folder, "gruppen");
+    var app = rig.app;
+    app.allowItems(true);
+    rig.line(": Talvi (Ranger) is now level 14");
+    rig.zone("G1_15", 15, 5);
+    app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.OLD_CROSSBOW));
+    app.own().wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK));
+    app.own().wear(GearCheck.Place.BODY, new Item(SHIRT));
+    app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BARE_BOOTS));
+    rig.click("Charakter");
+    order(rig, "Vor dem nächsten Boss", "Kälte-Resistenz erhöhen", "Bringt am meisten", "Crossbow ersetzen", "Ausrüstung vervollständigen", "Die restlichen Teile zeigen", "Dein Charakter");
+    // Mit dem Tipp zum Boss sind es fünf, dahinter steht, wie viele fehlen
+    int others = app.advice().beforeBoss().size() - 1;
+    Checks.check(others > 4, "Genug Tipps für die Probe: " + titles(app.advice().tips()));
+    rig.has(true, (others - 4) + " weitere anzeigen");
+    rig.has(false, app.advice().beforeBoss().getLast().title());
+    rig.click("1 weitere anzeigen");
+    rig.has(true, app.advice().beforeBoss().getLast().title());
+    rig.has(false, "weitere anzeigen");
+    rig.has(false, "Neues Teil gefunden?");
+
+    // Alles bekannt: Statt der fehlenden Teile steht dort, wie ein neues dazukommt. Als Tipp zählt das nicht.
+    int before = app.advice().tips().size();
+    for (var place : GearCheck.Place.values()) if (app.own().worn(place) == null) app.settings().set("teil.Talvi." + place.name().toLowerCase(), "nichts");
+    app.refresh();
+    Checks.check(app.advice().missing().isEmpty(), "Nichts unbekannt: " + app.advice().missing());
+    order(rig, "Bringt am meisten", "Ausrüstung aktuell halten", "Neues Teil gefunden?", "Dein Charakter");
+    rig.has(false, "Ausrüstung vervollständigen");
+    rig.has(true, "Mit deinem vergleichen");
+    Checks.check(app.advice().tips().stream().noneMatch(t -> t.topic() == Advice.Topic.SHOW) && before > 0, "Kein Tipp zum Zeigen mehr");
+    rig.click("Neues Teil gefunden?");
+    rig.has(true, "Anziehen Klick auf „Trage ich“.");
+    Shots.save(Shots.shot(app, false), "gruppen-alles-bekannt");
+
+    // Ein paar Level später fragt Vadem nach, ein neues Teil beendet das
+    rig.line(": Talvi (Ranger) is now level 19");
+    rig.click("Charakter");
+    rig.has(false, "Trägst du inzwischen etwas Neues?");
+    rig.line(": Talvi (Ranger) is now level 20");
+    rig.has(true, "Trägst du inzwischen etwas Neues? Vadem rechnet noch mit deinen Teilen von Level 14");
+    app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
+    rig.has(false, "Trägst du inzwischen etwas Neues?");
+    rig.line(": Talvi (Ranger) is now level 21");
+    app.own().wear(GearCheck.Place.BOOTS, null);
+    same(20, app.own().shownAt(), "Ablegen zählt nicht als neues Teil");
+    // Was zu einem Charakter gehört, zieht mit um, sobald sein Name bekannt ist
+    var kinds = java.util.regex.Pattern.compile("\"([a-zäöüß]+\\.)\" \\+ name\\(\\)").matcher(Files.readString(Path.of("src/vadem/Belongings.java"))).results().map(m -> m.group(1)).distinct().toList();
+    Checks.check(kinds.size() > 5 && Belongings.KINDS.containsAll(kinds), "Zieht alles mit um: " + kinds);
+
+    // Wer nichts prüfen lassen will, liest den Charakter neu ein
+    app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
+    app.allowItems(false);
+    rig.click("Charakter");
+    rig.click("Neues Teil gefunden?");
+    rig.has(true, "Lies deinen Charakter noch einmal ein.");
+
+    // In den Karten sind Resistenzen immer Thema, nicht nur vor einem Boss
+    rig.zone("MapHideoutFelled", 65, 1);
+    rig.zone("MapAugury", 65, 5);
+    rig.click("Charakter");
+    Checks.check(app.route().isEndgame() && titles(app.advice().tips()).contains("Kälte-Resistenz erhöhen"), "Resistenzen im Endgame: " + titles(app.advice().tips()));
+    rig.has(false, "Vor dem nächsten Boss");
+  }
+
+  private static void order(Rig rig, String... wanted) {
+    String all = String.join("\n", rig.texts());
+    int at = -1;
+    for (String text : wanted) {
+      int next = all.indexOf(text, at + 1);
+      Checks.check0(next > at, "Nicht da oder falsche Reihenfolge: " + text + "\n" + all);
+      at = next;
+    }
+    System.out.println("ok  Reihenfolge: " + String.join(", ", wanted));
   }
 
   private static Guide.Step bonus(App app, String gain) {

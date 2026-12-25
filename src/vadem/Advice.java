@@ -12,7 +12,8 @@ import java.util.stream.Stream;
  * Grenzen sind Faustregeln.
  */
 final class Advice {
-  enum Topic { TREE, SKILLS, GEAR, BONUS, LEVEL, SHOW }
+  /** BOSS hilft nur gegen den nächsten Endboss, SHOW macht den Rat genauer und nicht den Charakter stärker. */
+  enum Topic { TREE, SKILLS, GEAR, BONUS, LEVEL, BOSS, SHOW }
 
   /**
    * Ein Tipp. where sagt kurz, wohin man dafür geht, ways zählt alle Möglichkeiten auf. Beim Händler zu haben ist
@@ -270,7 +271,7 @@ final class Advice {
       boolean sure = knowsResistances();
       String why = (maps ? "In den Karten zieht das Spiel dir 60 % ab. " : boss.title().replace(" töten", "") + " macht viel " + element[1] + "schaden. ") + (sure ? "Du hast etwa " : "Nach den bisher gezeigten Teilen hast du etwa ") + value + " %, gut sind " + good + " %.";
       var ways = ways(element);
-      out.add(new Tip(Topic.GEAR, element[2], element[1] + "-Resistenz erhöhen", ways.getFirst().replaceFirst(",.*", ""), why, ways, value * 2 >= good ? 65 : sure ? 90 : 72, true, null));
+      out.add(new Tip(maps ? Topic.GEAR : Topic.BOSS, element[2], element[1] + "-Resistenz erhöhen", ways.getFirst().replaceFirst(",.*", ""), why, ways, value * 2 >= good ? 65 : sure ? 90 : 72, true, null));
     }
     return found;
   }
