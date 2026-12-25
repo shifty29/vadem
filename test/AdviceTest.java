@@ -25,7 +25,8 @@ public class AdviceTest {
     var guide = Guide.load(Path.of("programm/anleitung"));
     var elements = List.of(GearCheck.ELEMENTS).stream().map(e -> e[1]).toList();
     var bosses = guide.sections().stream().flatMap(s -> s.steps().stream()).filter(s -> !s.get("check").isEmpty()).toList();
-    same(6, bosses.size(), "Ein Endboss je Akt");
+    same(6L, bosses.stream().filter(s -> s.section().act() <= 6).map(s -> s.section().act()).distinct().count(), "Ein Endboss je Akt");
+    same(8, bosses.size(), "Und zwei im Endgame");
     for (var boss : bosses) Checks.check0(boss.isStory() && boss.section().level() > 0 && elements.containsAll(List.of(boss.get("check").split(", "))), "Endboss unvollständig: " + boss.key());
     builds();
     EventQueue.invokeAndWait(() -> {

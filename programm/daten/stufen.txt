@@ -28,6 +28,8 @@ akt: 3 | Oswald | Servi | Feuer, für Doryani auch Blitz. | 50
 akt: 4 | Dannig | Rog | Alle drei gleichmäßig. | 60
 akt: 5 | Cedrus | Elwynian | Feuer, für Lumerius dann Blitz. | 70
 akt: 6 | Tavakai, sobald er befreit ist | Doryani, sobald er befreit ist | Alle drei auf 75 %. | 75
+# Nach der Kampagne. Namen aus dem PoE2-Wiki.
+akt: 7 | Zelina | Zolin | Alle drei auf 75 %, danach Chaos. | 75
 # Resistenz | Ring, der sie immer hat | tragbar ab Level | so viel Prozent | Rune für Rüstung | so viel Prozent. Quelle: Spieldaten wie oben.
 element: Fire | Ruby Ring | 8 | 20 bis 30 | Lesser Desert Rune | 10
 element: Cold | Sapphire Ring | 12 | 20 bis 30 | Lesser Glacial Rune | 10

@@ -3,7 +3,6 @@ package vadem;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -82,16 +81,15 @@ final class Roster {
     var recent = heroes.reversed();
     Hero found = seed.equals("1") ? null : recent.stream().filter(h -> h.knowsArea(zone, seed)).findFirst().orElse(null);
     sure = found != null;
-    if (found == null && !zone.equals(Progress.FIRST_ZONE)) {
+    if (found == null && Atlas.isHideout(zone)) {
+      // Ins Hideout geht es vor allem zwischen den Karten. Wer schon dort war, ist wahrscheinlicher gemeint.
+      found = recent.stream().filter(h -> h.progress().act() == Atlas.ACT).findFirst().or(() -> recent.stream().findFirst()).orElse(null);
+    } else if (found == null && !zone.equals(Progress.FIRST_ZONE)) {
       found = recent.stream().filter(h -> h.progress().zone.equals(zone)).findFirst()
-          .or(() -> recent.stream().filter(h -> act(h.progress().zone) == act(zone)).findFirst()).orElse(null);
+          .or(() -> recent.stream().filter(h -> Guide.actOf(h.progress().zone) == Guide.actOf(zone)).findFirst()).orElse(null);
     }
     use(found != null ? found : new Hero(guide, strangers));
     sessionStart = current.size();
-  }
-
-  private static int act(String zone) {
-    return new Guide.Section(0, zone, "", Map.of(), List.of()).act();
   }
 
   private void use(Hero hero) {

@@ -29,11 +29,18 @@ public final class Checks {
   public static void main(String[] a) throws Exception {
     var g = Guide.load(Path.of("programm/anleitung"));
     var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "karte", "punkt", "frage", "nachsehen", "hiess", "ring", "ansage", "mit");
-    var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "level", "steigt");
+    var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "hin", "level", "steigt");
     var ids = new HashSet<String>();
     g.sections().forEach(s -> ids.add(s.id()));
     var bad = new ArrayList<String>();
     int steps = 0;
+    var charts = new HashSet<String>();
+    for (String l : Files.readAllLines(Path.of("programm/daten/atlas.txt"))) if (!l.isBlank() && !l.startsWith("#")) {
+      String[] parts = l.split(" \\| ?", -1);
+      if (parts.length < 2 || parts.length > 4 || parts[1].isBlank() || !charts.add(parts[0]) || !Atlas.isMap(parts[0]) && !parts[0].startsWith("EndgameDoodad")) bad.add("atlas.txt " + l);
+      if (parts.length == 4) for (String sign : parts[3].split(", ")) if (!Set.of("turm", "einmal", "fest").contains(sign)) bad.add("atlas.txt Zeichen " + l);
+    }
+    for (var s : g.sections()) if (Atlas.isMap(s.id()) && (!charts.contains(s.id()) || s.get("hin").isEmpty())) bad.add(s.id() + " fehlt in atlas.txt oder ohne hin");
     var keys = new HashMap<String, String>();
     for (var s : g.sections()) {
       for (var k : s.fields().keySet()) if (!zoneFields.contains(k)) bad.add(s.id() + " Feld " + k);
@@ -46,7 +53,7 @@ public final class Checks {
         for (var f : x.fields().values()) if (f.contains("—") || f.contains("–")) bad.add("Strich " + x.key());
         for (var sig : (x.get("fertig") + " || " + x.get("wenn") + " || " + s.get("wenn") + " || " + s.get("zaehlt")).split("\\|\\||&&|->"))
           if (sig.contains("gebiet ")) for (var id : sig.strip().replaceFirst("^.*gebiet ", "").split(","))
-            if (!ids.contains(id) && !Set.of("G4_13", "G3_10_Airlock", "Abyss_Intro").contains(id)) bad.add(x.key() + " Gebiet " + id);
+            if (!ids.contains(id) && !Set.of("G4_13", "G3_10_Airlock", "Abyss_Intro", "hideout").contains(id) && !charts.contains(id)) bad.add(x.key() + " Gebiet " + id);
       }
     }
     check(bad.isEmpty(), steps + " Schritte in " + g.sections().size() + " Abschnitten geprüft " + bad);

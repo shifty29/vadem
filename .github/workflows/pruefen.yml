@@ -36,6 +36,8 @@ jobs:
         run: ./test.sh SnapshotTest
       - name: Build je Charakter, unbekannte Sätze der Bosse
         run: ./test.sh BuildTest
+      - name: Endgame, Karten, Hideout und Hauptquest nach der Kampagne
+        run: ./test.sh EndgameTest
       - name: Bekanntes und Unbekanntes, Karte und Fenster einig
         run: ./test.sh KnownTest
       - name: Kaputte Dateien, fehlendes und riesiges Log

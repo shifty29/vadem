@@ -3,7 +3,7 @@
   <img src="docs/bilder/vadem-light.svg" alt="Vadem" width="280">
 </picture>
 
-Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne den nächsten Schritt zeigt: was du tun musst, wohin du läufst und woran du merkst, dass du fertig bist.
+Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne und danach den nächsten Schritt zeigt: was du tun musst, wohin du läufst und woran du merkst, dass du fertig bist.
 
 ![Vadem zeigt den nächsten Schritt und eine Kartenskizze](docs/bilder/jetzt.png)
 
@@ -21,9 +21,10 @@ Vadem is in German for now and reads the English version of the game. An English
 - **Fragt nach, statt zu raten.** Manche Boni meldet das Spiel nicht. Dann fragt Vadem einmal, ob du sie hast, und erinnert dich nur, wenn sie fehlen.
 - **Schaltet von selbst weiter.** Vadem liest in der Logdatei mit, welches Gebiet du betrittst und was du geschafft hast.
 - **Kartenskizze pro Gebiet** mit Ausgang, Wegpunkt und Bossen. Durchsichtigkeit und Größe stellst du ein, Klicks gehen hindurch.
+- **Begleitet dich auch nach der Kampagne.** Vadem führt dich durch die Hauptquest im Endgame, vom ersten Waystone bis zum Arbiter of Divinity. In jeder Karte steht, wer der Boss ist, welche Stufe sie hat und ob du nur einen Versuch hast.
 - **Weiß nach einer Pause, wo du warst**, auch mit mehreren Charakteren.
 - **Build einlesen:** ein Bild vom Passivbaum mit dem Weg zum nächsten Punkt, dazu Skills und Ausrüstung passend zu deinem Level. Ändert der Build einen Skill, sagt Vadem es dir. Jeder Charakter behält seinen eigenen Build.
-- **Handbuch** für Währungen, Händler, Resistenzen und die ersten Schritte nach der Kampagne.
+- **Handbuch** für Währungen, Händler, Resistenzen, Waystones und die Mechaniken im Endgame.
 
 ![Der Reiter Charakter mit Tipps und Bezugsquellen](docs/bilder/charakter.png)
 
@@ -53,8 +54,8 @@ Eigener Code: [MIT](LICENSE). Übernommen und angepasst:
 |---|---|---|
 | Wege der Kampagne | [domistae/poe2-leveling](https://github.com/domistae/poe2-leveling) und Guides zu PoE2 1.0, in eigenen Worten | MIT |
 | Kartenskizzen | [Vyary/qutm](https://github.com/Vyary/qutm), umgewandelt, berichtigt, übersetzt | Apache 2.0 |
-| Passivbaum, Gems, Gegenstandsstufen | [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) | MIT |
-| Fakten im Handbuch | [PoE2-Wiki](https://www.poe2wiki.net), in eigenen Worten | |
+| Passivbaum, Gems, Gegenstandsstufen, Karten und Bosse im Endgame | [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) | MIT |
+| Fakten im Handbuch und zum Endgame | [PoE2DB](https://poe2db.tw), [PoE2-Wiki](https://www.poe2wiki.net), in eigenen Worten | |
 | Schriften | Atkinson Hyperlegible Next, Cormorant SC | OFL 1.1 |
 
 Alle Symbole sind selbst gezeichnet. Es sind keine Bilder oder Schriften von Grinding Gear Games enthalten.

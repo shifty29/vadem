@@ -46,9 +46,11 @@ final class NowTab {
     var route = app.route();
     var story = route.here(true);
     var next = route.next();
-    if (next == null) finished();
+    if (route.justLeft() != null) cameFrom(route.justLeft());
+    if (route.isInOrdinaryMap()) thisMap();
+    if (next == null) finished(route);
     else {
-      board.heading("Als Nächstes");
+      board.heading(route.isInOrdinaryMap() ? "Hauptquest" : "Als Nächstes");
       steps.focus(next, () -> readiness(next));
     }
     var buys = route.isInTown() && !app.hero().isListClosed() ? app.advice().shopping().stream().limit(MOST_TIPS).toList() : List.<Advice.Tip>of();
@@ -69,6 +71,7 @@ final class NowTab {
       unticked(left);
     }
     optional(route.here(false));
+    beside(route);
     if (next != null && rest.isEmpty()) afterwards(route, story, next);
     footer(route, left);
   }
@@ -87,11 +90,45 @@ final class NowTab {
     } else board.text("Starte Path of Exile 2 und lade deinen Charakter. Danach geht es hier von selbst los.", 13.5, false, Theme.TEXT);
   }
 
-  private void finished() {
-    board.heading("Die Kampagne ist geschafft");
-    board.text("So geht es danach weiter:", 13, false, Theme.TEXT);
+  private void finished(Route route) {
+    board.heading(route.isEndgame() ? "Die Hauptquest ist geschafft" : "Die Kampagne ist geschafft");
+    board.text(route.isEndgame() ? "Ab jetzt suchst du dir aus, was du spielst. Das gibt es alles:" : "So geht es danach weiter:", 13, false, Theme.TEXT);
     board.gap(6);
     steps.rows(app.guide().pages(Guide.ENDGAME).stream().filter(s -> !app.progress().isDone(s)).toList(), false);
+  }
+
+  // ---------- Endgame ----------
+
+  /** Die Karte, in der man gerade steht. */
+  private void thisMap() {
+    var progress = app.progress();
+    var chart = app.guide().atlas().chart(progress.zone);
+    board.heading("Diese Karte");
+    board.part("Boss", chart.bosses().isEmpty() ? "" : String.join(" / ", chart.bosses()));
+    if (chart.hasBeacon()) board.part("Danach", "Aktiviere den Precursor Beacon. Er deckt ein Stück vom Atlas auf.");
+    if (chart.isSingleTry()) board.part("Achtung", "Hier hast du nur einen Versuch. Nach einem Tod ist die Karte verloren.");
+    if (progress.deathsInMap() > 0) board.part("Tode", progress.deathsInMap() == 1 ? "Einer in dieser Karte." : progress.deathsInMap() + " in dieser Karte.");
+    if (chart.bosses().isEmpty() && chart.signs().isEmpty() && progress.deathsInMap() == 0) board.text("Zu dieser Karte weiß Vadem nichts Besonderes.", 13, false, Theme.SOFT);
+    board.gap(4);
+  }
+
+  /** Nach einer Karte der Hauptquest: Das Spiel meldet nicht, ob sie geschafft ist, also fragt Vadem. */
+  private void cameFrom(Guide.Step step) {
+    String asked = step.get("frage").isEmpty() ? "Hast du „" + step.title() + "“ geschafft?" : step.get("frage");
+    ask(asked, new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
+        new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))));
+  }
+
+  private void beside(Route route) {
+    var open = route.besideQuest();
+    if (open.isEmpty()) return;
+    var good = open.stream().filter(s -> s.kind() == Guide.Kind.LOHNT).toList();
+    var minor = open.stream().filter(s -> s.kind() != Guide.Kind.LOHNT).toList();
+    if (route.isInTown() && !good.isEmpty()) {
+      board.heading("Lohnt sich nebenbei");
+      steps.rows(good, true);
+    } else if (!good.isEmpty()) fold("Lohnt sich nebenbei", good.size(), () -> steps.rows(good, true));
+    if (!minor.isEmpty()) fold("Kann warten", minor.size(), () -> steps.rows(minor, true));
   }
 
   // ---------- Hinweise und Fragen, immer nur eine auf einmal ----------
@@ -252,7 +289,7 @@ final class NowTab {
     var after = parent == null ? route.after(all) : null;
     if (parent == null && after == null) return;
     board.gap(3);
-    board.text("Danach: " + (parent != null ? "zurück nach " + parent.name() : after.title() + (after.section().id().equals(next.section().id()) ? "" : " (" + after.section().name() + ")")), 12.5, false, Theme.SOFT);
+    board.text("Danach: " + (parent != null ? "zurück nach " + parent.name() : after.title() + (after.place().isEmpty() || after.section().id().equals(next.section().id()) ? "" : " (" + after.place() + ")")), 12.5, false, Theme.SOFT);
   }
 
   // ---------- Unten ----------
@@ -273,7 +310,7 @@ final class NowTab {
     var progress = app.progress();
     if (!app.settings().isMapOn() || app.route().isInTown()) return;
     int count = app.maps().of(progress.zone).size();
-    if (count == 0 && progress.markersOf(progress.zone).isEmpty() && !app.mapWindow().isEditing())
+    if (count == 0 && !Atlas.isMap(progress.zone) && progress.markersOf(progress.zone).isEmpty() && !app.mapWindow().isEditing())
       board.link("Keine Karte für dieses Gebiet. Eigene anlegen", 0, window.then(() -> app.mapWindow().setEditing(true)));
     if (count < 2) return;
     int now = Math.min(progress.mapChoice(progress.zone), count - 1);

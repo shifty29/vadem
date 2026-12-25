@@ -1,0 +1,221 @@
+# Die Karten im Endgame: Kennung aus dem Log | Name | Boss, mehrere mit ; | Zeichen
+#   turm = Precursor Tower oder eine Karte mit Beacon    einmal = nach einem Tod ist die Karte verloren
+#   fest = ohne Waystone, das Gebietslevel sagt nichts über deine Stufe
+# Quelle: Spieldaten 1.0 aus Path of Building (0.27.0). Karten, die nur einen Versuch erlauben: Patch Notes 1.0.
+Conquerors_Caravan_Endgame | Outlaw Convoy
+Conquerors_Carver_Endgame | Merciless Tribe | Amatili, the Blood Boiler; Apokito, the Skin Flayer
+Conquerors_Docks_Endgame | Neglected Lighthouse | Avalius, the Faithless
+Conquerors_Endgame_Recruit | Recruitment Outpost |  | fest
+Conquerors_EstateSiege_Endgame | Guarded Manse
+Conquerors_FaridunGates_Endgame | Impenetrable Fortress | Ryaldon, the Flaming Tyrant
+Conquerors_FaridunQimah_Endgame | Dried Cistern | Meslar, the Time Sworn
+Conquerors_ForestCamp_Endgame | Hostage Encampment
+Conquerors_GoblinCamp_Endgame | Raucous Menagerie | Karash, the Dune Dweller
+Conquerors_Karui_Defence_Endgame | Coastal Warcamp
+Conquerors_Karui_Offence_Endgame | Frenzied Village
+Conquerors_Lighthouse_Endgame | Twilight Watchtower | Pruvius, the Unbroken
+Conquerors_LostMen_Ritual_Endgame | Necromancer's Gathering | Rek Tak Por, the Vile Tongued
+Conquerors_NobleCemetery_Endgame | Noble Necropolis | Sigbert of the Sullied Oath; Godwin of the Shattered Creed
+Conquerors_Picts_Ritual_Endgame | Ominous Altar | Crizar, the Glacial Screech
+Conquerors_Picts_Village_Endgame | Commune of the Lost | Vasya, the Mistbound
+Conquerors_Prison_Endgame | Fortified Penitentiary | Oswin, the Dread Warden
+Conquerors_QuarryCamp_Endgame | Treacherous Dig Site | Bodom, the Scorned Axe
+Conquerors_SerpentClan_Endgame | Serpent Territory | Ihemod, the Rattling King
+Conquerors_Temples_Endgame | Gemling Sanctum | Paron, the Suffering
+Conquerors_Village_Defence_Endgame | Vulnerable Colony
+Conquerors_Village_Offense_Endgame | Defiled Village
+Conquerors_Village_Offense_Endgame_Story | Besieged Village
+Conquerors_WaterTemple_Endgame | Desert Forum
+Conquerors_Ziggurat_Endgame | Barren Marsh
+EndgameDoodad_BeastGroundZero | The Chained Beast |  | fest
+EndgameDoodad_MeteorCrater | The Fallen Star |  | fest
+IncursionHubEndgame | Vaal Ruins |  | fest
+Map_HildaCampsite | Hilda's Campsite |  | fest
+MapAcademy | Epitaph | Saphira, the Dread Consort
+MapAlpineRidge | Alpine Ridge | Ignatia, the Flame-Sworn; Gelida, the Frost-Tongue | turm
+MapAmphitheatre | Amphitheatre | Incarnation of Death
+MapArchives | Archives | Acheron, Priest of the Damned
+MapAridPlains | Arid Plains | Akthi, the Final Sting; Anundr, the Sandworm
+MapArroyo | Arroyo | Akthi, the Final Sting; Anundr, the Sandworm
+MapAshlands | Ashlands | The Queen of Filth
+MapAsylum | Asylum | Margot, the Castrator
+MapAugury | Augury | Gressor-Kul, the Apex
+MapAzmerianRanges | Azmerian Ranges | Morwyn, the Kinslayer
+MapBackwash | Backwash | Yaota, the Loathsome
+MapBastille | Bastille | Veynar, the Frostbane
+MapBazaar | Bazaar | Viper Napuatzi
+MapBirdColony | Colony | Chetza, the Feathered Plague
+MapBloodwood | Bloodwood | Gorian, the Moving Earth
+MapBloomingField | Blooming Field | The Black Crow
+MapBluff | Bluff | Gressor-Kul, the Apex | turm
+MapBurialBog | Burial Bog | Grudgelash, Vile Thorn
+MapCabaret | Cabaret | Valentino, the Bohemian
+MapCaldera | Caldera | The Ravenous Fang
+MapCanyon | Canyon | Morvak, the Infernal
+MapCatacombs | Catacombs | Core of the Blight
+MapCavernCity | Sacred Reservoir | Zahmir, the Blade Sovereign | einmal
+MapCenotes | Cenotes | Bahlak, the Sky Seer
+MapChannel | Channel | Hask, the Fallen Son
+MapChasm | Chasm | Diamora, the Song of Death
+MapChateau | Chateau
+MapCircuit | Circuit | Netor, the Gem-Crusted
+MapCliffside | Cliffside | Brakkus, the Juggernaut
+MapCloister | Cloister | Remius, Auria's Chosen Son
+MapCreek | Creek | Tierney, the Hateful
+MapCrimsonShores | Crimson Shores | Volkhar, the Emberborn
+MapCrossing | Crossing | Remius, Auria's Chosen Son
+MapCrypt | Crypt | Meltwax, Mockery of Faith
+MapDecay | Decay | The Fungus Behemoth
+MapDeforestation | Deforestation | Morwyn, the Kinslayer
+MapDerelictMansion | Derelict Mansion | Varloch, the Ashen Lord; Avelyne, the Withered Rose | einmal
+MapDeserted | Deserted | Lord of the Pit
+MapDivineHeights | Lofty Summit | Oloton, the Remorseless
+MapDocks | Docks | Ultor, Reckoning's Hammer
+MapDomes | Domes | Trividon, the One-Eyed
+MapDomicile | Domicile | Netor, the Gem-Crusted
+MapEpitaph | Epitaph | Saphira, the Dread Consort
+MapExcavation | Digsite | Aurelian, the Grand Adjudicator
+MapFetid | Fetid | Valentino, the Bohemian
+MapFlotsam | Flotsam | Malgor, the Nautilord
+MapForge | Forge | Vastweld, the Colossal Guardian
+MapFortress | Fortress | Pirasha, the Forgotten Prisoner
+MapFrozenFalls | Frozen Falls | Thraeven, Wing of Winter
+MapGeode | Geode | Rattlecage, the Earthbreaker
+MapGhetto | Ghetto | Margot, the Castrator
+MapGreenhouse | Greenhouse | Rootgrasp, the Hateful Forest
+MapGrimhaven | Grimhaven | Saphira, the Dread Consort
+MapHeadland | Headland | Hask, the Fallen Son
+MapHiddenGrotto | Hidden Grotto | Zar Wali, the Bone Tyrant
+MapHideoutCanal_Claimable | Canal Hideout
+MapHideoutEstate_Claimable | Estate Hideout
+MapHideoutFarmlands_Claimable | Farmlands Hideout
+MapHideoutFelled_Claimable | Felled Hideout
+MapHideoutGardens_Claimable | Gardens Hideout
+MapHideoutJungle_Claimable | Jungle Hideout
+MapHideoutLimestone_Claimable | Limestone Hideout
+MapHideoutPrison_Claimable | Prison Hideout
+MapHideoutRooftop_Claimable | Rooftop Hideout
+MapHideoutShoreline_Claimable | Shoreline Hideout
+MapHideoutShrine_Claimable | Shrine Hideout
+MapHive | Hive | The Fungus Behemoth
+MapIceCave | Ice Cave | The Frostborn Fiend
+MapInferno | Inferno
+MapKarst | Karst
+MapKingdomsEdge | Deserted | Lord of the Pit
+MapLeaguePortal | The Realmgate |  | fest
+MapLoftySummit | Lofty Summit | Oloton, the Remorseless
+MapLostTowers | Lost Towers | Chetza, the Feathered Plague | turm
+MapMarooned | Sandspit | The Sandstrider
+MapMarrow | Marrow | Zar Wali, the Bone Tyrant
+MapMausoleum | Mausoleum | Ravaging Blightfiend
+MapMesa | Mesa | Karash, the Dune Dweller | turm
+MapMezzanine | Mezzanine | Acheron, Priest of the Damned
+MapMineshaft | Mineshaft | Vorrik, the Infernal Engineer
+MapMire | Mire | Riona, Winter's Cackle
+MapMonument | The Monument
+MapMortuary | Mortuary | Micata, the Remade
+MapMothersoul_Female | The Matriarch Halls | Phya, Sentinel of the Cradle | einmal
+MapMothersoul_Female_Quest | The Matriarch Halls | Phya, Sentinel of the Cradle | einmal
+MapMothersoul_Male | The Patriarch Halls | Phyx, Sentinel of the Spark | einmal
+MapMothersoul_Male_Quest | The Patriarch Halls | Phyx, Sentinel of the Spark | einmal
+MapNecropolis | Necropolis | Tycho, the Black Praetor
+MapOasis | Oasis | Ishtaroth, the Perennial
+MapOrbalasCrossing | Orbala's Crossing | Serath, the Scaled One
+MapOrnateChambers | Ornate Chambers | Serath, the Scaled One
+MapOutlands | Outlands
+MapOvergrown | Overgrown | Tetzcatl, the Blazing Guardian
+MapOverlook | Vaal City | Viper Napuatzi
+MapPenitentiary | Penitentiary | Incarnation of Death
+MapPit | Pit | Brakkus, the Juggernaut
+MapPlantation | Plantation | Varloch, the Ashen Lord
+MapPlaza | Plaza | The Heinous Violation
+MapPort | Port | Malgor, the Nautilord
+MapPrecipice | Forge | Vastweld, the Colossal Guardian
+MapPrecursorTower | Precursor Tower | Precursor Displacer; Precursor Extractor | turm
+MapPrecursorTowerDesert | Precursor Tower | Precursor Displacer; Precursor Extractor | turm
+MapPrecursorTowerForest | Precursor Tower | Precursor Displacer; Precursor Extractor | turm
+MapPrecursorTowerGrass | Precursor Tower | Precursor Displacer; Precursor Extractor | turm
+MapPrecursorTowerMountain | Precursor Tower | Precursor Displacer; Precursor Extractor | turm
+MapPrecursorTowerSwamp | Precursor Tower | Precursor Displacer; Precursor Extractor | turm
+MapRavine | Ravine | Tetzcatl, the Blazing Guardian
+MapRazedFields | Razed Fields | Elvara, the Savage Flame; Rael, the Frost Hand
+MapReservoir | Reservoir | Grudgelash, Vile Thorn
+MapRiverhold | Riverhold | Thariel, the Umbral Wraith
+MapRiverside | Riverside | Zekoa, the Headcrusher
+MapRockpools | Rockpools | Brughor, the Insatiable
+MapRugosa | Rugosa | Syvora, Daughter of the Deep
+MapRupture | Rupture | Zekoa, the Headcrusher
+MapRustbowl | Rustbowl | Gozen, Rebellious Rustlord
+MapSanctuary | Sanctuary | Pirasha, the Forgotten Prisoner
+MapSandspit | Sandspit | The Sandstrider
+MapSavanna | Savannah | Caedron, the Hyena Lord
+MapSeepage | Seepage | The Fungus Behemoth
+MapSeptic | Septic | The Rabid King
+MapSevenWaters | Confluence | Manassa, the Serpent Queen
+MapSinkhole | Sinkhole | Yama The White
+MapSinterRift | Sinter Rift | Brughor, the Insatiable
+MapSlash | Slash | The Black Crow
+MapSlick | Slick | Vorrik, the Infernal Engineer
+MapSnowfall | Snowfall | Thariel, the Umbral Wraith
+MapSpiderWoods | Spider Woods | Rootgrasp, the Hateful Forest
+MapSpring_ | Spring | Manassa, the Serpent Queen
+MapSteamingSprings | Steaming Springs | Manassa, the Serpent Queen
+MapSteppe | Steppe | Gozen, Rebellious Rustlord
+MapStronghold | Stronghold | The Shackled Horror
+MapSuburb | Necropolis | Tycho, the Black Praetor
+MapSulphuricCaverns | Sulphuric Caverns | The Bone Colossus; Lord of the Pit
+MapSump | Sump | Brakka, the Withered Crone
+MapSunTemple | Sun Temple | Tonqui, Seer of the Sun
+MapSwampTower | Sinking Spire | Stormgore, the Guardian | turm
+MapSwarm | Swarm | Gorian, the Moving Earth
+MapTerrace | Terrace | Benedictus, First Herald of Utopia
+MapTrail | Creek | Tierney, the Hateful
+MapTrenches | Trenches | Gorian, the Moving Earth
+MapUberBoss_CopperCitadel | The Copper Citadel | Jamanra, the Abomination
+MapUberBoss_CopperCitadel_Quest | The Copper Citadel | Jamanra, the Abomination
+MapUberBoss_Delirium | The Withered Willow | The Raven Trickster | fest
+MapUberBoss_Divinity | The Origin Tower | The Arbiter of Divinity | fest
+MapUberBoss_FallenStar | Ruins of Kingsmarch | The Aberration | fest
+MapUberBoss_IronCitadel | The Iron Citadel | Count Geonor; Geonor, the Putrid Wolf
+MapUberBoss_IronCitadel_Quest | Western Enigma Chamber | Count Geonor; Geonor, the Putrid Wolf
+MapUberBoss_JadeCitadel | The Jade Isles | Manoki, the Chosen; Manoki, the Fevered; Manoki, the Defiled | einmal
+MapUberBoss_Monolith | The Burning Monolith | The Arbiter of Ash | fest
+MapUberBoss_Ritual | Caer Tarth | The Bodach | fest
+MapUberBoss_StoneCitadel | The Stone Citadel | Doryani, Royal Thaumaturge; Doryani's Triumph
+MapUberBoss_StoneCitadel_Quest | Eastern Enigma Chamber | Doryani, Royal Thaumaturge; Doryani's Triumph
+MapUniqueCastaway | Castaway | Torrek of the Drowned Fleet
+MapUniqueFreight_ | Freight
+MapUniqueInitialTower | Precursor Tower | Karash, the Dune Dweller | turm
+MapUniqueLake | The Fractured Lake
+MapUniqueMegalith | The Ezomyte Megaliths
+MapUniqueMerchant01_Chimeral | Merchant's Campsite |  | fest
+MapUniqueMerchant01_Oasis | Jado's Campsite |  | fest
+MapUniqueMerchant01_Sandswept | Merchant's Campsite |  | fest
+MapUniqueMerchant02_Crimson | Merchant's Campsite |  | fest
+MapUniqueMerchant02_Farmland | Merchant's Campsite |  | fest
+MapUniqueMerchant03_Beach | Moment of Zen |  | fest
+MapUniqueMerchant03_Raft | Moment of Zen |  | fest
+MapUniqueMerchant03_Tropical | Moment of Zen |  | fest
+MapUniqueMerchant04_PirateShip | The Voyage |  | fest
+MapUniqueMerchant05 | Guidance on the Peaks |  | fest
+MapUniqueMerchant06 | Hushed Sanctuary |  | fest
+MapUniqueReactor_01 | Western Gateway | Precursor Separator
+MapUniqueReactor_02 | Ancient Gateway
+MapUniqueReactor_03 | Eastern Gateway | Precursor Refiner
+MapUniqueReactor_04 | Site of the Chosen |  | fest
+MapUniqueSelenite | The Silent Cave
+MapUniqueUntaintedParadise | Untainted Paradise
+MapUniqueVault | Vaults of Kamasa
+MapUniqueWildwood | The Viridian Wildwood
+MapUrbanPark | Riverhold | Thariel, the Umbral Wraith
+MapVaalCity | Vaal City | Viper Napuatzi
+MapVaalFactory | The Assembly | Tetzcatl, the Blazing Guardian
+MapVaalFoundry | Molten Vault | Gulzal, the Living Furnace
+MapVaalVault | Sealed Vault | Ytzara, Blood Oracle; Maztli, Flesh-Shaper | einmal
+MapVaalVillage | Vaal Village
+MapVoidReliquary | The Reliquary Vault |  | fest
+MapWaywardIsle | Wayward Isle | Lord of the Pit
+MapWetlands | Wetlands | Caedron, the Hyena Lord
+MapWharf | Wharf | Raynor, the Subjugator
+MapWillow | Willow | Connal, the Tormented
+MapWoodland | Woodland | Murtagh, the Engorged; Colm, the Rancorous

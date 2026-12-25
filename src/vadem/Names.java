@@ -22,7 +22,7 @@ final class Names {
 
   /** Beinamen stehen in der Datei als eigener Eintrag nach einem Komma: "Gerung, the Brambleghast". */
   Names(Path file, Guide guide) throws IOException {
-    for (var section : guide.sections()) if (section.isPlace()) {
+    for (var section : guide.sections()) if (section.isPlace() && !section.isAnyMap()) {
       colors.put(section.name(), Theme.ZONE);
       if (section.name().startsWith("The ")) colors.put(section.name().substring(4), Theme.ZONE);
     }
@@ -35,6 +35,7 @@ final class Names {
       };
       for (String name : line.substring(line.indexOf(':') + 1).split(",(?! (?:the|Song|Hand|Pontifex) )")) colors.put(name.strip(), color);
     }
+    guide.atlas().bosses().forEach(name -> colors.put(name, Theme.BOSS));
     names = Pattern.compile(colors.keySet().stream().sorted(Comparator.comparingInt(String::length).reversed())
         .map(Pattern::quote).collect(Collectors.joining("|", "(?<![\\p{L}'])(?:", ")(?![\\p{L}])")));
   }

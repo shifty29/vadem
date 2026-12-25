@@ -45,8 +45,7 @@ final class StepView {
   void rows(List<Guide.Step> steps, boolean withZone) {
     for (var step : steps) {
       boolean open = window.isOpen(step.key());
-      boolean manual = !step.section().isPlace() || step.section().id().equals(Guide.ENDGAME);
-      String sub = withZone && step.section().isPlace() ? step.section().name() : manual ? "" : step.get("lohn");
+      String sub = !step.section().isPlace() ? "" : withZone && !step.place().isEmpty() ? step.place() : step.get("lohn");
       board.card(new Board.Card("", step.title(), sub, "", "", Theme.kind(step.kind())), open, () -> {
         reset();
         window.toggle(step.key());
@@ -60,7 +59,7 @@ final class StepView {
   }
 
   private boolean isElsewhere(Guide.Step step) {
-    return step.section().isPlace() && !step.section().id().equals(app.progress().zone);
+    return step.section().isPlace() && !step.section().isAnyMap() && (app.progress().isInHideout() || !step.section().id().equals(app.progress().zone));
   }
 
   void body(Guide.Step step, Runnable before) {

@@ -5,8 +5,8 @@ https://github.com/shifty29/vadem
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
 Was es macht
-  Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne den nächsten Schritt zeigt,
-  dazu eine Kartenskizze des Gebiets. Beides lässt sich durchsichtig stellen und ausblenden.
+  Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne und danach im Endgame den
+  nächsten Schritt zeigt, in der Kampagne mit einer Kartenskizze des Gebiets. Beides lässt sich durchsichtig stellen und ausblenden.
   Außerdem sagt es dir, was deinen Charakter stärker macht und woher du es bekommst.
   Das Spiel muss dafür als "Windowed Fullscreen" oder im Fenster laufen, am besten auf Englisch:
   Level, Punkte und Bosse erkennt Vadem bisher nur in der englischen Fassung.
@@ -26,7 +26,8 @@ Was es speichert
   seine Ordner geschrieben.
 
 Anleitung ändern
-  Die Texte liegen neben dem Programm im Ordner app\anleitung, die Karten in app\daten\karten.txt.
+  Die Texte liegen neben dem Programm im Ordner app\anleitung, die Kartenskizzen in
+  app\daten\karten.txt, die Karten im Endgame in app\daten\atlas.txt.
   Nach dem Ändern das Programm neu starten. Eine neue Version überschreibt diese Dateien.
 
 Deinstallieren
@@ -36,8 +37,8 @@ Deinstallieren
 Quellen und Lizenzen
   Wege der Kampagne: domistae/poe2-leveling (MIT) und Guides zu PoE2 1.0, in eigenen Worten.
   Kartenskizzen: Qutm von Vyary (Apache-Lizenz 2.0), umgewandelt, berichtigt und übersetzt.
-  Passivbaum, Gems, Gegenstandsstufen: Path of Building Community (MIT).
-  Fakten im Handbuch: PoE2-Wiki (CC BY-NC-SA 3.0), in eigenen Worten.
+  Passivbaum, Gems, Gegenstandsstufen, Karten im Endgame: Path of Building Community (MIT).
+  Fakten im Handbuch und zum Endgame: PoE2-Wiki (CC BY-NC-SA 3.0) und PoE2DB, in eigenen Worten.
   Schriften: Atkinson Hyperlegible Next und Cormorant SC (SIL Open Font License 1.1).
   Symbole und Programmzeichen: selbst gezeichnet. Es sind keine Bilder oder Schriften von
   Grinding Gear Games enthalten.

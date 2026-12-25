@@ -74,7 +74,7 @@ public final class Seite {
   private void write() throws IOException {
     page("", "start", Map.of("vorfuehrung", demo()));
     page("kampagne/", "kampagne", Map.of("akte", acts(), "zeichen", signs()));
-    for (int act = 1; act <= 6; act++) act(act);
+    for (int act = 1; act <= Atlas.ACT; act++) act(act);
     page("handbuch/", "handbuch", Map.of("handbuch", questions(Guide.MANUAL), "endgame", questions(Guide.ENDGAME)));
     page("hilfe/", "hilfe", Map.of("hilfe", questions(Guide.HELP)));
     page("impressum/", "impressum", Map.of());
@@ -133,11 +133,11 @@ public final class Seite {
 
   private String acts() {
     var out = new StringBuilder();
-    for (int act = 1; act <= 6; act++) {
+    for (int act = 1; act <= Atlas.ACT; act++) {
       var sections = sections(act);
       long story = sections.stream().flatMap(s -> s.steps().stream()).filter(Guide.Step::isStory).count();
       long zones = sections.stream().filter(s -> !s.isTown()).map(Guide.Section::id).distinct().count();
-      out.append("<li><a href=\"").append(language.root()).append("kampagne/akt-").append(act).append("/\"><span class=\"titel\">").append(text("akt")).append(' ').append(act)
+      out.append("<li><a href=\"").append(language.root()).append(address(act)).append("\"><span class=\"titel\">").append(title(act))
           .append("</span><span>").append(escape(sections.getFirst().name())).append(' ').append(text("bis")).append(' ').append(escape(sections.stream().filter(s -> !s.isTown() && s.hasStory()).toList().getLast().name()))
           .append("</span><span class=\"leise\" data-stand=\"").append(text("stand").replace("{alle}", "" + story)).append("\">").append(zones).append(' ').append(text("gebiete")).append(", ").append(story).append(' ').append(text("storyschritte")).append("</span></a></li>\n");
     }
@@ -149,7 +149,7 @@ public final class Seite {
   }
 
   private void act(int act) throws IOException {
-    var body = new StringBuilder("<!--\ntitel: " + text("akt") + " " + act + "\nbeschreibung: " + text("akt.beschreibung").replace("{akt}", "" + act) + "\n-->\n");
+    var body = new StringBuilder("<!--\ntitel: " + title(act) + "\nbeschreibung: " + text(act < Atlas.ACT ? "akt.beschreibung" : "endgame.beschreibung").replace("{akt}", "" + act) + "\n-->\n");
     var list = new StringBuilder();
     var zones = new StringBuilder();
     var seen = new HashSet<String>();
@@ -159,14 +159,24 @@ public final class Seite {
       zones.append("<section class=\"gebiet").append(section.hasStory() ? "" : " nebenweg").append("\" id=\"").append(id).append("\">\n<header><h2>").append(escape(section.name())).append("</h2>");
       if (section.level() > 0) zones.append("<p class=\"leise\">").append(text("gebietslevel")).append(section.get("steigt").equals("ja") ? " " + text("ab") + " " : " ").append(section.level()).append("</p>");
       zones.append("</header>\n");
+      if (!section.get("hin").isEmpty()) zones.append("<p>").append(rich(section.get("hin"))).append("</p>\n");
       if (seen.add(section.id())) zones.append(sketches(section));
       zones.append("<ul class=\"schritte\">\n");
       for (var step : section.steps()) zones.append(step(step, true, false));
       zones.append("</ul>\n</section>\n");
     }
-    String next = act < 6 ? "<a class=\"weiter\" href=\"" + language.root() + "kampagne/akt-" + (act + 1) + "/\">" + text("weiter") + " " + text("akt") + " " + (act + 1) + "</a>"
+    String next = act < Atlas.ACT ? "<a class=\"weiter\" href=\"" + language.root() + address(act + 1) + "\">" + text("weiter") + " " + title(act + 1) + "</a>"
         : "<a class=\"weiter\" href=\"" + language.root() + "handbuch/#endgame\">" + text("weiter.endgame") + "</a>";
-    render("kampagne/akt-" + act + "/", "akt", body + Files.readString(folder().resolve("akt.html")), Map.of("akt.nummer", "" + act, "liste", list.toString(), "gebiete.inhalt", zones.toString(), "naechster", next));
+    render(address(act), "akt", body + Files.readString(folder().resolve("akt.html")), Map.of("akt.titel", title(act), "liste", list.toString(), "gebiete.inhalt", zones.toString(), "naechster", next));
+  }
+
+  /** Nach dem letzten Akt kommt das Endgame. */
+  private String title(int act) {
+    return act < Atlas.ACT ? text("akt") + " " + act : text("endgame");
+  }
+
+  private static String address(int act) {
+    return act < Atlas.ACT ? "kampagne/akt-" + act + "/" : "kampagne/endgame/";
   }
 
   private static String anchor(Guide.Section section) {
@@ -229,10 +239,10 @@ public final class Seite {
 
   private String search() {
     var out = new ArrayList<String>();
-    for (int act = 1; act <= 6; act++) for (var section : sections(act)) {
-      String page = language.root() + "kampagne/akt-" + act + "/#";
+    for (int act = 1; act <= Atlas.ACT; act++) for (var section : sections(act)) {
+      String page = language.root() + address(act) + "#";
       for (var step : section.steps())
-        out.add("[" + quote(step.title()) + "," + quote(section.name() + ", " + text("akt") + " " + act) + "," + quote(page + anchor(step)) + "," + quote(step.get("quest") + " " + step.get("lohn")) + "]");
+        out.add("[" + quote(step.title()) + "," + quote(section.name() + ", " + title(act)) + "," + quote(page + anchor(step)) + "," + quote(step.get("quest") + " " + step.get("lohn")) + "]");
     }
     return "[" + String.join(",\n", out) + "]\n";
   }

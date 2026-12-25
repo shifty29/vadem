@@ -11,10 +11,11 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
-record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<String> bosses) {
+record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<String> bosses, Atlas atlas) {
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
+  private static final List<String> PAGES = List.of(HELP, MANUAL, ENDGAME);
 
   enum Kind { STORY, LOHNT, KANN, LIGA }
 
@@ -27,9 +28,8 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
       return id.toLowerCase().endsWith("_town");
     }
 
-    /** Nummer des Akts aus Kennungen wie G2_10_1, sonst 0. */
     int act() {
-      return id.length() > 1 && id.charAt(0) == 'G' && Character.isDigit(id.charAt(1)) ? id.charAt(1) - '0' : 0;
+      return actOf(id);
     }
 
     int level() {
@@ -41,9 +41,14 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
       return level() == 0 ? "" : (get("steigt").equals("ja") ? "ab Level " : "Level ") + level();
     }
 
-    /** Hilfe, Handbuch und Endgame gehören zu keinem Gebiet. */
+    /** Hilfe, Handbuch und die Seiten zum Endgame gehören zu keinem Gebiet. */
     boolean isPlace() {
-      return id.startsWith("G");
+      return !PAGES.contains(id);
+    }
+
+    /** Gilt dieser Abschnitt für jede Karte statt für eine bestimmte? */
+    boolean isAnyMap() {
+      return id.equals(Atlas.ANY);
     }
 
     boolean hasStory() {
@@ -73,6 +78,11 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
 
     String key() {
       return section.id() + "/" + title;
+    }
+
+    /** Das Gebiet dazu, leer, wenn es keins gibt oder der Titel es schon nennt. */
+    String place() {
+      return !section.isPlace() || section.isAnyMap() || title.contains(section.name().replaceFirst("^The ", "")) ? "" : section.name();
     }
 
     boolean isStory() {
@@ -114,6 +124,12 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
     }
   }
 
+  /** Nummer des Akts aus Kennungen wie G2_10_1, für Karten und ihre Stadt die nach dem letzten Akt, sonst 0. */
+  static int actOf(String id) {
+    if (id.equals(Atlas.TOWN) || id.equals(Atlas.ANY) || Atlas.isMap(id)) return Atlas.ACT;
+    return id.length() > 1 && id.charAt(0) == 'G' && Character.isDigit(id.charAt(1)) ? id.charAt(1) - '0' : 0;
+  }
+
   List<Step> pages(String id) {
     return sections.stream().filter(s -> s.id().equals(id)).flatMap(s -> s.steps().stream()).toList();
   }
@@ -144,7 +160,7 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
   }
 
   String nameOf(String id) {
-    return sections.stream().filter(s -> s.id().equals(id)).map(Section::name).findFirst().orElse(id);
+    return sections.stream().filter(s -> s.id().equals(id)).map(Section::name).findFirst().orElseGet(() -> Atlas.isMap(id) ? atlas.chart(id).name() : id);
   }
 
   static List<Path> files(Path folder) throws IOException {
@@ -184,7 +200,8 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
         }
       }
     }
-    return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).toList(), bosses(folder.resolveSibling("daten").resolve("namen.txt"), sections));
+    return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).toList(), bosses(folder.resolveSibling("daten").resolve("namen.txt"), sections),
+        new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")));
   }
 
   /** Die kurzen Namen aller, gegen die man in einem Schritt kämpft, lange zuerst. Manche sind sonst eine Person der Story, bei ihnen muss es ausdrücklich dastehen. */
@@ -213,7 +230,7 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
     var cues = sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).flatMap(c -> c.lines().stream());
     return Stream.concat(cues, fields.stream().flatMap(f -> Stream.of(f.split("\\|\\||&&|->"))))
         .map(s -> s.strip().replaceFirst("^(?:hier |in \\S+ )", "").replaceFirst("^\\d+x ", ""))
-        .filter(s -> !s.isEmpty() && !s.startsWith("gebiet ")).distinct().toList();
+        .filter(s -> !s.isEmpty() && !s.startsWith("gebiet ") && !s.startsWith("stufe ")).distinct().toList();
   }
 
   private static String[] split(String text, String where) throws IOException {

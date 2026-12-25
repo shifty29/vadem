@@ -99,6 +99,6 @@ weiter: G_Endgame_Town
 von: G6_6_2
 - STORY | Mit Doryani reden und Buch benutzen
   tun: Ansprechen, ihm die Treppe runter folgen, nochmal ansprechen. Buch mit rechts anklicken.
-  lohn: +2 Punkte im Passivbaum
+  lohn: +2 Punkte für deine Waffensets
   warum: Die letzten zwei Punkte übersieht man leicht. Danach ist die Kampagne geschafft und das Endgame beginnt.
-  fertig: hier You have received 2 Passive Skill Points
+  fertig: hier You have received 2 || stufe 1

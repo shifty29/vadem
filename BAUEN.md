@@ -20,6 +20,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `GameLog`, `LogTail`, `Entry` | Logdatei finden, neue Zeilen lesen, Chat verwerfen |
 | `Roster`, `Hero`, `Progress` | Charaktere auseinanderhalten, Stand aus den Meldungen ableiten |
 | `Guide`, `Route` | Anleitung einlesen, nächsten Schritt bestimmen |
+| `Atlas` | die Karten im Endgame: Name, Boss, Stufe, Besonderheiten |
 | `Maps`, `MapWindow` | Kartenskizzen und Kartenfenster |
 | `Board`, `RichText`, `Names`, `Icons`, `Theme` | Zeichnen, Farben, Symbole |
 | `GuideWindow` | das Hauptfenster: Kopfzeile, Reiter, welche Karte offen ist |
@@ -39,7 +40,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 
 ## Anleitung ändern
 
-Die Texte liegen in `programm/anleitung`. Wie eine Datei aufgebaut ist, steht oben in `akt1.txt`. `./test.sh Checks` meldet Tippfehler in Feldern, unbekannte Gebiete und Karten, die nicht passen.
+Die Texte liegen in `programm/anleitung`. Wie eine Datei aufgebaut ist, steht oben in `akt1.txt`, was im Endgame dazukommt, in `endgame.txt`. Namen und Bosse der Karten stehen in `programm/daten/atlas.txt`. `./test.sh Checks` meldet Tippfehler in Feldern, unbekannte Gebiete und Karten, die nicht passen.
 
 ## Prüfen
 
@@ -54,6 +55,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh AdviceTest     # Tipps mit Bezugsquelle, Fragen zu Boni, neue Skills (Ordner bilder muss da sein)
 ./test.sh KnownTest      # Unbekanntes steht nie als leer, passend oder geschafft da (Ordner bilder muss da sein)
 ./test.sh SnapshotTest   # Charakter einlesen, Ansagen vor dem Tod (Ordner bilder muss da sein)
+./test.sh EndgameTest    # Karten, Hideout, Hauptquest nach der Kampagne, Tausende Karten im Verlauf
 ./test.sh BuildTest      # eigener Build je Charakter, unbekannte Sätze vor einem Tod
 ./test.sh Damage
 ./test.sh Campaign test/route.txt

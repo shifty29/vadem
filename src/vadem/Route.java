@@ -32,19 +32,64 @@ record Route(Guide guide, Progress progress) {
   }
 
   private Stream<Guide.Section> sectionsHere() {
-    return guide.sections().stream().filter(s -> s.id().equals(progress.zone));
+    return guide.sections().stream().filter(s -> !progress.isInHideout() && s.id().equals(progress.zone));
   }
+
+  // ---------- Endgame ----------
+
+  boolean isEndgame() {
+    return act() == Atlas.ACT;
+  }
+
+  /** Eine Karte, zu der die Anleitung nichts Eigenes sagt. */
+  boolean isInOrdinaryMap() {
+    return !isInTown() && Atlas.isMap(progress.zone) && guide.sections().stream().noneMatch(s -> s.id().equals(progress.zone));
+  }
+
+  /** Was sich neben der Hauptquest lohnt und nicht an einer bestimmten Karte hängt. In den Karten der Hauptquest würde es nur ablenken. */
+  List<Guide.Step> besideQuest() {
+    return !isEndgame() || !isInTown() && !isInOrdinaryMap() ? List.of()
+        : guide.sections().stream().filter(Guide.Section::isAnyMap).flatMap(s -> s.steps().stream()).filter(s -> !s.isStory() && progress.isOpen(s)).toList();
+  }
+
+  /** Wie es mit der Hauptquest weitergeht. Anders als in der Kampagne zählt nur die Reihenfolge der Anleitung, denn dazwischen liegen viele andere Karten. */
+  private List<Guide.Step> quest() {
+    var open = questSteps().filter(s -> progress.isOpen(s) && !isHere(s.section())).toList();
+    if (open.isEmpty()) return List.of();
+    var first = open.getFirst().section();
+    String group = first.get("gruppe");
+    return open.stream().filter(s -> s.section().equals(first) || !group.isEmpty() && s.section().get("gruppe").equals(group)
+        && open.stream().noneMatch(o -> o.section().id().equals(s.section().get("von")))).toList();
+  }
+
+  /** Alle Schritte der Hauptquest im Endgame. */
+  Stream<Guide.Step> questSteps() {
+    return guide.sections().stream().filter(s -> s.act() == Atlas.ACT).flatMap(s -> s.steps().stream()).filter(Guide.Step::isStory);
+  }
+
+  private boolean isHere(Guide.Section section) {
+    return !progress.isInHideout() && section.id().equals(progress.zone);
+  }
+
+  /** Ein Schritt in einer Karte der Hauptquest, aus der man gerade kommt, oder null. Das Spiel meldet nicht, ob man dort fertig geworden ist. */
+  Guide.Step justLeft() {
+    return !isEndgame() ? null : questSteps().filter(s -> !s.section().isTown() && !s.section().isAnyMap() && !isHere(s.section()))
+        .filter(s -> progress.isOpen(s) && !progress.isDenied(s) && progress.wasIn(s.section())).findFirst().orElse(null);
+  }
+
+  // ---------- Wo es weitergeht ----------
 
   boolean isInTown() {
     return progress.isInTown();
   }
 
   int act() {
-    return new Guide.Section(0, progress.zone, "", Map.of(), List.of()).act();
+    return progress.act();
   }
 
   /** Offene Schritte der Hauptquest in anderen Gebieten: Liegengebliebenes und der nächste Schritt. */
   List<Guide.Step> elsewhere() {
+    if (isEndgame()) return here(true).isEmpty() ? quest() : List.of();
     var here = here(true);
     var open = guide.sections().stream()
         .filter(s -> !Progress.isSide(s) && !s.id().equals(progress.zone)).flatMap(s -> s.steps().stream())
@@ -74,6 +119,7 @@ record Route(Guide guide, Progress progress) {
     var here = here(true);
     if (!here.isEmpty()) return here.getFirst();
     var elsewhere = elsewhere();
+    if (isEndgame()) return elsewhere.isEmpty() ? null : elsewhere.getFirst();
     return elsewhere.stream().filter(s -> s.section().index() >= progress.reached()).findFirst()
         .orElse(elsewhere.isEmpty() ? null : elsewhere.getFirst());
   }
@@ -145,13 +191,20 @@ record Route(Guide guide, Progress progress) {
   }
 
   String townName() {
-    return guide.nameOf("G" + act() + "_town");
+    return guide.nameOf(isEndgame() ? Atlas.TOWN : "G" + act() + "_town");
+  }
+
+  /** Der Ort, an dem man steht, in Worten. */
+  String placeName() {
+    return progress.isInHideout() ? "Hideout" : guide.nameOf(progress.zone);
   }
 
   /** Das Gebiet, an dem man hängt, oder null. In der Stadt gilt das noch weiter, denn dort lässt sich etwas ändern. */
   Guide.Section stuck() {
     if (progress.deaths() < MANY_DEATHS) return null;
-    return guide.sections().stream().filter(s -> s.id().equals(progress.fightZone()) && progress.isVisible(s)).reduce((a, b) -> b).orElse(null);
+    String zone = progress.fightZone();
+    return guide.sections().stream().filter(s -> s.id().equals(zone) && progress.isVisible(s)).reduce((a, b) -> b)
+        .orElseGet(() -> Atlas.isMap(zone) ? new Guide.Section(-1, zone, guide.nameOf(zone), Map.of(), List.of()) : null);
   }
 
   /** So viele Level fehlen für das Gebiet, 0 wenn es passt. */
@@ -175,6 +228,7 @@ record Route(Guide guide, Progress progress) {
   /** Wie man in das Gebiet kommt, je nachdem was schon besucht wurde. */
   String travel(Guide.Section target) {
     String name = target.name();
+    if (!target.get("hin").isEmpty()) return target.get("hin");
     if (target.isTown()) return "Portal in die Stadt, nach " + name + ".";
     String from = target.get("von");
     if (progress.wasVisited(target.id()) && !target.get("wp").equals("nein"))

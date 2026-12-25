@@ -156,7 +156,7 @@ final class GuideWindow {
   private void header() {
     var step = focus();
     String zone = app.progress().zone;
-    String title = zone.isEmpty() ? "Warte auf das Spiel" : app.guide().nameOf(zone);
+    String title = zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName();
     if (collapsed && step != null) title = step.title();
     board.header(title, collapsed ? Theme.bold(13.5) : Theme.title(20), collapsed ? Theme.TEXT : Theme.GOLD, List.of(
         new Board.Control("karte", app.settings().isMapOn(), app::toggleMap),
@@ -173,7 +173,7 @@ final class GuideWindow {
     var hero = app.hero();
     String line = hero.name().isEmpty() ? "Charakter noch unbekannt" : hero.name();
     if (app.own().level() > 0) line += ", Level " + app.own().level() + (hero.level() > 0 ? "" : " beim Einlesen");
-    if (!app.progress().zone.isEmpty() && !app.route().isInTown()) line += "  ·  Gebietslevel " + app.progress().zoneLevel;
+    if (!app.progress().zone.isEmpty() && !app.route().isInTown()) line += "  ·  Gebietslevel " + app.progress().zoneLevel + tier();
     int free = app.progress().freePoints();
     board.pair(line, then(() -> showHeroes = !showHeroes), free > 0 ? free + (free == 1 ? " Punkt frei" : " Punkte frei") : "", Theme.GOLD, () -> show(Tab.HERO, "baum"));
     if (!showHeroes) return;
@@ -188,6 +188,12 @@ final class GuideWindow {
         showHeroes = false;
       }));
     }
+  }
+
+  /** Im Endgame die Stufe des Waystones, mit dem die Karte geöffnet wurde. */
+  private String tier() {
+    int tier = app.guide().atlas().tier(app.progress().zone, app.progress().zoneLevel);
+    return tier == 0 ? "" : ", Stufe " + tier;
   }
 
   private void content() {

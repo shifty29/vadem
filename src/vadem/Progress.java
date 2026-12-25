@@ -17,6 +17,10 @@ final class Progress {
   static final Pattern AREA = Pattern.compile("^Generating level (\\d+) area \"([^\"]+)\" with seed (\\d+)");
   /** Eigenes Zeichen im Verlauf der Meldungen, so steht es auch in der Anleitung. */
   private static final String ASCENDED = "#Aufstiegsklasse";
+  /** Ebenso, dahinter die Stufe: Eine neue Karte wurde geöffnet. */
+  private static final String OPENED = "#Karte ";
+  /** So steht das eigene Hideout im Verlauf und in der Anleitung, egal welches es ist. */
+  private static final String HIDEOUT = "hideout";
   private static final Set<String> CLASSES = Set.of("Warrior", "Marauder", "Ranger", "Huntress", "Witch", "Sorceress", "Mercenary", "Duelist", "Monk", "Shadow", "Druid", "Templar");
   static final Pattern LEVEL = Pattern.compile("^: (\\S+) \\(([^)]+)\\) is now level (\\d+)");
   private static final Pattern PASSIVE = Pattern.compile("^Successfully (allocated|\\S*(?:unallocated|deallocated|refunded)) passive skill id: ([^,]+)");
@@ -49,6 +53,11 @@ final class Progress {
   private int maxAct;
   private int reached;
   String zone = "";
+  private boolean inHideout;
+  /** Karten samt Kennzahl, die schon einmal offen waren. Durch ein Portal zurück ist keine neue Karte. */
+  private final Set<String> opened = new HashSet<>();
+  private int bestTier;
+  private int deathsInMap;
   int zoneLevel;
   int level;
   /** Tode je Stelle. Eine Stelle ist ein Gebiet und der Schritt der Story, der dort gerade offen ist. */
@@ -90,14 +99,19 @@ final class Progress {
     var area = AREA.matcher(text);
     if (area.find()) {
       String id = area.group(2);
-      if (id.toLowerCase().contains("hideout")) return;
+      if (Atlas.isHideout(id)) {
+        enterHideout();
+        return;
+      }
       if (events.isEmpty() && id.equals(FIRST_ZONE)) fromStart = true;
       zone = id;
+      inHideout = false;
       lastWords = "";
       said = "";
       missing.removeIf(key -> key.startsWith(id + "/"));
       if (!isInTown() && !id.equals(deathZone)) deathZone = "";
       zoneLevel = Integer.parseInt(area.group(1));
+      if (Atlas.isMap(id) && opened.add(id + " " + area.group(3))) open(id);
       events.add(new Event(id, "@" + id));
       doneCache.clear();
       enter(id);
@@ -114,6 +128,7 @@ final class Progress {
     if (slain.find()) {
       if (slain.group(1).equals(ownName)) {
         deathZone = zone;
+        deathsInMap++;
         deaths.merge(spot(zone), 1, Integer::sum);
         wordsBeforeDeath = isEcho(lastWords, lastWordsTime) ? lastWords : "";
         if (wordsBeforeDeath.isEmpty() && isEcho(said, saidTime)) fatal.computeIfAbsent(zone + "/" + guide.speaker(said), k -> new ArrayList<>()).add(sentence(said));
@@ -171,8 +186,50 @@ final class Progress {
     doneCache.clear();
   }
 
+  /** Im Endgame ist das Hideout so gut wie die Stadt: Dort stehen Händler und Map Device. */
   boolean isInTown() {
-    return zone.toLowerCase().endsWith("_town");
+    return inHideout || zone.toLowerCase().endsWith("_town");
+  }
+
+  boolean isInHideout() {
+    return inHideout;
+  }
+
+  /** In der Kampagne zählt ein Abstecher ins Hideout nicht, danach geht es am selben Ort weiter. */
+  private void enterHideout() {
+    if (Guide.actOf(zone) != Atlas.ACT) return;
+    inHideout = true;
+    events.add(new Event(HIDEOUT, "@" + HIDEOUT));
+    doneCache.clear();
+  }
+
+  private void open(String id) {
+    deathsInMap = 0;
+    int tier = guide.atlas().tier(id, zoneLevel);
+    if (tier == 0) return;
+    bestTier = Math.max(bestTier, tier);
+    events.add(new Event(id, OPENED + tier));
+  }
+
+  /** Die höchste Stufe, auf der bisher eine Karte offen war, 0 vor der ersten. */
+  int bestTier() {
+    return bestTier;
+  }
+
+  /** So viele Karten waren bisher offen. */
+  int mapsOpened() {
+    return (int) events.stream().filter(e -> e.text().startsWith(OPENED)).count();
+  }
+
+  /** So oft ist man in der Karte gestorben, die gerade offen ist oder zuletzt offen war. */
+  int deathsInMap() {
+    return deathsInMap;
+  }
+
+  /** Der Akt, in dem man gerade ist. An Orten ohne eigenen Akt gilt der, bis zu dem man gekommen ist. */
+  int act() {
+    int act = Guide.actOf(zone);
+    return act == 0 ? maxAct : act;
   }
 
   /** Gebiet, um das es bei der Hilfe geht: das jetzige, in der Stadt das, in dem man zuletzt gestorben ist. */
@@ -186,6 +243,7 @@ final class Progress {
   }
 
   private String spot(String zone) {
+    if (Atlas.isMap(zone)) return zone + "/" + opened.size();
     return zone + "/" + guide.sections().stream().filter(s -> s.id().equals(zone)).flatMap(s -> s.steps().stream())
         .filter(s -> s.isStory() && isOpen(s)).map(Guide.Step::title).findFirst().orElse("");
   }
@@ -242,6 +300,16 @@ final class Progress {
           && wasIn(section.get("weiter"), section);
     }
     return signals.isEmpty() && section.isTown() && visitedAndLeft(step);
+  }
+
+  /** War man in diesem Abschnitt, seit er sichtbar ist? */
+  boolean wasIn(Guide.Section section) {
+    return wasIn(section.id(), section);
+  }
+
+  /** Hat der Spieler gesagt, dass er das noch nicht hat? */
+  boolean isDenied(Guide.Step step) {
+    return missing.contains(step.key());
   }
 
   /** War das Gebiet nach dem Beginn dieses Abschnitts dran? */
@@ -378,8 +446,8 @@ final class Progress {
 
   /**
    * Signale: || heißt oder, && heißt und, -> heißt danach. Ein Signal ist "gebiet ID" (auch mehrere mit
-   * Komma), "TEXT", "hier TEXT" (nur in diesem Gebiet) oder "in ID TEXT" (nur in jenem Gebiet). "2x " davor
-   * heißt zweimal.
+   * Komma), "stufe N" (eine neue Karte ab dieser Stufe), "TEXT", "hier TEXT" (nur in diesem Gebiet) oder
+   * "in ID TEXT" (nur in jenem Gebiet). "2x " davor heißt zweimal.
    */
   private boolean matches(String here, String signals) {
     return end(here, signals) >= 0;
@@ -417,10 +485,11 @@ final class Progress {
       signal = count.group(2);
     }
     List<String> zones = signal.startsWith("gebiet ") ? List.of(signal.substring(7).split(",")) : List.of();
+    int tier = signal.startsWith("stufe ") ? Integer.parseInt(signal.substring(6)) : 0;
     for (int i = from; i < events.size(); i++) {
       var event = events.get(i);
-      boolean hit = zones.isEmpty() ? event.text().contains(signal)
-          : event.text().startsWith("@") && zones.contains(event.zone());
+      boolean hit = tier > 0 ? event.text().startsWith(OPENED) && Integer.parseInt(event.text().substring(OPENED.length())) >= tier
+          : zones.isEmpty() ? event.text().contains(signal) : event.text().startsWith("@") && zones.contains(event.zone());
       if (hit && (only.isEmpty() || event.zone().equals(only)) && --needed == 0) return i + 1;
     }
     return -1;

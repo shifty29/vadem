@@ -28,6 +28,8 @@ final class Advice {
   private static final int BOSS_NEAR = 5;
   /** Ab so vielen gezeigten Teilen gilt die Summe der Resistenzen als vollständig genug. */
   private static final int MOST_PIECES = 6;
+  /** In den Karten zählen alle drei gleich, egal wer der Boss ist. */
+  private static final List<String> IN_MAPS = List.of("Feuer", "Kälte", "Blitz");
   /** Nach jedem Akt zieht das Spiel so viel Prozent von allen drei Resistenzen ab. */
   private static final int LOSS_PER_ACT = 10;
   private static final List<GearCheck.Place> OTHERS = List.of(GearCheck.Place.BODY, GearCheck.Place.HELMET, GearCheck.Place.GLOVES, GearCheck.Place.BOOTS,
@@ -77,6 +79,12 @@ final class Advice {
   /** Was nach mehreren Toden an dieser Stelle hilft. */
   List<Tip> help(Guide.Section place) {
     var out = new ArrayList<>(beforeBoss());
+    if (app.route().isEndgame()) {
+      // Im Endgame wählt man selbst, wie schwer es wird. Das hilft immer, nur ein grober Mangel ist wichtiger.
+      out.removeIf(t -> t.topic() == Topic.LEVEL);
+      out.add(Math.min(1, out.size()), easierMap("Leichtere Karten bringen dir Level und Ausrüstung. Danach geht auch diese."));
+      return out;
+    }
     if (!out.isEmpty()) return out;
     out.addAll(tips());
     out.addFirst(place.hasStory() ? levelUp(place, "An deinen Werten fällt Vadem nichts auf. Jedes weitere Level bringt mehr Leben und einen Punkt im Passivbaum.")
@@ -138,9 +146,17 @@ final class Advice {
     int zone = app.progress().zoneLevel;
     int behind = zone - level;
     var place = app.guide().sections().stream().filter(s -> s.id().equals(app.progress().zone)).findFirst().orElse(null);
-    if (level == 0 || place == null || app.route().isInTown() || behind <= LEVELS_FINE) return;
-    var tip = levelUp(place, "Du bist Level " + level + ", das Gebiet hat Level " + zone + ". Bis zu drei Level Abstand sind gut machbar.");
+    boolean isMap = app.route().isEndgame() && Atlas.isMap(app.progress().zone);
+    if (level == 0 || place == null && !isMap || app.route().isInTown() || behind <= LEVELS_FINE) return;
+    var tip = isMap ? easierMap("Du bist Level " + level + ", die Karte hat Level " + zone + ". Bis zu drei Level Abstand sind gut machbar.") : levelUp(place, "Du bist Level " + level + ", das Gebiet hat Level " + zone + ". Bis zu drei Level Abstand sind gut machbar.");
     out.add(new Tip(tip.topic(), tip.icon(), tip.title(), tip.where(), tip.why(), tip.ways(), behind > LEVELS_RISKY ? 88 : 45, false, null));
+  }
+
+  /** Im Endgame wählt man die Schwierigkeit selbst: mit der Stufe des Waystones und den Zeilen darauf. */
+  private Tip easierMap(String why) {
+    int tier = app.guide().atlas().tier(app.progress().zone, app.progress().zoneLevel);
+    return new Tip(Topic.LEVEL, "unique", "Leichtere Karten spielen", tier > 1 ? "Waystone Stufe " + (tier - 1) + " oder niedriger" : "Waystone mit wenigen Zeilen", why,
+        List.of("Nimm Waystones mit wenigen Zeilen. Jede Zeile macht die Karte schwerer und nimmt dir einen Versuch."), 0, false, null);
   }
 
   private Tip levelUp(Guide.Section place, String why) {
@@ -241,8 +257,9 @@ final class Advice {
   /** Die Resistenz, die für den Endboss fehlt. Gibt zurück, um welche es geht, damit kein Bonus doppelt auftaucht. */
   private List<String> resistances(List<Tip> out) {
     var boss = app.route().boss();
-    if (boss == null || own.level() < boss.section().level() - BOSS_NEAR || knownPieces() == 0) return List.of();
-    var wanted = List.of(boss.get("check").split(", "));
+    boolean maps = app.route().isEndgame();
+    if (knownPieces() == 0 || !maps && (boss == null || own.level() < boss.section().level() - BOSS_NEAR)) return List.of();
+    var wanted = maps ? IN_MAPS : List.of(boss.get("check").split(", "));
     var found = new ArrayList<String>();
     for (String[] element : GearCheck.ELEMENTS) {
       if (!wanted.contains(element[1])) continue;
@@ -251,7 +268,7 @@ final class Advice {
       if (value >= good) continue;
       found.add(element[1]);
       boolean sure = knowsResistances();
-      String why = boss.title().replace(" töten", "") + " macht viel " + element[1] + "schaden. " + (sure ? "Du hast etwa " : "Nach den bisher gezeigten Teilen hast du etwa ") + value + " %, gut sind " + good + " %.";
+      String why = (maps ? "In den Karten zieht das Spiel dir 60 % ab. " : boss.title().replace(" töten", "") + " macht viel " + element[1] + "schaden. ") + (sure ? "Du hast etwa " : "Nach den bisher gezeigten Teilen hast du etwa ") + value + " %, gut sind " + good + " %.";
       var ways = ways(element);
       out.add(new Tip(Topic.GEAR, element[2], element[1] + "-Resistenz erhöhen", ways.getFirst().replaceFirst(",.*", ""), why, ways, value * 2 >= good ? 65 : sure ? 90 : 72, true, null));
     }

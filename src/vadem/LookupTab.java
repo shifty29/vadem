@@ -23,7 +23,7 @@ final class LookupTab {
       case "" -> {
         link("gebiete", "Alle Gebiete", "Jeder Schritt von Akt 1 bis 6");
         link("handbuch", "Handbuch", "Händler, Währung, Skills, Resistenzen");
-        link("endgame", "Nach der Kampagne", "Die ersten Schritte in den Karten");
+        link("endgame", "Nach der Kampagne", "Hauptquest, Waystones, Mechaniken");
         link("hilfe", "Hilfe", "Aufbau von Vadem, Farben, Zeichen auf der Karte");
         link("ueber", "Über Vadem", "Version, Regeln, Quellen, gemeldete Fehler");
       }
@@ -31,7 +31,8 @@ final class LookupTab {
       case "akt" -> act(Integer.parseInt(parts[1]));
       case "gebiet" -> zone(app.guide().sections().get(Integer.parseInt(parts[1])));
       case "handbuch" -> pages("Handbuch", Guide.MANUAL);
-      case "endgame" -> pages("Nach der Kampagne", Guide.ENDGAME);
+      case "endgame" -> endgame();
+      case "quest" -> quest();
       case "hilfe" -> {
         pages("Hilfe", Guide.HELP);
         board.heading("Zeichen auf der Karte");
@@ -48,6 +49,7 @@ final class LookupTab {
     return switch (parts[0]) {
       case "akt" -> "gebiete";
       case "gebiet" -> "akt " + app.guide().sections().get(Integer.parseInt(parts[1])).act();
+      case "quest" -> "endgame";
       case "meldungen" -> "ueber";
       default -> "";
     };
@@ -61,6 +63,28 @@ final class LookupTab {
   private void pages(String title, String id) {
     board.heading(title);
     steps.rows(app.guide().pages(id), false);
+  }
+
+  private void endgame() {
+    var progress = app.progress();
+    board.heading("Nach der Kampagne");
+    int maps = progress.mapsOpened();
+    if (maps > 0) {
+      board.text((maps == 1 ? "Bisher eine Karte" : "Bisher " + maps + " Karten") + ", höchste Stufe " + progress.bestTier() + ".", 13, false, Theme.TEXT);
+      board.gap(5);
+    }
+    var story = app.route().questSteps().toList();
+    long done = story.stream().filter(progress::isDone).count();
+    link("quest", "Hauptquest", done == story.size() ? "Geschafft" : done == 0 ? "Vom ersten Waystone bis zum Arbiter of Divinity" : done + " von " + story.size() + " Schritten geschafft");
+    board.gap(3);
+    pages("Gut zu wissen", Guide.ENDGAME);
+  }
+
+  private void quest() {
+    board.heading("Hauptquest im Endgame");
+    var story = app.route().questSteps().toList();
+    steps.rows(story.stream().filter(s -> !app.progress().isDone(s)).toList(), true);
+    group("Schon geschafft", story.stream().filter(app.progress()::isDone).toList());
   }
 
   private void acts() {

@@ -1,33 +1,293 @@
-# Nach der Kampagne. Quelle: domistae/poe2-leveling (MIT, Stand 1.0) und PoE2-Wiki, in eigenen Worten.
+# Vadem, Endgame. Stand: PoE2 1.0, 25.12.2026. Aufbau wie in akt1.txt, dazu:
+#   == Atlas | Name     Abschnitte, die für jede Karte gelten statt für eine bestimmte
+#     hin: Text         ganzer Hinweis zum Hinkommen
+#   wenn / fertig:      stufe 5 = eine neue Karte ab Waystone Stufe 5    gebiet hideout = irgendein eigenes Hideout
+# Welche Karte welchen Boss hat, steht in daten/atlas.txt.
+#
+# Quellen: domistae/poe2-leveling (MIT), poe2db.tw (Schritte der Quest, nötige Stufen), poe2wiki.net, conquestcapped.com,
+# expcarry.com, gamertagmythras.com, rankedboost.com. Texte sind eigene Worte. Die Kennungen stammen aus Path of Building.
 
-== ENDGAME | Nach der Kampagne
-- LOHNT | Zuerst Resistenzen auf 75 % bringen
-  tun: In Karten fehlen dir 60 % auf Feuer, Kälte und Blitz. Gleich das mit Ringen und Ausrüstung aus.
+== G_Endgame_Town | The Ziggurat Refuge
+wenn: gebiet G_Endgame_Town
+- STORY | Waystone holen und die erste Karte öffnen
+  tun: Doryani gibt dir einen Waystone. Leg ihn in das Map Device und wähl auf dem Atlas eine Karte neben dem Start.
+  quest: Legacy of the Precursors
+  warum: Karten sind das Endgame. Ein Waystone Stufe 1 öffnet eine Karte mit Gebietslevel 65, jede Stufe ist ein Level mehr.
+  tipp: Ein Waystone muss identifiziert sein, sonst nimmt ihn das Map Device nicht.
+  ende: Du stehst in der Karte. Das hakt sich selbst ab.
+  fertig: stufe 1
+- LOHNT | Resistenzen auf 75 % bringen
+  tun: In Karten fehlen dir 60 % auf Feuer, Kälte und Blitz. Gleich das mit Ringen und Ausrüstung aus, bevor du höhere Stufen spielst.
   warum: Das ist der häufigste Grund, warum die ersten Karten schwer sind.
   ende: Im Charakterfenster (Taste C) steht dreimal 75 %.
-- LOHNT | Erste Karte starten
-  tun: Doryani in The Ziggurat Refuge gibt dir den ersten Waystone. Leg ihn in das Map Device und wähl eine Karte.
-  weg: Waystone Stufe 1 hat Gebietslevel 65. Jede Stufe ist ein Level mehr.
-  ende: Der Kartenboss ist tot.
-- LOHNT | Mit Doryani und Farrow reden
-  tun: Nach der ersten Karte haben beide neue Quests für dich.
+  lohn: Du hältst viel mehr aus
+
+== Atlas | Atlas: die ersten Karten
+wenn: stufe 1
+- STORY | Die erste Karte schaffen
+  tun: Töte den Boss der Karte. Danach gehen auf dem Atlas die Karten daneben auf.
+  warum: Sonst musst du in einer Karte nichts. Der direkte Weg zum Boss ist am Anfang der beste.
+  tipp: Stirbst du, darfst du es noch einmal versuchen. Je mehr Zeilen auf dem Waystone stehen, desto seltener.
+  quest: Legacy of the Precursors
+  ende: Der Boss ist tot und du bist zurück in der Stadt. Das hakt sich selbst ab.
+  fertig: stufe 1 -> gebiet G_Endgame_Town,hideout
 - LOHNT | Hilda's Campsite besuchen
-  tun: Hilda jagt mit dir ihr erstes Great Beast. Nimm danach „Mighty Prey“.
+  tun: Jag mit Hilda ihr erstes Great Beast. Nimm als Belohnung „Mighty Prey“.
   weg: Auf dem Atlas knapp südwestlich vom Start.
   warum: Damit werden manche Kartenbosse stärker (Powerful). Nur die lassen Waystones fallen, die eine Stufe höher sind.
-- LOHNT | Den ersten Precursor Tower schaffen
-  tun: Danach taucht die Fortress auf. Das ist die Hauptgeschichte im Endgame.
-  warum: Die Karten der Fortress mit Symbol geben dir Punkte für den Atlas-Baum.
+  lohn: Schneller höhere Waystones
+  fertig: gebiet Map_HildaCampsite
+- LOHNT | Dritte Aufstiegsprüfung machen
+  tun: Nimm eine Djinn Barya ab Level 60 mit drei Stockwerken und mach damit Trial of the Sekhemas.
+  weg: Wegpunkt „Trial of the Sekhemas“ in Akt 2. Den Schlüssel lassen Gegner fallen, oder du kaufst ihn.
+  tipp: Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.
+  lohn: +2 Punkte in der Aufstiegsklasse
+
+== G_Endgame_Town | The Ziggurat Refuge
+wenn: stufe 1 -> gebiet G_Endgame_Town,hideout
+- STORY | Mit Doryani und Farrow reden
+  tun: Beide haben nach der ersten Karte eine Quest für dich. Doryani schickt dich zum Precursor Tower.
+  quest: Legacy of the Precursors
+  fertig: stufe 1 -> gebiet G_Endgame_Town -> stufe 1
+
+== MapUniqueInitialTower | Precursor Tower
+hin: Auf dem Atlas ist der Precursor Tower markiert. Spiel dich mit ein paar Karten bis dorthin vor.
+- STORY | Precursor Tower schaffen
+  tun: Töte den Boss, red mit Doryani und aktiviere den Precursor Beacon.
+  boss: Karash, the Dune Dweller.
+  warum: Danach hebt sich die Fortress aus dem Boden. Sie ist die Hauptgeschichte im Endgame, und ihre Karten geben Punkte für den Atlas-Baum.
+  quest: Legacy of the Precursors
+  frage: Hast du im Precursor Tower den Beacon aktiviert?
+
+== MapUniqueReactor_02 | Ancient Gateway
+hin: Auf dem Atlas das große Tor in der Mauer der Fortress. Jede Stufe Waystone passt.
+- STORY | Ancient Gateway öffnen
+  tun: Zieh vier Hebel. Dann geht es zur Plattform in der Mitte. Ruf dort Doryani und aktiviere den Precursor Beacon.
+  tipp: Hier wartet kein Boss.
+  quest: Legacy of the Precursors
+  frage: Hast du im Ancient Gateway den Beacon aktiviert?
+
+== Atlas | Atlas-Baum
+wenn: gebiet MapUniqueReactor_02
+- LOHNT | Punkte im Atlas-Baum verteilen
+  tun: Öffne den Atlas und dort den Baum. Nimm zuerst die drei Punkte mit „Eons“ im Namen, sie bringen mehr Waystones.
+  warum: 75 Punkte füllen den ganzen Baum, am Ende hast du also alles. Nur die Reihenfolge zählt.
+  tipp: Punkte geben nur die Karten der Fortress mit einem Symbol und die Hauptquest.
+  lohn: Mehr Beute in jeder Karte
+
+== MapUberBoss_Monolith | The Burning Monolith
+hin: Auf dem Atlas in der Fortress, hinter dem Ancient Gateway.
+- STORY | Burning Monolith ansehen
+  tun: Die Tür zum Boss ist noch zu, dir fehlen zwei Crisis Fragments. Red mit Doryani und geh wieder.
+  quest: Legacy of the Precursors
+  ende: In der Questliste stehen jetzt Western und Eastern Gateway.
+  fertig: gebiet MapUberBoss_Monolith -> gebiet G_Endgame_Town,hideout || gebiet MapUberBoss_Monolith -> stufe 1
+
+== Atlas | Atlas: bis Stufe 5
+wenn: gebiet MapUberBoss_Monolith
+- STORY | Karten bis Stufe 5 spielen
+  tun: Western und Eastern Gateway öffnen sich erst mit einem Waystone ab Stufe 5.
+  weg: Spiel deinen höchsten Waystone dort, wo auf dem Atlas ein Powerful Boss wartet. Oder mach an der Forgemaster's Bench aus drei gleichen einen höheren.
+  tipp: Keine Waystones mehr? Doryani verkauft welche, eine Stufe unter deiner besten Karte. Nach einem Levelaufstieg hat er neue.
+  ende: Du warst in einer Karte mit Stufe 5. Das hakt sich selbst ab.
+  fertig: stufe 5
+
+== MapUniqueReactor_01 | Western Gateway
+hin: Auf dem Atlas an der Westseite der Fortress. Braucht einen Waystone ab Stufe 5.
+gruppe: Fortress
+von: MapUberBoss_Monolith
+- STORY | Western Gateway: Precursor Separator töten
+  tun: Zieh vier Hebel, dann zur Plattform in der Mitte. Fahr nach dem Boss mit dem Aufzug und aktiviere den Precursor Beacon.
+  quest: Legacy of the Precursors
+  tipp: Der Boss lässt mehrere Waystones fallen. Nimm hier einen guten.
+  lohn: Der Weg zur Western Enigma Chamber
+  frage: Hast du im Western Gateway den Beacon aktiviert?
+  fertig: gebiet MapUberBoss_IronCitadel_Quest
+
+== MapUniqueReactor_03 | Eastern Gateway
+hin: Auf dem Atlas an der Ostseite der Fortress. Braucht einen Waystone ab Stufe 5.
+gruppe: Fortress
+von: MapUberBoss_Monolith
+- STORY | Eastern Gateway: Precursor Refiner töten
+  tun: Zieh vier Hebel, dann zur Plattform in der Mitte. Fahr nach dem Boss mit dem Aufzug und aktiviere den Precursor Beacon.
+  quest: Legacy of the Precursors
+  tipp: Der Boss lässt mehrere Waystones fallen. Nimm hier einen guten.
+  lohn: Der Weg zur Eastern Enigma Chamber
+  frage: Hast du im Eastern Gateway den Beacon aktiviert?
+  fertig: gebiet MapUberBoss_StoneCitadel_Quest
+
+== Atlas | Atlas: bis Stufe 10
+wenn: gebiet MapUniqueReactor_01 && gebiet MapUniqueReactor_03
+- STORY | Karten bis Stufe 10 spielen
+  tun: Die beiden Enigma Chambers brauchen einen Waystone ab Stufe 10. Spiel dich in Ruhe hoch.
+  weg: Wieder über Powerful Bosse oder die Forgemaster's Bench. Im Atlas-Baum sind nach einem Gateway neue Punkte offen, die ab Stufe 6 wirken.
+  tipp: Wird es zu schwer, such dir erst eine Mechanik für bessere Ausrüstung. Welche es gibt, steht unter Nachschlagen, „Nach der Kampagne“.
+  ende: Du warst in einer Karte mit Stufe 10. Das hakt sich selbst ab.
+  fertig: stufe 10
+
+== MapUberBoss_IronCitadel_Quest | Western Enigma Chamber
+level: 75
+hin: Auf dem Atlas hinter dem Western Gateway. Braucht einen Waystone ab Stufe 10.
+gruppe: Fortress
+von: MapUniqueReactor_01
+- STORY | Western Enigma Chamber: Count Geonor töten
+  tun: Töte Count Geonor noch einmal und nimm das Ancient Crisis Fragment mit.
+  boss: Du kennst ihn aus Akt 1, erst als Mensch, dann als Wolf. Wieder viel Kälteschaden.
+  tipp: Das Fragment ist immer dasselbe. Nimm den niedrigsten Waystone, der passt.
+  quest: Legacy of the Precursors
+  lohn: Ancient Crisis Fragment
+  frage: Hast du das Ancient Crisis Fragment von Count Geonor?
+
+== MapUberBoss_StoneCitadel_Quest | Eastern Enigma Chamber
+level: 75
+hin: Auf dem Atlas hinter dem Eastern Gateway. Braucht einen Waystone ab Stufe 10.
+gruppe: Fortress
+von: MapUniqueReactor_03
+- STORY | Eastern Enigma Chamber: Doryani töten
+  tun: Töte Doryani noch einmal und nimm das Weathered Crisis Fragment mit.
+  boss: Du kennst ihn aus Akt 3. Wieder viel Blitzschaden, bleib nicht direkt vor ihm stehen.
+  tipp: Das Fragment ist immer dasselbe. Nimm den niedrigsten Waystone, der passt.
+  quest: Legacy of the Precursors
+  lohn: Weathered Crisis Fragment
+  frage: Hast du das Weathered Crisis Fragment von Doryani?
+
+== MapUberBoss_Monolith | The Burning Monolith
+wenn: gebiet MapUberBoss_IronCitadel_Quest && gebiet MapUberBoss_StoneCitadel_Quest
+level: 74
+hin: Auf dem Atlas in der Mitte der Fortress. Nimm beide Crisis Fragments mit.
+von: MapUberBoss_StoneCitadel_Quest
+- STORY | The Arbiter of Ash töten
+  tun: Setz die beiden Crisis Fragments in die Tür, das dritte steckt schon. Aktiviere die Sealed Passageway und geh hinein.
+  boss: Leuchtet ein Kreis oder ein Streifen auf, musst du hinein, bevor es knallt. Ausrollen hilft dagegen nicht. Bei halbem Leben heilt er sich voll und kämpft mit dem Schwert weiter.
+  punkt: Rotes Leuchten überall | Stell dich in den freien Streifen. Er wandert, geh mit.
+  punkt: Zwei Kugeln (Phase 2) | Berühr beide schnell. Nimmt er sie selbst auf, brennst du und kannst dich nicht heilen.
+  punkt: Langer Strahl | Geh zur Seite, dann kannst du ihn angreifen.
+  check: Feuer, Kälte, Blitz
+  tipp: In der Quest darfst du es beliebig oft versuchen. Dousing Charm hilft gegen Brennen, Silver Charm gegen Langsamkeit.
+  quest: Legacy of the Precursors
+  lohn: +3 Punkte im Atlas-Baum
+  ende: In der Questliste steht der Origin Tower. Dafür fährst du nach dem Kampf mit dem Aufzug weiter und rufst Doryani.
+  frage: Hast du The Arbiter of Ash getötet?
+
+== MapUberBoss_Divinity | The Origin Tower
+hin: Auf dem Atlas in der Mitte der Fortress, hinter dem Burning Monolith.
+von: MapUberBoss_Monolith
+- STORY | Origin Tower ansehen
+  tun: Ruf dort Doryani. Er erklärt dir, dass du zwei Schlüssel brauchst: Origin Spark und Origin Cradle.
+  quest: Legacy of the Precursors
+  ende: In der Questliste stehen jetzt Patriarch Halls und Matriarch Halls.
+  fertig: gebiet MapUberBoss_Divinity -> gebiet G_Endgame_Town,hideout || gebiet MapUberBoss_Divinity -> stufe 1
+
+== Atlas | Atlas: ab Stufe 10
+wenn: stufe 10
+- LOHNT | Vierte Aufstiegsprüfung machen
+  tun: Nimm eine Djinn Barya ab Level 75 mit vier Stockwerken und besieg am Ende Zarokh, the Temporal.
+  weg: Wegpunkt „Trial of the Sekhemas“ in Akt 2. Den Schlüssel lassen Gegner in Karten ab Stufe 11 fallen.
+  tipp: Die meisten schaffen das um Level 85.
+  lohn: +2 Punkte in der Aufstiegsklasse
+- LOHNT | Einen Corrupted Nexus reinigen
+  tun: Such auf dem Atlas die roten, von Wurzeln überzogenen Gebiete. Nimm danach bei Doryani „Stitch the Flesh“.
+  warum: Damit hast du in jeder Karte einen Versuch mehr.
+  lohn: Ein Versuch mehr in jeder Karte
+
+== Atlas | Atlas: bis Stufe 15
+wenn: gebiet MapUberBoss_Divinity
+- STORY | Karten bis Stufe 15 spielen
+  tun: Patriarch Halls und Matriarch Halls brauchen einen Waystone ab Stufe 15. Lauf nicht direkt dorthin.
+  weg: Bleib eine Weile bei Stufe 11. Das ist Gebietslevel 75, dort fällt schon fast alles, was dein Charakter braucht. Wird das leicht, geh höher.
+  tipp: Bring auch die Chaosresistenz hoch. Rund 40 % sind ab Stufe 6 gut, 75 % ab Stufe 11.
+  ende: Du warst in einer Karte mit Stufe 15. Das hakt sich selbst ab.
+  fertig: stufe 15
+
+== MapMothersoul_Male_Quest | The Patriarch Halls
+hin: Auf dem Atlas in der inneren Fortress. Braucht einen Waystone ab Stufe 15.
+gruppe: Halls
+- STORY | Patriarch Halls: Phyx töten
+  tun: Töte Phyx, Sentinel of the Spark, aktiviere die Ancient Curiosity und nimm den Origin Spark mit.
+  tipp: Nur ein Versuch: Nach einem Tod brauchst du einen neuen Waystone. Nimm einen mit wenigen Zeilen.
+  quest: Legacy of the Precursors
+  lohn: Origin Spark
+  frage: Hast du den Origin Spark von Phyx?
+
+== MapMothersoul_Female_Quest | The Matriarch Halls
+hin: Auf dem Atlas in der inneren Fortress. Braucht einen Waystone ab Stufe 15.
+gruppe: Halls
+- STORY | Matriarch Halls: Phya töten
+  tun: Töte Phya, Sentinel of the Cradle, aktiviere die Ancient Curiosity und nimm die Origin Cradle mit.
+  tipp: Nur ein Versuch: Nach einem Tod brauchst du einen neuen Waystone. Nimm einen mit wenigen Zeilen.
+  quest: Legacy of the Precursors
+  lohn: Origin Cradle
+  frage: Hast du die Origin Cradle von Phya?
+
+== MapUberBoss_Divinity | The Origin Tower
+wenn: gebiet MapMothersoul_Male_Quest && gebiet MapMothersoul_Female_Quest
+level: 79
+hin: Auf dem Atlas in der Mitte der Fortress. Nimm Origin Spark und Origin Cradle mit.
+von: MapMothersoul_Female_Quest
+- STORY | Origin Core zusammensetzen
+  tun: Leg Origin Spark und Origin Cradle unten in den Precursor Reactor. Aktiviere ihn und nimm den Origin Core.
+  quest: Legacy of the Precursors
+  tipp: Verkauf keinen der beiden Schlüssel, bevor du den Boss einmal besiegt hast.
+  frage: Hast du den Origin Core?
+- STORY | The Arbiter of Divinity töten
+  tun: Fahr mit dem Origin Core nach oben, setz ihn ein und kämpfe. Danach geht es zurück zu Doryani in The Ziggurat Refuge.
+  boss: Viel Blitzschaden. Er kündigt fast jeden Angriff mit einem Satz an. In Phase 2 wiederholen Doppelgänger seine Angriffe.
+  punkt: Podest am Rand (Phase 2) | Hol dir dort Divine Power. Kurz nimmst du keinen Schaden und kannst die Doppelgänger treffen.
+  punkt: Boden voller Blitze | Lauf auf eine Stelle ohne Zeichen.
+  check: Blitz, Feuer, Kälte
+  ansage: Virtue! | Blitzkugel mit Strahlen | Lauf dorthin, wo keine Linien kreuzen.
+  ansage: Serenity! | Sturz aus der Luft | Geh aus der Linie des Speers und rolle, sobald er festlegt, wo er landet.
+  ansage: Ire of the Mother! | Lange Folge von Angriffen | Lauf sofort weg und warte, bis sie vorbei ist.
+  ansage: Valediction! | Er springt auf dich | Lauf sofort los und rolle, sobald das Ziel feststeht.
+  ansage: Preservation! | Ausfall nach vorn | Geh zur Seite, sobald er in die Hocke geht.
+  ansage: Salvation... was never offered; Salvation was never offered | Der Boden entlädt sich | Such sofort eine Stelle ohne Zeichen.
+  ansage: There are fates worse than death | Drei Schwünge, dann ein Strahl | Warte jeden Schwung einzeln ab und steh am Ende hinter ihm.
+  ansage: Our pain was foretold | Doppelgänger, dann ein großer Strahl | Lauf außen herum, beim Strahl hinter ihn.
+  tipp: In der Quest darfst du es beliebig oft versuchen.
+  quest: Legacy of the Precursors
+  lohn: +3 Punkte im Atlas-Baum
+  frage: Hast du The Arbiter of Divinity getötet?
+
+== ENDGAME | Nach der Kampagne
+- LOHNT | Waystones: Stufe, Zeilen und Versuche
+  tun: Ein Waystone öffnet eine Karte und ist dann weg. Stufe 1 hat Gebietslevel 65, jede Stufe ein Level mehr. Zeilen darauf machen die Karte schwerer und die Beute besser.
+  punkt: Versuche | Jede Zeile nimmt dir einen. Bei sechs Zeilen endet die Karte beim ersten Tod.
+  punkt: Gescheitert | Die Karte lässt sich noch einmal öffnen, aber ohne Extras wie Essences, Shrines und Strongboxes.
 - LOHNT | Höhere Waystones bekommen
-  tun: Spiel deine höchste Stufe auf Karten mit Powerful Boss. Oder mach an der Forgemaster's Bench aus drei gleichen einen höheren.
-  tipp: Keine mehr da? Doryani verkauft welche, eine Stufe unter deiner besten Karte. Nach einem Levelaufstieg hat er neue.
-- LOHNT | Aufpassen: Zeilen auf dem Waystone kosten Leben
-  tun: Jede Zeile auf dem Waystone nimmt dir einen Versuch. Bei sechs Zeilen endet die Karte beim ersten Tod.
-  tipp: In Patriarch Halls, Matriarch Halls, Sealed Vault, Jade Isles, Sacred Reservoir und Derelict Mansion hast du immer nur einen Versuch.
-- LOHNT | Fortress bis zum Arbiter of Ash
-  tun: Zuerst Ancient Gateway, dann Burning Monolith. Danach auf beiden Seiten Gateway und Enigma Chamber, am Ende zurück zum Burning Monolith.
-  tipp: Zu schwer? Mach eine Pause und hol dir erst bessere Ausrüstung über eine andere Mechanik.
-- LOHNT | Bei Stufe 11 bleiben und Ausrüstung sammeln
-  tun: Lauf nicht direkt zu Stufe 15. Stufe 11 hat Gebietslevel 75, das reicht für fast alles, was du brauchst.
-- KANN | Eine Mechanik aussuchen, die dir Spaß macht
-  tun: Du musst nicht alles machen. Abyss (Osten) gilt als einfachster Anfang für Währung, Breach (Süden) gibt Schmuck, Ritual (Westen) gibt Uniques.
+  tun: Der letzte seltene Gegner kann einen Waystone derselben Stufe fallen lassen. Eine Stufe höher gibt es nur bei einem Powerful Boss.
+  punkt: Tauschen | Drei gleiche werden an der Forgemaster's Bench zu einem höheren, bis Stufe 15.
+  punkt: Kaufen | Doryani verkauft bis zu zehn, eine Stufe unter deiner besten Karte. Nach einem Levelaufstieg hat er neue.
+  tipp: Spiel deinen höchsten Waystone immer auf einer Karte mit Powerful Boss.
+- LOHNT | Karten mit nur einem Versuch
+  tun: In Patriarch Halls, Matriarch Halls, Sealed Vault, Jade Isles, Sacred Reservoir und Derelict Mansion ist nach dem ersten Tod Schluss.
+- LOHNT | Tablets
+  tun: Ein Tablet kommt neben den Waystone ins Map Device und bringt etwas Bestimmtes in die Karte, zum Beispiel Breach oder einen stärkeren Boss. Jedes hält zehn Karten.
+  tipp: Am Anfang höchstens eins auf einmal. Overseer macht den Boss Powerful und bringt damit höhere Waystones.
+- LOHNT | Atlas-Baum
+  tun: 75 Punkte füllen ihn ganz. Sie kommen nur aus den Karten der Fortress mit Symbol und aus der Hauptquest.
+  tipp: Manche Punkte öffnen sich erst mit der Quest. Bei Punkten mit Auswahl darfst du später wechseln.
+- LOHNT | Die drei Helfer: Hilda, Doryani, Jado
+  tun: Jeder hat eine Tafel mit zwölf Vorteilen. Es wirkt immer nur einer von ihnen, wechseln kostet nichts.
+  punkt: Hilda | Vier Great Beasts jagen, dafür brauchst du nacheinander Stufe 1, 5, 10 und 15. Am besten für den Anfang.
+  punkt: Doryani | Drei Corrupted Nexuses reinigen und den Immured Fury töten. Gibt einen Versuch mehr und stärkere Waystones.
+  punkt: Jado | Vier Karten mit nur einem Versuch. Heb ihn dir für später auf.
+- KANN | Welche Mechanik wofür?
+  tun: Du musst nicht alles machen. Such dir eine, die dir Spaß macht. Die Richtung meint den Atlas, vom Start aus gesehen.
+  punkt: Abyss (Osten) | Der einfachste Anfang. Bringt Währung und Knochen zum Verbessern von Ausrüstung.
+  punkt: Breach (Süden) | Bringt Ringe, Amulette und Gürtel. Gut, wenn dir noch Resistenzen fehlen.
+  punkt: Ritual (Westen) | Bringt Uniques und Omens. Jeder weitere Altar bringt die Gegner der vorigen zurück.
+  punkt: Expedition (Südosten) | Du siehst die Belohnung vor dem Kampf und fährst mit Farrow aufs Meer.
+  punkt: Delirium (Südwesten) | Je tiefer im Nebel, desto schwerer. Bringt besondere Punkte für dein Amulett.
+  punkt: Fate of the Vaal (Nordosten) | Du baust einen Tempel. Für starke Charaktere.
+- KANN | Conquerors of Wraeclast, die Liga
+  tun: Bau deine Festung auf und schick Truppen los. Das läuft getrennt vom Atlas-Baum, du kannst es auch liegen lassen.
+  tipp: Gib deinen Truppen die niedrigen Waystones, die du selbst nicht mehr brauchst.
+- KANN | Nach dem Arbiter of Divinity
+  tun: Such draußen auf dem Atlas die drei Citadels, ab Stufe 15. Jede gibt ein Crisis Fragment, alle drei zusammen öffnen den Arbiter of Ash noch einmal.
+  punkt: Iron Citadel | Blauer Lichtstrahl, Count Geonor.
+  punkt: Copper Citadel | Orangefarbener Lichtstrahl mit Zelten, Jamanra.
+  punkt: Stone Citadel | Roter Lichtstrahl, Doryani.
+  tipp: Lauf auf dem Atlas in eine Richtung und mach jeden Precursor Tower am Weg. Sie zeigen dir die Lichtstrahlen.
+- KANN | Site of the Chosen
+  tun: Hinter dem Origin Tower kannst du dir einen zusätzlichen Punkt im Passivbaum abholen (Mote of Power).
+  warum: Dafür hat einmal pro Liga jemand seinen Charakter mit Level 100 geopfert. In der normalen Liga mit Handel ist das schon passiert.

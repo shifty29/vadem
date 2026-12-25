@@ -9,6 +9,8 @@ nav.datenschutz: Datenschutz
 nav.melden: Fehler melden
 akt: Akt
 akt.beschreibung: Alle Schritte in Akt {akt} von Path of Exile 2 mit Weg, Kartenskizze und dem Zeichen, an dem du merkst, dass du fertig bist.
+endgame: Endgame
+endgame.beschreibung: Die Hauptquest im Endgame von Path of Exile 2 Schritt für Schritt, vom ersten Waystone bis zum Arbiter of Divinity.
 bis: bis
 gebiete: Gebiete
 storyschritte: Story-Schritte
@@ -16,7 +18,7 @@ stand: {n} von {alle} Story-Schritten erledigt
 gebietslevel: Gebietslevel
 ab: ab
 weiter: Weiter mit
-weiter.endgame: Weiter: Nach der Kampagne
+weiter.endgame: Weiter: Gut zu wissen
 karte: Kartenskizze
 fassung: Passt nicht? Fassung {n} von {alle}, nächste zeigen
 erledigt: Erledigt

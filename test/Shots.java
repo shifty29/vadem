@@ -128,10 +128,50 @@ public class Shots {
         app.setScale(100);
         tap(app, "klein");
         save(shot(app, true), "9-klein");
+        endgame();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
     });
     System.exit(0);
+  }
+
+  /** Nach der Kampagne: Stadt, gewöhnliche Karte, Nachfrage im Hideout, Karte der Hauptquest, Tode. */
+  private static void endgame() throws Exception {
+    var rig = new Rig(Files.createTempDirectory("shots"), Files.createTempDirectory("log").resolve("Client.txt"), true);
+    var app = rig.app;
+    app.allowUpdates(false);
+    rig.zone("G1_1", 1, 5);
+    rig.line(": ICH (Deadeye) is now level 67");
+    rig.zone("G_Endgame_Town", 65, 1);
+    rig.line(": You have received 2 Weapon Set Passive Skill Points.");
+    save(shot(app, true), "10-endgame-stadt");
+    rig.zone("MapBluff", 65, 11);
+    rig.zone("HideoutFelled", 65, 7);
+    rig.zone("G_Endgame_Town", 65, 1);
+    rig.zone("MapLostTowers", 66, 12);
+    save(shot(app, true), "10-endgame-karte");
+    rig.zone("MapUniqueInitialTower", 66, 13);
+    save(shot(app, true), "10-endgame-turm");
+    rig.zone("HideoutFelled", 65, 7);
+    save(shot(app, true), "10-endgame-frage");
+    rig.click("Ja");
+    save(shot(app, true), "10-endgame-hideout");
+    rig.zone("MapUberBoss_Monolith", 74, 14);
+    rig.zone("MapPort", 69, 15);
+    save(shot(app, true), "10-endgame-reihenfolge");
+    for (int i = 0; i < 2; i++) rig.line(": ICH has been slain.");
+    save(shot(app, true), "10-endgame-tode");
+    rig.zone("MapUberBoss_IronCitadel_Quest", 75, 16);
+    rig.zone("MapUberBoss_StoneCitadel_Quest", 75, 17);
+    rig.zone("MapUberBoss_Monolith", 74, 18);
+    rig.click("Mehr dazu");
+    save(shot(app, true), "10-endgame-boss");
+    app.guideWindow().show(GuideWindow.Tab.LOOKUP, "endgame");
+    save(shot(app, false), "10-endgame-nachschlagen");
+    rig.click("Hauptquest");
+    save(shot(app, false), "10-endgame-hauptquest");
+    app.guideWindow().show(GuideWindow.Tab.HERO, "");
+    save(shot(app, false), "10-endgame-charakter");
   }
 }
