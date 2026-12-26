@@ -294,7 +294,7 @@ public final class Seite {
   private String search() {
     var out = new ArrayList<String>();
     for (var step : guide.allPages()) out.add(entry(step.title(), text(step.section().id().equals(Guide.HELP) ? "hilfe" : "handbuch"), language.root() + pageOf(step) + "#" + anchor(step),
-        String.join(" ", List.of(step.get("worte"), step.get("tun"), step.get("punkt"))).replaceAll("[|\\s]+", " ")));
+        String.join(" ", List.of(step.get("worte"), step.get("tun"), step.get("punkt"), step.get("tipp"))).replaceAll("[|\\s]+", " ")));
     for (int i = 0; i < terms.all().size(); i++) out.add(entry(terms.all().get(i).name(), text("begriff"), language.root() + "handbuch/#begriff-" + (i + 1), terms.all().get(i).text()));
     for (int i = 0; i < maps().size(); i++) out.add(entry(maps().get(i).name(), text("karte.endgame"), language.root() + "handbuch/#karte-" + (i + 1), String.join(" ", maps().get(i).bosses())));
     for (int act = 1; act <= Atlas.ACT; act++) for (var section : sections(act)) {
