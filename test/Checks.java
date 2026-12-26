@@ -29,7 +29,7 @@ public final class Checks {
   public static void main(String[] a) throws Exception {
     var g = Guide.load(Path.of("programm/anleitung"));
     var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "karte", "punkt", "frage", "nachsehen", "hiess", "ring", "ansage", "mit");
-    var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "erstmals", "hin", "level", "steigt");
+    var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "erstmals", "hin", "level", "steigt", "waystone");
     var ids = new HashSet<String>();
     g.sections().forEach(s -> ids.add(s.id()));
     var bad = new ArrayList<String>();
@@ -44,6 +44,8 @@ public final class Checks {
     var keys = new HashMap<String, String>();
     for (var s : g.sections()) {
       for (var k : s.fields().keySet()) if (!zoneFields.contains(k)) bad.add(s.id() + " Feld " + k);
+      var tier = java.util.regex.Pattern.compile("Waystone ab Stufe (\\d+)").matcher(s.get("hin"));
+      if (!s.get("waystone").equals(tier.find() ? tier.group(1) : "")) bad.add(s.id() + " waystone passt nicht zu hin");
       for (var k : List.of("von", "weiter")) if (!s.get(k).isEmpty() && !ids.contains(s.get(k))) bad.add(s.id() + " " + k + " " + s.get(k));
       for (var x : s.steps()) {
         steps++;

@@ -23,7 +23,7 @@ final class Advice {
 
   /** Bis dahin sind leere Plätze normal. */
   private static final int FIRST_GEAR = 6;
-  private static final int LEVELS_FINE = 3;
+  static final int LEVELS_FINE = 3;
   private static final int LEVELS_RISKY = 5;
   /** So viele Level vor dem Endboss wird seine Resistenz zum Thema. */
   private static final int BOSS_NEAR = 5;
@@ -176,6 +176,10 @@ final class Advice {
     }
     var verdict = check(item, base).verdict();
     if (verdict == GearCheck.Verdict.GOOD) return;
+    if (base.kind().equals("Sceptre")) {
+      out.add(buy("waffe", "Sceptre für Begleiter suchen", act.smith(), "Deins bringt Spirit, macht deine Begleiter aber nicht stärker. Achte auf Zeilen mit „Minions“.", List.of(act.smith() + at() + ": Nach jedem Levelaufstieg gibt es neue Ware.", "Selbst machen: ein weißes Sceptre aufheben, dann Orb of Transmutation und Orb of Augmentation darauf benutzen."), 40));
+      return;
+    }
     var best = app.gearCheck().bases().best(base, level());
     boolean caster = best == null || item.damage() == 0;
     String why = caster ? "Deiner Waffe fehlen Werte, die Zauber stärken: „+ Level aller Skills“ oder mehr Zauberschaden."
@@ -183,7 +187,7 @@ final class Advice {
     var ways = new ArrayList<String>();
     ways.add((caster ? act.smith() + " oder " + act.mage() : act.smith()) + at() + ": Nach jedem Levelaufstieg gibt es neue Ware.");
     if (!caster) ways.add("Selbst machen: eine weiße " + best.name() + " aufheben, dann Orb of Transmutation und Orb of Augmentation darauf benutzen.");
-    out.add(buy("waffe", base.group() + " ersetzen", caster ? act.smith() + " oder " + act.mage() : act.smith(), why, ways, verdict == GearCheck.Verdict.BAD ? 100 : 40));
+    out.add(buy("waffe", base.kind() + " ersetzen", caster ? act.smith() + " oder " + act.mage() : act.smith(), why, ways, verdict == GearCheck.Verdict.BAD ? 100 : 40));
   }
 
   private void flasks(List<Tip> out) {

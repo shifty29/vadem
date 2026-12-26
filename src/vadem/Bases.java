@@ -10,9 +10,15 @@ import java.util.List;
 /** Alle Grundtypen der Ausrüstung und die Erklärungen zu allem anderen. */
 final class Bases {
   /** value ist der Wert ohne Zusätze, 0 wenn er nicht zum Vergleich taugt. speed und hit sind Angriffe je Sekunde und mittlerer Treffer, nur bei Waffen für Angriffe. */
-  record Base(String place, String group, int level, String name, double value, double speed, double hit) {}
+  record Base(String place, String group, int level, String name, double value, double speed, double hit) {
+    /** Die Waffenart, wie Skills sie nennen, zum Beispiel Mace für eine wie für zwei Hände. Leer bei allem, was keine Waffe ist. */
+    String kind() {
+      return !place.equals("waffe") ? "" : group.equals("Staff Warstaff") ? "Quarterstaff" : group.replaceFirst("^(?:One|Two) Hand ", "");
+    }
+  }
 
-  record Thing(String name, String icon, String does, String now, String never) {}
+  /** now sagt, was man in der Kampagne damit tut, maps, was sich nach der Kampagne daran ändert, oft leer. */
+  record Thing(String name, String icon, String does, String now, String never, String maps) {}
 
   private final List<Base> bases = new ArrayList<>();
   private final List<Thing> things = new ArrayList<>();
@@ -25,8 +31,8 @@ final class Bases {
     }
     for (String line : Files.readAllLines(thingFile)) {
       if (line.isBlank() || line.startsWith("#")) continue;
-      String[] parts = line.split("\\|", 5);
-      things.add(new Thing(parts[0].strip(), parts[1].strip(), parts[2].strip(), parts[3].strip(), parts[4].strip()));
+      String[] parts = line.split("\\|", 6);
+      things.add(new Thing(parts[0].strip(), parts[1].strip(), parts[2].strip(), parts[3].strip(), parts[4].strip(), parts.length > 5 ? parts[5].strip() : ""));
     }
   }
 

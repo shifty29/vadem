@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -75,6 +76,17 @@ record Route(Guide guide, Progress progress) {
     String group = first.get("gruppe");
     return open.stream().filter(s -> s.section().equals(first) || !group.isEmpty() && s.section().get("gruppe").equals(group)
         && open.stream().noneMatch(o -> o.section().id().equals(s.section().get("von")))).toList();
+  }
+
+  /** Der nächste Schritt der Hauptquest, für den man eine Karte öffnet, oder null. */
+  Guide.Step nextMap() {
+    return questSteps().filter(s -> progress.isOpen(s) && (Atlas.isMap(s.section().id()) || neededTier(s) > 0)).findFirst().orElse(null);
+  }
+
+  /** Ab welcher Stufe ein Waystone für diesen Schritt der Hauptquest reicht, 0 wenn jede reicht. */
+  static int neededTier(Guide.Step step) {
+    var played = Pattern.compile("^stufe (\\d+)$").matcher(step.get("fertig"));
+    return played.find() ? Integer.parseInt(played.group(1)) : step.section().get("waystone").isEmpty() ? 0 : Integer.parseInt(step.section().get("waystone"));
   }
 
   /** Alle Schritte der Hauptquest im Endgame. */

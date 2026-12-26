@@ -113,8 +113,84 @@ public class GearTest {
     }
     System.out.println("ok  Fremdes wird abgelehnt, Kaputtes stört nicht");
 
+    // ---------- Beide Hände, Waffenart, Anforderungen ----------
+    var hammer = new Item(HAMMER);
+    same("Mace", bases.of(hammer).kind(), "Waffenart ohne Hände");
+    same("Quarterstaff", bases.all().stream().filter(b -> b.group().equals("Staff Warstaff")).findFirst().orElseThrow().kind(), "Quarterstaff heißt in den Daten anders");
+    same(java.util.Map.of("Str", 60), hammer.needs(), "Stärke zum Tragen");
+    same(java.util.Map.of("Str", 16, "Dex", 16), crossbow.needs(), "Zwei Attribute");
+    var both = GearCheck.compare(List.of(new Item(CLUB), new Item(SHIELD)), hammer).stream().map(GearCheck.Change::text).toList();
+    Checks.check(both.contains("Feuer 0 % statt 18 %") && both.contains("Blockchance 0 % statt 26 %") && both.getFirst().startsWith("Schaden 105 statt 38"), "Beide Hände gegen den Zweihänder: " + both);
+    var sceptre = new Item(SCEPTRE);
+    same(GearCheck.Verdict.CHECK, check.check(sceptre, bases.of(sceptre), 14).verdict(), "Einfaches Sceptre");
+    same(GearCheck.Verdict.GOOD, check.check(new Item(SCEPTRE + "--------\nMinions deal 20% increased Damage\n"), bases.of(sceptre), 60).verdict(), "Sceptre für Begleiter, auch auf Level 60");
+    same(100, new Item(SCEPTRE + "--------\n+20 to Spirit\n").spirit(), "Die Zeile Spirit enthält den Zusatz schon");
+    for (String line : List.of("Unidentified", "Unidentified (Tier 4)")) Checks.check0(new Item(RING + "--------\n" + line + "\n").isUnidentified(), line);
+    Checks.check(!ring.isUnidentified(), "Unidentifiziert mit und ohne Stufe");
+    var waystone = new Item(WAYSTONE);
+    same(List.of(14, 2), List.of(waystone.tier(), waystone.revives()), "Stufe und Wiederbelebungen");
+    same(-1, ring.revives(), "Steht nicht da");
+
     window();
+    hands();
     System.exit(0);
+  }
+
+  static final String CLUB = "Item Class: One Hand Maces\nRarity: Rare\nIron Song\nPlated Mace\n--------\nPhysical Damage: 20-32\nAttacks per Second: 1.45\n--------\nRequires: Level 11, 40 Str\n--------\nItem Level: 24\n--------\n+10 to maximum Life\n";
+  static final String HAMMER = "Item Class: Two Hand Maces\nRarity: Rare\nGale Song\nForge Maul\n--------\nPhysical Damage: 70-120\nAttacks per Second: 1.10\n--------\nRequires: Level 11, 60 Str\n--------\nItem Level: 24\n--------\n61% increased Physical Damage\n";
+  static final String SHIELD = "Item Class: Shields\nRarity: Rare\nDoom Ward\nEffigial Tower Shield\n--------\nBlock chance: 26%\nArmour: 90\n--------\nRequires: Level 16, 20 Str\n--------\nItem Level: 18\n--------\n+18% to Fire Resistance\n+30 to maximum Life\n";
+  static final String BOW = "Item Class: Bows\nRarity: Rare\nStorm Wing\nShortbow\n--------\nPhysical Damage: 20-32\nAttacks per Second: 1.25\n--------\nRequires: Level 5, 15 Dex\n--------\nItem Level: 8\n";
+  static final String SCEPTRE = "Item Class: Sceptres\nRarity: Normal\nRattling Sceptre\n--------\nSpirit: 100\n--------\nRequires: Level 1\n--------\nItem Level: 12\n--------\nGrants Skill: Level 3 Skeletal Warrior Minion\n";
+  static final String WAYSTONE = "Item Class: Waystones\nRarity: Rare\nGrim Vector\nWaystone (Tier 14)\n--------\nRevives Available: 2\n--------\nItem Level: 82\n--------\n20% more Monster Life\n--------\nCan be used in a Map Device, allowing you to enter a Map.\n";
+
+  /** Was eine Waffe kostet: der Schild in der anderen Hand, eine andere Waffenart, zu wenig Stärke. */
+  private static void hands() throws Exception {
+    var folder = Files.createTempDirectory("hands");
+    EventQueue.invokeAndWait(() -> {
+      try {
+        var rig = new Rig(folder.resolve("daten"), folder.resolve("Client.txt"), true);
+        rig.app.allowUpdates(false);
+        rig.app.allowItems(true);
+        rig.zone("G1_1", 1, 5);
+        rig.line(": Talvi (Warrior) is now level 20");
+        rig.zone("G2_town", 32, 1);
+        var own = rig.app.own();
+        rig.app.showItem(HAMMER);
+        rig.has(false, "statt");
+        own.wear(GearCheck.Place.WEAPON, new Item(CLUB));
+        rig.app.showItem(HAMMER);
+        rig.has(true, "Was du mit der zweiten Hand verlierst, zum Beispiel mit einem Schild, ist noch offen");
+        own.wear(GearCheck.Place.OFFHAND, new Item(SHIELD));
+        rig.app.showItem(HAMMER);
+        rig.has(true, "Dein Schild fällt weg: Doom Ward. Damit verlierst du 90 Schutz, 26 % Blockchance, 30 Leben und 18 % Feuer-Resistenz.");
+        rig.has(true, "Braucht Level 11 und 60 Stärke (Str)");
+        rig.has(false, "Waffenart");
+        Checks.check(own.worn(GearCheck.Place.OFFHAND) != null, "Ansehen ändert nichts");
+        rig.click("Trage ich");
+        Checks.check(own.worn(GearCheck.Place.OFFHAND) == null, "Nach „Trage ich“ ist der Schild weg");
+        rig.app.showItem(SHIELD);
+        rig.has(true, "Deine Waffe fällt weg: Gale Song. Damit verlierst du 105 Schaden pro Sekunde.");
+        rig.app.showItem(CLUB);
+        rig.has(true, "Danach hast du eine Hand frei");
+        rig.app.showItem(BOW);
+        rig.has(true, "Andere Waffenart: Bow statt Mace.");
+        rig.has(true, "In die zweite Hand passt dann ein Quiver.");
+        rig.has(false, "Besser als");
+        rig.click("Warum ist das wichtig?");
+        rig.has(true, "Zauber bringen ihren eigenen Schaden mit");
+        own.wear(GearCheck.Place.WEAPON, new Item(SCEPTRE));
+        Checks.check(rig.app.advice().tips().stream().anyMatch(t -> t.title().equals("Sceptre für Begleiter suchen")), "Ein einfaches Sceptre bekommt einen passenden Tipp");
+        rig.app.showItem(WAYSTONE);
+        rig.has(true, "Aufheben und in die Truhe legen");
+        rig.zone("G_Endgame_Town", 65, 1);
+        rig.app.showItem(WAYSTONE);
+        rig.has(true, "Öffnet eine Karte der Stufe 14, das ist Gebietslevel 78.");
+        rig.has(true, "Du kannst dich dort 2-mal wiederbeleben.");
+        rig.has(false, "in die Truhe legen");
+      } catch (Exception e) {
+        throw new IllegalStateException(e);
+      }
+    });
   }
 
   // ---------- Fenster ----------

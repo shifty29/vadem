@@ -1,7 +1,9 @@
 package vadem;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -13,6 +15,8 @@ final class Item {
   private static final Pattern LIMITS = Pattern.compile("(?<=\\d)\\(-?[\\d.]+(?:-[\\d.]+)?\\)");
   private static final Pattern DAMAGE = Pattern.compile("^(?:Physical|Elemental|Fire|Cold|Lightning|Chaos) Damage: (.*)");
   private static final Pattern RANGE = Pattern.compile("([\\d,.]+)-([\\d,.]+)");
+  private static final Pattern TIER = Pattern.compile("\\(Tier (\\d+)\\)$");
+  private static final Pattern NEED = Pattern.compile("(\\d+) (Str|Dex|Int)\\b");
   private static final Pattern RESISTANCE = Pattern.compile("^([+-]\\d+)% to (?!Maximum )(.*?) Resistances?\\b");
 
   private final String text;
@@ -71,8 +75,9 @@ final class Item {
     return baseLine;
   }
 
+  /** Dahinter steht im Endgame oft noch eine Stufe, zum Beispiel „Unidentified (Tier 4)“. */
   boolean isUnidentified() {
-    return lines.contains("Unidentified");
+    return has("^Unidentified(?: \\(Tier \\d+\\))?$");
   }
 
   /** Was das Spiel selbst über den Gegenstand schreibt: die Zeilen nach dem ersten Strich. */
@@ -135,8 +140,31 @@ final class Item {
     return (int) sum("^(\\d+)% increased Movement Speed(?: \\(\\w+\\))?$");
   }
 
+  /** Ein Sceptre nennt seinen ganzen Spirit in einer eigenen Zeile, alles andere als Zusatz. */
   int spirit() {
-    return (int) sum("^\\+(\\d+) to Spirit");
+    int whole = (int) sum("^Spirit: (\\d+)");
+    return whole > 0 ? whole : (int) sum("^\\+(\\d+) to Spirit");
+  }
+
+  /** So viele Zeilen machen Begleiter oder Verbündete stärker. Der Skill, den das Teil mitbringt, zählt nicht dazu. */
+  int minionLines() {
+    return (int) lines.stream().filter(l -> !l.startsWith("Grants Skill") && (l.contains("Minion") || l.contains("Companion") || l.startsWith("Allies in your Presence"))).count();
+  }
+
+  /** So viel Prozent der Treffer blockt ein Schild. */
+  int block() {
+    return (int) sum("^Block [Cc]hance: (\\d+)%");
+  }
+
+  /** Die Stufe hinter dem Namen, etwa 14 bei „Waystone (Tier 14)“, sonst 0. */
+  int tier() {
+    var match = TIER.matcher(baseLine);
+    return match.find() ? Integer.parseInt(match.group(1)) : 0;
+  }
+
+  /** So oft kann man sich in der Karte dieses Waystones wiederbeleben, -1 wenn es nicht dasteht. */
+  int revives() {
+    return has("^Revives Available: \\d") ? (int) sum("^Revives Available: (\\d+)") : -1;
   }
 
   int attributes() {
@@ -152,6 +180,13 @@ final class Item {
         total += Integer.parseInt(match.group(1));
     }
     return total;
+  }
+
+  /** Wie viel Stärke, Geschick und Intelligenz man zum Tragen braucht, unter den Kürzeln des Spiels: Str, Dex, Int. */
+  Map<String, Integer> needs() {
+    var out = new LinkedHashMap<String, Integer>();
+    for (String line : lines) if (line.startsWith("Requires")) NEED.matcher(line).results().forEach(m -> out.put(m.group(2), Integer.parseInt(m.group(1))));
+    return out;
   }
 
   /** Ab welchem Level man es tragen kann. */

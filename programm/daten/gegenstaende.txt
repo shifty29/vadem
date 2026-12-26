@@ -1,4 +1,4 @@
-# Was ein Gegenstand macht, der keine Ausrüstung ist: Name | Bild | Macht | Jetzt | Nicht
+# Was ein Gegenstand macht, der keine Ausrüstung ist: Name | Bild | Macht | Jetzt | Nicht | Nach der Kampagne (statt „Jetzt“, darf fehlen)
 # Der Name darf ein Teil des ganzen Namens sein. Passen mehrere, gilt der längste.
 Scroll of Wisdom | waehrung | Zeigt dir, was ein unidentifizierter Gegenstand kann. | Benutz sie auf Teile, die du tragen könntest. Der Hooded One in der Stadt identifiziert alles umsonst. |
 Orb of Transmutation | waehrung | Macht aus einem weißen Teil ein blaues mit einer Zeile. | Frei benutzen, am besten auf eine neue weiße Waffe deines Levels. |
@@ -31,6 +31,6 @@ Uncut Support Gem | support-gem | Daraus machst du mit Rechtsklick ein Support G
 Rune | rune | Kommt mit Rechtsklick und Linksklick in einen freien Runen-Platz. Was sie bewirkt, steht darauf. | In Waffe oder Rüstung mit freiem Platz. | In Teile, die du gleich ersetzt. Zurück bekommst du sie nicht.
 Soul Core | rune | Kommt wie eine Rune in einen freien Platz, ist aber stärker und seltener. | Aufheben für Ausrüstung, die du lange trägst. |
 Waystone | questgegenstand | Öffnet nach der Kampagne eine Karte. | Aufheben und in die Truhe legen. |
-Tablet | questgegenstand | Verändert nach der Kampagne Karten im Atlas. | Aufheben und in die Truhe legen. |
-Djinn Barya | questgegenstand | Damit startest du die Trial of the Sekhemas. Dort bekommst du Punkte für deine Aufstiegsklasse. | Behalten. |
-Inscribed Ultimatum | questgegenstand | Damit startest du die Trial of Chaos. Dort bekommst du Punkte für deine Aufstiegsklasse. | Behalten. |
+Tablet | questgegenstand | Verändert nach der Kampagne Karten im Atlas. | Aufheben und in die Truhe legen. | | Leg es neben den Waystone ins Map Device. Am Anfang höchstens eins auf einmal. Jedes hält zehn Karten.
+Djinn Barya | questgegenstand | Damit startest du die Trial of the Sekhemas. Dort bekommst du Punkte für deine Aufstiegsklasse. | Behalten. Im Spiel steht darauf, ob er dir neue Punkte bringt. |
+Inscribed Ultimatum | questgegenstand | Damit startest du die Trial of Chaos. Dort bekommst du Punkte für deine Aufstiegsklasse. | Behalten. Im Spiel steht darauf, ob er dir neue Punkte bringt. |

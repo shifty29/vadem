@@ -1,6 +1,5 @@
 package vadem;
 
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -87,12 +86,26 @@ final class Belongings {
     changed.run();
   }
 
+  /** Was der Charakter ablegen muss, wenn er dieses Teil anlegt, weil es nicht mehr in die andere Hand passt. Sonst null. */
+  Item displaced(GearCheck.Place place, Item item) {
+    if (place != GearCheck.Place.WEAPON && place != GearCheck.Place.OFFHAND) return null;
+    boolean weapon = place == GearCheck.Place.WEAPON;
+    var other = worn(weapon ? GearCheck.Place.OFFHAND : GearCheck.Place.WEAPON);
+    return other == null || gearCheck.fits(weapon ? item : other, weapon ? other : item, hasGiantsBlood()) ? null : other;
+  }
+
+  /** Kann neben dieser Waffe etwas in der zweiten Hand stecken? Neben einem Bow nur ein Quiver. */
+  boolean leavesHandFree(Item weapon) {
+    var base = gearCheck.bases().of(weapon);
+    return base != null && (!GearCheck.isTwoHanded(base) || hasGiantsBlood() && base.group().startsWith("Two Hand"));
+  }
+
   /** Die Waffe, für die es Kauftipps gibt: selbst gewählt, sonst die getragene, sonst aus dem Build, sonst die übliche der Klasse. */
   String weapon() {
     var worn = worn(GearCheck.Place.WEAPON);
     var base = worn == null ? null : gearCheck.bases().of(worn);
     var build = builds.current();
-    String carried = base == null ? "" : tiers.weapons().stream().filter(w -> base.group().toLowerCase().contains(w.toLowerCase())).max(Comparator.comparingInt(String::length)).orElse("");
+    String carried = base == null ? "" : base.kind();
     String planned = build == null ? "" : build.gear().stream().filter(g -> g.id().startsWith("Weapon"))
         .flatMap(g -> tiers.weapons().stream().filter(w -> Pattern.compile("\\b" + w + "\\b").matcher(g.text()).find())).findFirst().orElse("");
     return settings.get("waffe." + name(), !carried.isEmpty() ? carried : planned.isEmpty() ? tiers.usual(hero.get().type()) : planned);

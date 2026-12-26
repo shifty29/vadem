@@ -1,6 +1,7 @@
 # Vadem, Endgame. Stand: PoE2 1.0, 25.12.2026. Aufbau wie in akt1.txt, dazu:
 #   == Atlas | Name     Abschnitte, die für jede Karte gelten statt für eine bestimmte
 #     hin: Text         ganzer Hinweis zum Hinkommen
+#     waystone: 5       diese Stufe braucht der Waystone mindestens
 #   wenn / fertig:      stufe 5 = eine neue Karte ab Waystone Stufe 5    gebiet hideout = irgendein eigenes Hideout
 # Welche Karte welchen Boss hat, steht in daten/atlas.txt.
 #
@@ -94,6 +95,7 @@ wenn: gebiet MapUberBoss_Monolith
 
 == MapUniqueReactor_01 | Western Gateway
 hin: Auf dem Atlas an der Westseite der Fortress. Braucht einen Waystone ab Stufe 5.
+waystone: 5
 gruppe: Fortress
 von: MapUberBoss_Monolith
 - STORY | Western Gateway: Precursor Separator töten
@@ -106,6 +108,7 @@ von: MapUberBoss_Monolith
 
 == MapUniqueReactor_03 | Eastern Gateway
 hin: Auf dem Atlas an der Ostseite der Fortress. Braucht einen Waystone ab Stufe 5.
+waystone: 5
 gruppe: Fortress
 von: MapUberBoss_Monolith
 - STORY | Eastern Gateway: Precursor Refiner töten
@@ -128,6 +131,7 @@ wenn: gebiet MapUniqueReactor_01 && gebiet MapUniqueReactor_03
 == MapUberBoss_IronCitadel_Quest | Western Enigma Chamber
 level: 75
 hin: Auf dem Atlas hinter dem Western Gateway. Braucht einen Waystone ab Stufe 10.
+waystone: 10
 gruppe: Fortress
 von: MapUniqueReactor_01
 - STORY | Western Enigma Chamber: Count Geonor töten
@@ -141,6 +145,7 @@ von: MapUniqueReactor_01
 == MapUberBoss_StoneCitadel_Quest | Eastern Enigma Chamber
 level: 75
 hin: Auf dem Atlas hinter dem Eastern Gateway. Braucht einen Waystone ab Stufe 10.
+waystone: 10
 gruppe: Fortress
 von: MapUniqueReactor_03
 - STORY | Eastern Enigma Chamber: Doryani töten
@@ -201,6 +206,7 @@ wenn: gebiet MapUberBoss_Divinity
 
 == MapMothersoul_Male_Quest | The Patriarch Halls
 hin: Auf dem Atlas in der inneren Fortress. Braucht einen Waystone ab Stufe 15.
+waystone: 15
 gruppe: Halls
 - STORY | Patriarch Halls: Phyx töten
   tun: Töte Phyx, Sentinel of the Spark, aktiviere die Ancient Curiosity und nimm den Origin Spark mit.
@@ -211,6 +217,7 @@ gruppe: Halls
 
 == MapMothersoul_Female_Quest | The Matriarch Halls
 hin: Auf dem Atlas in der inneren Fortress. Braucht einen Waystone ab Stufe 15.
+waystone: 15
 gruppe: Halls
 - STORY | Matriarch Halls: Phya töten
   tun: Töte Phya, Sentinel of the Cradle, aktiviere die Ancient Curiosity und nimm die Origin Cradle mit.

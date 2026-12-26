@@ -71,6 +71,11 @@ final class Atlas {
     return new Chart(id, name.isEmpty() ? id : name, List.of(), List.of());
   }
 
+  /** Das Gebietslevel einer Karte, die ein Waystone dieser Stufe öffnet. */
+  static int level(int tier) {
+    return BEFORE_FIRST_TIER + tier;
+  }
+
   /** Die Stufe des Waystones, mit dem diese Karte geöffnet wurde, 0 wenn sie sich nicht sagen lässt. */
   int tier(String id, int level) {
     int tier = level - BEFORE_FIRST_TIER;

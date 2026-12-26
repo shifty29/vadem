@@ -2,6 +2,8 @@ package vadem;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToIntFunction;
+import java.util.stream.Stream;
 
 /**
  * Beurteilt ein Ausrüstungsteil für ein Level. Das sind Faustregeln für die Kampagne: Bei Waffen zählt der
@@ -33,6 +35,8 @@ final class GearCheck {
   private static final double GOOD_WEAPON = 1.4;
   private static final double WEAK_WEAPON = 0.95;
   private static final int EARLY = 16;
+  /** So viel Spirit hat jedes Sceptre von sich aus. */
+  private static final int PLAIN_SPIRIT = 100;
 
   private final Bases bases;
   private final Tiers tiers;
@@ -68,10 +72,15 @@ final class GearCheck {
   }
 
   Result check(Item item, Bases.Base base, int level) {
+    return check(item, base, level, true);
+  }
+
+  /** usable ist falsch bei einer Waffe einer anderen Art als der eigenen. Dann sagt ihr Schaden nicht, ob sie zum Charakter passt. */
+  Result check(Item item, Bases.Base base, int level, boolean usable) {
     if (item.isUnidentified())
       return new Result(Verdict.CHECK, "noch nicht identifiziert", List.of(new Finding("pruefen", "Der Hooded One in der Stadt identifiziert es umsonst. Dann zeig es noch einmal.", Verdict.CHECK)));
     var result = switch (base.place()) {
-      case "waffe" -> weapon(item, base, level);
+      case "waffe" -> base.kind().equals("Sceptre") ? sceptre(item) : weapon(item, base, level, usable);
       case "life-flask", "mana-flask" -> flask(base, level);
       case "charm" -> new Result(Verdict.GOOD, "wirkt von selbst", List.of(new Finding("charm", "Charms lösen von selbst aus. Nimm die, die gegen das hilft, woran du gerade stirbst.", Verdict.GOOD)));
       case "juwel" -> new Result(Verdict.CHECK, "für den Passivbaum", List.of(new Finding("juwel", "Kommt in einen Jewel Socket im Passivbaum, nicht an den Körper. Bis du dort einen hast, leg es in die Truhe.", Verdict.CHECK)));
@@ -88,7 +97,18 @@ final class GearCheck {
     return new Result(verdict, result.summary(), findings);
   }
 
-  private Result weapon(Item item, Bases.Base base, int level) {
+  /** Ein Sceptre ist für Begleiter da. Schaden und Zauberschaden hat es fast nie, das ist kein Mangel. */
+  private static Result sceptre(Item item) {
+    int spirit = item.spirit();
+    int lines = item.minionLines();
+    var findings = new ArrayList<Finding>();
+    findings.add(new Finding("spirit", "Bringt " + spirit + " Spirit. Den belegen Begleiter und andere Skills, die dauerhaft laufen.", Verdict.GOOD));
+    findings.add(lines > 0 ? new Finding("schaden", lines == 1 ? "Eine Zeile macht deine Begleiter oder Verbündeten stärker." : lines + " Zeilen machen deine Begleiter oder Verbündeten stärker.", Verdict.GOOD)
+        : new Finding("schaden", "Zeilen für Begleiter (Minions) fehlen. Damit wäre es noch besser.", Verdict.CHECK));
+    return new Result(lines > 0 || spirit > PLAIN_SPIRIT ? Verdict.GOOD : Verdict.CHECK, spirit + " Spirit für Begleiter", findings);
+  }
+
+  private Result weapon(Item item, Bases.Base base, int level, boolean usable) {
     if (base.value() == 0 && item.damage() == 0) {
       boolean helps = item.has("to Level of all .*Skills") || item.has("increased .*(?:Spell|Fire|Cold|Lightning|Chaos|Elemental) Damage|as Extra .* Damage");
       return new Result(helps ? Verdict.GOOD : Verdict.CHECK, helps ? "stärkt deine Zauber" : "stärkt deine Zauber nicht",
@@ -101,6 +121,8 @@ final class GearCheck {
     double ratio = damage / best.value();
     var verdict = ratio >= GOOD_WEAPON ? Verdict.GOOD : ratio >= WEAK_WEAPON ? Verdict.CHECK : Verdict.BAD;
     String simple = "eine einfache " + best.name() + " für dein Level. Die macht " + Math.round(best.value()) + " pro Sekunde. ";
+    if (!usable) return new Result(Verdict.CHECK, Math.round(damage) + " Schaden pro Sekunde",
+        List.of(new Finding("schaden", (verdict == Verdict.GOOD ? "Deutlich mehr als " : verdict == Verdict.CHECK ? "Etwa so viel wie " : "Weniger als ") + simple.strip(), Verdict.CHECK)));
     String text = switch (verdict) {
       case GOOD -> "Deutlich mehr als " + simple + "Behalten lohnt sich.";
       case CHECK -> "Etwa so viel wie " + simple + "Eine bessere bringt dir sofort mehr.";
@@ -173,22 +195,56 @@ final class GearCheck {
 
   /** Was sich ändert, wenn man das eine Teil gegen das andere tauscht. */
   static List<Change> compare(Item now, Item next) {
+    return compare(List.of(now), next);
+  }
+
+  /** Ebenso, wenn für das neue Teil mehrere alte weichen, zum Beispiel Schwert und Schild für eine große Keule. */
+  static List<Change> compare(List<Item> now, Item next) {
     var out = new ArrayList<Change>();
-    if (now.damage() > 0 && Math.round(now.damage()) != Math.round(next.damage())) {
-      long percent = Math.round(100 * (next.damage() / now.damage() - 1));
-      out.add(new Change("schaden", "Schaden " + Math.round(next.damage()) + " statt " + Math.round(now.damage()) + " (" + (percent > 0 ? "+" : "") + percent + " %)", next.damage() > now.damage()));
+    double damage = now.stream().mapToDouble(Item::damage).sum();
+    if (damage > 0 && Math.round(damage) != Math.round(next.damage())) {
+      long percent = Math.round(100 * (next.damage() / damage - 1));
+      out.add(new Change("schaden", "Schaden " + Math.round(next.damage()) + " statt " + Math.round(damage) + " (" + (percent > 0 ? "+" : "") + percent + " %)", next.damage() > damage));
     }
-    change(out, "ruestung", "Schutz", (int) now.defence(), (int) next.defence(), "");
-    change(out, "leben", "Leben", now.life(), next.life(), "");
-    for (String[] element : ELEMENTS) change(out, element[2], element[1], now.resistance(element[0]), next.resistance(element[0]), " %");
-    change(out, "lauftempo", "Lauftempo", now.speed(), next.speed(), " %");
-    change(out, "mana", "Mana", now.mana(), next.mana(), "");
-    change(out, "spirit", "Spirit", now.spirit(), next.spirit(), "");
-    change(out, "attribute", "Attribute", now.attributes(), next.attributes(), "");
+    for (var value : VALUES) {
+      int before = now.stream().mapToInt(value.of()::applyAsInt).sum();
+      int after = value.of().applyAsInt(next);
+      if (before != after) out.add(new Change(value.icon(), value.name() + " " + after + value.unit() + " statt " + before + value.unit(), after > before));
+    }
     return out;
   }
 
-  private static void change(List<Change> out, String icon, String name, int now, int next, String unit) {
-    if (now != next) out.add(new Change(icon, name + " " + next + unit + " statt " + now + unit, next > now));
+  /** Was ein Teil alles gibt, in Worten. Das verliert, wer es ablegt. */
+  static String gives(Item item) {
+    var out = new ArrayList<String>();
+    if (item.damage() > 0) out.add(Math.round(item.damage()) + " Schaden pro Sekunde");
+    for (var value : VALUES) {
+      int amount = value.of().applyAsInt(item);
+      if (amount > 0) out.add(amount + value.unit() + " " + value.name() + (value.isResistance() ? "-Resistenz" : ""));
+    }
+    int last = out.size() - 1;
+    return last < 1 ? String.join("", out) : String.join(", ", out.subList(0, last)) + " und " + out.get(last);
+  }
+
+  /** Ein Wert, den Vadem auf jedem Teil findet und vergleicht. */
+  private record Value(String icon, String name, String unit, ToIntFunction<Item> of) {
+    boolean isResistance() {
+      return Stream.of(ELEMENTS).anyMatch(e -> e[1].equals(name));
+    }
+  }
+
+  private static final List<Value> VALUES = values();
+
+  private static List<Value> values() {
+    var out = new ArrayList<Value>();
+    out.add(new Value("ruestung", "Schutz", "", i -> (int) i.defence()));
+    out.add(new Value("zweithand", "Blockchance", " %", Item::block));
+    out.add(new Value("leben", "Leben", "", Item::life));
+    for (String[] element : ELEMENTS) out.add(new Value(element[2], element[1], " %", i -> i.resistance(element[0])));
+    out.add(new Value("lauftempo", "Lauftempo", " %", Item::speed));
+    out.add(new Value("mana", "Mana", "", Item::mana));
+    out.add(new Value("spirit", "Spirit", "", Item::spirit));
+    out.add(new Value("attribute", "Attribute", "", Item::attributes));
+    return out;
   }
 }

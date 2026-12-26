@@ -10,6 +10,8 @@ final class ItemPage {
   private final Board board;
   private final GuideWindow window;
   private String copied = "";
+  /** Die Erklärung zur anderen Waffenart ist aufgeklappt. */
+  private boolean more;
 
   ItemPage(App app, Board board, GuideWindow window) {
     this.app = app;
@@ -20,6 +22,7 @@ final class ItemPage {
   /** Leer heißt, in der Zwischenablage lag kein Gegenstand. */
   void set(String text) {
     copied = text;
+    more = false;
   }
 
   void build() {
@@ -45,11 +48,19 @@ final class ItemPage {
 
   /** Ein Ausrüstungsteil: Urteil, Vergleich mit dem getragenen und die Frage, ob es jetzt getragen wird. */
   private void piece(Item item, Bases.Base base) {
-    var result = app.gearCheck().check(item, base, level());
+    // Trägt der Charakter noch keine bekannte Waffe, ist diese vielleicht seine eigene. Dann gilt das gewöhnliche Urteil.
+    boolean other = !isOwnKind(base);
+    boolean usable = !other || app.own().worn(GearCheck.Place.WEAPON) == null;
+    var result = app.gearCheck().check(item, base, level(), usable);
     var places = GearCheck.places(base);
-    board.card(new Board.Card(base.place(), item.name(), result.summary(), "", HeroTab.sign(result.verdict()), HeroTab.color(result.verdict())), true, null);
+    // Kostet es etwas in der anderen Hand, ist ein grüner Haken zu viel versprochen.
+    var verdict = result.verdict() == GearCheck.Verdict.GOOD && places.size() == 1 && app.own().displaced(places.getFirst(), item) != null ? GearCheck.Verdict.CHECK : result.verdict();
+    board.card(new Board.Card(base.place(), item.name(), result.summary(), "", HeroTab.sign(verdict), HeroTab.color(verdict)), true, null);
+    if (other) otherKind(base);
+    if (places.size() == 1) otherHand(item, places.getFirst());
     for (var finding : result.findings()) board.fact(finding.icon(), finding.text(), finding.verdict() == GearCheck.Verdict.BAD ? Theme.WARN : Theme.TEXT);
-    for (var place : places) compare(item, place, places.size() > 1);
+    needs(item);
+    for (var place : places) compare(item, place, places.size() > 1, usable);
     board.gap(9);
     var buttons = new ArrayList<Board.Button>();
     for (var place : places)
@@ -60,20 +71,92 @@ final class ItemPage {
     if (!buttons.isEmpty()) board.buttons(12, buttons);
   }
 
-  private void compare(Item item, GearCheck.Place place, boolean twice) {
+  // ---------- Waffenart und Anforderungen ----------
+
+  /** Die Waffenart, die zum Charakter passt: die getragene, sonst die aus dem Build oder die übliche der Klasse. Leer, wenn nichts davon bekannt ist. */
+  private String ownKind() {
+    var worn = app.own().worn(GearCheck.Place.WEAPON);
+    var base = worn == null ? null : app.gearCheck().bases().of(worn);
+    return base != null ? base.kind() : app.own().weapon();
+  }
+
+  private boolean isOwnKind(Bases.Base base) {
+    return base.kind().isEmpty() || ownKind().isEmpty() || base.kind().equals(ownKind());
+  }
+
+  /** Mehr Schaden heißt bei einer fremden Waffe noch nicht, dass sie besser ist. Das steht deshalb zuerst da. */
+  private void otherKind(Bases.Base base) {
+    boolean worn = app.own().worn(GearCheck.Place.WEAPON) != null;
+    board.part("", "Andere Waffenart: " + base.kind() + (worn ? " statt " + ownKind() + "." : ". Zu deinem Charakter passt sonst " + ownKind() + ".")
+        + " Viele Angriffe gehen nur mit ihrer eigenen Waffe. Sieh vorher im Skillfenster nach, ob deine Skills damit gehen.");
+    if (more) board.part("Warum", "Angriffe rechnen mit dem Schaden der Waffe. Zauber bringen ihren eigenen Schaden mit, für sie zählen „+ Level aller Skills“ und mehr Zauberschaden.");
+    board.link(more ? "Weniger" : "Warum ist das wichtig?", 12, window.then(() -> more = !more));
+  }
+
+  /** Stärke, Geschick und Intelligenz stehen nicht im Log. Vadem nennt nur, was gebraucht wird. */
+  private void needs(Item item) {
+    if (item.needs().isEmpty()) return;
+    var parts = new ArrayList<String>();
+    if (item.level() > 0) parts.add("Level " + item.level());
+    item.needs().forEach((name, amount) -> parts.add(amount + switch (name) {
+      case "Str" -> " Stärke (Str)";
+      case "Dex" -> " Geschick (Dex)";
+      default -> " Intelligenz (Int)";
+    }));
+    int last = parts.size() - 1;
+    board.fact("attribute", "Braucht " + (last == 0 ? parts.getFirst() : String.join(", ", parts.subList(0, last)) + " und " + parts.get(last)) + ". Wie viel du hast, siehst du im Spiel mit Taste C.", Theme.TEXT);
+  }
+
+  // ---------- Vergleich ----------
+
+  /** Bei Waffen zählt, was in beiden Händen steckt: Eine große Keule kostet auch den Schild. */
+  private void compare(Item item, GearCheck.Place place, boolean twice, boolean usable) {
     var now = app.own().worn(place);
     if (now == null) return;
+    var lost = app.own().displaced(place, item);
     String where = twice ? " (" + place.title + ")" : "";
     if (now.text().equals(item.text())) {
       board.part("", "Das trägst du gerade" + where + ".");
       return;
     }
-    var changes = GearCheck.compare(now, item);
-    long better = changes.stream().filter(GearCheck.Change::better).count();
     board.gap(3);
-    board.part("", changes.isEmpty() ? "Genauso gut wie dein jetziges Teil" + where + ", jedenfalls bei den Werten, die Vadem vergleicht."
-        : better == changes.size() ? "Besser als dein jetziges Teil" + where + ":" : better == 0 ? "Schlechter als dein jetziges Teil" + where + ":" : "Teils besser, teils schlechter als dein jetziges Teil" + where + ":");
+    var changes = GearCheck.compare(lost == null ? List.of(now) : List.of(now, lost), item);
+    long better = changes.stream().filter(GearCheck.Change::better).count();
+    String mine = lost == null ? "dein jetziges Teil" + where : "beides zusammen";
+    board.part("", changes.isEmpty() ? "Genauso gut wie " + mine + ", jedenfalls bei den Werten, die Vadem vergleicht." : !usable ? "Die Werte gegen " + mine + ":"
+        : better == changes.size() ? "Besser als " + mine + ":" : better == 0 ? "Schlechter als " + mine + ":" : "Teils besser, teils schlechter als " + mine + ":");
     for (var change : changes) board.fact(change.icon(), change.text(), change.better() ? Theme.GOOD : Theme.WARN);
+  }
+
+  /** Was der Wechsel in der anderen Hand kostet. Das steht vor den Vorteilen, denn sonst merkt man es erst im Kampf. */
+  private void otherHand(Item item, GearCheck.Place place) {
+    var now = app.own().worn(place);
+    var lost = app.own().displaced(place, item);
+    if (lost != null) loss(lost);
+    else if (place == GearCheck.Place.WEAPON && now != null && !now.text().equals(item.text())) hands(now, item);
+  }
+
+  /** Was aus der anderen Hand wegfällt, mit Namen und Werten. */
+  private void loss(Item lost) {
+    var base = app.gearCheck().bases().of(lost);
+    String what = base.group().startsWith("Shield") ? "Dein Schild" : base.kind().isEmpty() ? "Dein " + base.group() : "Deine Waffe";
+    String gives = GearCheck.gives(lost);
+    board.fact("schlecht", what + " fällt weg: " + lost.name() + "." + (gives.isEmpty() ? "" : " Damit verlierst du " + gives + "."), Theme.WARN);
+  }
+
+  /** Vadem weiß nicht, was in der zweiten Hand steckt: Dann bleibt dieser Verlust offen und steht auch so da. */
+  private void hands(Item now, Item next) {
+    var own = app.own();
+    var bases = app.gearCheck().bases();
+    if (bases.of(now) == null) return;
+    boolean before = own.leavesHandFree(now);
+    boolean after = own.leavesHandFree(next);
+    boolean open = own.worn(GearCheck.Place.OFFHAND) == null && !own.isBare(GearCheck.Place.OFFHAND);
+    boolean bow = bases.of(now).kind().equals("Bow");
+    boolean bowNext = bases.of(next).kind().equals("Bow");
+    if (before && open && (!after || bow != bowNext))
+      board.fact("pruefen", (bow ? "Was du mit dem Quiver verlierst, " : (after ? "" : "Dafür brauchst du beide Hände. ") + "Was du mit der zweiten Hand verlierst, zum Beispiel mit einem Schild, ") + "ist noch offen. Zeig Vadem auch dieses Teil.", Theme.WARN);
+    else if (!before && after) board.fact("zweithand", bowNext ? "In die zweite Hand passt dann ein Quiver." : "Danach hast du eine Hand frei, zum Beispiel für einen Schild.", Theme.TEXT);
   }
 
   /** Währung, Gems und alles andere. */
@@ -86,10 +169,39 @@ final class ItemPage {
       if (!item.description().isEmpty()) board.part("Im Spiel", item.description());
       return;
     }
+    if (app.route().isEndgame() && thing.name().equals("Waystone")) {
+      waystone(item);
+      return;
+    }
     board.part("", thing.does());
-    board.part("Benutzen", thing.now());
+    board.part("Benutzen", app.route().isEndgame() && !thing.maps().isEmpty() ? thing.maps() : thing.now());
     board.part("Nicht", thing.never());
     if (thing.name().equals("Uncut Skill Gem")) skillAdvice(item.gemLevel());
+  }
+
+  /** Im Endgame ist ein Waystone die nächste Karte: wie schwer sie wird, wie oft man sterben darf und ob er für die Hauptquest reicht. */
+  private void waystone(Item item) {
+    int tier = item.tier();
+    if (tier == 0) board.part("", "Öffnet eine Karte und ist danach weg. Je höher die Stufe, desto schwerer die Karte und desto besser die Beute.");
+    else {
+      int area = Atlas.level(tier);
+      int behind = area - level();
+      int fits = level() + Advice.LEVELS_FINE - Atlas.level(0);
+      board.part("", "Öffnet eine Karte der Stufe " + tier + ", das ist Gebietslevel " + area + ". Danach ist er weg.");
+      if (behind > Advice.LEVELS_FINE) board.fact("unique", "Das sind " + behind + " Level über dir. Gut machbar sind bis zu drei, für dich also " + (fits > 1 ? "höchstens Stufe " + fits : "Stufe 1") + ".", Theme.WARN);
+      else board.fact("gut", "Für dein Level gut machbar.", Theme.TEXT);
+    }
+    if (item.isUnidentified()) board.fact("pruefen", "Er ist noch nicht identifiziert. So nimmt ihn das Map Device nicht.", Theme.WARN);
+    int revives = item.revives();
+    if (revives == 0) board.part("Versuche", "Nur einer. Beim ersten Tod ist die Karte verloren.");
+    else if (revives > 0) board.part("Versuche", "Du kannst dich dort " + revives + "-mal wiederbeleben. Beim Tod danach ist die Karte verloren.");
+    var next = app.route().nextMap();
+    if (next == null) return;
+    int needed = Route.neededTier(next);
+    String quest = "„" + next.title() + "“";
+    if (needed == 0) board.part("Hauptquest", "Für " + quest + " reicht jede Stufe.");
+    else if (tier >= needed) board.part("Hauptquest", "Reicht für " + quest + ". Dafür brauchst du Stufe " + needed + " oder mehr.");
+    else if (tier > 0) board.part("Hauptquest", "Für " + quest + " brauchst du Stufe " + needed + " oder mehr. Spiel diesen auf dem Weg dorthin.");
   }
 
   /** Welche Skills der Build gerade vorsieht. Auf die gehört ein gutes Gem zuerst. */
