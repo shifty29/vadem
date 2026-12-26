@@ -9,6 +9,7 @@ wp: nein
 - STORY | Das Ziggurat Encampment finden
   tun: Quer durch den Sumpf zur neuen Stadt.
   weg: Weg vom Eingang bis zur Wand gegenüber, dann an ihr entlang.
+  punkt: Kein Eingang zur Stadt? | Lauf an dieser Wand in die andere Richtung. Hütten mit großen grünen Blättern heißen: Du bist nah dran.
   quest: Legacy of the Vaal
   fertig: gebiet G3_town
 - KANN | Rootdredge töten
@@ -39,6 +40,7 @@ weiter: G3_2_1
 - STORY | Ausgang zu Infested Barrens finden
   tun: Großes Gebiet. Hilf den Forschern im Lager, sie zeigen dir den Ausgang auf der Minikarte.
   weg: An einer Wand entlang bis zur Seite gegenüber vom Eingang, dann die obere Wand absuchen.
+  punkt: Kein Ausgang? | Er liegt an der Wand gegenüber vom Eingang. Geh zum Eingang zurück und von dort quer hinüber. The Venom Crypts ist nur ein Abstecher.
   quest: Legacy of the Vaal
 - LOHNT | Mighty Silverfist töten
   tun: Buch aufheben und mit rechts anklicken.
@@ -66,6 +68,7 @@ wp: nein
 - LOHNT | Schlangengift holen (Corpse-snake Venom)
   tun: Leiche anklicken, Gift nehmen, Portal in die Stadt, Servi geben.
   weg: Folge den menschlichen Gegnern bis zum Raum „Den of the Serpent Priestess“.
+  punkt: Nur noch Tiere, keine Menschen? | Dann bist du im falschen Gang. Geh zur letzten Abzweigung zurück und dorthin, wo wieder Menschen stehen.
   lohn: danach ein dauerhafter Bonus nach Wahl
   quest: The Slithering Dead
 - KANN | Abyss
@@ -92,6 +95,7 @@ weiter: G3_5
 - STORY | Ausgang zu Chimeral Wetlands finden
   tun: Hilf dem Forscherlager, es zeigt dir den Ausgang auf der Karte.
   weg: Die Checkpoints liegen außen. Lauf an der Außenwand entlang, nicht durch die Mitte.
+  punkt: Überall Nester und Gänge? | Das ist die Mitte, dort musst du nicht hinein. Geh zurück an die Außenwand und lauf an ihr weiter.
   quest: Legacy of the Vaal
 - KANN | Händler Sebastian Carroway
   karte: Lager
@@ -107,6 +111,7 @@ weiter: G3_6_1
   tun: Danach den Schlüssel aufheben (Chimeral Inscribed Ultimatum) und durch die Arena in Jiquani's Machinarium.
   weg: An der Außenwand entlang. Die Arena schaut immer nach links (Westen).
   boss: Drei Köpfe: Mitte Feuer, links Blitz, rechts Eis. Hinter Säulen verstecken. Landet er auf einer Plattform, zerschlag sie, dann ist er betäubt.
+  punkt: Ein großes Gebäude mit Treppe, aber kein Boss? | Das ist The Temple of Chaos. Hol dort den Wegpunkt, dann lauf außen weiter. Die Arena liegt auch am Rand.
   frage: Ist Xyclucian besiegt?
   quest: Legacy of the Vaal
 - LOHNT | The Temple of Chaos: Wegpunkt holen
@@ -197,6 +202,8 @@ von: G3_3
   karte: Canal Mechanism
   tun: Über alle Druckplatten laufen, sie lassen das Wasser ab. Am Ende Hebel ziehen, Portal in die Stadt.
   weg: Immer am Kanal entlang.
+  punkt: Vor dir steht Wasser? | Such in der Nähe die nächste Druckplatte und stell dich darauf. Dann ist das nächste Stück trocken.
+  punkt: Zurück aus The Azak Bog? | Am Kanal weiter bis zum großen Hebel. Erst danach geht es nach The Drowned City.
   quest: Legacy of the Vaal
   frage: Hast du den großen Hebel am Ende gezogen?
 - LOHNT | Eingang zu The Azak Bog finden
@@ -218,6 +225,7 @@ von: G3_2_2
   tun: Gemrot Skull aufheben und mit rechts anklicken. Den Speer später Servi geben.
   weg: Meist oben rechts am Rand. Brennende Fackeln zeigen hin.
   boss: Stell dich neben eine Knochenwand, dann prallt ihr Besen dagegen. Ab 75 % viel Feuer.
+  punkt: Wand ohne Durchgang? | Nimm den Gang daneben. Ihre Arena liegt am Rand, manchmal kommst du aber nur von innen hinein.
   ende: Dein Spirit ist 30 höher.
   lohn: +30 Spirit
   bonus: ja
@@ -250,6 +258,7 @@ weiter: G3_11
   tun: Zwei große Blöcke, dazwischen eine Engstelle mit Überfall.
   weg: Folge der Straße. Nach der Engstelle links oder rechts, dort ist der Eingang.
   boss: Weg von den blaugrünen Kugeln. Bleibst du drin, stirbst du.
+  punkt: Auf dieser Seite ist nichts? | Dann ist der Eingang am anderen Ende. Lauf an der hinteren Wand entlang bis dorthin.
   quest: Legacy of the Vaal
 - LOHNT | The Molten Vault: Wegpunkt holen
   tun: Dort gibt es eine Werkbank.
@@ -288,6 +297,7 @@ von: G3_8
   tun: Temple Door Idol aufheben, Portal in die Stadt.
   weg: Zur Plattform in der Mitte, durch den Bogen zum Checkpoint, dann über die kleine Brücke. Sie ist an der oberen Wand, ganz links oder rechts.
   boss: Bleib nah dran, sonst rollt sie über dich. Pilze früh überlaufen, bevor sie dich einschließen.
+  punkt: Die Ecke ist leer? | Dann ist sie in der anderen. Lauf an der oberen Wand entlang hinüber.
   quest: Legacy of the Vaal
   frage: Ist The Queen of Filth besiegt?
 - KANN | Cauldron Keeper
@@ -310,6 +320,8 @@ wp: nein
   tun: Zwei Stockwerke hoch, Boss töten, Alva rufen und auf „Wait!“ warten.
   weg: Jedes Stockwerk ist ein Dreieck, die Treppe ist in einer Ecke. Prüf zuerst die Ecke ganz hinten.
   boss: Feuer. Bleib im Schatten, das Sonnenlicht verbrennt dich.
+  punkt: Die Ecke ist leer? | Nimm die nächste, immer außen herum und nicht durch die Mitte.
+  punkt: Ein Riss im Boden? | Im zweiten Stock teilt er manchmal die Fläche. Kommst du hinüber, ist die Arena meist auf der anderen Seite. Sonst prüf die übrigen Ecken.
   quest: Legacy of the Vaal
   frage: Ist Ketzuli besiegt?
 

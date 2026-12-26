@@ -48,6 +48,7 @@ gruppe: Inseln
 - STORY | Eingang zu Singing Caverns finden
   tun: Das verwirrendste Gebiet der Kampagne.
   weg: Eine Wand aussuchen, daran entlanglaufen und nicht umdrehen.
+  punkt: Der Weg führt zurück zum Schiff? | Manche Wege machen hier einen Bogen. Bleib an derselben Wand und lauf weiter.
   quest: Whakapanu Island
 - LOHNT | Great White One töten
   tun: Shark Fin nehmen und später Kaimana geben. Sie steht in Ngakanu, nach Akt 4 am Hafen in Kingsmarch.
@@ -72,6 +73,7 @@ gruppe: Inseln
   tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
   weg: Folge ihrem Gesang. Die Höhle ist ein Ring mit leerer Mitte. Geh zuerst nach oben (Norden).
   boss: Kälte. Ihr Gesang und ihr Blick versteinern dich, ein Thawing Charm hilft.
+  punkt: Andersherum gelaufen? | Macht nichts. Der Weg ist ein Ring, du kommst in beide Richtungen auf die Seite gegenüber vom Eingang.
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist Diamora besiegt?
@@ -89,6 +91,7 @@ gruppe: Inseln
   tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
   weg: Die Insel ist eine Spirale. Außen entlang bis zum Ende.
   boss: Immer in Bewegung bleiben, die kleinen Seuchenwesen zuerst töten.
+  punkt: Falsch abgebogen? | Nebenwege sind kurz und führen meist auf den Hauptweg zurück. Dort weiter bergauf.
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist der Scourge of the Skies besiegt?
@@ -140,6 +143,7 @@ reise: Schiff in Kingsmarch, Makoru
 - LOHNT | Eingang zu Journey's End finden
   tun: Einmal quer durch.
   weg: Am Strand entlang bis auf die andere Seite.
+  punkt: Eine kleine Bucht ohne Ausgang? | Das ist ein Abstecher. Zurück auf den breiten Weg und weiter weg vom Schiff.
   quest: Dark Mists
   fertig: gebiet G4_2_2
 - LOHNT | Kartenstück in der Dead Man's Chest
@@ -173,6 +177,7 @@ reise: Schiff in Kingsmarch, Makoru
 - LOHNT | Eingang zu Volcanic Warrens finden
   tun: Quer über die Insel.
   weg: Vom Steg geradeaus weg, bis an die hinterste Wand.
+  punkt: In der Mitte verlaufen? | Geh zur nächsten Außenwand und lauf an ihr vom Schiff weg. Der Eingang ist auf der Seite gegenüber.
   quest: Land of the Kin
   fertig: gebiet G4_1_2
 - LOHNT | Kartenstück beim Flayed Sailor
@@ -198,6 +203,7 @@ von: G4_1_1
   tun: Nach dem Boss den Käfig mit Matiki anklicken, dann auf dem Schiff mit ihm reden.
   weg: Folge der Lava gegen die Strömung.
   boss: Nicht dort stehen, wo Leichen landen, sie explodieren. Seinem Atem seitlich ausweichen.
+  punkt: Der Weg macht einen Bogen zurück? | Das ist richtig so. Bleib auf dem breiten Weg. An einer Wand entlangzulaufen hilft hier nicht.
   ende: Eye of Hinekora lässt sich mit dem Schiff ansteuern.
   lohn: öffnet Eye of Hinekora
   fertig: gebiet G4_4_1
@@ -322,6 +328,7 @@ weiter: G4_11_1b
   tun: Danach weiter hinein zu The Forge, mit dem Hooded One reden, Portal in die Stadt.
   weg: Nimm eine Wand und bleib daran.
   boss: Bei der ersten Explosion direkt unter ihn stellen, dann durch die leuchtende Lücke aus jedem Steinring heraus.
+  punkt: Sackgasse? | Lauf an der Wand daneben weiter bis zum Durchgang. In der Mitte ist ein Checkpoint, von dort geht es an den hinteren Rand.
   quest: The Search
   frage: Ist Benedictus besiegt?
 

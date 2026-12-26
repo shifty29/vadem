@@ -12,6 +12,7 @@ Vadem behauptet jetzt nur noch, was es weiß, und hilft dir in Akt 5, Akt 6 und 
 
 **Unterwegs**
 
+- **Falsch abgebogen?** In 17 Gebieten von Akt 3 und 4 steht jetzt direkt beim Weg, woran du es merkst und wie du zurückfindest
 - **Akt 5 und 6:** genauere Wege, was du tust, wenn du falsch gelaufen bist, und wie du zurückkommst. Den Den of Pleasure mit seinen zwei Punkten erreichst du auch später noch durch einen geheimen Eingang in The Undercroft
 - **Namen auf der Karte verdecken sich nicht mehr.** Wo kein Platz ist, steht eine Nummer, der Name steht darunter
 - **Der grüne Stern** steht auch dort, wo du etwas findest, das du erst woanders gegen einen Bonus abgibst
