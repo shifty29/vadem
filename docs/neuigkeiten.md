@@ -6,12 +6,19 @@ Vadem weiß jetzt auch nach einer Niederlage, wo du stehst, und führt dich nach
 - **Zweimal derselbe Angriff?** Dann steht das da, zusammen mit dem, was dagegen hilft, auch bei freiwilligen Bossen
 - **In Akt 4 zählen alle drei Inseln**, egal in welcher Reihenfolge
 
+**Unterwegs**
+
+- **In den Aufstiegsprüfungen** steht jetzt da, was dort zu tun ist und wie du es noch einmal versuchst
+- **Der goldene Ring auf der Karte zeigt denselben Weg wie der Text**, auch bei Schiff und Wagen
+- **Verkleinert zeigt ein grüner Stern**, dass im Gebiet noch ein dauerhafter Bonus offen ist
+
 **Ausrüstung und Boni**
 
 - **Was dich der Wechsel kostet:** Eine Zweihandwaffe verdrängt den Schild. Vadem sagt vorher, welche Werte damit wegfallen
 - **Erst ansehen, dann übernehmen:** Vor dem Einlesen aus Path of Building steht da, was neu ist, was ersetzt wird und was bleibt. Danach lässt es sich auch zurücknehmen
 - **Die Aufstiegspunkte 3 und 4 in Akt 3** stehen jetzt in der Route (Trial of Chaos)
 - **Ein Bonus zählt erst, wenn du ihn abgegeben hast.** Trägst du ihn nur im Inventar, erinnert dich Vadem daran
+- **Beim Einlesen bleibt die Anleitung stehen**, während du in Path of Building klickst
 
 **Nachschlagen**
 
