@@ -10,8 +10,8 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Wo die Namen auf der Kartenskizze stehen. Ziel und Ausgänge kommen zuerst und immer mit vollem Namen. Passt ein anderer
- * Name nirgends hin, ohne etwas zu verdecken, steht dort eine Nummer und der volle Name unter der Skizze.
+ * Wo die Namen auf der Kartenskizze stehen. Ziele und Ausgänge kommen zuerst, ein einzelnes Ziel immer mit vollem Namen. Passt ein
+ * anderer Name nirgends hin, ohne etwas zu verdecken, steht dort eine Nummer und der volle Name unter der Skizze.
  */
 final class Labels {
   /** Ein Text und seine linke obere Ecke. */
@@ -44,7 +44,7 @@ final class Labels {
       var font = target ? Theme.bold(12) : Theme.text(11.5);
       var at = spot.apply(place);
       double reach = target ? 17 : 11;
-      if (place(at, reach, target, w -> RichText.plain(place.name(), font, color.apply(place), w))) continue;
+      if (place(at, reach, target && targets.size() == 1, w -> RichText.plain(place.name(), font, color.apply(place), w))) continue;
       int number = notes.size() + 1;
       notes.add(new Note(number, RichText.plain(place.name(), Theme.text(11.5), color.apply(place), (float) width - Theme.px(NUMBER_ROOM))));
       place(at, 9, true, w -> RichText.plain("" + number, Theme.bold(11.5), color.apply(place), w));

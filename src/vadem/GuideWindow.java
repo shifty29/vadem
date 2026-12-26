@@ -303,10 +303,10 @@ final class GuideWindow {
 
   /**
    * Verkleinert steht nur ein Schritt da. Ist im selben Gebiet noch ein dauerhafter Bonus offen, sagt es ein Stern daneben.
-   * Das gilt auch für einen Fund, den man erst woanders abgibt. Leer, wenn nicht.
+   * Das gilt auch für einen Fund, den man erst woanders abgibt, und für den Bonus eines Nebengebiets, der dort selbst groß dasteht. Leer, wenn nicht.
    */
   private String bonusNearby(Guide.Step shown) {
-    var near = app.route().here(false).stream().filter(s -> !s.equals(shown)).map(app.route()::bonusOf).filter(b -> b != null).map(b -> b.get("lohn")).distinct().toList();
+    var near = app.route().here(false).stream().filter(s -> !s.equals(shown) || s.equals(app.route().side())).map(app.route()::bonusOf).filter(b -> b != null).map(b -> b.get("lohn")).distinct().toList();
     return near.isEmpty() ? "" : "Bonus hier: " + String.join(", ", near);
   }
 
