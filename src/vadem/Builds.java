@@ -3,6 +3,7 @@ package vadem;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -158,7 +159,14 @@ final class Builds {
     else try {
       storage.replaceBuild(old.file(), fresh.file());
       settings.set(ownKey(), was);
-      if (settings.get("klassenbuild." + fresh.type(), "").equals(is)) settings.set("klassenbuild." + fresh.type(), was);
+      // Die neue Datei gibt es unter ihrem alten Namen nicht mehr. Wer sie sonst noch benutzt, behält sie unter dem neuen, auch vorläufige Einträge.
+      var moved = new HashMap<String, String>();
+      for (String key : settings.keys()) if (key.contains("build.")) {
+        String value = settings.get(key, "");
+        if (value.equals(is)) moved.put(key, was);
+        else if (value.equals("+" + is)) moved.put(key, "+" + was);
+      }
+      if (!moved.isEmpty()) settings.save(moved);
     } catch (IOException e) {
       messages.notSaved(e);
     }

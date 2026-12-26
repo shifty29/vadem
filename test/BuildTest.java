@@ -19,6 +19,7 @@ public class BuildTest {
         twoCharacters();
         sameFileName();
         newVersion();
+        shared();
         broken();
         links();
         words();
@@ -174,6 +175,38 @@ public class BuildTest {
       Checks.check(rig.app.build().planned(5).contains("dexterity99"), "Alba hat die dritte Fassung");
       plays(rig, "Beta");
       Checks.check(rig.app.build().planned(5).contains("dexterity98"), "Beta spielt weiter nach der zweiten");
+    }
+  }
+
+  /** Beta spielt schon nach der neuen Fassung, dann ersetzt Alba damit ihre alte. Beta behält ihre, auch wenn Alba später noch eine lädt. */
+  private static void shared() throws Exception {
+    var data = Files.createTempDirectory("stand");
+    var log = Files.createTempDirectory("log").resolve("Client.txt");
+    var rig = new Rig(data, log, true);
+    rig.app.allowUpdates(false);
+    rig.zone("G1_1", 1, 11);
+    rig.line(": Alba (Ranger) is now level 5");
+    rig.app.builds().add(guide("Bogen", "Ranger1"));
+    rig.line("Async connecting to fra.login.pathofexile2.com:21267");
+    rig.zone("G1_1", 1, 22);
+    rig.line(": Beta (Ranger) is now level 5");
+    var fresh = build(Files.createTempDirectory("plan"), "Guide", "Ranger1", "dexterity98", "Bogen");
+    rig.app.builds().add(fresh);
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, "build");
+    if (rig.app.builds().older() != null) rig.click("Nein, beide behalten");
+    plays(rig, "Alba");
+    rig.app.builds().add(fresh);
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, "build");
+    rig.click("Ja, alten ersetzen");
+    Checks.check(rig.app.builds().all().size() == 1 && rig.app.build().planned(5).contains("dexterity98"), "Alba hat die neue Fassung, die alte ist weg");
+    rig.app.builds().add(build(Files.createTempDirectory("plan"), "Guide", "Ranger1", "dexterity99", "Bogen"));
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, "build");
+    rig.click("Nein, beide behalten");
+    for (var one : List.of(rig, new Rig(copy(data), log, true))) {
+      plays(one, "Beta");
+      Checks.check(one.app.build().planned(5).contains("dexterity98"), "Beta behält ihren Build nach Albas drittem Import");
+      plays(one, "Alba");
+      Checks.check(one.app.build().planned(5).contains("dexterity99"), "Alba hat den dritten");
     }
   }
 
