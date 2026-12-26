@@ -132,8 +132,8 @@ public final class App {
       guideWindow.enterZone(guideOn);
     }
     guideWindow.render();
-    // Wer seinen Charakter einliest, arbeitet in Path of Building. Die Anleitung dazu bleibt dabei stehen.
-    guideWindow.window().show(guideOn && (!away || guideWindow.isImporting()));
+    // Wer seinen Charakter einliest oder einen Build lädt, arbeitet in einem anderen Programm. Die Anleitung dazu bleibt dabei stehen.
+    guideWindow.window().show(guideOn && (!away || guideWindow.isForOutside()));
     mapWindow.render();
     mapWindow.show(!away && settings.isAgreed() && !session.isReading() && settings.isMapOn());
   }
@@ -147,6 +147,7 @@ public final class App {
   /** Nach dem Spiel richten sich Fenster und Tasten. */
   void onFocus(boolean inFront) {
     away = !inFront && settings.isOnlyInGame();
+    if (inFront) guideWindow.showResult(false);
     keys.setActive(inFront);
   }
 

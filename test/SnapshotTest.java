@@ -251,6 +251,15 @@ public class SnapshotTest {
     Checks.check(window.isVisible(), "Beim Einlesen bleibt die Anleitung stehen");
     rig.app.guideWindow().show(GuideWindow.Tab.NOW, "");
     Checks.check(!window.isVisible(), "Danach gilt wieder das Übliche");
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, GuideWindow.BUILD);
+    Checks.check(window.isVisible(), "Beim Laden eines Builds bleibt sie auch stehen");
+    rig.app.guideWindow().showCharacter(code());
+    rig.click("Für deinen Charakter übernehmen");
+    Checks.check(window.isVisible(), "Nach dem Übernehmen ist das Ergebnis noch zu sehen");
+    rig.app.onFocus(true);
+    rig.app.onFocus(false);
+    rig.app.refresh();
+    Checks.check(!window.isVisible(), "Nach dem nächsten Blick ins Spiel nicht mehr");
   }
 
   /** Mit eingelesenen Skills sagt der Tipp genau, was fehlt. */
@@ -271,5 +280,13 @@ public class SnapshotTest {
     Shots.save0(app, "skills-eigene");
     rig.click("Habe ich umgestellt");
     Checks.check(app.advice().gaps().isEmpty(), "Danach fehlt nichts mehr");
+    // Dieser Skill braucht nur Level 1. Dafür reicht jede Quelle, in deren Gebiet man schon war.
+    Files.writeString(Files.createDirectories(folder.resolve("nah").resolve("Builds")).resolve("Probe.build"), """
+        {"name": "Nah", "ascendancy": "Ranger1", "passives": [], "skills": [{"id": "Metadata/Items/Gem/SkillGemFragmentationRounds", "level_interval": [13, 100], "support_skills": []}]}""");
+    var near = start(folder, "nah");
+    near.zone("G1_4", 4, 71);
+    near.app.guideWindow().show(GuideWindow.Tab.HERO, "skills");
+    near.has(true, "Woher bekommst du Gems?");
+    near.has(true, "Sicher gibt es welche hier:");
   }
 }

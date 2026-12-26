@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Vergleicht Angaben in der Anleitung mit den Spieldaten und mit dem, womit das Programm rechnet. */
 public class FactsTest {
@@ -24,11 +26,130 @@ public class FactsTest {
     merchants(guide, tiers);
     numbers(guide);
     gems(guide);
+    values(guide, tiers);
+    waystones(guide);
+    finishes(guide);
+    keys();
+    places(guide);
+    words(guide);
     System.out.println("Alles stimmt");
   }
 
   private static void none(List<String> bad, String what) {
     Checks.check(bad.isEmpty(), what + (bad.isEmpty() ? "" : " " + bad));
+  }
+
+  /** Die Zeilen einer Vergleichsdatei, schon in ihre Teile zerlegt. */
+  private static List<String[]> table(String file) throws Exception {
+    return Files.readAllLines(Path.of("test", file)).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).map(l -> l.split(" \\| ")).toList();
+  }
+
+  /** Bosse der Karten, Stufen der Flaschen und Lauftempo der Stiefel gegen die Spieldaten. */
+  private static void values(Guide guide, Tiers tiers) throws Exception {
+    var bad = new ArrayList<String>();
+    int bosses = 0;
+    for (var line : table("werte-pob.txt")) switch (line[0]) {
+      case "boss" -> {
+        bosses++;
+        var known = guide.atlas().chart(line[1]).bosses().stream().map(String::toLowerCase).sorted().toList();
+        var real = Stream.of(line[2].split(";")).map(b -> b.strip().toLowerCase()).distinct().sorted().toList();
+        if (!known.equals(real)) bad.add(line[1] + " hat " + line[2] + " statt " + known);
+      }
+      case "flasche" -> {
+        int level = Integer.parseInt(line[2]);
+        String name = line[1].split(" ")[0];
+        if (!tiers.flaskName(level).equals(name) || level > 1 && tiers.flaskName(level - 1).equals(name)) bad.add(line[1] + " ab Level " + level + ", hier " + tiers.flaskName(level));
+      }
+      case "stiefel" -> {
+        int level = Integer.parseInt(line[2]);
+        int percent = Integer.parseInt(line[1]);
+        // Die letzte Stufe braucht Gegenstandslevel 82. So hoch sind die Karten der Hauptquest nicht, deshalb nennt Vadem sie nicht.
+        if (level <= 65 && (tiers.bootSpeed(level) != percent || level > 1 && tiers.bootSpeed(level - 1) >= percent)) bad.add(percent + " % Lauftempo ab Level " + level + ", hier " + tiers.bootSpeed(level) + " %");
+      }
+      default -> bad.add("Unbekannte Zeile: " + line[0]);
+    }
+    Checks.check(bosses > 150, bosses + " Karten zum Vergleichen");
+    none(bad, "Bosse, Flaschen und Lauftempo wie in den Spieldaten");
+  }
+
+  /** Jeder verlangte Waystone steht mit Quelle in der Liste, und der Satz nennt dieselbe Stufe wie die Angabe, mit der Vadem rechnet. */
+  private static void waystones(Guide guide) throws Exception {
+    var known = new HashMap<String, String>();
+    for (var line : table("waystones.txt")) if (line[2].contains(".")) known.put(line[0], line[1]);
+    var bad = new ArrayList<String>();
+    var asked = guide.sections().stream().filter(s -> !s.get("waystone").isEmpty()).toList();
+    for (var section : asked) {
+      if (!section.get("waystone").equals(known.get(section.id()))) bad.add(section.name() + ": " + section.get("waystone") + " statt " + known.get(section.id()));
+      if (!section.get("hin").contains("Waystone ab Stufe " + section.get("waystone") + ".")) bad.add(section.name() + ": " + section.get("hin"));
+    }
+    Checks.check(asked.size() == known.size(), asked.size() + " Karten verlangen eine Stufe");
+    none(bad, "Verlangte Waystones wie in den Quellen");
+  }
+
+  /** An einem Ausgang ist der Schritt fertig, sobald man im nächsten Gebiet ist, nicht in dem davor. */
+  private static void finishes(Guide guide) {
+    var route = new Route(guide, new Progress(guide));
+    var bad = new ArrayList<String>();
+    int compared = 0;
+    for (var section : guide.sections()) for (var step : section.steps()) {
+      String text = route.finish(step);
+      if (!text.startsWith("Sobald du in ")) continue;
+      compared++;
+      if (!text.startsWith("Sobald du in " + guide.nameOf(section.get("weiter")) + " bist.")) bad.add(step.key() + ": " + text);
+    }
+    Checks.check(compared > 30, compared + " Ausgänge");
+    none(bad, "„Fertig?“ nennt an jedem Ausgang das nächste Gebiet");
+  }
+
+  /** Die Website nennt die Tasten, die ohne eigene Wahl gelten. */
+  private static void keys() throws Exception {
+    var settings = new Settings(new Storage(Files.createTempDirectory("vadem-tasten")), new Messages());
+    var keys = new Keys(settings, k -> { }, () -> { });
+    String help = Files.readString(Path.of("website/de/hilfe.html"));
+    String wanted = "F" + keys.number("karte") + " für die Karte, F" + keys.number("anleitung") + " für die Anleitung";
+    Checks.check(help.contains(wanted), "Hilfe auf der Website: " + wanted);
+    String manual = String.join(" ", Files.readAllLines(Path.of("programm/anleitung/handbuch.txt"))) + String.join(" ", Files.readAllLines(Path.of("programm/anleitung/hilfe.txt")));
+    Checks.check(Pattern.compile("F(\\d+)").matcher(manual).results().allMatch(m -> m.group(1).equals("" + keys.number("gegenstand"))), "Handbuch und Hilfe nennen für Gegenstände F" + keys.number("gegenstand"));
+  }
+
+  /** Orte, die auf einer Skizze anders heißen dürfen als ein Gebiet, weil sie kein eigenes sind. */
+  private static final List<String> OWN_NAMES = List.of("", "Treppe", "Treppe 2", "Memorial Gate", "The Heart of Keth", "Seitentür", "Passageway", "Lightless Passage");
+
+  /** Ein Ausgang heißt wie das Gebiet dahinter, sonst findet ihn der goldene Ring nicht. Und zu jedem benannten Ort sagt die Anleitung etwas. */
+  private static void places(Guide guide) throws Exception {
+    var maps = new Maps(Path.of("programm/daten/karten.txt"));
+    var names = guide.sections().stream().map(Guide.Section::name).toList();
+    var route = new Route(guide, new Progress(guide));
+    var bad = new ArrayList<String>();
+    var silent = new ArrayList<String>();
+    int exits = 0;
+    int others = 0;
+    for (String id : guide.sections().stream().map(Guide.Section::id).distinct().toList()) {
+      var steps = guide.pages(id);
+      String text = steps.stream().map(s -> s.title() + " " + String.join(" ", s.fields().values())).collect(Collectors.joining(" "));
+      for (var sketch : maps.of(id)) for (var place : sketch.places()) {
+        if (List.of("eingang", "treppe").contains(place.type())) {
+          exits++;
+          if (!names.contains(place.name()) && !OWN_NAMES.contains(place.name())) bad.add(guide.nameOf(id) + ": " + place.name());
+        } else if (!List.of("start", "wegpunkt", "checkpoint", "punkt").contains(place.type())) {
+          others++;
+          boolean told = !place.name().isEmpty() && text.contains(place.name().replaceFirst("^The ", ""));
+          if (!told && steps.stream().noneMatch(s -> route.targets(s, sketch).contains(place))) silent.add(guide.nameOf(id) + ": " + place.type() + " " + place.name());
+        }
+      }
+    }
+    none(bad, exits + " Ausgänge auf den Skizzen heißen wie ihr Gebiet");
+    none(silent, others + " Orte auf den Skizzen, zu jedem sagt die Anleitung etwas");
+  }
+
+  /** Was es in Gebieten und Karten gibt, erklärt „Begriffe von A bis Z“, und die Legende erklärt ein Wort nicht mit sich selbst. */
+  private static void words(Guide guide) throws Exception {
+    var terms = new Terms(Path.of("programm/daten/begriffe.txt"), new Bases(Path.of("programm/daten/basen.txt"), Path.of("programm/daten/gegenstaende.txt"))).all();
+    var missing = Stream.of("Abyss", "Breach", "Delirium", "Expedition", "Honour", "Ritual", "Shrine", "Strongbox", "Verisium").filter(w -> terms.stream().noneMatch(t -> t.name().equals(w))).toList();
+    none(missing, "Mechaniken stehen im Verzeichnis");
+    String legend = MapWindow.SIGNS.stream().filter(s -> s.type().equals("spalte")).map(MapWindow.Sign::meaning).findFirst().orElseThrow();
+    Checks.check(legend.matches("Abyss: .{15,}"), "Die Legende sagt, was ein Abyss ist: " + legend);
+    Checks.check(Files.readString(Path.of("website/de/texte.txt")).contains("zeichen.spalte: " + legend), "Auf der Website steht dasselbe");
   }
 
   private static void areas(Guide guide) throws Exception {

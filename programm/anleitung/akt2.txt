@@ -154,6 +154,9 @@ weiter: G2_5_2
 - KANN | Shrine of Bones
   tun: Figur neben einem Checkpoint anklicken.
   lohn: Support Gem (Level 2)
+- KANN | Fossilised Memorial
+  tun: Anklicken. Vielleicht ist es dieselbe Stelle wie der Shrine of Bones, die Quellen sind sich da nicht einig.
+  lohn: Support Gem (Level 2)
 
 == G2_5_2 | The Bone Pits
 level: 22
@@ -211,6 +214,9 @@ weiter: G2_4_2
   mit: Beide Relikte in den Altar legen
   quest: Ancient Vows
   fertig: gebiet G2_7
+- KANN | The Shrine of Hotak
+  tun: Liegt abseits vom Weg. Wo ungefähr, zeigt die Karte.
+  lohn: blaues Amulett
 
 == G2_4_2 | The Lost City
 level: 22
@@ -280,6 +286,7 @@ weiter: G2_7
   tun: Am Ende jeder Schlucht steht ein Siegel.
   weg: Die riesigen Titanenköpfe siehst du sofort. Neben jedem beginnt eine kurze Schlucht.
   ende: Nach dem dritten öffnet sich der Eingang zu The Titan Grotto, meist geradeaus vom Eingang.
+  frage: Ist der Eingang zu The Titan Grotto offen?
   quest: A Crown of Stone
 - LOHNT | Beide Relikte in den Altar legen
   tun: Sun Clan Relic und Kabala Clan Relic einsetzen, dann einen Bonus wählen.
@@ -291,6 +298,9 @@ weiter: G2_7
   quest: Ancient Vows
   tipp: Fehlt dir eins? Das Sun Clan Relic lassen Hyänen in The Bone Pits fallen, das Kabala Clan Relic Schlangen in Keth. Den gewählten Zusatzbonus kannst du später im Passivbaum (Taste P) wieder ändern.
   fertig: increased [Charm]
+- KANN | Abyss
+  tun: Lauf an den Rissen im Boden entlang und töte alles, was herauskommt. Ist ein Riss leer, schließt er sich.
+  lohn: Erfahrung und Beute
 
 == G2_7 | The Titan Grotto
 level: 22
@@ -303,6 +313,9 @@ gruppe: Horn
   boss: Triff seine Hand, wenn du den Körper nicht erreichst. Beim Strahl hinter dem Dolch verstecken. Fliegende Steine zerstören.
   quest: A Crown of Stone
   frage: Ist Zalmarath besiegt?
+- KANN | Titan's Sword
+  tun: Liegt abseits vom Weg. Wo ungefähr, zeigt die Karte.
+  lohn: Lesser Rune
 
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_7
@@ -343,6 +356,9 @@ weiter: G2_9_1
   lohn: Djinn Barya
 - KANN | The Unremembered
   tun: Skelett neben einem Checkpoint anklicken.
+  lohn: Artificer's Orb
+- KANN | The Forgotten Hollow
+  tun: Vielleicht ist es dieselbe Stelle wie The Unremembered, die Quellen sind sich da nicht einig. Wo ungefähr, zeigt die Karte.
   lohn: Artificer's Orb
 
 == G2_town | The Ardura Caravan
@@ -426,5 +442,5 @@ weiter: G3_1
   quest: The Trail of Corruption
 - STORY | Mit Asala reden und nach Akt 3 reisen
   tun: „Travel to the Sandswept Marsh“ auswählen.
-  tipp: Fehlt dir noch ein dauerhafter Bonus, steht er unter „Charakter“.
+  tipp: Fehlt dir noch ein dauerhafter Bonus, zeigt ihn dir Vadem unter „Charakter“.
   quest: The Trail of Corruption

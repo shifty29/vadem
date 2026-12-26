@@ -147,7 +147,7 @@ final class GearCheck {
       double ratio = item.defence() / best.value();
       old = ratio < 0.5;
       points += ratio >= 0.85 ? 1 : old ? -1 : 0;
-      findings.add(new Finding("ruestung", ratio >= 0.85 ? "Der Schutzwert passt zu deinem Level." : "Der Schutzwert ist niedrig: " + Math.round(100 * ratio) + " % von einem einfachen Teil auf deinem Level.",
+      findings.add(new Finding("ruestung", defences(item) + (ratio >= 0.85 ? " passt zu deinem Level." : " ist niedrig: " + Math.round(100 * ratio) + " % von einem einfachen Teil auf deinem Level."),
           ratio >= 0.85 ? Verdict.GOOD : old ? Verdict.BAD : Verdict.CHECK));
     }
     boolean boots = base.place().equals("stiefel");
@@ -186,6 +186,15 @@ final class GearCheck {
     String summary = slow ? "kein Lauftempo" : old ? "zu schwach für dein Level" : item.life() == 0 && resistances == 0 && other.isEmpty() ? "ohne nützliche Werte"
         : verdict == Verdict.GOOD ? "gut für dein Level" : item.life() == 0 ? "gibt kein Leben" : resistances == 0 ? "gibt keine Resistenz" : "in Ordnung, besser geht noch";
     return new Result(verdict, summary, findings);
+  }
+
+  /** Wie der Schutz dieses Teils im Spiel heißt. Manche geben zwei Arten. */
+  private static String defences(Item item) {
+    var out = new ArrayList<String>();
+    if (item.armour() > 0) out.add("Rüstung");
+    if (item.evasion() > 0) out.add("Ausweichen");
+    if (item.energyShield() > 0) out.add("Energieschild");
+    return out.isEmpty() ? "Der Wert für Rüstung, Ausweichen und Energieschild" : out.size() == 1 ? out.getFirst() : "Der Wert für " + String.join(" und ", out);
   }
 
   static final String[][] ELEMENTS = {{"Fire", "Feuer", "feuerresistenz"}, {"Cold", "Kälte", "kaelteresistenz"}, {"Lightning", "Blitz", "blitzresistenz"}, {"Chaos", "Chaos", "chaosresistenz"}};
@@ -237,7 +246,9 @@ final class GearCheck {
 
   private static List<Value> values() {
     var out = new ArrayList<Value>();
-    out.add(new Value("ruestung", "Schutz", "", i -> (int) i.defence()));
+    out.add(new Value("ruestung", "Rüstung", "", Item::armour));
+    out.add(new Value("ausweichen", "Ausweichen", "", Item::evasion));
+    out.add(new Value("energieschild", "Energieschild", "", Item::energyShield));
     out.add(new Value("zweithand", "Blockchance", " %", Item::block));
     out.add(new Value("leben", "Leben", "", Item::life));
     for (String[] element : ELEMENTS) out.add(new Value(element[2], element[1], " %", i -> i.resistance(element[0])));

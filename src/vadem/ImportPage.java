@@ -87,6 +87,7 @@ final class ImportPage {
     board.buttons(12, List.of(new Board.Button("Für " + (hero.name().isEmpty() ? "deinen Charakter" : hero.name()) + " übernehmen", Board.Look.MAIN, () -> {
       offer = null;
       window.leave(GuideWindow.Tab.HERO, "");
+      window.showResult(true);
       app.importer().take(plan);
     }), new Board.Button("Verwerfen", Board.Look.QUIET, window.then(() -> offer = null))));
     board.gap(6);

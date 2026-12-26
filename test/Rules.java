@@ -6,6 +6,7 @@ import java.lang.classfile.ClassModel;
 import java.lang.classfile.constantpool.ClassEntry;
 import java.lang.classfile.constantpool.MemberRefEntry;
 import java.lang.classfile.constantpool.StringEntry;
+import java.lang.classfile.instruction.InvokeInstruction;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
@@ -52,6 +54,8 @@ public class Rules {
       "java/awt/datatransfer/Clipboard", Set.of("getData"),
       "java/awt/datatransfer/DataFlavor", Set.of("stringFlavor"),
       "java/awt/datatransfer/UnsupportedFlavorException", Set.of());
+  /** Gelesen wird genau einmal je Taste oder Klick: In App gibt es nur diese beiden Aufrufe, einen bei der Taste und einen beim Knopf „Einfügen“. */
+  private static final Map<String, Integer> READS = Map.of("onKey", 1, "pasteCharacter", 1);
   /** Schreiben darf nur Storage, und nur damit. */
   private static final Set<String> STORAGE = Set.of("copy", "createDirectories", "deleteIfExists", "move", "write", "open", "tryLock");
   /** Alle Texte in Native: die sechs Windows-Funktionen und was sonst noch darin steht. */
@@ -62,6 +66,7 @@ public class Rules {
 
   private final List<String> bad = new ArrayList<>();
   private final Set<String> writers = new TreeSet<>();
+  private final Map<String, Integer> reads = new TreeMap<>();
   private int classes;
 
   public static void main(String[] args) throws Exception {
@@ -72,6 +77,7 @@ public class Rules {
       rules.checkAll(jar.getPath("/"));
     }
     if (rules.classes == 0) rules.bad.add("Keine Klassen gefunden in " + program);
+    if (!rules.reads.equals(READS)) rules.bad.add("Die Zwischenablage wird an anderen Stellen gelesen: " + rules.reads);
     rules.checkFolders();
     rules.checkFiles();
     System.out.println(rules.classes + " Klassen aus " + program + ", Schreibzugriffe: " + rules.writers);
@@ -98,6 +104,9 @@ public class Rules {
         bad.add("Native kennt " + text.stringValue());
       if (entry instanceof StringEntry text && name.startsWith("Updates") && !UPDATES.contains(text.stringValue())) bad.add("Updates kennt " + text.stringValue());
     }
+    if (!name.equals("Clip")) for (var method : model.methods()) method.code().ifPresent(code -> code.forEach(part -> {
+      if (part instanceof InvokeInstruction call && call.owner().asInternalName().equals("vadem/Clip")) reads.merge(method.methodName().stringValue(), 1, Integer::sum);
+    }));
   }
 
   private void checkType(String name, String type) {

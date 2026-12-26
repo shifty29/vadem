@@ -55,5 +55,5 @@ zeichen.person: Person
 zeichen.quest: Questgegenstand
 zeichen.beute: Truhe oder Beute
 zeichen.altar: Altar, zum Beispiel Ritual
-zeichen.spalte: Abyss
+zeichen.spalte: Abyss: Risse im Boden, aus denen Gegner kommen
 zeichen.punkt: Sonstiger Ort

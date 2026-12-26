@@ -86,6 +86,8 @@ final class Progress {
   private String deathZone = "";
   /** Gebiete, in denen es beim letzten Besuch einen Kampf gegeben haben kann: Ein Boss sprach, man starb oder blieb länger als eine Minute. */
   private final Set<String> fought = new HashSet<>();
+  /** Die Stelle im Verlauf, an der das Spiel beim Levelaufstieg zuletzt noch die Grundklasse nannte, oder -1. */
+  private int plainSince = -1;
   /** Gebiete, in denen der letzte Kampf mit dem eigenen Tod endete. */
   private final Set<String> lost = new HashSet<>();
   /** Gerade gestorben und noch nicht wieder aufgestanden. Was ein Boss jetzt noch ruft, gehört zum verlorenen Kampf. */
@@ -149,7 +151,7 @@ final class Progress {
       said = "";
       missing.removeIf(key -> placeOf(key).startsWith(id + "/"));
       if (logStart == Integer.MAX_VALUE && !isInTown()) logStart = guide.sections().stream().filter(s -> s.id().equals(id)).mapToInt(Guide.Section::index).max().orElse(logStart);
-      if (!isInTown() && !id.equals(deathZone)) deathZone = "";
+      if (!isInTown() && !spot(id).equals(spot(deathZone))) deathZone = "";
       zoneLevel = Integer.parseInt(area.group(1));
       if (Atlas.isMap(id) && opened.add(id + " " + area.group(3))) open(id);
       events.add(new Event(id, "@" + id));
@@ -185,7 +187,9 @@ final class Progress {
     }
     var up = LEVEL.matcher(text);
     if (up.find()) {
-      if (up.group(1).equals(ownName) && !CLASSES.contains(up.group(2))) ascend();
+      if (!up.group(1).equals(ownName)) return;
+      if (CLASSES.contains(up.group(2))) plainSince = events.size();
+      else ascend();
       return;
     }
     var points = POINTS.matcher(text);
@@ -296,7 +300,7 @@ final class Progress {
     return inHideout || isTown(zone);
   }
 
-  private static boolean isTown(String id) {
+  static boolean isTown(String id) {
     return id.toLowerCase().endsWith("_town");
   }
 
@@ -362,6 +366,8 @@ final class Progress {
   }
 
   private String spot(String zone) {
+    // Eine Prüfung besteht aus Vorraum und mehreren Etagen, alle unter einem Namen.
+    if (guide.isTrial(zone)) return guide.nameOf(zone);
     if (Atlas.isMap(zone)) return zone + "/" + opened.size();
     return zone + "/" + guide.sections().stream().filter(s -> s.id().equals(zone)).flatMap(s -> s.steps().stream())
         .filter(s -> s.isStory() && isOpen(s)).map(Guide.Step::title).findFirst().orElse("");
@@ -466,8 +472,8 @@ final class Progress {
     return from >= 0 && after(from, "gebiet " + id, section.id()) >= 0;
   }
 
-  /** Tipps in der Stadt gelten als gesehen, sobald man danach wieder woanders war. */
-  private boolean visitedAndLeft(Guide.Step step) {
+  /** War man hier, seit der Schritt dran ist, und danach wieder woanders? Tipps in der Stadt gelten damit als gesehen. */
+  boolean visitedAndLeft(Guide.Step step) {
     int from = start(step.section());
     if (from >= 0 && !step.get("wenn").isEmpty()) from = end(step.section().id(), step.get("wenn"));
     if (from < 0) return false;
@@ -591,7 +597,12 @@ final class Progress {
     var place = guide.placeOf(step);
     var find = guide.findOf(step);
     boolean told = step.get("frage").isEmpty() || find != null && !find.get("fertig").isEmpty() && !isDone(find);
-    return !isDone(step) && (missing.contains(step.key()) || !isBeforeLog(place) && (told || !wasWhere(step)));
+    return !isDone(step) && (missing.contains(step.key()) || isStillPlain(step) || !isBeforeLog(place) && (told || !wasWhere(step)));
+  }
+
+  /** Nannte das Spiel beim letzten Levelaufstieg noch die Grundklasse, und war man seitdem in keiner Prüfung? Dann fehlt die Aufstiegsklasse sicher. */
+  private boolean isStillPlain(Guide.Step step) {
+    return plainSince >= 0 && step.get("fertig").equals(ASCENDED) && !isAscended() && guide.areas().ids(step.get("ort")).stream().noneMatch(id -> lastVisit(id) >= plainSince);
   }
 
   /** War man dort, wo es diesen Bonus gibt? Eine Prüfung steht in der Stadt, gemacht wird sie woanders. */

@@ -23,6 +23,9 @@ public class BonusTest {
         trial();
         inside();
         ascent();
+        failed();
+        checking();
+        after();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -177,6 +180,8 @@ public class BonusTest {
     System.out.println("-- Von Anfang an dabei und etwas ausgelassen");
     var rig = rig("G1_1", "G1_town", "G1_2", "G1_4", "G1_11", "G1_13_1", "G1_13_2", "G1_town");
     Checks.check(missed(rig).contains("The Crowbell töten"), "The Crowbell fehlt sicher: " + missed(rig));
+    rig.has(false, "Hast du den Wolfskopf von Beira");
+    rig.click("Ja, weiter");
     rig.has(true, "Hast du den Wolfskopf von Beira");
     rig.has(false, "Vadem kennt deinen Charakter erst");
     rig.has(true, "Hast du Renlys Werkzeug dabei?");
@@ -247,6 +252,63 @@ public class BonusTest {
     Checks.check(!tips(rig).contains("Aufstiegsklasse holen") && rig.app.route().unclearBonuses().stream().anyMatch(s -> s.title().equals("Aufstiegsprüfung: Trial of the Sekhemas")), "Wer dort war, wird gefragt statt erinnert");
     rig.line("Successfully allocated passive skill id: AscendancyRanger1Start, name: Deadeye");
     Checks.check(rig.app.route().unclearBonuses().stream().noneMatch(s -> s.title().startsWith("Aufstiegsprüfung")), "Mit der Klasse ist auch das geklärt");
+  }
+
+  /** Eine Prüfung zählt als ein Ort, auch wenn ihre Etagen verschiedene Gebiete sind. */
+  private static void failed() throws Exception {
+    System.out.println("-- In der Prüfung gescheitert");
+    var rig = rig("G1_1", "G1_town", "G2_1", "G2_town", "G2_2", "G2_3", "G2_town", "Sanctum_1_Foyer_1", "Sanctum_1");
+    rig.line(": Talvi has been slain.");
+    rig.has(false, "-mal gestorben");
+    go(rig, "Sanctum_1_Foyer_1");
+    go(rig, "Sanctum_1");
+    rig.line(": Talvi has been slain.");
+    rig.has(true, "2-mal gestorben: Das hilft");
+    rig.has(true, "Mit ein paar Leveln mehr wiederkommen");
+    go(rig, "Sanctum_1_Foyer_1");
+    go(rig, "G2_town");
+    rig.has(true, "2-mal gestorben in Trial of the Sekhemas");
+    // Nennt das Spiel danach noch die Grundklasse, ist sicher, dass die Prüfung nicht geschafft ist.
+    go(rig, "G3_town");
+    Checks.check(!tips(rig).contains("Aufstiegsklasse holen"), "Wer dort war, hat sie vielleicht");
+    rig.line(": Talvi (Ranger) is now level 6");
+    Checks.check(tips(rig).contains("Aufstiegsklasse holen"), "Heißt er beim Aufstieg noch Ranger, fehlt sie sicher");
+  }
+
+  /** Der Rat zum Nachsehen passt zum Bonus: Punkte haben im Ring kein Symbol. */
+  private static void checking() throws Exception {
+    System.out.println("-- Wo man nachsieht");
+    var rig = rig("G3_3");
+    rig.rise("Talvi", "Ranger", 35, 36);
+    go(rig, "G3_town");
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, "boni");
+    rig.has(false, "eins für jeden Bonus");
+    rig.has(true, "Punkte im Passivbaum haben dort kein Symbol.");
+    rig.click("+10 % Kälte-Resistenz");
+    rig.has(true, "Such im Ring nach „Head of the Winter Wolf“");
+    for (var step : rig.app.route().unclearBonuses()) {
+      String text = rig.app.route().lookUp(step);
+      Checks.check0(!text.contains("Findest du ,") && (step.marks().isEmpty() ? !text.startsWith(Route.IN_RING) : text.startsWith(Route.IN_RING) || !step.get("nachsehen").isEmpty()), step.title() + ": " + text);
+    }
+    var bell = step(rig, "The Crowbell töten");
+    Checks.check(rig.app.route().lookUp(bell).endsWith("Ist das bei Hunting Grounds grau, hast du ihn."), "Bei Punkten die Weltkarte: " + rig.app.route().lookUp(bell));
+  }
+
+  /** Zwischen Kampagne und erster Karte steht einmal da, was liegen blieb. */
+  private static void after() throws Exception {
+    System.out.println("-- Nach der Kampagne");
+    var rig = rig("G1_1", "G1_town", "G2_town", "G3_town", "G4_town", "G5_town", "G6_town", "G6_6_2", "G_Endgame_Town");
+    int missed = rig.app.route().missedBonuses().size();
+    rig.click("Dir fehlen noch " + missed + " dauerhafte Boni aus der Kampagne");
+    rig.has(true, "Alle lassen sich nachholen");
+    rig.click("Jetzt");
+    rig.zone("MapAugury", 65, 77);
+    rig.zone("G_Endgame_Town", 65, 1);
+    rig.has(false, "Dir fehlen noch");
+    var full = rig("G1_1", "G6_town", "G6_6_2", "G_Endgame_Town");
+    for (var step : full.app.route().bonuses()) full.app.remember("haken " + step.key());
+    full.app.refresh();
+    full.has(false, "aus der Kampagne");
   }
 
   private static List<String> tips(Rig rig) {

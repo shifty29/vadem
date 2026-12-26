@@ -194,6 +194,28 @@ public class KnownTest {
     rig.click("Jetzt");
     same(List.of(), app.advice().beforeBoss().stream().map(Advice.Tip::title).toList(), "Nichts mehr offen");
     rig.has(true, "Soweit Vadem deinen Charakter kennt, bist du bereit für diesen Kampf.");
+    app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW.replaceAll("[A-Za-z]+ Crossbow", "Unheard Contraption")));
+    app.refresh();
+    Checks.check(app.advice().missing().contains(GearCheck.Place.WEAPON), "Den Grundtyp dieser Waffe kennt Vadem nicht");
+    rig.has(false, "bereit für diesen Kampf");
+    same(List.of("Waffe"), app.advice().unknownForFight(), "Vor dem Kampf zählt sie als unbekannt");
+    bought(folder);
+  }
+
+  /** Von einem Einkauf spricht Vadem nur, wenn es davon weiß. */
+  private static void bought(Path folder) throws Exception {
+    var rig = rig(folder, "einkauf");
+    rig.zone("G3_3", 34, 5);
+    rig.line(": Talvi (Ranger) is now level 36");
+    var fresh = rig.app.advice().tips().stream().map(Advice.Tip::why).toList();
+    Checks.check(fresh.stream().noneMatch(w -> w.contains("Seit deinem letzten")) && fresh.stream().anyMatch(w -> w.contains("für dein Level")), "Ohne einen Besuch beim Händler: " + fresh);
+    rig.zone("G3_town", 34, 1);
+    rig.zone("G3_3", 34, 6);
+    rig.line(": Talvi (Ranger) is now level 40");
+    Checks.check(rig.app.advice().tips().stream().anyMatch(t -> t.why().startsWith("Seit deinem letzten Besuch in der Stadt")), "Nach einem Besuch in der Stadt");
+    rig.app.remember("eingekauft");
+    rig.line(": Talvi (Ranger) is now level 50");
+    Checks.check(rig.app.advice().tips().stream().anyMatch(t -> t.why().startsWith("Seit deinem letzten Einkauf")), "Nach einem Einkauf");
   }
 
   private static void small(Path folder) throws Exception {

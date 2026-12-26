@@ -154,6 +154,7 @@ public class BackTest {
     var narrow = rig(30, "G1_town", "G1_11");
     narrow.click("klein");
     same("Ausgang zu Ogham Farmlands finden", narrow.app.guideWindow().board().texts().getFirst(), "Klein steht der Schritt da");
+    picture(narrow, "klein-kurz");
     int one = Shots.shot(narrow.app, false).getHeight();
     go(narrow, "G3_town");
     go(narrow, "G3_6_1");

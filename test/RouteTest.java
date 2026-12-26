@@ -31,6 +31,9 @@ public class RouteTest {
       part("Der Boss spricht nach seinem Siegsatz weiter", RouteTest::speaksOn);
       part("Wege", RouteTest::ways);
       part("Text und Ring", RouteTest::rings);
+      part("Ein Spieler, der nie etwas anklickt", RouteTest::silent);
+      part("Die Abgabe von Lachlanns Ring", RouteTest::handover);
+      part("In eine Stadt aus einem anderen Akt", RouteTest::otherTown);
     });
     System.out.println(FAILED.isEmpty() ? "Alles stimmt" : "FEHLER in: " + String.join(", ", FAILED));
     System.exit(FAILED.isEmpty() ? 0 : 1);
@@ -185,7 +188,7 @@ public class RouteTest {
         enter(Progress.isSide(section) ? section.get("von") : town(step));
         Checks.check0(step.equals(rig.app.route().unsure()), "Nach „" + step.key() + "“ kommt keine Frage, sondern " + rig.app.route().unsure());
         rig.click("Ja, weiter");
-        section.steps().stream().filter(Guide.Step::isStory).forEach(won::add);
+        section.steps().subList(0, section.steps().indexOf(step) + 1).stream().filter(Guide.Step::isStory).forEach(won::add);
         for (var s : rig.app.guide().sections()) for (var x : s.steps()) if (x.get("mit").equals(step.title())) won.add(x);
       } else rig.app.remember("haken " + step.key());
       rig.app.refresh();
@@ -459,6 +462,87 @@ public class RouteTest {
     same(wanted.isEmpty() ? List.of() : List.of(wanted), app.route().wayTo(step, app.maps().of(app.progress().zone).getFirst()).stream().map(Maps.Place::name).toList(), app.route().travel(step.section()) + " Ring");
   }
 
+  /**
+   * Er geht den Hauptweg, kehrt nach jedem Gebiet in die Stadt zurück und klickt nie auf „Erledigt“. Vadem erfährt nur,
+   * was im Log steht. Trotzdem steht nie groß da, was er schon getan hat: Eine Abgabe nur beim ersten Besuch, und ist
+   * offen, wie es im Gebiet ausging, fragt Vadem danach.
+   */
+  private static void silent() throws Exception {
+    var player = new Player(false);
+    var rig = player.rig;
+    var app = rig.app;
+    var shown = new HashSet<Guide.Step>();
+    int stops = 0;
+    int asked = 0;
+    for (var section : app.guide().sections()) {
+      if (section.act() < 1 || section.act() > 6 || section.isTown() || !section.hasStory()) continue;
+      player.enter(section.id());
+      rig.pass(120);
+      for (var step : section.steps()) if (step.isStory()) for (String signal : step.get("fertig").split("\\|\\|")[0].split("->|&&")) if (!signal.isBlank() && !signal.contains("gebiet ")) player.tell(signal);
+      player.enter("G" + section.act() + "_town");
+      stops++;
+      var big = player.next();
+      var question = app.route().unsure();
+      if (question != null) asked++;
+      boolean exit = big.title().matches("(Ausgang|Eingang) zu .*") && !app.progress().wasVisited(big.section().get("weiter"));
+      boolean waysOut = exit || app.route().finish(big).startsWith("Sobald du in ") || !big.get("mit").isEmpty();
+      // Nach diesem Kampf kommt man von selbst in die nächste Stadt. Wer in der alten steht, hat ihn noch vor sich.
+      boolean ahead = big.section().index() > section.index() || big.section().get("weiter").endsWith("_town") && !big.section().isTown();
+      if (big.section().isTown()) Checks.check0(shown.add(big), "Steht zum zweiten Mal groß da: " + big.key() + " nach " + section.name());
+      else Checks.check0(ahead || waysOut || question != null && question.section().index() >= big.section().index(), "Nach " + section.name() + " steht „" + big.key() + "“ groß da, und Vadem fragt " + (question == null ? "nichts" : question.get("frage")));
+    }
+    Checks.check(stops > 60 && asked > 25, stops + " Halte ohne einen Klick, " + asked + "-mal gefragt, nie etwas Erledigtes groß");
+  }
+
+  /** Beim ersten Besuch nach Lachlann steht die Abgabe groß, danach fragt Vadem nur noch und zeigt groß den Weg. */
+  private static void handover() throws Exception {
+    var player = new Player(false);
+    player.playUntil("G1_7");
+    player.enter("G1_7");
+    var rig = player.rig;
+    var app = rig.app;
+    player.enter("G1_8");
+    player.enter("G1_9");
+    player.enter("G1_7");
+    rig.line("Lachlann the Lost: At last! It's open! Praise the First Ones!");
+    rig.line("Lachlann of Endless Lament: Together... at last...");
+    player.enter("G1_town");
+    same("Una den Ring von Lachlann geben", player.next().title(), "Beim ersten Besuch steht die Abgabe groß");
+    Checks.check(app.route().unsure() == null, "Und Vadem fragt noch nicht");
+    player.enter("G1_11");
+    player.enter("G1_town");
+    same("Ausgang zu Ogham Farmlands finden", player.next().title(), "Beim zweiten Besuch steht groß der Weg");
+    rig.has(true, "Hat Una den Ring von Lachlann schon?");
+    rig.has(true, "Er kann dir jetzt Gegenstände identifizieren.");
+    rig.click("Noch nicht");
+    same("Una den Ring von Lachlann geben", player.next().title(), "„Noch nicht“: Una steht gleich daneben");
+    rig.has(false, "Hat Una den Ring von Lachlann schon?");
+    player.enter("G1_11");
+    same("Ausgang zu Ogham Farmlands finden", player.next().title(), "Unterwegs geht der Weg vor");
+    rig.has(true, "Noch nicht abgehakt: 1");
+    player.enter("G1_town");
+    rig.click("Ja, weiter");
+    same("Ausgang zu Ogham Farmlands finden", player.next().title(), "„Ja“ hakt die Abgabe ab");
+    player.enter("G1_11");
+    player.enter("G1_town");
+    rig.has(false, "Lachlann");
+  }
+
+  /** Ein Portal führt in die Stadt des Akts, in dem man ist. In eine andere geht es über den Wegpunkt. */
+  private static void otherTown() throws Exception {
+    var player = new Player(false);
+    player.playUntil("G3_3");
+    var app = player.rig.app;
+    var caravan = app.guide().section("G2_town");
+    player.enter("G3_town");
+    same("Wegpunkt „The Ardura Caravan“ auf der Weltkarte anklicken.", app.route().travel(caravan), "Von Stadt zu Stadt");
+    player.enter("G3_3");
+    same("Portal in die Stadt, dort über den Wegpunkt nach The Ardura Caravan.", app.route().travel(caravan), "Von draußen in eine andere Stadt");
+    same("Portal in die Stadt, nach Ziggurat Encampment.", app.route().travel(app.guide().section("G3_town")), "Von draußen in die Stadt des Akts");
+    player.enter("G2_5_1");
+    same("Portal in die Stadt, nach The Ardura Caravan.", app.route().travel(caravan), "Wer zurück in Akt 2 ist, landet dort");
+  }
+
   private static void ways() throws Exception {
     var player = new Player(false);
     var app = player.rig.app;
@@ -477,7 +561,7 @@ public class RouteTest {
       String way = route.travel(section);
       boolean special = !section.get("reise").isEmpty() || !section.get("erstmals").isEmpty();
       Checks.check0(!special || !way.contains("zu Fuß"), "Nach dem ersten Besuch: " + section.name() + ": " + way);
-      Checks.check0(!section.isTown() || way.startsWith("Portal in die Stadt"), "Stadt nach dem ersten Besuch: " + way);
+      Checks.check0(!section.isTown() || way.startsWith(app.route().isInTown() ? "Wegpunkt „" + section.name() : "Portal in die Stadt") || section.id().equals(app.progress().zone), "Stadt nach dem ersten Besuch: " + way);
     }
     System.out.println("ok  Wege vor und nach dem ersten Besuch");
   }

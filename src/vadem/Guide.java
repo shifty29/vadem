@@ -249,6 +249,12 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     return key;
   }
 
+  /** Gehört dieses Gebiet zu einer Aufstiegsprüfung? Dort spielt ein Schritt, der sonst in der Stadt oder im Vorraum steht. */
+  boolean isTrial(String zone) {
+    String name = areas.name(zone);
+    return !name.isEmpty() && sections.stream().flatMap(s -> s.steps().stream()).anyMatch(s -> s.get("ort").equals(name));
+  }
+
   /** Der erste Abschnitt dieses Gebiets, null wenn die Anleitung es nicht kennt. */
   Section section(String id) {
     return sections.stream().filter(s -> s.id().equals(id)).findFirst().orElse(null);

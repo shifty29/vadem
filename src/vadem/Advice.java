@@ -108,6 +108,10 @@ final class Advice {
       out.add(Math.min(1, out.size()), easierMap("Leichtere Karten bringen dir Level und Ausrüstung. Danach geht auch diese."));
       return out;
     }
+    if (app.guide().isTrial(place.id())) {
+      out.addFirst(new Tip(Topic.LEVEL, "unique", "Mit ein paar Leveln mehr wiederkommen", "Erst mit der Hauptquest weitermachen", "Die Prüfung läuft dir nicht weg. Jedes Level macht sie leichter, und nichts anderes wartet auf sie.", List.of(), 0, false, null));
+      return out;
+    }
     if (!out.isEmpty()) return out;
     out.addAll(tips());
     out.addFirst(place.hasStory() ? levelUp(place, "An deinen Werten fällt Vadem nichts auf. Jedes weitere Level bringt mehr Leben und einen Punkt im Passivbaum.")
@@ -193,7 +197,7 @@ final class Advice {
     var item = own.worn(GearCheck.Place.WEAPON);
     var base = base(item);
     if (base == null) {
-      if (isNew(own.weapon())) out.add(buy("waffe", own.weapon() + " ansehen", act.smith(), "Seit deinem letzten Einkauf gibt es eine bessere Stufe.", List.of(), 55));
+      if (isNew(own.weapon())) out.add(buy("waffe", own.weapon() + " ansehen", act.smith(), sinceShopping("gibt es eine bessere Stufe.", "Auf deinem Level gibt es schon bessere Stufen. Zeig Vadem deine Waffe, dann weiß es, ob sich der Tausch lohnt."), List.of(), 55));
       return;
     }
     var verdict = check(item, base).verdict();
@@ -224,7 +228,7 @@ final class Advice {
       if (verdict == GearCheck.Verdict.GOOD) continue;
       out.add(buy(place.icon, best + " " + place.title + " holen", act.mage(), "Du trägst noch eine " + base.name() + ". Die neue füllt pro Schluck mehr auf.", List.of(), verdict == GearCheck.Verdict.BAD ? 80 : 60));
     }
-    if (!known && isNew("Flaschen")) out.add(buy("life-flask", best + " Life und Mana Flask holen", act.mage(), "Die gibt es seit deinem letzten Einkauf. Sie füllen pro Schluck mehr auf.", List.of(), 58));
+    if (!known && isNew("Flaschen")) out.add(buy("life-flask", best + " Life und Mana Flask holen", act.mage(), sinceShopping("gibt es größere. Sie füllen pro Schluck mehr auf.", "Das ist die beste Stufe für dein Level. Trägst du noch kleinere, füllen die pro Schluck weniger auf."), List.of(), 58));
   }
 
   private void armour(List<Tip> out) {
@@ -242,7 +246,7 @@ final class Advice {
       String who = isJewellery(place) ? act.mage() : place == GearCheck.Place.BELT ? act.smith() + " oder " + act.mage() : act.smith();
       out.add(buy(place.icon, place.title + " ersetzen", who, "Was du trägst, bringt auf deinem Level fast nichts mehr. Achte auf Leben und Resistenzen.", List.of(who + at(), "Beute: gelbe und blaue Teile"), 50));
     }
-    if (own.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel")) out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), "Seit deinem letzten Einkauf sind bis " + possible + " % möglich.", List.of(), 34));
+    if (own.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel")) out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), sinceShopping("sind bis " + possible + " % möglich.", "Auf deinem Level sind bis " + possible + " % möglich. Deine kennt Vadem nicht."), List.of(), 34));
   }
 
   /** Plätze, an denen sicher nichts getragen wird. Neben einer Waffe für zwei Hände bleibt die zweite Hand leer. */
@@ -325,11 +329,12 @@ final class Advice {
     return knownPieces() >= MOST_PIECES;
   }
 
-  /** Was zu einem Kampf dazugehört und Vadem noch nicht gesehen hat. Ohne das kann es niemanden für bereit erklären. */
+  /** Was zu einem Kampf dazugehört und Vadem nicht kennt oder nicht beurteilen kann. Ohne das kann es niemanden für bereit erklären. */
   List<String> unknownForFight() {
     var out = new ArrayList<String>();
-    if (own.worn(GearCheck.Place.WEAPON) == null && !own.isBare(GearCheck.Place.WEAPON)) out.add("Waffe");
-    if (Stream.of(GearCheck.Place.LIFE_FLASK, GearCheck.Place.MANA_FLASK).anyMatch(p -> own.worn(p) == null && !own.isBare(p))) out.add("Flaschen");
+    var missing = missing();
+    if (missing.contains(GearCheck.Place.WEAPON)) out.add("Waffe");
+    if (missing.contains(GearCheck.Place.LIFE_FLASK) || missing.contains(GearCheck.Place.MANA_FLASK)) out.add("Flaschen");
     return out;
   }
 
@@ -393,6 +398,12 @@ final class Advice {
 
   private String at() {
     return " (" + town + ")";
+  }
+
+  /** Seit wann es das gibt, soweit Vadem es weiß. Hat es noch keinen Besuch beim Händler gesehen, sagt es nur, was auf diesem Level geht. */
+  private String sinceShopping(String news, String otherwise) {
+    var hero = app.hero();
+    return hero.hasBought() ? "Seit deinem letzten Einkauf " + news : hero.wasInTown() ? "Seit deinem letzten Besuch in der Stadt " + news : otherwise;
   }
 
   /** Beim Händler gibt es davon eine bessere Stufe als beim letzten Einkauf. */

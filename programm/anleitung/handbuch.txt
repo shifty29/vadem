@@ -25,7 +25,7 @@
   punkt: Artificer's Orb | Macht einen Platz für eine Rune (Socket).
   punkt: Jeweller's Orb | Gibt einem Skill mehr Plätze für Support Gems.
   punkt: Vaal Orb | Verändert ein Teil zufällig und endgültig. Nie auf deine guten Sachen.
-  punkt: Etwas anderes | Kopier es im Spiel mit Strg+C und drück F6. Vadem zeigt dir dann, was es macht.
+  punkt: Etwas anderes | Kopier es im Spiel mit Strg+C. Mit der Taste für Gegenstände (F6, wenn du sie nicht geändert hast) zeigt dir Vadem, was es macht.
   tipp: Beim Leveln darfst du Transmutation und Augmentation frei benutzen, am besten auf eine neue Waffe. Die selteneren hebst du auf.
 - LOHNT | Skills, Support Gems und Spirit
   punkt: Uncut Skill Gem | Damit lernst du einen neuen Skill oder machst einen alten stärker.
@@ -48,7 +48,7 @@
   punkt: Forgemaster's Bench | Ab Akt 3 über The Molten Vault. Macht aus drei gleichen Gegenständen einen neuen, später auch aus drei Waystones einen höheren.
   punkt: Verisium Anvil | Ab Akt 4 über die Quest The Runeseeker. Brauchst du erst im Endgame.
 - LOHNT | Gebietslevel und dein Level
-  tun: Das Gebietslevel sagt, wie stark Gegner und Beute dort sind. Beides steht oben in diesem Fenster nebeneinander.
+  tun: Das Gebietslevel sagt, wie stark Gegner und Beute dort sind. Dein Level und das Gebietslevel zeigt Vadem ganz oben nebeneinander.
   punkt: Passt | Bis zu drei Level Unterschied, nach oben oder unten. Dann bekommst du immer die volle Erfahrung.
   punkt: Du bist zu niedrig | Fehlt dir mehr, halten die Gegner viel aus und treffen hart. Lauf ein Gebiet davor noch einmal durch.
   punkt: Du bist zu hoch | Je weiter ein Gebiet unter dir liegt, desto weniger Erfahrung bringt es. Geh dort nur auf dem direkten Weg durch.

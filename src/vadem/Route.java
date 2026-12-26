@@ -14,11 +14,27 @@ import java.util.stream.Stream;
 record Route(Guide guide, Progress progress) {
   private static final int MANY_DEATHS = 2;
   private static final int FAR_BEHIND = 3;
-  static final String LOOK_UP = "Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole, eins für jeden Bonus der Kampagne. ";
+  /** Wo man nachsieht: Boni mit eigenem Symbol stehen im Ring des Passivbaums, Punkte haben dort keins und stehen nur auf der Weltkarte. */
+  static final String IN_RING = "Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole für dauerhafte Boni. ";
+  static final String ON_MAP = "Öffne im Spiel die Weltkarte (Taste U). Orte mit dauerhaftem Bonus haben dort ein kleines Zeichen. ";
 
   /** Offene Schritte im Gebiet, in dem man steht. */
   List<Guide.Step> here(boolean story) {
-    return sectionsHere().flatMap(s -> s.steps().stream()).filter(s -> s.isStory() == story && progress.isOpen(s)).toList();
+    return sectionsHere().flatMap(s -> s.steps().stream()).filter(s -> s.isStory() == story && progress.isOpen(s) && !isProbablyGiven(s)).toList();
+  }
+
+  /** Was das Spiel nicht meldet und wonach Vadem hier fragt: ein Kampf, aus dem man gerade kommt, oder eine Abgabe von einem früheren Besuch. Sonst null. */
+  Guide.Step unsure() {
+    var fight = unsureFight();
+    return fight != null ? fight : sectionsHere().flatMap(s -> s.steps().stream()).filter(s -> progress.isOpen(s) && isProbablyGiven(s)).findFirst().orElse(null);
+  }
+
+  /**
+   * Eine Abgabe, die kein Satz des Spiels bestätigt. War man seitdem schon einmal hier und ist wieder losgezogen, ist sie
+   * meistens erledigt. Dann fragt Vadem nur noch danach, statt sie bei jedem Besuch als nächsten Schritt zu zeigen.
+   */
+  private boolean isProbablyGiven(Guide.Step step) {
+    return step.isStory() && step.section().isTown() && step.get("bleibt").equals("ja") && !step.get("frage").isEmpty() && !progress.isDenied(step) && progress.visitedAndLeft(step);
   }
 
   /**
@@ -26,7 +42,7 @@ record Route(Guide guide, Progress progress) {
    * fragt Vadem, statt einen Sieg anzunehmen. Wer nur kurz hineingesehen hat, wird nicht gefragt. Sind es mehrere,
    * kommt der aus dem zuletzt besuchten Gebiet zuerst.
    */
-  Guide.Step unsure() {
+  private Guide.Step unsureFight() {
     if (isEndgame() || !guide.asksIn(progress.zone)) return null;
     return guide.sections().stream().filter(s -> s.act() < Atlas.ACT && !s.id().equals(progress.zone) && progress.wasIn(s)).flatMap(s -> s.steps().stream())
         .filter(s -> s.isStory() && !s.get("frage").isEmpty() && progress.isOpen(s) && !progress.isDenied(s) && wasReached(s))
@@ -160,7 +176,8 @@ record Route(Guide guide, Progress progress) {
     return isHere(step.section()) || isTrialHere(step);
   }
 
-  private boolean isTrialHere(Guide.Step step) {
+  /** Spielt dieser Schritt in einer Prüfung, in der man gerade steht? */
+  boolean isTrialHere(Guide.Step step) {
     return !step.get("ort").isEmpty() && step.get("ort").equals(placeName());
   }
 
@@ -254,10 +271,11 @@ record Route(Guide guide, Progress progress) {
   }
 
   /** Wo man im Spiel nachsieht, ob man einen Bonus schon hat. */
-  static String lookUp(Guide.Step step) {
+  String lookUp(Guide.Step step) {
     if (!step.get("nachsehen").isEmpty()) return step.get("nachsehen");
     var names = step.marks().stream().map(m -> "„" + m.name() + "“").toList();
-    return LOOK_UP + "Halte die Maus darauf. Findest du " + String.join(", ", names) + ", hast du " + (names.size() == 1 ? "ihn." : "alle.");
+    if (names.isEmpty()) return ON_MAP + "Ist das bei " + guide.placeOf(step).name() + " grau, hast du ihn.";
+    return IN_RING + "Halte die Maus darauf. Findest du " + String.join(", ", names) + ", hast du " + (names.size() == 1 ? "ihn." : "alle.");
   }
 
   /** Boni aus verlassenen Gebieten, bei denen offen ist, ob der Spieler sie hat. */
@@ -310,7 +328,7 @@ record Route(Guide guide, Progress progress) {
     if (progress.deaths() < MANY_DEATHS) return null;
     String zone = progress.fightZone();
     return guide.sections().stream().filter(s -> s.id().equals(zone) && progress.isVisible(s)).reduce((a, b) -> b)
-        .orElseGet(() -> Atlas.isMap(zone) ? new Guide.Section(-1, zone, guide.nameOf(zone), Map.of(), List.of()) : null);
+        .orElseGet(() -> Atlas.isMap(zone) || guide.isTrial(zone) ? new Guide.Section(-1, zone, guide.nameOf(zone), Map.of(), List.of()) : null);
   }
 
   /** So viele Level fehlen für das Gebiet, 0 wenn es passt. */
@@ -333,7 +351,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Wie man in das Gebiet kommt, je nachdem was schon besucht wurde. */
   String travel(Guide.Section target) {
-    return new Travel(guide, progress).to(target).text();
+    return new Travel(guide, progress, progress.zone).to(target).text();
   }
 
   /** Orte auf der Kartenskizze, um die es in diesem Schritt geht. Nennt der Schritt keinen, bleibt es leer, denn ein geratenes Ziel schickt weg. */
@@ -353,7 +371,7 @@ record Route(Guide guide, Progress progress) {
   /** Geht es woanders weiter: der Ort, an dem der Weg dorthin beginnt, so wie er unter „Hin“ steht. */
   Set<Maps.Place> wayTo(Guide.Step step, Maps.Sketch sketch) {
     if (step == null) return Set.of();
-    for (String start : new Travel(guide, progress).to(step.section()).starts()) {
+    for (String start : new Travel(guide, progress, sketch.zone()).to(step.section()).starts()) {
       var found = start.equals(Travel.WAYPOINT) ? sketch.places().stream().filter(p -> p.type().equals(start)).collect(Collectors.toSet()) : named(start, sketch);
       if (!found.isEmpty()) return found;
     }

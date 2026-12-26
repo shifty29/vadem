@@ -24,7 +24,8 @@
 #     fund: Titel               der Schritt, in dem man holt, was man hier abgibt. Der Bonus zählt erst mit der Abgabe.
 #     ort: Name                 der Schritt spielt in einem Gebiet ohne eigenen Abschnitt. Steht man dort, ist er dran.
 #     dabei: Frage              so heißt die Abgabe, solange der Fund noch nicht abgehakt ist. Im selben Gebiet erscheint sie erst danach.
-#     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist
+#     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist. Mit einer „frage“ dabei fragt
+#            Vadem ab dem nächsten Besuch in der Stadt danach, statt den Schritt weiter groß zu zeigen.
 #     vorschnell: ja            der Satz unter „fertig“ fällt manchmal schon im Kampf: Spricht der Boss danach weiter, lebt er noch
 #     karte: Name, Name         Orte oder Zeichen auf der Kartenskizze, falls sie sich nicht aus dem Titel ergeben
 #     wenn / fertig:            Signale aus dem Log, mit || als "oder" und -> als "danach"
@@ -62,7 +63,7 @@ level: 2
 von: G1_town
 weiter: G1_4
 - STORY | Ausgang zu The Grelwood finden
-  tun: Nimm unterwegs den Wegpunkt mit: Geh nah an die blau leuchtende Steinplatte, dann ist er freigeschaltet.
+  tun: Siehst du den Wegpunkt, nimm ihn mit: Geh nah an die blau leuchtende Steinplatte, dann ist er freigeschaltet.
   weg: Lauf nach oben. Der Ausgang liegt meistens oben rechts, hinter einer Brücke.
   quest: Secrets in the Dark
   tipp: Roter Nebel versperrt dir am Anfang den Weg? Benutz einmal einen Skill.
@@ -188,6 +189,7 @@ wenn: The Rust King: -> gebiet G1_town && gebiet G1_5
   ende: Der Hooded One fällt vom Baum. Nach dem ersten Siegel sagt Una „Now the others!“
   quest: Secrets in the Dark
   tipp: Lässt sich nichts anklicken? Dann hast du die Stacheln noch nicht bei Renly geholt.
+  frage: Sind alle drei Siegel am Tree of Souls zerstört?
   fertig: Una: Good. Now the others! -> gebiet G1_6 || Una: The old magicks still thrive!
 - STORY | Weiter zu The Grim Tangle
   karte: checkpoint
@@ -329,6 +331,7 @@ wenn: Together... at last...
   quest: The Mysterious Shade
   warum: Ohne das geht die Hauptquest später nicht weiter.
   tipp: Ring nicht da? Er lag bei Lachlann auf dem Friedhof.
+  frage: Hat Una den Ring von Lachlann schon?
   bleibt: ja
   fertig: gebiet G1_14
 - LOHNT | Renly ansprechen: Finding the Forge
@@ -340,6 +343,7 @@ wenn: Together... at last...
 == G1_11 | Hunting Grounds
 level: 10
 von: G1_7
+weiter: G1_13_1
 - STORY | Ausgang zu Ogham Farmlands finden
   tun: Nimm den Wegpunkt hier und gleich dahinter in Ogham Farmlands mit.
   weg: Such ein Wegweiser-Schild an der Straße, es zeigt hin. Der Ausgang liegt am Rand, die Mitte kannst du auslassen.
@@ -469,6 +473,7 @@ weiter: G1_14
   ende: Leitis steht danach in der Stadt.
   quest: The Trail of Corruption
   tipp: Rede hier mit ihr. Sonst kommt sie nicht in die Stadt.
+  frage: Ist The Executioner besiegt und Leitis frei?
 - STORY | Weiter zu The Manor Ramparts
   tun: Dort gleich den Wegpunkt holen.
   weg: Der Ausgang liegt in der Nähe des Bosses.
@@ -553,5 +558,5 @@ wenn: gebiet G1_15
 - STORY | Mit dem Hooded One reden und abreisen
   tun: Er bringt dich nach Akt 2. Rede vorher mit allen anderen, einige haben noch Belohnungen.
   quest: The Mad Wolf of Ogham
-  tipp: Fehlt dir noch ein dauerhafter Bonus, steht er unter „Charakter“.
+  tipp: Fehlt dir noch ein dauerhafter Bonus, zeigt ihn dir Vadem unter „Charakter“.
   fertig: gebiet G2_1

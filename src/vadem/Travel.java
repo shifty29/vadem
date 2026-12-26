@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Der Weg in ein anderes Gebiet: der Satz unter „Hin“ und woran er auf der Kartenskizze beginnt. Beides kommt aus
- * derselben Regel, damit der goldene Ring nie etwas anderes zeigt als der Text.
+ * Der Weg von einem Gebiet in ein anderes: der Satz unter „Hin“ und woran er auf der Kartenskizze beginnt. Beides kommt
+ * aus derselben Regel, damit der goldene Ring nie etwas anderes zeigt als der Text.
  */
-record Travel(Guide guide, Progress progress) {
+record Travel(Guide guide, Progress progress, String from) {
   /** Kein Ort mit Namen, sondern der Wegpunkt auf der Skizze. */
   static final String WAYPOINT = "wegpunkt";
 
@@ -18,7 +18,7 @@ record Travel(Guide guide, Progress progress) {
     String name = target.name();
     if (!target.get("hin").isEmpty()) return new Way(target.get("hin"), List.of());
     boolean known = progress.wasVisited(target.id()) || target.isTown() && target.index() < progress.reached();
-    if (known && target.isTown()) return new Way("Portal in die Stadt, nach " + name + ".", List.of());
+    if (known && target.isTown()) return toTown(target);
     boolean tagged = known && hasWaypoint(target);
     if (isNextDoor(target)) return new Way("Von hier zu Fuß nach " + name + (tagged ? ", oder über den Wegpunkt." : "."), List.of(name));
     var before = guide.section(target.get("von"));
@@ -27,12 +27,19 @@ record Travel(Guide guide, Progress progress) {
     return new Way("Wegpunkt „" + name + "“ auf der Weltkarte anklicken." + otherwise, before == null ? List.of(WAYPOINT) : List.of(WAYPOINT, before.name()));
   }
 
+  /** Ein Portal führt immer in die Stadt des Akts, in dem man steht. In jede andere geht es über den Wegpunkt. */
+  private Way toTown(Guide.Section town) {
+    if (town.act() == progress.act()) return new Way("Portal in die Stadt, nach " + town.name() + ".", List.of());
+    return Progress.isTown(from) ? new Way("Wegpunkt „" + town.name() + "“ auf der Weltkarte anklicken.", List.of(WAYPOINT))
+        : new Way("Portal in die Stadt, dort über den Wegpunkt nach " + town.name() + ".", List.of());
+  }
+
   /** Ohne eigenen Wegpunkt: Jemand bringt einen hin, mit Karte oder Schiff, oder zu Fuß aus dem Gebiet davor. */
   private Way firstTime(Guide.Section target, Guide.Section before) {
     String name = target.name();
     if (!isOnFoot(target)) {
       String text = target.get("erstmals").isEmpty() ? target.get("reise") + ", Ziel " + name + "." : target.get("erstmals");
-      String here = guide.nameOf(progress.zone);
+      String here = guide.nameOf(from);
       // Steht man schon dort, wo es losgeht, führt der Wegpunkt nur weg. Der Name dieses Orts ist dann auch kein Ausgang.
       return new Way(text, text.contains(here) ? List.of(text.replace(here, "")) : List.of(text, WAYPOINT));
     }
@@ -44,12 +51,12 @@ record Travel(Guide guide, Progress progress) {
 
   /** Liegt es gleich nebenan, mit einem Ausgang von hier oder hierher? */
   private boolean isNextDoor(Guide.Section target) {
-    boolean out = target.get("von").equals(progress.zone) || here().anyMatch(s -> s.get("weiter").equals(target.id()));
+    boolean out = target.get("von").equals(from) || here().anyMatch(s -> s.get("weiter").equals(target.id()));
     return isOnFoot(target) && out || here().anyMatch(s -> isOnFoot(s) && s.get("von").equals(target.id()));
   }
 
   private Stream<Guide.Section> here() {
-    return guide.sections().stream().filter(s -> s.id().equals(progress.zone));
+    return guide.sections().stream().filter(s -> s.id().equals(from));
   }
 
   /** Ein Gebiet kann mehrere Abschnitte haben, und nur einer nennt, dass ihm der Wegpunkt fehlt. */

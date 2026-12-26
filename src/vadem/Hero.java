@@ -36,6 +36,7 @@ final class Hero {
   private int zonesSincePause;
   private int shoppedLevel = 1;
   private int listClosed;
+  private boolean wasInTown;
   /** In welcher Sprache das Spiel zuletzt etwas gemeldet hat, das es übersetzt. */
   private boolean isEnglish;
   private boolean isOther;
@@ -76,6 +77,7 @@ final class Hero {
     if (travels) zonesSincePause++;
     if (text.equals("!weiter") || zonesSincePause > 2) pause = "";
     lastTime = entry.time();
+    if (travels && progress.isInTown()) wasInTown = true;
     if (travels && progress.isInTown() || text.equals("!eingekauft")) shoppedLevel = level();
     if (text.equals("!eingekauft")) listClosed = level();
     if (travels && !area.group(3).equals("1")) seeds.add(area.group(2) + area.group(3));
@@ -114,6 +116,16 @@ final class Hero {
     return shoppedLevel;
   }
 
+  /** Hat der Spieler schon einmal gesagt, dass er eingekauft hat? */
+  boolean hasBought() {
+    return listClosed > 0;
+  }
+
+  /** War er nachweislich schon in einer Stadt und ist wieder losgezogen? */
+  boolean wasInTown() {
+    return wasInTown;
+  }
+
   /** Der Einkaufszettel bleibt zu, bis man wieder ein Level aufsteigt. */
   boolean isListClosed() {
     return listClosed > 0 && listClosed == level();
@@ -141,6 +153,7 @@ final class Hero {
     zonesSincePause = 0;
     shoppedLevel = 1;
     listClosed = 0;
+    wasInTown = false;
     progress = new Progress(guide);
     entries.forEach(this::apply);
   }

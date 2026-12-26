@@ -59,6 +59,9 @@ gruppe: Inseln
   tun: Anklicken und mitnehmen.
   weg: An der Küste.
   lohn: Torn Map Piece, eins von vier
+- KANN | Crabshell Cavern
+  tun: Nebenboss Clawcrunch töten.
+  lohn: Support Gem (Level 4)
 
 == G4_3_2 | Singing Caverns
 level: 47
@@ -183,6 +186,9 @@ reise: Schiff in Kingsmarch, Makoru
   tun: Boss töten, die Rune bei Dannig eintauschen.
   weg: Primal Arena.
   lohn: Greater Rune
+- KANN | Fossilised Formation
+  tun: Sie liegt bei einem verlassenen Stollen, der Doomed Mine.
+  lohn: Lesser Jeweller's Orb
 
 == G4_1_2 | Volcanic Warrens
 level: 47
@@ -313,7 +319,7 @@ level: 52
 von: G4_8b
 weiter: G4_11_1b
 - STORY | Benedictus töten
-  tun: Danach weiter hinein, mit dem Hooded One reden, Portal in die Stadt.
+  tun: Danach weiter hinein zu The Forge, mit dem Hooded One reden, Portal in die Stadt.
   weg: Nimm eine Wand und bleib daran.
   boss: Bei der ersten Explosion direkt unter ihn stellen, dann durch die leuchtende Lücke aus jedem Steinring heraus.
   quest: The Search
@@ -345,6 +351,14 @@ reise: Schiff in Kingsmarch, Rhodri
   ring: 61963 Karui Lesson
   quest: Tribal Medicine
   tipp: Kaom's Lesson gibt 30 % mehr Rüstung, Ausweichen und Energieschild. Rakiata's Lesson ist für besondere Builds. Ändern kannst du die Wahl später im Passivbaum.
+- KANN | Mad Butcher
+  tun: Nebenboss in der großen Hütte.
+  tipp: Eine Quelle nennt als Beute ein Uncut Spirit Gem (Level 13).
+  lohn: Beute
+- KANN | Abyss
+  tun: Lauf an den Rissen im Boden entlang und töte alles, was herauskommt. Ist ein Riss leer, schließt er sich.
+  tipp: Führt danach ein Loch in die Abyssal Depths, gibt es dort noch mehr.
+  lohn: Erfahrung und Beute
 
 == G4_11_2 | Heart of the Tribe
 level: 53
@@ -365,4 +379,4 @@ weiter: G5_1
 - STORY | Hooded One, dann mit Makoru nach Oriath
   tun: Damit beginnt Akt 5.
   quest: The Search
-  tipp: Fehlt dir noch ein dauerhafter Bonus, steht er unter „Charakter“.
+  tipp: Fehlt dir noch ein dauerhafter Bonus, zeigt ihn dir Vadem unter „Charakter“. Kaimana mit der Belohnung für die Shark Fin steht jetzt auch hier, ebenso Tavakai. Für die Hauptquest brauchst du beide nicht.

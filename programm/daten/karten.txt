@@ -20,7 +20,7 @@ eingang | Clearfell Encampment | 804 229
 weg: 0-1 1-2
 
 == G1_11 | 1
-eingang | Friedhof | 96 396
+eingang | Cemetery of the Eternals | 96 396
 boss+ | The Crowbell | 717 121
 eingang | Freythorn | 917 504
 eingang | Ogham Farmlands | 642 804
@@ -162,7 +162,7 @@ quest | Obelisk | 758 375
 == G1_6 | 1
 eingang | The Grelwood | 133 483
 wegpunkt |  | 233 525
-eingang | Friedhof | 667 283
+eingang | Cemetery of the Eternals | 667 283
 boss | Ervig | 621 704
 punkt |  | 825 467
 weg: 0-4 4-2
@@ -171,16 +171,16 @@ weg: 0-4 4-2
 eingang | The Grelwood | 500 767
 wegpunkt |  | 446 858
 boss | Ervig | 167 683
-eingang | Friedhof | 862 325
-beute | Runes | 446 183
+eingang | Cemetery of the Eternals | 862 325
+punkt |  | 446 183
 weg: 0-2 2-4 4-3
 
 == G1_6 | 3
 eingang | The Grelwood | 912 358
 wegpunkt |  | 838 425
 boss | Ervig | 562 725
-eingang | Friedhof | 258 283
-beute | Runes | 96 575
+eingang | Cemetery of the Eternals | 258 283
+punkt |  | 96 575
 weg: 0-4 4-3
 
 == G1_7 | 1
@@ -200,13 +200,13 @@ beute | Sarkophag | 896 542
 eingang | Memorial Gate | 529 954
 
 == G1_8 | 1
-eingang | Friedhof | 188 662
+eingang | Cemetery of the Eternals | 188 662
 beute | Schatz | 896 475
 boss | Draven | 633 696
 weg: 0-2
 
 == G1_9 | 1
-eingang | Friedhof | 850 154
+eingang | Cemetery of the Eternals | 850 154
 beute | Schatz | 429 217
 boss | Asinia | 279 850
 weg: 0-2
@@ -257,7 +257,7 @@ weg: 0-1
 
 == G2_13 | 1
 wegpunkt |  | 221 842
-bonus |  | 529 508
+bonus | Trial of the Sekhemas | 529 508
 weg: 0-1
 
 == G2_2 | 1
@@ -380,7 +380,7 @@ weg: 4-3
 
 == G3_10_Airlock | 1
 wegpunkt |  | 238 817
-quest |  | 533 488
+quest | Trial of Chaos | 533 488
 weg: 0-1
 
 == G3_11 | 1
@@ -434,7 +434,7 @@ weg: 0-2
 quest | Canal Mechanism | 829 67
 eingang | The Azak Bog | 129 275
 person | Servi | 225 362
-beute | Hütte | 425 608
+beute | Shaman's Hut | 425 608
 eingang | Jungle Ruins | 292 925
 wegpunkt |  | 279 408
 weg: 4-2 2-1 2-0
@@ -531,7 +531,7 @@ weg: 0-2
 == G4_10 | 1
 wegpunkt |  | 833 850
 boss | Benedictus | 304 267
-quest | Schmiede | 150 104
+quest | The Forge | 150 104
 weg: 0-1 1-2
 
 == G4_11_1b | 1

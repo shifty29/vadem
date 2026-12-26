@@ -50,6 +50,7 @@ final class NowTab {
       board.heading(route.isInOrdinaryMap() ? "Hauptquest" : "Als Nächstes");
       steps.focus(next, () -> readiness(next));
     }
+    leftBehind(route);
     beaten(route, next);
     var buys = route.isInTown() && !app.hero().isListClosed() ? app.advice().shopping().stream().limit(MOST_TIPS).toList() : List.<Advice.Tip>of();
     if (!buys.isEmpty()) shopping(buys);
@@ -145,11 +146,24 @@ final class NowTab {
         new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))));
   }
 
-  /** Nach einem Kampf der Kampagne, dessen Ausgang das Spiel nicht meldet. „Noch nicht“ gilt, bis man das Gebiet wieder betritt. */
+  /**
+   * Nach einem Kampf der Kampagne, dessen Ausgang das Spiel nicht meldet. „Ja, weiter“ gilt für ihn und alles davor im
+   * selben Gebiet, nicht für das, was dort danach kommt. „Noch nicht“ gilt, bis man das Gebiet wieder betritt.
+   */
   private void howDidItGo(Guide.Step fight) {
+    var steps = fight.section().steps();
+    var won = steps.subList(0, steps.indexOf(fight) + 1).stream().filter(s -> s.isStory() && app.progress().isOpen(s)).toList();
     ask(fight.get("frage") + "\nDaran erkennst du es: " + app.route().finish(fight),
-        new Board.Button("Ja, weiter", Board.Look.MAIN, window.then(() -> fight.section().steps().stream().filter(s -> s.isStory() && app.progress().isOpen(s)).toList().forEach(s -> app.remember("haken " + s.key())))),
+        new Board.Button("Ja, weiter", Board.Look.MAIN, window.then(() -> won.forEach(s -> app.remember("haken " + s.key())))),
         new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + fight.key()))));
+  }
+
+  /** Zwischen Kampagne und erster Karte drängt nichts mehr: Was sicher liegen blieb, lässt sich jetzt gut holen. */
+  private void leftBehind(Route route) {
+    int missed = route.missedBonuses().size();
+    if (missed == 0 || !route.isEndgame() || !route.isInTown() || app.progress().mapsOpened() > 0) return;
+    board.link(missed == 1 ? "Dir fehlt noch 1 dauerhafter Bonus aus der Kampagne" : "Dir fehlen noch " + missed + " dauerhafte Boni aus der Kampagne", 0, () -> window.show(GuideWindow.Tab.HERO, "boni"));
+    board.gap(3);
   }
 
   private void beside(Route route) {
@@ -207,7 +221,7 @@ final class NowTab {
     }
     var step = app.route().openQuestion();
     String gain = step.get("lohn");
-    ask(step.get("frage") + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + Route.lookUp(step) : ""),
+    ask(step.get("frage") + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + app.route().lookUp(step) : ""),
         new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
         new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
         unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
@@ -341,7 +355,7 @@ final class NowTab {
     var after = parent == null ? route.after(all) : null;
     if (parent == null && after == null) return;
     board.gap(3);
-    board.text("Danach: " + (parent != null ? "zurück nach " + parent.name() : after.title() + (after.place().isEmpty() || after.section().id().equals(next.section().id()) ? "" : " (" + after.place() + ")")), 12.5, false, Theme.SOFT);
+    board.text("Danach: " + (parent != null ? "zurück nach " + parent.name() : after.title() + (after.place().isEmpty() || after.section().id().equals(next.section().id()) && !route.isTrialHere(next) ? "" : " (" + after.place() + ")")), 12.5, false, Theme.SOFT);
   }
 
   // ---------- Unten ----------

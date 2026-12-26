@@ -108,6 +108,7 @@ weiter: G_Endgame_Town
   punkt: Es zieht dich an (Form 1) | Lauf dagegen an, bis es aufhört. Kleine Gegner und Blutkugeln schnell töten.
   punkt: Es brüllt (Form 2) | Geh weg, gleich danach schlägt es zu.
   punkt: Säulen leuchten auf (Form 3) | Halt Abstand zu ihnen und zu den Wänden aus Fleisch.
+  frage: Ist The Beast besiegt?
   check: Feuer, Kälte, Blitz
 - KANN | Strongboxes
   tun: Vor dem Kampf öffnen.

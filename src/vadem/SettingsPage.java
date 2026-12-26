@@ -53,6 +53,7 @@ final class SettingsPage {
     board.toggle("Beim Start nach neuer Version sehen", settings.mayLookForUpdates(), () -> app.allowUpdates(!settings.mayLookForUpdates()));
     board.gap(3);
     board.toggle("Nur zeigen, wenn das Spiel im Vordergrund ist", settings.isOnlyInGame(), () -> app.toggle("nurimspiel"));
+    board.text("So holst du Vadem ohne das Spiel zurück: Zeichen neben der Uhr, dort „Anzeigen“. Oder starte Vadem noch einmal.", 12.5, false, Theme.SOFT);
     board.gap(4);
     board.text("Log: " + (app.session().logFile() == null ? "nicht gefunden" : app.session().logFile()), 12, false, Theme.SOFT);
     board.gap(6);

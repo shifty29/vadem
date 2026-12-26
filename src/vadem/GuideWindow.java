@@ -16,6 +16,8 @@ final class GuideWindow {
   /** Die Seite zum kopierten Gegenstand. Sie gehört zum Reiter „Charakter“. */
   static final String ITEM = "gegenstand";
   static final String IMPORT = "einlesen";
+  static final String BUILD = "build";
+  private static final Board.Control CLOSE = new Board.Control("zu", false, App::quit);
   /** So weit führt „Zurück“ höchstens. */
   private static final int MOST_VIEWS = 30;
 
@@ -56,6 +58,7 @@ final class GuideWindow {
   /** Die Lesestelle der Seite, über der gerade die Einstellungen liegen oder die verkleinert ist. */
   private int beneath;
   private boolean settings;
+  private boolean showsResult;
   private boolean showHeroes;
   /** Was wartet, bis der Spieler gesagt hat, mit wem er spielt, sonst null. */
   private Runnable waiting;
@@ -131,6 +134,7 @@ final class GuideWindow {
 
   private void open(View view) {
     settings = false;
+    showsResult = false;
     collapsed = false;
     showHeroes = false;
     waiting = null;
@@ -186,9 +190,14 @@ final class GuideWindow {
     return openRow.equals(key);
   }
 
-  /** Ist die Seite offen, auf der man seinen Charakter einliest? */
-  boolean isImporting() {
-    return tab == Tab.HERO && page.equals(IMPORT) && !collapsed;
+  /** Ist eine Seite offen, deren Schritte man in einem anderen Programm macht, in Path of Building oder im Browser? Auch was danach übernommen wurde, soll dort noch zu sehen sein. */
+  boolean isForOutside() {
+    return tab == Tab.HERO && (showsResult || List.of(IMPORT, BUILD).contains(page)) && !collapsed;
+  }
+
+  /** Gerade wurde ein Charakter übernommen. Das Ergebnis bleibt stehen, bis der Spieler weiterblättert oder zurück ins Spiel geht. */
+  void showResult(boolean on) {
+    showsResult = on;
   }
 
   /** Schlägt der Spieler gerade etwas nach, statt zu lesen, was jetzt dran ist? */
@@ -276,14 +285,20 @@ final class GuideWindow {
     String zone = app.progress().zone;
     String title = zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName();
     if (collapsed && step != null) title = step.title();
-    board.header(title, collapsed ? Theme.bold(13.5) : Theme.title(20), collapsed ? Theme.TEXT : Theme.GOLD, List.of(
+    board.header(title, collapsed ? Theme.bold(13.5) : Theme.title(20), collapsed ? Theme.TEXT : Theme.GOLD, collapsed ? bonusNearby(step) : "", List.of(
         new Board.Control("karte", app.settings().isMapOn(), app::toggleMap),
         new Board.Control("regler", settings, cover(() -> {
           settings = !settings;
           collapsed = false;
         })),
         new Board.Control(collapsed ? "gross" : "klein", false, cover(() -> collapsed = !collapsed)),
-        new Board.Control("zu", false, App::quit)));
+        CLOSE));
+  }
+
+  /** Verkleinert steht nur ein Schritt da. Ist im selben Gebiet noch ein dauerhafter Bonus offen, sagt es ein Stern daneben. Leer, wenn nicht. */
+  private String bonusNearby(Guide.Step shown) {
+    var near = app.route().here(false).stream().filter(s -> s.isBonus() && !s.equals(shown)).map(s -> s.get("lohn")).toList();
+    return near.isEmpty() ? "" : "Bonus hier: " + String.join(", ", near);
   }
 
   /** Mit wem gespielt wird. Ein Klick zeigt die anderen Charaktere. */
@@ -384,7 +399,7 @@ final class GuideWindow {
     }
     if (tab == Tab.HERO && app.build() != null && !app.builds().fits(app.build())) {
       board.notice("Der Build „" + app.build().name() + "“ ist für " + app.build().type() + ", " + app.hero().name() + " ist " + app.hero().type() + ".", Theme.WARN,
-          page.equals("build") ? List.of() : List.of(new Board.Button("Build wechseln", Board.Look.SECOND, () -> show(Tab.HERO, "build"))));
+          page.equals(BUILD) ? List.of() : List.of(new Board.Button("Build wechseln", Board.Look.SECOND, () -> show(Tab.HERO, BUILD))));
       board.gap(4);
     }
     switch (tab) {
@@ -454,7 +469,7 @@ final class GuideWindow {
 
   private void reading() {
     board.mark();
-    board.header(App.NAME, Theme.title(22), Theme.TEXT, List.of(new Board.Control("zu", false, App::quit)));
+    board.header(App.NAME, Theme.title(22), Theme.TEXT, List.of(CLOSE));
     board.divider();
     board.gap(6);
     board.text("Vadem liest das Log von Path of Exile 2. Es ist groß, deshalb dauert das einen Moment.", 13.5, false, Theme.TEXT);
@@ -462,7 +477,7 @@ final class GuideWindow {
 
   private void welcome() {
     board.mark();
-    board.header(App.NAME, Theme.title(22), Theme.TEXT, List.of(new Board.Control("zu", false, App::quit)));
+    board.header(App.NAME, Theme.title(22), Theme.TEXT, List.of(CLOSE));
     board.divider();
     board.gap(6);
     board.text("Bevor es losgeht", 14.5, true, Theme.TEXT);

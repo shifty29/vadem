@@ -13,7 +13,8 @@ final class Maps {
   /** Lage von 0 bis 1000, links oben ist 0 0. */
   record Place(String type, String name, int x, int y) {}
 
-  record Sketch(String note, List<Place> places, List<int[]> paths) {}
+  /** zone ist das Gebiet, das sie zeigt. */
+  record Sketch(String zone, String note, List<Place> places, List<int[]> paths) {}
 
   private final Map<String, List<Sketch>> sketches = new HashMap<>();
 
@@ -27,7 +28,7 @@ final class Maps {
     for (String line : lines) {
       if (line.startsWith("== ")) {
         if (!places.isEmpty())
-          sketches.computeIfAbsent(zone, z -> new ArrayList<>()).add(new Sketch(note, List.copyOf(places), List.copyOf(paths)));
+          sketches.computeIfAbsent(zone, z -> new ArrayList<>()).add(new Sketch(zone, note, List.copyOf(places), List.copyOf(paths)));
         zone = line.substring(3).split("\\|")[0].strip();
         note = "";
         places.clear();

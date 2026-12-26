@@ -960,6 +960,8 @@ public final class Gegenproben {
   /**
    * Ein erfundener Weg durch Akt 1, so umständlich, wie Spieler wirklich gehen: Umwege, Tode, Rückwege und eine zweite Figur.
    * Zeilen mit + sind Ereignisse, die anderen Zeilen sind Gebiet, Level, Kennzahl und der Schritt, der dort groß stehen soll.
+   * Beim zweiten Besuch im Lager nach Lachlann stand hier früher noch einmal die Abgabe des Rings. Seit der Prüfung von
+   * 1.10.0 fragt Vadem dort nur noch danach (N20), und groß steht der Weg.
    */
   private static final String WEG_AKT_1 = """
       + login
@@ -1011,7 +1013,7 @@ public final class Gegenproben {
       G1_13_1 12 488 | Eingang zu Ogham Village finden
       + level 12
       G1_13_2 13 495 | The Executioner töten
-      G1_town 15 1 | Una den Ring von Lachlann geben
+      G1_town 15 1 | The Executioner töten
       G1_13_2 13 495 | The Executioner töten
       + level 13
       + : Talvi has been slain.

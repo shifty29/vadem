@@ -167,7 +167,7 @@ public class GearTest {
         rig.has(true, "Was du mit der zweiten Hand verlierst, zum Beispiel mit einem Schild, ist noch offen");
         own.wear(GearCheck.Place.OFFHAND, new Item(SHIELD));
         rig.app.showItem(HAMMER);
-        rig.has(true, "Dein Schild fällt weg: Doom Ward. Damit verlierst du 90 Schutz, 26 % Blockchance, 30 Leben und 18 % Feuer-Resistenz.");
+        rig.has(true, "Dein Schild fällt weg: Doom Ward. Damit verlierst du 90 Rüstung, 26 % Blockchance, 30 Leben und 18 % Feuer-Resistenz.");
         rig.has(true, "Braucht Level 11 und 60 Stärke (Str)");
         rig.has(false, "Waffenart");
         Checks.check(own.worn(GearCheck.Place.OFFHAND) != null, "Ansehen ändert nichts");

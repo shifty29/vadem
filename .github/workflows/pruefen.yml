@@ -58,6 +58,8 @@ jobs:
         run: ./test.sh LogTest
       - name: Angaben gegen Spieldaten und Programm
         run: ./test.sh FactsTest
+      - name: Was wirklich gezeichnet wird
+        run: ./test.sh PaintTest
       - name: Gegenproben aus der Prüfung von außen
         run: ./test.sh Gegenproben
       - name: Ganze Kampagne

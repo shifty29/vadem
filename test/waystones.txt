@@ -1,0 +1,8 @@
+# Welche Stufe ein Waystone für die Hauptquest im Endgame mindestens braucht, als Vergleich für den Test FactsTest:
+# Kennung | Stufe | Quelle. Stand 1.0, nachgelesen am 26.12.2026. Im Spiel noch nicht gesehen.
+MapUniqueReactor_01 | 5 | overgear.com, Endgame Progression Guide; mobalytics.gg, Endgame Atlas Progression Guide
+MapUniqueReactor_03 | 5 | overgear.com, Endgame Progression Guide; mobalytics.gg, Endgame Atlas Progression Guide
+MapUberBoss_IronCitadel_Quest | 10 | overgear.com, Endgame Progression Guide; mobalytics.gg, Endgame Progression (Asmodeus)
+MapUberBoss_StoneCitadel_Quest | 10 | overgear.com, Endgame Progression Guide; mobalytics.gg, Endgame Progression (Asmodeus)
+MapMothersoul_Male_Quest | 15 | overgear.com, Endgame Progression Guide; frostyboost.com, PoE 2 Endgame in 1.0
+MapMothersoul_Female_Quest | 15 | overgear.com, Endgame Progression Guide; frostyboost.com, PoE 2 Endgame in 1.0

@@ -41,7 +41,7 @@ final class HeroTab {
       case "skills" -> skillsPage();
       case "teile" -> gearPage();
       case "boni" -> bonusPage();
-      case "build" -> buildPage();
+      case GuideWindow.BUILD -> buildPage();
       default -> overview();
     }
   }
@@ -91,7 +91,7 @@ final class HeroTab {
     long got = due.stream().filter(app.progress()::isDone).count();
     int unclear = app.route().unclearBonuses().size();
     link("boni", "Dauerhafte Boni", got + " von " + due.size() + " bis hierher geholt" + (unclear > 0 ? ", " + unclear + " unklar" : ""));
-    link("build", "Build", build != null ? build.name() : app.builds().all().isEmpty() ? "Keiner geladen" : "Noch keiner für diesen Charakter");
+    link(GuideWindow.BUILD, "Build", build != null ? build.name() : app.builds().all().isEmpty() ? "Keiner geladen" : "Noch keiner für diesen Charakter");
   }
 
   /** Kennt Vadem alles, geht es hier weiter: So kommt ein neues Teil dazu. Es zählt nicht als Tipp. */
@@ -212,7 +212,7 @@ final class HeroTab {
     if (!changes.isEmpty()) {
       board.gap(9);
       board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
-      gemSources(changes.stream().filter(c -> !c.isGone()).flatMap(c -> Stream.concat(c.isNew() ? Stream.of(c.id()) : Stream.empty(), c.more().stream())).toList());
+      gemSources(changes.stream().filter(c -> !c.isGone()).flatMap(c -> c.isNew() ? Stream.of(c.id()) : c.more().stream()).toList());
     }
     comingSkills(build);
   }
@@ -241,7 +241,7 @@ final class HeroTab {
       board.gap(9);
       board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
       gemSources(gaps.stream().flatMap(g -> planned.stream().filter(s -> app.gems().name(s.id()).equals(g.skill())).flatMap(s ->
-          Stream.concat(g.isNew() ? Stream.of(s.id()) : Stream.empty(), s.supports().stream().map(Build.Entry::id).filter(id -> g.more().contains(app.gems().name(id)))))).toList());
+          g.isNew() ? Stream.of(s.id()) : s.supports().stream().map(Build.Entry::id).filter(id -> g.more().contains(app.gems().name(id))))).toList());
     }
     comingSkills(build);
   }
@@ -284,14 +284,14 @@ final class HeroTab {
     return out.isEmpty() ? "Ohne Support Gems." : String.join(" ", out);
   }
 
-  /** Offene Schritte in der Nähe, die sicher eins der gesuchten Gems geben: die richtige Sorte und hoch genug. */
+  /** Offene Schritte in der Nähe, die sicher eins der gesuchten Gems geben: die richtige Sorte und hoch genug. Fehlt ein Skill noch ganz, geht es erst um ihn und nicht um seine Support Gems. */
   private void gemSources(List<String> wanted) {
     if (wanted.isEmpty()) return;
     var route = app.route();
     var found = app.guide().sections().stream().filter(s -> s.act() == route.act() && app.progress().wasVisited(s.id())).flatMap(s -> s.steps().stream())
         .filter(s -> !s.isStory() && app.progress().isOpen(s) && wanted.stream().anyMatch(id -> s.givesGem(app.gems().type(id), app.gems().tier(id)))).distinct().limit(MOST_SOURCES).toList();
     board.heading("Woher bekommst du Gems?");
-    board.text("Uncut Gems lassen alle Gegner fallen. Je höher das Gebiet, desto höher ihr Level." + (found.isEmpty() ? "" : " Sicher gibt es ein passendes hier:"), 13, false, Theme.TEXT);
+    board.text("Uncut Gems lassen alle Gegner fallen. Je höher das Gebiet, desto höher ihr Level." + (found.isEmpty() ? "" : " Sicher gibt es welche hier:"), 13, false, Theme.TEXT);
     board.gap(5);
     steps.rows(found, true);
   }
@@ -454,7 +454,12 @@ final class HeroTab {
         board.text("Vadem kennt deinen Charakter erst, seit er weiter war. Was davor war, steht nicht im Log.", 12.5, false, Theme.SOFT);
         board.gap(3);
       }
-      board.text("Das Spiel meldet Vadem diese Boni nicht. So siehst du nach: " + Route.LOOK_UP + "Halte die Maus darauf, dann steht da der Name.", 12.5, false, Theme.SOFT);
+      boolean ring = unclear.stream().anyMatch(s -> !s.marks().isEmpty());
+      boolean map = unclear.stream().anyMatch(s -> s.marks().isEmpty() && s.get("nachsehen").isEmpty());
+      board.text("Ob du sie hast, weiß Vadem nicht. So siehst du nach:", 12.5, false, Theme.SOFT);
+      if (ring) board.part("Ring", Route.IN_RING + "Halte die Maus darauf, dann steht da der Name.");
+      if (map) board.part(ring ? "Punkte" : "Karte", (ring ? "Punkte im Passivbaum haben dort kein Symbol. " : "") + Route.ON_MAP + "Ist es grau, hast du ihn.");
+      board.gap(3);
       board.link("Oder den Charakter einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
       board.gap(5);
       bonusRows(unclear);
@@ -503,7 +508,7 @@ final class HeroTab {
   private void noBuild() {
     board.text("Dafür braucht Vadem einen Build. Dann siehst du hier, welcher Punkt und welcher Skill als Nächstes kommt.", 13, false, Theme.TEXT);
     board.gap(8);
-    board.buttons(0, List.of(new Board.Button("Build laden", Board.Look.MAIN, () -> window.show(GuideWindow.Tab.HERO, "build"))));
+    board.buttons(0, List.of(new Board.Button("Build laden", Board.Look.MAIN, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.BUILD))));
   }
 
   private void buildPage() {

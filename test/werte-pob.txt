@@ -1,0 +1,191 @@
+# Werte aus den Spieldaten, als Vergleich für den Test FactsTest: Bosse der Karten im Endgame, ab welchem Level es
+# welche Flasche gibt und ab welchem Gegenstandslevel wie viel Lauftempo auf Stiefeln möglich ist.
+# Quelle: Path of Building 0.27.0 (MIT), WorldAreas.lua, Bases/flask.lua und ModItem.lua, Stand 1.0.
+# Nach einem Update des Spiels neu erzeugen, nicht von Hand ändern.
+stiefel | 10 | 1
+stiefel | 15 | 16
+stiefel | 20 | 33
+stiefel | 25 | 46
+stiefel | 30 | 65
+stiefel | 35 | 82
+flasche | Lesser Life Flask | 1
+flasche | Medium Life Flask | 4
+flasche | Greater Life Flask | 10
+flasche | Grand Life Flask | 16
+flasche | Giant Life Flask | 23
+flasche | Colossal Life Flask | 30
+flasche | Gargantuan Life Flask | 40
+flasche | Transcendent Life Flask | 50
+flasche | Ultimate Life Flask | 60
+flasche | Lesser Mana Flask | 1
+flasche | Medium Mana Flask | 4
+flasche | Greater Mana Flask | 10
+flasche | Grand Mana Flask | 16
+flasche | Giant Mana Flask | 23
+flasche | Colossal Mana Flask | 30
+flasche | Gargantuan Mana Flask | 40
+flasche | Transcendent Mana Flask | 50
+flasche | Ultimate Mana Flask | 60
+boss | Conquerors_Carver_Endgame | Amatili, the Blood Boiler; Apokito, the Skin Flayer
+boss | Conquerors_Docks_Endgame | Avalius, the Faithless
+boss | Conquerors_FaridunGates_Endgame | Ryaldon, the Flaming Tyrant
+boss | Conquerors_FaridunQimah_Endgame | Meslar, the Time Sworn
+boss | Conquerors_GoblinCamp_Endgame | Karash, The Dune Dweller
+boss | Conquerors_Lighthouse_Endgame | Pruvius, the Unbroken
+boss | Conquerors_LostMen_Ritual_Endgame | Rek Tak Por, the Vile Tongued
+boss | Conquerors_NobleCemetery_Endgame | Sigbert of the Sullied Oath; Godwin of the Shattered Creed
+boss | Conquerors_Picts_Ritual_Endgame | Crizar, the Glacial Screech
+boss | Conquerors_Picts_Village_Endgame | Vasya, the Mistbound
+boss | Conquerors_Prison_Endgame | Oswin, the Dread Warden
+boss | Conquerors_QuarryCamp_Endgame | Bodom, the Scorned Axe
+boss | Conquerors_SerpentClan_Endgame | Ihemod, the Rattling King
+boss | Conquerors_Temples_Endgame | Paron, the Suffering
+boss | MapAcademy | Saphira, The Dread Consort
+boss | MapAlpineRidge | Ignatia, the Flame-Sworn; Gelida, the Frost-Tongue
+boss | MapAmphitheatre | Incarnation of Death
+boss | MapArchives | Acheron, Priest of the Damned
+boss | MapAridPlains | Akthi, the Final Sting; Anundr, the Sandworm
+boss | MapArroyo | Akthi, the Final Sting; Anundr, the Sandworm
+boss | MapAshlands | The Queen of Filth
+boss | MapAsylum | Margot, the Castrator
+boss | MapAugury | Gressor-Kul, the Apex
+boss | MapAzmerianRanges | Morwyn, the Kinslayer
+boss | MapBackwash | Yaota, the Loathsome
+boss | MapBastille | Veynar, the Frostbane
+boss | MapBazaar | Viper Napuatzi
+boss | MapBirdColony | Chetza, the Feathered Plague
+boss | MapBloodwood | Gorian, the Moving Earth
+boss | MapBloomingField | The Black Crow
+boss | MapBluff | Gressor-Kul, the Apex
+boss | MapBurialBog | Grudgelash, Vile Thorn
+boss | MapCabaret | Valentino, the Bohemian
+boss | MapCaldera | The Ravenous Fang
+boss | MapCanyon | Morvak, the Infernal
+boss | MapCatacombs | Core of the Blight
+boss | MapCavernCity | Zahmir, the Blade Sovereign
+boss | MapCenotes | Bahlak, the Sky Seer
+boss | MapChannel | Hask, the Fallen Son
+boss | MapChasm | Diamora, the Song of Death
+boss | MapCircuit | Netor, the Gem-Crusted
+boss | MapCliffside | Brakkus, the Juggernaut
+boss | MapCloister | Remius, Auria's Chosen Son
+boss | MapCreek | Tierney, the Hateful
+boss | MapCrimsonShores | Volkhar, the Emberborn
+boss | MapCrossing | Remius, Auria's Chosen Son
+boss | MapCrypt | Meltwax, Mockery of Faith
+boss | MapDecay | The Fungus Behemoth
+boss | MapDeforestation | Morwyn, the Kinslayer
+boss | MapDerelictMansion | Varloch, the Ashen Lord; Avelyne, the Withered Rose
+boss | MapDeserted | Lord of the Pit
+boss | MapDivineHeights | Oloton, the Remorseless
+boss | MapDocks | Ultor, Reckoning's Hammer
+boss | MapDomes | Trividon, the One-Eyed
+boss | MapDomicile | Netor, the Gem-Crusted
+boss | MapEpitaph | Saphira, The Dread Consort
+boss | MapExcavation | Aurelian, the Grand Adjudicator
+boss | MapFetid | Valentino, the Bohemian
+boss | MapFlotsam | Malgor, the Nautilord
+boss | MapForge | Vastweld, the Colossal Guardian
+boss | MapFortress | Pirasha, the Forgotten Prisoner
+boss | MapFrozenFalls | Thraeven, Wing of Winter
+boss | MapGeode | Rattlecage, the Earthbreaker
+boss | MapGhetto | Margot, the Castrator
+boss | MapGreenhouse | Rootgrasp, the Hateful Forest
+boss | MapGrimhaven | Saphira, The Dread Consort
+boss | MapHeadland | Hask, the Fallen Son
+boss | MapHiddenGrotto | Zar Wali, the Bone Tyrant
+boss | MapHive | The Fungus Behemoth
+boss | MapIceCave | The Frostborn Fiend
+boss | MapKingdomsEdge | Lord of the Pit
+boss | MapLoftySummit | Oloton, the Remorseless
+boss | MapLostTowers | Chetza, the Feathered Plague
+boss | MapMarooned | The Sandstrider
+boss | MapMarrow | Zar Wali, the Bone Tyrant
+boss | MapMausoleum | Ravaging Blightfiend
+boss | MapMesa | Karash, The Dune Dweller
+boss | MapMezzanine | Acheron, Priest of the Damned
+boss | MapMineshaft | Vorrik, The Infernal Engineer
+boss | MapMire | Riona, Winter's Cackle
+boss | MapMortuary | Micata, the Remade
+boss | MapMothersoul_Female | Phya, Sentinel of the Cradle
+boss | MapMothersoul_Female_Quest | Phya, Sentinel of the Cradle
+boss | MapMothersoul_Male | Phyx, Sentinel of the Spark
+boss | MapMothersoul_Male_Quest | Phyx, Sentinel of the Spark
+boss | MapNecropolis | Tycho, the Black Praetor
+boss | MapOasis | Ishtaroth, the Perennial
+boss | MapOrbalasCrossing | Serath, the Scaled One
+boss | MapOrnateChambers | Serath, the Scaled One
+boss | MapOvergrown | Tetzcatl, the Blazing Guardian
+boss | MapOverlook | Viper Napuatzi
+boss | MapPenitentiary | Incarnation of Death
+boss | MapPit | Brakkus, the Juggernaut
+boss | MapPlantation | Varloch, the Ashen Lord
+boss | MapPlaza | The Heinous Violation
+boss | MapPort | Malgor, the Nautilord
+boss | MapPrecipice | Vastweld, the Colossal Guardian
+boss | MapPrecursorTower | Precursor Displacer; Precursor Extractor
+boss | MapPrecursorTowerDesert | Precursor Displacer; Precursor Extractor
+boss | MapPrecursorTowerForest | Precursor Displacer; Precursor Extractor
+boss | MapPrecursorTowerGrass | Precursor Displacer; Precursor Extractor
+boss | MapPrecursorTowerMountain | Precursor Displacer; Precursor Extractor
+boss | MapPrecursorTowerSwamp | Precursor Displacer; Precursor Extractor
+boss | MapRavine | Tetzcatl, the Blazing Guardian
+boss | MapRazedFields | Elvara, the Savage Flame; Rael, the Frost Hand
+boss | MapReservoir | Grudgelash, Vile Thorn
+boss | MapRiverhold | Thariel, the Umbral Wraith
+boss | MapRiverside | Zekoa, the Headcrusher
+boss | MapRockpools | Brughor, the Insatiable
+boss | MapRugosa | Syvora, Daughter of the Deep
+boss | MapRupture | Zekoa, the Headcrusher
+boss | MapRustbowl | Gozen, Rebellious Rustlord
+boss | MapSanctuary | Pirasha, the Forgotten Prisoner
+boss | MapSandspit | The Sandstrider
+boss | MapSavanna | Caedron, the Hyena Lord
+boss | MapSeepage | The Fungus Behemoth
+boss | MapSeptic | The Rabid King
+boss | MapSevenWaters | Manassa, the Serpent Queen
+boss | MapSinkhole | Yama The White
+boss | MapSinterRift | Brughor, the Insatiable
+boss | MapSlash | The Black Crow
+boss | MapSlick | Vorrik, The Infernal Engineer
+boss | MapSnowfall | Thariel, the Umbral Wraith
+boss | MapSpiderWoods | Rootgrasp, the Hateful Forest
+boss | MapSpring_ | Manassa, the Serpent Queen
+boss | MapSteamingSprings | Manassa, the Serpent Queen
+boss | MapSteppe | Gozen, Rebellious Rustlord
+boss | MapStronghold | The Shackled Horror
+boss | MapSuburb | Tycho, the Black Praetor
+boss | MapSulphuricCaverns | The Bone Colossus; Lord of the Pit
+boss | MapSump | Brakka, the Withered Crone
+boss | MapSunTemple | Tonqui, Seer of the Sun
+boss | MapSwampTower | Stormgore, the Guardian
+boss | MapSwarm | Gorian, the Moving Earth
+boss | MapTerrace | Benedictus, First Herald of Utopia
+boss | MapTrail | Tierney, the Hateful
+boss | MapTrenches | Gorian, the Moving Earth
+boss | MapUberBoss_CopperCitadel | Jamanra, the Abomination
+boss | MapUberBoss_CopperCitadel_Quest | Jamanra, the Abomination
+boss | MapUberBoss_Delirium | The Raven Trickster
+boss | MapUberBoss_Divinity | The Arbiter of Divinity
+boss | MapUberBoss_FallenStar | The Aberration
+boss | MapUberBoss_IronCitadel | Count Geonor; Geonor, the Putrid Wolf
+boss | MapUberBoss_IronCitadel_Quest | Count Geonor; Geonor, the Putrid Wolf
+boss | MapUberBoss_JadeCitadel | Manoki, the Chosen; Manoki, the Fevered; Manoki, the Defiled
+boss | MapUberBoss_Monolith | The Arbiter of Ash
+boss | MapUberBoss_Ritual | The Bodach
+boss | MapUberBoss_StoneCitadel | Doryani, Royal Thaumaturge; Doryani's Triumph
+boss | MapUberBoss_StoneCitadel_Quest | Doryani, Royal Thaumaturge; Doryani's Triumph
+boss | MapUniqueCastaway | Torrek of the Drowned Fleet
+boss | MapUniqueInitialTower | Karash, The Dune Dweller
+boss | MapUniqueReactor_01 | Precursor Separator
+boss | MapUniqueReactor_03 | Precursor Refiner
+boss | MapUrbanPark | Thariel, the Umbral Wraith
+boss | MapVaalCity | Viper Napuatzi
+boss | MapVaalFactory | Tetzcatl, the Blazing Guardian
+boss | MapVaalFoundry | Gulzal, the Living Furnace 
+boss | MapVaalVault | Ytzara, Blood Oracle; Maztli, Flesh-Shaper
+boss | MapWaywardIsle | Lord of the Pit
+boss | MapWetlands | Caedron, the Hyena Lord
+boss | MapWharf | Raynor, the Subjugator
+boss | MapWillow | Connal, the Tormented
+boss | MapWoodland | Murtagh, the Engorged; Colm, the Rancorous

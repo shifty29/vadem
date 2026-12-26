@@ -123,9 +123,21 @@ final class Item {
     return hit * sum("^Attacks per Second: ([\\d.]+)");
   }
 
-  /** Rüstung, Ausweichen und Energieschild. Der Schild zählt doppelt, weil es davon viel weniger gibt. */
+  int armour() {
+    return (int) sum("^Armour: ([\\d,]+)");
+  }
+
+  int evasion() {
+    return (int) sum("^Evasion(?: Rating)?: ([\\d,]+)");
+  }
+
+  int energyShield() {
+    return (int) sum("^Energy Shield: ([\\d,]+)");
+  }
+
+  /** Alle drei zusammen, um ein Teil mit seinem Grundtyp zu vergleichen. Der Schild zählt doppelt, weil es davon viel weniger gibt. Als Zahl steht das nirgends. */
   double defence() {
-    return sum("^(?:Armour|Evasion Rating|Evasion): ([\\d,]+)") + 2 * sum("^Energy Shield: ([\\d,]+)");
+    return armour() + evasion() + 2 * energyShield();
   }
 
   int life() {

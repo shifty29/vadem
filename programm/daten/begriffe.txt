@@ -63,6 +63,16 @@ Trial of Chaos | Die Aufstiegsprüfung in Akt 3. Zum Starten brauchst du ein Ins
 Trial of the Sekhemas | Die Aufstiegsprüfung in Akt 2. Zum Starten brauchst du einen Djinn Barya.
 Waypoint; Wegpunkt | Damit reist du über die Weltkarte (Taste U). | Wegpunkt oder Checkpoint?
 
+# Was in Gebieten und Karten auftaucht
+Abyss | Risse im Boden, aus denen Gegner kommen. Lauf daran entlang und töte sie, dann schließen sie sich. Bringt Erfahrung und Beute. | Welche Mechanik wofür?
+Breach | Berührst du die Stelle, kommen Gegner aus einem Kreis, der wächst. Je schneller du sie tötest, desto länger bleibt er offen. | Welche Mechanik wofür?
+Delirium | Hinter einem Spiegel liegt Nebel. Je tiefer du hineingehst, desto stärker die Gegner und desto besser die Beute. | Welche Mechanik wofür?
+Expedition | Eine Ausgrabung mit Dannig und Farrow. Du siehst die Belohnung, bevor du dafür kämpfst. | Welche Mechanik wofür?
+Ritual | Ein Altar, an dem du in einem Kreis gegen gerufene Gegner kämpfst. Für jeden Sieg bekommst du Tribute und suchst dir damit eine Belohnung aus. | Welche Mechanik wofür?
+Shrine; Schrein | Anklicken gibt dir für kurze Zeit eine Verstärkung.
+Strongbox | Eine verschlossene Truhe. Klickst du sie an, kommen erst Gegner und dann die Beute.
+Verisium | Ein Metall für den Verisium Anvil. In Akt 4 macht Dannig dir daraus Verisium Spikes. | Wozu sind die Werkbänke da?
+
 # Nach der Kampagne
 Atlas | Die Weltkarte nach der Kampagne. Jede Karte darauf öffnest du mit einem Waystone. | Waystones: Stufe, Zeilen und Versuche
 Map; Karte | Ein Gebiet nach der Kampagne, das du mit einem Waystone öffnest. | Waystones: Stufe, Zeilen und Versuche

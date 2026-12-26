@@ -55,6 +55,8 @@ final class StepView {
     for (var step : steps) {
       boolean open = window.isOpen(step.key());
       String sub = !step.section().isPlace() ? "" : withZone && !step.place().isEmpty() ? step.place() : step.get("lohn");
+      int tier = app.progress().isDone(step) ? 0 : Route.neededTier(step);
+      if (tier > 1) sub += (sub.isEmpty() ? "" : ". ") + "Braucht Waystone ab Stufe " + tier;
       board.card(new Board.Card("", app.route().titleOf(step), sub, "", "", Theme.kind(step.kind())), open, () -> {
         reset();
         window.toggle(step.key());
@@ -83,7 +85,8 @@ final class StepView {
     board.part("", step.get("tun"));
     var find = app.route().todo(step);
     if (!find.equals(step)) board.part("Sonst", find.title() + ", " + find.section().name() + ".");
-    board.part(page ? "" : "Weg", step.get("weg"));
+    // In der Prüfung selbst ist der Weg dorthin schon geschafft.
+    if (!app.route().isTrialHere(step)) board.part(page ? "" : "Weg", step.get("weg"));
     for (String line : step.get("punkt").split("\n")) if (!line.isEmpty()) {
       String[] parts = line.split("\\|", 2);
       board.point(parts[0].strip(), parts[1].strip());
@@ -99,7 +102,7 @@ final class StepView {
     }
     if (section.isPlace() && step.get("fertig").isEmpty()) finish(step);
     before.run();
-    if (app.route().unclearBonuses().contains(step)) board.part("Prüfen", step.marks().isEmpty() ? step.get("nachsehen") : "Such im Ring nach " + String.join(", ", step.marks().stream().map(m -> "„" + m.name() + "“").toList()) + ".");
+    if (app.route().unclearBonuses().contains(step)) board.part("Prüfen", step.marks().isEmpty() ? app.route().lookUp(step) : "Such im Ring nach " + String.join(", ", step.marks().stream().map(m -> "„" + m.name() + "“").toList()) + ".");
     if (open && section.isPlace()) details(step);
     board.gap(10);
     buttons(step, brief);

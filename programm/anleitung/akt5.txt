@@ -59,6 +59,7 @@ weiter: G5_5
   tun: Danach die Leiter hoch.
   weg: Ganz am anderen Ende, direkt vor dem Ausgang.
   boss: Er trifft fast nur nach vorn. Kämpf von der Seite, seinen Rollschlag wegrollen.
+  frage: Ist The Vermin Lord besiegt?
 
 == G5_town | The Hideaway
 wenn: gebiet G5_3_1
@@ -124,6 +125,7 @@ von: G5_5
 weiter: G5_8_1
 - STORY | Temple of Innocence öffnen
   tun: Cedrus und Hooded One rufen, dann mit Innocence reden.
+  frage: Ist der Temple of Innocence offen?
   weg: Tor am Rand des Gebiets.
 - KANN | Ring of Statues
   tun: Alle acht Stäbe heben. Jede Statue dreht sich und beide Nachbarn.
@@ -208,6 +210,7 @@ weiter: G5_12
   tun: Im Speisesaal (Dining Hall) neben dem Kamin auf die Sockel stellen.
   weg: Im Erdgeschoss, nicht weit vom Wegpunkt. Auf der Karte ist der Raum als Bossraum markiert.
   boss: Nach seinem Kriegsschrei wird der nächste Angriff größer, also Abstand. Raus aus den Blutlachen.
+  frage: Ist Siro besiegt?
 - KANN | Exhibit of Wealth
   tun: Glaskasten so lange anklicken, bis er zerbricht.
   lohn: Exalted, Regal und Alchemy Orb
@@ -232,6 +235,7 @@ weiter: G5_14
   tun: Danach den Sarkophag untersuchen und mit Innocence und dem Hooded One reden.
   weg: Folge der Stimme.
   boss: Lass dich nicht von seinen Barrieren einsperren. Holt er mit dem großen Kolben aus, raus aus dem Bereich.
+  frage: Ist Paulius besiegt?
 - KANN | Twilight Doctrine in der Bibliothek
   tun: Buch aus einem unteren Regal nehmen und lesen.
   lohn: viel Erfahrung
@@ -244,6 +248,7 @@ weiter: G5_15
   tun: Danach weiter zu den Noble Terraces.
   weg: Eine gerade Halle.
   boss: Weg von der Kugel, bevor sie dich ansaugt. Leuchtender Boden explodiert. Er ist fast immun gegen Blitz.
+  frage: Ist Nero besiegt?
 
 == G5_15 | Noble Terraces
 level: 60
@@ -253,6 +258,7 @@ weiter: G5_16
   tun: Erst die Rede am Sea Gate ansehen. Der Hebel öffnet das Tor.
   weg: Auf der Minikarte heißt der Ort Gatehouse. Es ist eine runde Plattform oben an einer Treppe.
   boss: Kälte. Runter vom leuchtenden Boden, aus seinem Wirbel herausrollen.
+  frage: Ist Magnus besiegt?
 - KANN | Drei Glocken
   tun: Alle drei anklicken.
   lohn: Währung

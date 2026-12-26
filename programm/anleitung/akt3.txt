@@ -18,6 +18,9 @@ wp: nein
   tun: Korb öffnen.
   weg: Hütten mit großen grünen Blättern, links oder rechts vom Eingang zur Stadt.
   lohn: Lesser Jeweller's Orb
+- KANN | Hanging Tree
+  tun: Die Leiche am Baum anklicken.
+  lohn: blauer Ring
 
 == G3_town | Ziggurat Encampment
 von: G3_1
@@ -65,6 +68,9 @@ wp: nein
   weg: Folge den menschlichen Gegnern bis zum Raum „Den of the Serpent Priestess“.
   lohn: danach ein dauerhafter Bonus nach Wahl
   quest: The Slithering Dead
+- KANN | Abyss
+  tun: Lauf an den Rissen im Boden entlang und töte alles, was herauskommt. Ist ein Riss leer, schließt er sich.
+  lohn: Erfahrung und Beute
 
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_4
@@ -101,6 +107,7 @@ weiter: G3_6_1
   tun: Danach den Schlüssel aufheben (Chimeral Inscribed Ultimatum) und durch die Arena in Jiquani's Machinarium.
   weg: An der Außenwand entlang. Die Arena schaut immer nach links (Westen).
   boss: Drei Köpfe: Mitte Feuer, links Blitz, rechts Eis. Hinter Säulen verstecken. Landet er auf einer Plattform, zerschlag sie, dann ist er betäubt.
+  frage: Ist Xyclucian besiegt?
   quest: Legacy of the Vaal
 - LOHNT | The Temple of Chaos: Wegpunkt holen
   tun: Dort machst du die zweite Aufstiegsprüfung. Mit dem Wegpunkt kommst du jederzeit zurück.
@@ -142,6 +149,8 @@ weiter: G3_6_2
 - STORY | Tür zu Jiquani's Sanctum öffnen
   tun: Weitere kleine Kerne aus den Seitenräumen holen und einsetzen.
   weg: Den großen Gang geradeaus bis ans Ende, der roten Linie nach.
+  ende: Die Tür zu Jiquani's Sanctum ist offen.
+  frage: Ist die Tür zu Jiquani's Sanctum offen?
   quest: Legacy of the Vaal
 - LOHNT | Blackjaw, the Remnant töten
   tun: Einen kleinen Kern in seine Tür setzen, Boss töten, Flame Core benutzen.
@@ -176,6 +185,8 @@ weiter: G3_2_2
 - STORY | Large Soul Core in den Steinaltar setzen
   tun: Altar anklicken. Der Eingang zu The Matlan Waterways taucht auf.
   weg: Der Altar steht beim Wegpunkt.
+  ende: Der Eingang zu The Matlan Waterways ist offen.
+  frage: Ist der Eingang zu The Matlan Waterways offen?
   quest: Legacy of the Vaal
   tipp: Noch kein Large Soul Core? Den lässt Zicoatl in Jiquani's Sanctum fallen. Kein Altar beim Wegpunkt? Dann rechts in der Questliste nachsehen, welches Gebiet genannt wird.
 
@@ -196,6 +207,9 @@ von: G3_3
 - KANN | Ravaged Corpse: Servi rufen
   tun: An der Leiche beim Eingang zum Azak Bog Servi rufen.
   lohn: seltener Gürtel
+- KANN | Shaman's Hut
+  tun: In der Hütte nachsehen. Wo sie ungefähr steht, zeigt die Karte.
+  lohn: gelbes Teil oder eine Flasche
 
 == G3_7 | The Azak Bog
 level: 40
@@ -242,6 +256,9 @@ weiter: G3_11
   weg: Untere Ecke im ersten Block oder rechte Seite im zweiten.
   lohn: Forgemaster's Bench
   fertig: gebiet G3_9
+- KANN | Foul Quarters
+  tun: Liegt abseits vom Weg. Wo ungefähr, zeigt die Karte.
+  lohn: Gold
 
 == G3_9 | The Molten Vault
 level: 41
@@ -320,6 +337,7 @@ weiter: G3_16
   ansage: You will fall before us | Speer im Boden mit Giftlache | Geh aus dem Gift heraus.
   ansage: Feel Arakali's sting; Arakali's web | Reihen aus Speeren | Hör auf anzugreifen und roll im Takt hindurch.
   ansage: I shall crush you | Sprung mit Gift | Lauf los, sobald sie springt, und roll weg.
+  frage: Ist Viper Napuatzi besiegt?
   quest: Legacy of the Vaal
 - STORY | Eingang zu Aggorat finden
   tun: Treppe hinter dem nächsten Checkpoint.
@@ -367,4 +385,4 @@ wenn: gebiet G3_17
 weiter: G4_town
 - STORY | Doryani, Hooded One und Alva ansprechen
   tun: Doryani zweimal ansprechen. Alva bringt dich dann nach Kingsmarch.
-  tipp: Fehlt dir noch ein dauerhafter Bonus, steht er unter „Charakter“.
+  tipp: Fehlt dir noch ein dauerhafter Bonus, zeigt ihn dir Vadem unter „Charakter“.

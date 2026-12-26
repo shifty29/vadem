@@ -298,12 +298,12 @@ final class Board extends JComponent {
 
   record Value(String icon, String text, String name, Color color) {}
 
-  /** Bilder mit einer Zahl oder einem Namen dahinter, bei Platzmangel in der nächsten Zeile. */
+  /** Bilder mit einer Zahl oder einem Namen dahinter, bei Platzmangel in der nächsten Zeile. Zu einer Zahl steht darunter, was sie misst, denn das Bild allein kennt nicht jeder. */
   void values(List<Value> values) {
     int x = px(PAD);
-    int h = px(24);
+    int h = px(values.stream().allMatch(v -> v.name().isEmpty()) ? 24 : 40);
     for (var value : values) {
-      int w = px(23) + (int) Math.ceil(RichText.width(value.text(), Theme.bold(13))) + px(14);
+      int w = px(23) + (int) Math.ceil(Math.max(RichText.width(value.text(), Theme.bold(13)), RichText.width(value.name(), Theme.text(12)))) + px(14);
       if (x > px(PAD) && x + w - px(14) > width - px(PAD)) {
         x = px(PAD);
         y += h;
@@ -311,9 +311,11 @@ final class Board extends JComponent {
       int from = x;
       int top = y;
       var number = RichText.plain(value.text(), Theme.bold(13), value.color(), width);
+      var name = value.name().isEmpty() ? null : RichText.plain(value.name(), Theme.text(12), Theme.SOFT, width);
       add((value.name() + " " + value.text()).strip(), new Rectangle(x, y, w, h), (g, hot) -> {
         Pictures.draw(g, value.icon(), from, top + px(2), px(18));
         number.paint(g, from + px(23), top + px(2), outline());
+        if (name != null) name.paint(g, from + px(23), top + px(19), outline());
       }, null, null);
       x += w;
     }
@@ -408,15 +410,25 @@ final class Board extends JComponent {
     y += size + px(8);
   }
 
-  /** Kopfzeile: Titel links, Bedienzeichen rechts. Ein langer Titel bekommt eine zweite Zeile, denn verkleinert steht nichts anderes da. */
   void header(String title, Font font, Color color, List<Control> controls) {
+    header(title, font, color, "", controls);
+  }
+
+  /**
+   * Kopfzeile: Titel links, Bedienzeichen rechts. Ein langer Titel bekommt eine zweite Zeile, denn verkleinert steht
+   * nichts anderes da. Mit bonus steht der grüne Stern der Karte neben dem Titel: Hier ist noch ein dauerhafter offen.
+   */
+  void header(String title, Font font, Color color, String bonus, List<Control> controls) {
     int size = px(24);
-    int x = px(PAD);
-    int free = inner() - controls.size() * size - px(4);
+    int star = bonus.isEmpty() ? 0 : px(2);
+    int x = px(PAD) + star;
+    int free = inner() - controls.size() * size - star - px(4);
     var rich = RichText.plain(title, font, color, free);
     int h = Math.max(size, rich.height());
     int top = y;
     add(title, new Rectangle(x, y, free, h), (g, hot) -> rich.paint(g, x, top + (h - rich.height()) / 2f, outline()), null, null);
+    // Im Rand links ist Platz, so braucht der Titel deswegen keine zweite Zeile.
+    if (star > 0) add(bonus, new Rectangle(0, y, x, h), (g, hot) -> Icons.place(g, "bonus", px(9), top + h / 2.0, px(12)), null, null);
     for (int i = 0; i < controls.size(); i++) {
       var control = controls.get(i);
       int left = width - px(PAD) - (controls.size() - i) * size + px(3);

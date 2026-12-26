@@ -14,7 +14,7 @@ wenn: gebiet G_Endgame_Town
   tun: Doryani gibt dir einen Waystone. Leg ihn in das Map Device und wähl auf dem Atlas eine Karte neben dem Start.
   quest: Legacy of the Precursors
   warum: Karten sind das Endgame. Ein Waystone Stufe 1 öffnet eine Karte mit Gebietslevel 65, jede Stufe ist ein Level mehr.
-  tipp: Ein Waystone muss identifiziert sein, sonst nimmt ihn das Map Device nicht.
+  tipp: Ein Waystone muss identifiziert sein, sonst nimmt ihn das Map Device nicht. Das macht der Hooded One hier umsonst.
   ende: Du stehst in der Karte. Das hakt sich selbst ab.
   fertig: stufe 1
 - LOHNT | Resistenzen auf 75 % bringen
