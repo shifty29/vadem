@@ -1,0 +1,106 @@
+# Alle Gebiete der Anleitung mit Name und Level aus den Spieldaten, als Vergleich für den Test FactsTest: Kennung | Name | Level
+# Quelle: Path of Building 0.27.0 (MIT), WorldAreas.lua, Stand 1.0. Nach einem Update des Spiels neu erzeugen, nicht von Hand ändern.
+G1_1 | The Riverbank | 1
+G1_town | Clearfell Encampment | 15
+G1_2 | Clearfell | 2
+G1_3 | Mud Burrow | 3
+G1_4 | The Grelwood | 4
+G1_5 | The Red Vale | 5
+G1_6 | The Grim Tangle | 6
+G1_7 | Cemetery of the Eternals | 7
+G1_8 | Mausoleum of the Praetor | 8
+G1_9 | Tomb of the Consort | 8
+G1_11 | Hunting Grounds | 10
+G1_12 | Freythorn | 11
+G1_13_1 | Ogham Farmlands | 12
+G1_13_2 | Ogham Village | 13
+G1_14 | The Manor Ramparts | 14
+G1_15 | Ogham Manor | 15
+G2_1 | Vastiri Outskirts | 16
+G2_town | The Ardura Caravan | 32
+G2_10_1 | Mawdun Quarry | 17
+G2_10_2 | Mawdun Mine | 18
+G2_2 | Traitor's Passage | 19
+G2_3 | The Halani Gates | 20
+G2_5_1 | Mastodon Badlands | 21
+G2_5_2 | The Bone Pits | 22
+G2_4_1 | Keth | 21
+G2_4_2 | The Lost City | 22
+G2_4_3 | Buried Shrines | 23
+G2_6 | Valley of the Titans | 21
+G2_7 | The Titan Grotto | 22
+G2_8 | Deshar | 28
+G2_9_1 | Path of Mourning | 29
+G2_9_2 | The Spires of Deshar | 30
+G2_12 | Dreadnought | 31
+G3_1 | Sandswept Marsh | 33
+G3_town | Ziggurat Encampment | 44
+G3_3 | Jungle Ruins | 34
+G3_4 | The Venom Crypts | 35
+G3_2_1 | Infested Barrens | 35
+G3_5 | Chimeral Wetlands | 36
+G3_10_Airlock | The Temple of Chaos | 38
+G3_6_1 | Jiquani's Machinarium | 37
+G3_6_2 | Jiquani's Sanctum | 38
+G3_2_2 | The Matlan Waterways | 39
+G3_7 | The Azak Bog | 40
+G3_8 | The Drowned City | 40
+G3_9 | The Molten Vault | 41
+G3_11 | Apex of Filth | 41
+G3_12 | Temple of Kopec | 42
+G3_14 | Utzaal | 43
+G3_16 | Aggorat | 44
+G3_17 | The Black Chambers | 45
+G4_town | Kingsmarch | 53
+G4_3_1 | Whakapanu Island | 46
+G4_3_2 | Singing Caverns | 47
+G4_7 | Shrike Island | 46
+G4_5_1 | Abandoned Prison | 46
+G4_5_2 | Solitary Confinement | 47
+G4_2_1 | Kedge Bay | 46
+G4_2_2 | Journey's End | 47
+G4_1_1 | Isle of Kin | 46
+G4_1_2 | Volcanic Warrens | 47
+G4_4_1 | Eye of Hinekora | 46
+G4_4_2 | Halls of the Dead | 47
+G4_4_3 | Trial of the Ancestors | 51
+G4_8b | Arastas | 52
+G4_10 | The Excavation | 52
+G4_11_1b | Ngakanu | 53
+G4_11_2 | Heart of the Tribe | 53
+G5_1 | Oriath Harbour | 54
+G5_town | The Hideaway | 60
+G5_2 | Slums of Theopolis | 54
+G5_3_1 | The Cisterns | 55
+G5_5 | Plaza of Patrons | 55
+G5_6 | The Grand Arena | 56
+G5_7 | Eternal Pantheon | 56
+G5_8_1 | The Hallowed Tombs | 56
+G5_8_2 | Blighted Crypt | 58
+G5_9 | Gardens of Cecilia | 57
+G5_10 | Fallen Estates | 57
+G5_4 | Den of Pleasure | 59
+G5_11 | Estate of the High Templar | 58
+G5_12 | The Undercroft | 58
+G5_13 | Cradle of the Nine | 59
+G5_14 | The Procession Hall | 59
+G5_15 | Noble Terraces | 60
+G5_16 | Square of the Saviour | 60
+G6_town | All That Remains | 64
+G6_1 | Corrupted Expanse | 61
+G6_2 | Asala's Dream | 61
+G6_3 | Doryani's Dream | 61
+G6_4 | Tavakai's Dream | 61
+G6_5 | Oriana's Dream | 63
+G6_6_1 | Domain of the Beast | 64
+G6_6_2 | Nexus of Nightmare | 64
+MapUniqueInitialTower | Precursor Tower | 65
+MapUniqueReactor_02 | Ancient Gateway | 65
+MapUberBoss_Monolith | The Burning Monolith | 74
+MapUniqueReactor_01 | Western Gateway | 65
+MapUniqueReactor_03 | Eastern Gateway | 65
+MapUberBoss_IronCitadel_Quest | Western Enigma Chamber | 75
+MapUberBoss_StoneCitadel_Quest | Eastern Enigma Chamber | 80
+MapUberBoss_Divinity | The Origin Tower | 79
+MapMothersoul_Male_Quest | The Patriarch Halls | 65
+MapMothersoul_Female_Quest | The Matriarch Halls | 65

@@ -63,7 +63,10 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh BonusTest      # dauerhafte Boni: gefunden, abgegeben, vergessen, Log mitten in der Kampagne (Ordner bilder muss da sein)
 ./test.sh RetryTest      # der zweite Versuch am selben Boss: Ansagen, Resistenz, „bereit“ (Ordner bilder muss da sein)
 ./test.sh BackTest       # nachlesen und zurück an dieselbe Stelle, Begriffe von A bis Z, Gebietsnamen, Vorschau, Legende (Ordner bilder muss da sein)
-./test.sh Campaign test/route.txt
+./test.sh LogTest        # Chat bleibt draußen, gekürztes Log, Sprache, falsche Datei (Ordner bilder muss da sein)
+./test.sh FactsTest      # Namen, Level, Ausgänge, Händler und Zahlen gegen Spieldaten und Programm
+./test.sh Campaign test/route.txt   # jede Station der Kampagne gegen test/route-erwartet.txt, mit "neu" dahinter wird die Erwartung neu geschrieben
+./test.sh Gegenproben    # 122 Proben aus der Prüfung von außen
 test/alltag.sh
 ./test.sh Shots          # Bilder aller Ansichten im Ordner bilder
 ```

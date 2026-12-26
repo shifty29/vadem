@@ -116,16 +116,26 @@ final class Roster {
       unknown = null;
       return keep(entry);
     }
+    if (Progress.isForeignLevel(text)) return current.hears(false);
+    if (Stream.of(STRANGER, Progress.LEVEL, Progress.SLAIN, Progress.POINTS).anyMatch(p -> p.matcher(text).find())) current.hears(true);
     var stranger = STRANGER.matcher(text);
     if (stranger.find()) return meet(stranger.group(1));
     var up = Progress.LEVEL.matcher(text);
     if (up.find()) return level(entry, up.group(1), up.group(2), Integer.parseInt(up.group(3)));
     var slain = Progress.SLAIN.matcher(text);
     if (slain.find()) return slain(entry, slain.group(1));
-    if (!Progress.isRelevant(text, guide)) return false;
+    if (!Progress.isRelevant(text, guide, current.progress().zone) || isPlayer(text)) return false;
     var area = Progress.AREA.matcher(text);
     if (area.find() && waiting) start(area.group(2), area.group(3));
-    return add(entry);
+    return add(new Entry(entry.time(), guide.quote(text)));
+  }
+
+  /** Sagt das ein Spieler, dessen Namen Vadem kennt? */
+  private boolean isPlayer(String text) {
+    int colon = text.indexOf(": ");
+    if (colon < 1) return false;
+    String name = text.substring(0, colon);
+    return strangers.contains(name) || denied.contains(name) || heroes.stream().anyMatch(h -> h.name().equals(name));
   }
 
   private boolean add(Entry entry) {
@@ -154,10 +164,23 @@ final class Roster {
     return asked || !mistaken.isEmpty();
   }
 
-  /** Dieselben Einträge ohne die Namen anderer Spieler. Wer aufsteigt oder stirbt und kein eigener Charakter ist, kommt darin nicht vor. */
+  /**
+   * Dieselben Einträge ohne alles, was andere Spieler verrät. Wer aufsteigt oder stirbt und kein eigener Charakter ist,
+   * kommt darin nicht vor, und Gesprochenes nur, wenn es heute noch zählt.
+   */
   List<Entry> withoutStrangers(List<Entry> entries) {
     var own = heroes.stream().map(Hero::name).collect(Collectors.toSet());
-    return entries.stream().filter(e -> Stream.of(Progress.LEVEL, Progress.SLAIN, STRANGER).map(p -> p.matcher(e.text())).filter(Matcher::find).allMatch(m -> own.contains(m.group(1)))).toList();
+    var out = new ArrayList<Entry>();
+    String zone = "";
+    for (var entry : entries) {
+      String text = entry.text();
+      var area = Progress.AREA.matcher(text);
+      if (area.find()) zone = area.group(2);
+      boolean known = Stream.of(Progress.LEVEL, Progress.SLAIN, STRANGER).map(p -> p.matcher(text)).filter(Matcher::find).allMatch(m -> own.contains(m.group(1)));
+      boolean spoken = !entry.isOwn() && text.indexOf(": ") > 0;
+      if (known && (!spoken || Progress.isRelevant(text, guide, zone) && !isPlayer(text))) out.add(spoken ? new Entry(entry.time(), guide.quote(text)) : entry);
+    }
+    return out;
   }
 
   /** Steht im gespeicherten Verlauf noch der Name eines Mitspielers? Die Frage zählt nur einmal. */

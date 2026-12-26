@@ -15,16 +15,16 @@ Vadem is in German for now and reads the English version of the game. An English
 
 - **Der nächste Schritt steht immer oben.** Darunter, was sich im selben Gebiet noch lohnt. Nette Beute und alles aus der Liga bleiben zugeklappt.
 - **Liest deinen Charakter auf einmal ein.** Mit einem kopierten Code aus [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) kennt Vadem Ausrüstung, Skills, Passivbaum und alle Boni der Kampagne. Es sagt dir dann genau, was noch fehlt.
-- **Prüft deine Ausrüstung.** Gegenstand im Spiel mit Strg+C kopieren, F6 drücken: Vadem sagt, was er macht, ob er zu deinem Level passt und ob er besser ist als das, was du trägst.
+- **Prüft deine Ausrüstung.** Gegenstand im Spiel mit Strg+C kopieren, F6 drücken: Vadem sagt, was er macht, ob er zu deinem Level passt, ob er besser ist als das, was du trägst, und was dich der Wechsel kostet.
 - **Sagt dir, was dich stärker macht und woher du es bekommst.** Freie Punkte, bessere Waffe, Flaschen, die Resistenz für den Endboss, vergessene Boni, neue Skills aus deinem Build. Stirbst du zweimal an derselben Stelle, stehen die drei wichtigsten Tipps gleich beim Schritt, in der Stadt die besten Käufe.
-- **Erklärt, woran du gestorben bist.** Count Geonor, Jamanra, Viper Napuatzi und andere kündigen viele Angriffe mit einem Satz an. Vadem sagt dir nach einem Tod, welcher es war und was dagegen hilft. Bei allen anderen Bossen zeigt es, was kurz davor zu hören war, und erkennt, wenn es jedes Mal derselbe Satz ist.
+- **Zeigt, was kurz vor deinem Tod zu hören war.** The Executioner, Count Geonor, Jamanra, Viper Napuatzi und andere kündigen viele Angriffe mit einem Satz an. Stirbst du kurz danach, erklärt Vadem, welcher Angriff das ist, was dagegen hilft und ob es schon beim Tod davor derselbe war. Bei allen anderen Bossen steht nur der Satz da. Welcher Treffer dich getötet hat, meldet das Spiel nicht.
 - **Fragt nach, statt zu raten.** Manche Boni meldet das Spiel nicht. Dann fragt Vadem einmal, ob du sie hast, und erinnert dich nur, wenn sie fehlen.
 - **Schaltet von selbst weiter.** Vadem liest in der Logdatei mit, welches Gebiet du betrittst und was du geschafft hast.
-- **Kartenskizze pro Gebiet** mit Ausgang, Wegpunkt und Bossen. Durchsichtigkeit und Größe stellst du ein, Klicks gehen hindurch.
+- **Kartenskizzen für Akt 1 bis 4** mit Ausgang, Wegpunkt und Bossen. Durchsichtigkeit und Größe stellst du ein, Klicks gehen hindurch. In Akt 5 und 6 kannst du eigene Zeichen setzen.
 - **Begleitet dich auch nach der Kampagne.** Vadem führt dich durch die Hauptquest im Endgame, vom ersten Waystone bis zum Arbiter of Divinity. In jeder Karte steht, wer der Boss ist, welche Stufe sie hat und ob du nur einen Versuch hast.
 - **Weiß nach einer Pause, wo du warst**, auch mit mehreren Charakteren.
 - **Build einlesen:** ein Bild vom Passivbaum mit dem Weg zum nächsten Punkt, dazu Skills und Ausrüstung passend zu deinem Level. Ändert der Build einen Skill, sagt Vadem es dir. Jeder Charakter behält seinen eigenen Build.
-- **Handbuch** für Währungen, Händler, Resistenzen, Waystones und die Mechaniken im Endgame.
+- **Handbuch** für Währungen, Händler, Resistenzen, Waystones und die Mechaniken im Endgame, dazu Begriffe von A bis Z zum Anklicken.
 
 ![Der Reiter Charakter mit Tipps und Bezugsquellen](docs/bilder/charakter.png)
 
@@ -54,7 +54,7 @@ Eigener Code: [MIT](LICENSE). Übernommen und angepasst:
 |---|---|---|
 | Wege der Kampagne | [domistae/poe2-leveling](https://github.com/domistae/poe2-leveling) und Guides zu PoE2 1.0, in eigenen Worten | MIT |
 | Kartenskizzen | [Vyary/qutm](https://github.com/Vyary/qutm), umgewandelt, berichtigt, übersetzt | Apache 2.0 |
-| Passivbaum, Gems, Gegenstandsstufen, Karten und Bosse im Endgame | [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) | MIT |
+| Passivbaum, Gems, Gegenstandsstufen, Gebietsnamen, Karten und Bosse im Endgame | [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) | MIT |
 | Fakten im Handbuch und zum Endgame | [PoE2DB](https://poe2db.tw), [PoE2-Wiki](https://www.poe2wiki.net), in eigenen Worten | |
 | Schriften | Atkinson Hyperlegible Next, Cormorant SC | OFL 1.1 |
 

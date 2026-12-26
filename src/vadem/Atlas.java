@@ -63,6 +63,11 @@ final class Atlas {
     return id.startsWith("Map") || id.startsWith("Conquerors_") && id.contains("Endgame") || id.equals("IncursionHubEndgame");
   }
 
+  /** Eine Kennung aus Path of Exile 1. Dort beginnen Gebiete mit einer Ziffer und Karten mit MapWorlds. */
+  static boolean isFromFirstGame(String id) {
+    return Character.isDigit(id.charAt(0)) || id.startsWith("MapWorlds");
+  }
+
   /** Die Karte zu dieser Kennung. Zu einer unbekannten entsteht der Name aus der Kennung, etwa „Bone Pit“ aus MapBonePit_2. */
   Chart chart(String id) {
     var known = charts.get(id);

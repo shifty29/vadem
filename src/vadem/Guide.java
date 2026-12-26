@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
-record Guide(List<Section> sections, List<String> signals, List<Step> callers, List<String> bosses, Map<Step, Step> finds, Areas areas, Atlas atlas) {
+record Guide(List<Section> sections, List<String> signals, List<Step> callers, List<String> bosses, List<String> people, Map<Step, Step> finds, Areas areas, Atlas atlas) {
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
@@ -202,12 +202,37 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     int colon = text.indexOf(": ");
     if (colon < 1) return "";
     String name = text.substring(0, colon);
-    return bosses.stream().filter(b -> name.startsWith(b) && (name.length() == b.length() || " ,".indexOf(name.charAt(b.length())) >= 0)).findFirst().orElse("");
+    return bosses.stream().filter(b -> isNamed(name, b)).findFirst().orElse("");
+  }
+
+  /** Heißt er so, vielleicht mit einem Beinamen dahinter? „Viperfan“ ist nicht „Viper“. */
+  private static boolean isNamed(String name, String known) {
+    return name.startsWith(known) && (name.length() == known.length() || " ,".indexOf(name.charAt(known.length())) >= 0);
+  }
+
+  /** Wie {@link #speaker(String)}, aber nur, wenn man in diesem Gebiet gegen ihn kämpft. Anderswo ist es ein Spieler, der so heißt. In einer Karte zählen alle Bosse des Endgames. */
+  String speaker(String text, String zone) {
+    String boss = speaker(text);
+    if (boss.isEmpty()) return "";
+    boolean here = sections.stream().filter(s -> s.id().equals(zone) || Atlas.isMap(zone) && s.act() == Atlas.ACT).flatMap(s -> s.steps().stream()).anyMatch(s -> s.isAbout(boss));
+    return here ? boss : "";
   }
 
   /** Fragt die Anleitung nach diesem Satz? */
   boolean asks(String text) {
     return signals.stream().anyMatch(text::contains);
+  }
+
+  /**
+   * Was von einer Zeile gemerkt wird. Kennt die Anleitung den Sprecher nicht, kann es ein Spieler sein. Dann bleibt nur
+   * der Satz des Spiels, nach dem sie fragt, ohne Namen und ohne alles Übrige.
+   */
+  String quote(String text) {
+    int colon = text.indexOf(": ");
+    if (colon < 1) return text;
+    String name = text.substring(0, colon).replaceFirst("^The ", "");
+    if (people.stream().anyMatch(p -> isNamed(name, p))) return text;
+    return signals.stream().filter(text::contains).max(Comparator.comparingInt(String::length)).map(s -> "?: " + s).orElse(text);
   }
 
   /** Der heutige Schlüssel eines Schritts, auch wenn er beim Abhaken noch anders hieß (Feld „hiess“). */
@@ -265,7 +290,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       }
     }
     return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).filter(s -> !s.get("ansage").isEmpty()).toList(), bosses(folder.resolveSibling("daten").resolve("namen.txt"), sections),
-        finds(sections), new Areas(folder.resolveSibling("daten").resolve("gebiete.txt")), new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")));
+        people(folder.resolveSibling("daten").resolve("namen.txt")), finds(sections), new Areas(folder.resolveSibling("daten").resolve("gebiete.txt")), new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")));
   }
 
   /** Zu jeder Abgabe der Schritt mit dem Fund, aus dem Feld „fund“. */
@@ -293,6 +318,12 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       }
     }
     return out.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).toList();
+  }
+
+  /** Alle Personen und Bosse der Story, ohne „The“ davor. */
+  private static List<String> people(Path file) throws IOException {
+    return Files.readAllLines(file).stream().filter(l -> l.startsWith("person:") || l.startsWith("boss:")).flatMap(l -> Stream.of(l.substring(l.indexOf(':') + 1).split(",")))
+        .map(n -> n.strip().replaceFirst("^The ", "")).filter(n -> !n.isEmpty() && Character.isUpperCase(n.charAt(0))).distinct().toList();
   }
 
   /** Alle Sätze des Spiels, nach denen die Anleitung fragt. Was ein Boss ruft, kommt über seinen Namen dazu. */

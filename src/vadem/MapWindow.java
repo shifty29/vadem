@@ -28,7 +28,7 @@ final class MapWindow {
 
   static final List<Sign> SIGNS = List.of(new Sign("eingang", "Ein- oder Ausgang"), new Sign("treppe", "Treppe zum nächsten Stockwerk"), new Sign("start", "Hier kommst du an"),
       new Sign("wegpunkt", "Wegpunkt"), new Sign("checkpoint", "Checkpoint"), new Sign("boss", "Boss"), new Sign("boss+", "Boss mit dauerhaftem Bonus"),
-      new Sign("bonus", "Dauerhafter Bonus"), new Sign("gegner", "Starker Gegner"), new Sign("person", "Person"), new Sign("quest", "Questding"), new Sign("beute", "Truhe oder Beute"),
+      new Sign("bonus", "Dauerhafter Bonus"), new Sign("gegner", "Starker Gegner"), new Sign("person", "Person"), new Sign("quest", "Questgegenstand"), new Sign("beute", "Truhe oder Beute"),
       new Sign("altar", "Altar, zum Beispiel Ritual"), new Sign("spalte", "Abyss"), new Sign("punkt", "Sonstiger Ort"));
   /** Was die Karte um die Zeichen herum zeichnet. */
   static final List<Sign> MARKS = List.of(new Sign("ziel", "Goldener Ring: das Ziel des Schritts, der gerade dran ist"), new Sign("fertig", "Grüner Haken: hier ist alles erledigt"),

@@ -36,6 +36,9 @@ final class Hero {
   private int zonesSincePause;
   private int shoppedLevel = 1;
   private int listClosed;
+  /** In welcher Sprache das Spiel zuletzt etwas gemeldet hat, das es übersetzt. */
+  private boolean isEnglish;
+  private boolean isOther;
 
   /** Die Nummer zählt Charaktere mit demselben Namen: Wird einer gelöscht und neu angelegt, ist der neue die Nummer 2. */
   Hero(Guide guide, Set<String> strangers, int number) {
@@ -184,8 +187,19 @@ final class Hero {
     return rank == null ? null : rank.entry();
   }
 
-  /** Schon im ersten Gebiet steigt man auf. Steht nach dem dritten noch kein Level im Log, ist das Spiel nicht auf Englisch. */
+  /** Eine Meldung auf Englisch oder in einer anderen Sprache. Meldet, ob sich dadurch etwas ändert. */
+  boolean hears(boolean english) {
+    boolean was = isForeign();
+    isEnglish = english;
+    isOther = !english;
+    return was != isForeign();
+  }
+
+  /**
+   * Läuft das Spiel in einer anderen Sprache? Sicher ist es nach einer Meldung, die nicht englisch ist. Sonst spricht
+   * dafür, dass nie ein Levelaufstieg kam: Im ersten Gebiet steigt man schon auf, später dauert ein Level länger.
+   */
   boolean isForeign() {
-    return progress.isFromStart() && name().isEmpty() && seeds.size() > 2;
+    return isOther || !isEnglish && name().isEmpty() && seeds.size() > (progress.isFromStart() ? 2 : 5);
   }
 }

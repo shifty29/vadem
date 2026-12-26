@@ -22,6 +22,7 @@ public class RetryTest {
       try {
         king();
         geonor();
+        echo();
         between();
         strangers();
         executioner();
@@ -144,6 +145,18 @@ public class RetryTest {
     rig.has(false, "Das hilft");
   }
 
+  /** Ein Satz zählt zehn Sekunden lang. Danach hat er mit dem Tod nichts mehr zu tun. */
+  private static void echo() throws Exception {
+    System.out.println("-- Wie lange ein Satz zählt");
+    for (int seconds : new int[] {9, 13}) {
+      var rig = upTo("G1_15", 15);
+      rig.line("Count Geonor: Easy prey!");
+      rig.pass(seconds);
+      rig.line(": Talvi has been slain.");
+      rig.has(seconds < 10, "Kurz vor deinem Tod rief er „Easy prey“.");
+    }
+  }
+
   private static void between() throws Exception {
     System.out.println("-- Ein Tod woanders dazwischen");
     var rig = upTo("G1_15", 15);
@@ -170,7 +183,7 @@ public class RetryTest {
     Checks.check(guide.isCue("Geonor, the Putrid Wolf: Requiem on high."), "Geonors Satz ist eine Ansage");
     Checks.check(guide.isCue("The King in the Mists: Grow!"), "Der Satz des Königs auch");
     Checks.check(!guide.isCue("The King in the Mists: Requiem on high."), "Aus einem anderen Mund ist es keine");
-    for (String chat : List.of("Viperfan: Grow!", "Viperfan: Requiem on high", "Viperfan: Desolation is so bad lol")) Checks.check(!guide.isCue(chat) && !Progress.isRelevant(chat, guide), "Chat zählt nicht: " + chat.substring(10));
+    for (String chat : List.of("Viperfan: Grow!", "Viperfan: Requiem on high", "Viperfan: Desolation is so bad lol")) Checks.check(!guide.isCue(chat) && !Progress.isRelevant(chat, guide, "G1_15"), "Chat zählt nicht: " + chat.substring(10));
   }
 
   private static void executioner() throws Exception {

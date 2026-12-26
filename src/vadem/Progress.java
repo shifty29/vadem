@@ -26,8 +26,10 @@ final class Progress {
   private static final String HIDEOUT = "hideout";
   private static final Set<String> CLASSES = Set.of("Warrior", "Marauder", "Ranger", "Huntress", "Witch", "Sorceress", "Mercenary", "Duelist", "Monk", "Shadow", "Druid", "Templar");
   static final Pattern LEVEL = Pattern.compile("^: (\\S+) \\(([^)]+)\\) is now level (\\d+)");
+  /** Ein Levelaufstieg in irgendeiner Sprache: Name, Klasse in Klammern und am Ende die Zahl. */
+  private static final Pattern ANY_LEVEL = Pattern.compile("^: \\S+ \\([^)]+\\) .*\\d+$");
   private static final Pattern PASSIVE = Pattern.compile("^Successfully (allocated|\\S*(?:unallocated|deallocated|refunded)) passive skill id: ([^,]+)");
-  private static final Pattern POINTS = Pattern.compile("^: You have received (\\d+) Passive Skill Points?");
+  static final Pattern POINTS = Pattern.compile("^: You have received (\\d+) Passive Skill Points?");
   static final Pattern SLAIN = Pattern.compile("^: (\\S+) has been slain");
   private static final Pattern COUNT = Pattern.compile("^(\\d+)x (.+)$");
 
@@ -107,11 +109,18 @@ final class Progress {
     this.guide = guide;
   }
 
-  /** Zählt diese Meldung für den Spielstand? Gesprochenes nur, wenn die Anleitung danach fragt oder ein Boss es sagt. */
-  static boolean isRelevant(String text, Guide guide) {
+  /** Zählt diese Meldung für den Spielstand? Gesprochenes nur, wenn die Anleitung danach fragt oder ein Boss es in seinem Gebiet sagt. */
+  static boolean isRelevant(String text, Guide guide, String zone) {
     if (text.startsWith("!")) return true;
-    return Stream.of(AREA, LEVEL, PASSIVE, POINTS, SLAIN).anyMatch(p -> p.matcher(text).find())
-        || guide.asks(text) || !guide.speaker(text).isEmpty();
+    var area = AREA.matcher(text);
+    if (area.find()) return !Atlas.isFromFirstGame(area.group(2));
+    return Stream.of(LEVEL, PASSIVE, POINTS, SLAIN).anyMatch(p -> p.matcher(text).find())
+        || guide.asks(text) || !guide.speaker(text, zone).isEmpty();
+  }
+
+  /** Meldet das Spiel hier einen Levelaufstieg in einer anderen Sprache als Englisch? */
+  static boolean isForeignLevel(String text) {
+    return ANY_LEVEL.matcher(text).find() && !LEVEL.matcher(text).find();
   }
 
   void accept(String time, String text, String ownName) {
@@ -181,14 +190,14 @@ final class Progress {
     }
     var points = POINTS.matcher(text);
     if (points.find()) questPoints += Integer.parseInt(points.group(1));
-    String boss = guide.speaker(text);
+    String boss = guide.speaker(text, zone);
     if (!boss.isEmpty()) {
       fought.add(zone);
       if (!isDown) lost.remove(zone);
       speeches.put(zone + "/" + boss, new Speech(visit, events.size()));
       doneCache.clear();
     }
-    if (guide.isCue(text)) {
+    if (!boss.isEmpty() && guide.isCue(text)) {
       lastWords = text;
       lastWordsTime = now;
       return;

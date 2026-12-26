@@ -13,15 +13,15 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.zip.DeflaterOutputStream;
 
 /**
- * Externe Gegenproben zu Vadem 1.9.1, Commit ab90b062529a318d58a72c25cec17738eecc38e8, vom 25.12.2026.
+ * Gegenproben aus einer Prüfung von außen, entstanden für Vadem 1.9.1 am 25.12.2026. Seit 1.10.0 laufen sie bei jedem Bau mit.
  *
- * Aufruf in einer GETRENNTEN Kopie des Projekts: diese Datei nach test/ legen, dann ./build.sh und ./test.sh Gegenproben
- * Braucht JDK 25 (JAVA_HOME oder JDK) und unter Linux xvfb, genau wie die Projekttests. Dauer etwa 30 Sekunden.
  * Nur eine Gruppe: ./test.sh Gegenproben E04
  *
  * Alle Figuren, Logs und Gegenstände sind erfunden.
@@ -33,7 +33,8 @@ import java.util.zip.DeflaterOutputStream;
  * SCHUTZ   Ein Weg, der am 25.12.2026 funktioniert hat und funktionieren muss.
  * NICHT PRÜFBAR  Die Lage kam gar nicht zustande. Das ist nie eine Abnahme, sondern ein Grund nachzusehen.
  *
- * Ende mit 0: alles behoben und geschützt. 1: noch etwas offen. 2: Schutz verletzt oder etwas nicht prüfbar.
+ * Ende mit 0: alles behoben und geschützt, bis auf die Befunde in BEKANNT_OFFEN. 1: Es ist mehr offen, oder einer davon ist behoben
+ * und muss aus der Liste. 2: Schutz verletzt oder etwas nicht prüfbar.
  */
 public final class Gegenproben {
   enum Stand { OFFEN, BEHOBEN, PRÜFEN, SCHUTZ_OK, SCHUTZ_VERLETZT, NICHT_PRÜFBAR }
@@ -43,6 +44,9 @@ public final class Gegenproben {
   interface Probe { Befund run() throws Exception; }
 
   private static final EnumMap<Stand, Integer> SUMME = new EnumMap<>(Stand.class);
+  /** E24: Zu Akt 5 und 6 gibt es keine Quelle für Kartenskizzen. E37: Die Sätze aus Qutm sind im Spiel noch nicht bestätigt. */
+  private static final Set<String> BEKANNT_OFFEN = Set.of("E24", "E37");
+  private static final Set<String> OFFENE = new TreeSet<>();
   private static String nur = "";
 
   // ---------- Erfundene Gegenstände ----------
@@ -249,6 +253,7 @@ public final class Gegenproben {
       befund = new Befund(Stand.NICHT_PRÜFBAR, e.toString());
     }
     SUMME.merge(befund.stand(), 1, Integer::sum);
+    if (befund.stand() == Stand.OFFEN || befund.stand() == Stand.PRÜFEN) OFFENE.add(id);
     String gesehen = befund.gesehen().replace("\n", " / ");
     System.out.printf("%-15s %-8s %s%n%26szu sehen: %s%n", befund.stand().name().replace('_', ' '), id, soll, "", gesehen.length() > 420 ? gesehen.substring(0, 420) + " …" : gesehen);
   }
@@ -273,7 +278,9 @@ public final class Gegenproben {
     });
     System.out.println("\n" + SUMME);
     int schlimm = SUMME.getOrDefault(Stand.SCHUTZ_VERLETZT, 0) + SUMME.getOrDefault(Stand.NICHT_PRÜFBAR, 0);
-    System.exit(schlimm > 0 ? 2 : SUMME.getOrDefault(Stand.OFFEN, 0) + SUMME.getOrDefault(Stand.PRÜFEN, 0) > 0 ? 1 : 0);
+    boolean wieBekannt = nur.isEmpty() ? OFFENE.equals(BEKANNT_OFFEN) : BEKANNT_OFFEN.containsAll(OFFENE);
+    if (!wieBekannt) System.out.println("Offen sind " + OFFENE + ", bekannt ist das nur von " + BEKANNT_OFFEN + ".");
+    System.exit(schlimm > 0 ? 2 : wieBekannt ? 0 : 1);
   }
 
   // ---------- Route ----------

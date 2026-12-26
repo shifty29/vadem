@@ -29,6 +29,7 @@ final class NowTab {
   }
 
   void build() {
+    wrongFile();
     if (app.progress().zone.isEmpty()) {
       waiting();
       return;
@@ -83,8 +84,22 @@ final class NowTab {
     return route.isInTown() || route.stuck() != null;
   }
 
+  /** Die ausgewählte Datei hat mit dem Spiel nichts zu tun. Eine leere ist in Ordnung, das Spiel schreibt sie erst noch voll. */
+  private void wrongFile() {
+    var kind = app.session().kind();
+    if (!isWrong(kind)) return;
+    String name = "„" + app.session().logFile().getFileName() + "“";
+    ask((kind == LogTail.Kind.FIRST_GAME ? "Die ausgewählte Datei " + name + " gehört zu Path of Exile 1." : "In der ausgewählten Datei " + name + " steht nichts von Path of Exile 2.")
+        + " Richtig ist die Datei „Client.txt“ im Ordner von Path of Exile 2, dort unter „logs“.", new Board.Button("Andere Datei auswählen", Board.Look.MAIN, app::chooseLog));
+  }
+
+  private static boolean isWrong(LogTail.Kind kind) {
+    return kind == LogTail.Kind.FIRST_GAME || kind == LogTail.Kind.OTHER;
+  }
+
   /** Bevor das Spiel läuft. */
   private void waiting() {
+    if (isWrong(app.session().kind())) return;
     if (app.session().logFile() == null) {
       board.text("Vadem findet Path of Exile 2 nicht. Wähl die Datei „Client.txt“ aus. Sie liegt im Ordner des Spiels unter „logs“.", 13.5, false, Theme.TEXT);
       board.gap(8);

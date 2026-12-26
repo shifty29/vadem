@@ -6,7 +6,7 @@ body:
     id: gebiet
     attributes:
       label: Gebiet und Schritt
-      description: So wie es im Fenster steht. Unter „Mehr, Gemeldete Fehler“ findest du deine Meldungen wieder.
+      description: So wie es im Fenster steht. Unter „Nachschlagen“, „Über Vadem“, „Gemeldete Fehler“ findest du deine Meldungen wieder.
       placeholder: Ogham Farmlands, Eingang zu Ogham Village finden
     validations:
       required: true
@@ -20,4 +20,4 @@ body:
     id: version
     attributes:
       label: Version von Vadem
-      description: Steht unter „Mehr, Über das Programm“.
+      description: Steht unter „Nachschlagen“, „Über Vadem“.

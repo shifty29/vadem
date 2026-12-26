@@ -1,17 +1,17 @@
 # Hält sich Vadem an die Regeln von GGG?
 
-Stand: 24.12.2026, Version 1.8.0. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
+Stand: 26.12.2026, Version 1.10.0. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
 
-GGG gibt keinem Programm eine Garantie. Diese Prüfung zeigt, dass Vadem alles meidet, was dort verboten ist.
+GGG erlaubt Programme, die getrennt vom Spiel laufen, sieht sie aber nicht gern. Wörtlich steht dort: „While not encouraged, these are permitted.“ Eine Garantie gibt GGG keinem Programm, und die Regeln können sich ändern. Diese Prüfung zeigt, dass Vadem alles meidet, was dort heute verboten ist.
 
 | Regel von GGG | Was Vadem macht | Womit geprüft |
 |---|---|---|
 | Kein Programm, das in das Spiel oder seine Dateien eingreift | Eigenes Programm mit eigenen Fenstern. Kein Zugriff auf den Spielprozess, kein Speicher, keine Änderung an Spieldateien | Test `Rules`: Das fertige Programm darf nur benutzen, was dort ausdrücklich erlaubt ist |
 | Logdatei lesen nur, wenn der Spieler weiß, was mit den Daten passiert | Beim ersten Start steht, was gelesen und gespeichert wird. Vor „Einverstanden“ wird das Log nicht gelesen | Test `Everyday`, Phase 1 |
 | Keine Makros, keine automatischen Eingaben | Es gibt keine Funktion, die Tasten oder Klicks erzeugt. Tipps, Hilfe und Fragen sind nur Text in Vadems eigenem Fenster, handeln tust du selbst. Sie kennen nur, was in der Logdatei steht, was du selbst gezeigt hast und was in deiner Build-Datei steht | Test `Rules`: `java.awt.Robot` ist gesperrt, und außer den sechs Windows-Funktionen unten ist keine erlaubt |
-| Bildschirm oder Zwischenablage höchstens einmal pro Tastendruck, und der Spieler weiß, was damit passiert | Den Bildschirm liest Vadem nie. Die Zwischenablage nur, wenn du selbst die Taste dafür drückst oder in Vadem auf „Einfügen“ klickst, und dann genau einmal. Die Taste gibt es erst, wenn du sie unter „Charakter“, „Ausrüstung“ einschaltest. Kopieren tust du selbst. Was weder ein Gegenstand aus dem Spiel noch ein Code aus Path of Building ist, wird sofort verworfen. Gemerkt wird nur, was du danach bestätigst | Test `Rules`: Nur die Klasse `Clip` kann lesen, nur `App` ruft sie auf, hineinschreiben oder auf Änderungen lauschen kann sie nicht. Tests `GearTest` und `SnapshotTest`: ohne Zustimmung aus, ohne Bestätigung wird nichts gemerkt |
+| Bildschirm oder Zwischenablage höchstens einmal pro Tastendruck, und der Spieler weiß, was damit passiert | Den Bildschirm liest Vadem nie. Die Zwischenablage nur, wenn du selbst die Taste dafür drückst oder in Vadem auf „Einfügen“ klickst, und dann genau einmal. Die Taste gibt es erst, wenn du sie unter „Charakter“, „Ausrüstung“ einschaltest. Kopieren tust du selbst. Was weder ein Gegenstand aus dem Spiel noch ein Code aus Path of Building ist, wird sofort verworfen. Gespeichert wird nur, was du danach bestätigst. Das zuletzt kopierte Teil bleibt im Arbeitsspeicher, bis du ein anderes kopierst oder Vadem beendest | Test `Rules`: Nur die Klasse `Clip` kann lesen, nur `App` ruft sie auf, hineinschreiben oder auf Änderungen lauschen kann sie nicht. Tests `GearTest` und `SnapshotTest`: ohne Zustimmung aus, ohne Bestätigung wird nichts gemerkt |
 | Keine undokumentierten Schnittstellen, kein Abgreifen der Website | Mit Servern von GGG spricht das Programm nie. Den Charakter holt Path of Building über die offizielle Schnittstelle, mit deiner Anmeldung auf der Seite von GGG. Vadem bekommt nur den Code, den du dort kopierst: kein Passwort, kein Konto. Nur wenn du es erlaubst, fragt es beim Start GitHub nach der neuesten Version. Knöpfe öffnen die Website, GitHub oder die Seite, die in deiner Build-Datei steht (nur https), in deinem Browser | Test `Rules`: Netzwerk nur in der Klasse `Updates`, nur mit dieser einen Adresse, ohne Möglichkeit, etwas hochzuladen |
-| Pflichthinweis, dass GGG nicht dahintersteht | Beim ersten Start, unter „Über das Programm“, im Installationsprogramm und in der LIESMICH.txt | Test `Rules` und Sichtprüfung |
+| Pflichthinweis, dass GGG nicht dahintersteht | Beim ersten Start, unter „Nachschlagen“, „Über Vadem“, im Installationsprogramm und in der LIESMICH.txt | Test `Rules` und Sichtprüfung |
 | Nicht wie ein Produkt von GGG aussehen, keine Logos | Eigener Name, eigenes Zeichen, eigene Farben und freie Schriften | Sichtprüfung |
 | Keine Bilder oder Texte aus dem Spiel verbreiten | Alle Zeichen und Bilder sind selbst gestaltet, Texte in eigenen Worten. Namen von Gebieten und Bossen sind nur genannt | Sichtprüfung der Bilder in `programm/bilder` |
 | Kein Geld | Kostenlos, keine Werbung | |
@@ -31,7 +31,11 @@ Java kann zwei Dinge unter Windows nicht selbst. Dafür ruft `Native.java` genau
 
 Manche Bosse rufen einen Satz, bevor sie angreifen. Das Spiel schreibt ihn in die Logdatei. Vadem wertet ihn erst nach einem Tod aus und erklärt dann, welcher Angriff es war. Während des Kampfes meldet es sich bewusst nicht. Die Sätze selbst stehen auch vorher unter „Mehr dazu“.
 
-Bei allen anderen Bossen weiß die Anleitung nicht, was ein Satz bedeutet. Dann zeigt Vadem nach einem Tod nur, was höchstens zehn Sekunden davor zu hören war, und zählt mit, ob es wieder derselbe Satz ist. Gemerkt werden nur Zeilen, die mit dem Namen eines Bosses aus der Anleitung beginnen, kein Chat (Test `BuildTest`).
+Bei allen anderen Bossen weiß die Anleitung nicht, was ein Satz bedeutet. Dann zeigt Vadem nach einem Tod nur, was höchstens zehn Sekunden davor zu hören war, und zählt mit, ob es wieder derselbe Satz ist.
+
+## Chat und andere Spieler
+
+In der Logdatei stehen auch Chat und Namen anderer Spieler. Gemerkt werden davon nur zwei Arten von Zeilen: Sätze eines Bosses, solange man in dem Gebiet ist, in dem man gegen ihn kämpft, und Sätze der Story, an denen Vadem einen Fortschritt erkennt. Kennt die Anleitung den Sprecher nicht, bleibt nur dieser eine Satz, ohne Namen und ohne alles Übrige. Namen anderer Spieler, die aufsteigen oder sterben, werden nicht gespeichert, und was ältere Versionen davon gemerkt haben, nimmt Vadem beim Start heraus (Tests `BuildTest` und `LogTest`).
 
 ## Schreibzugriffe
 

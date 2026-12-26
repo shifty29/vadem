@@ -57,6 +57,11 @@ final class Session {
     return file;
   }
 
+  /** Was in der ausgewählten Datei steht. Solange sie nicht gelesen ist, gilt sie als leer. */
+  LogTail.Kind kind() {
+    return log == null ? LogTail.Kind.EMPTY : log.kind();
+  }
+
   Roster roster() {
     return roster;
   }
@@ -156,7 +161,7 @@ final class Session {
   private void cleanJournal() throws IOException {
     var saved = storage.readJournal();
     var clean = roster.withoutStrangers(saved);
-    if (clean.size() < saved.size()) storage.replaceJournal(clean);
+    if (!clean.equals(saved)) storage.replaceJournal(clean);
   }
 
   static String unreadable(Exception e) {
@@ -190,7 +195,9 @@ final class Session {
       }
     if (logStart.isEmpty()) saved.forEach(roster::accept);
     own.forEach(roster::accept);
+    // Ein älterer Verlauf nennt bei Gesprochenem noch den Namen. Dieselbe Zeile kommt aus dem Log schon ohne.
     var known = new HashSet<>(saved);
+    known.addAll(roster.withoutStrangers(saved));
     return new Reading(roster, log, roster.takeFresh().stream().filter(e -> !known.contains(e)).toList());
   }
 

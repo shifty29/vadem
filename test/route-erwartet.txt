@@ -1,0 +1,354 @@
+== G1_1 The Riverbank
+   Jetzt: The Bloated Miller töten | Story: [The Bloated Miller töten, Durch das Tor ins Lager] | Lohnt sich: [] | Danach: Mit Renly reden, dann nach Clearfell | Karte: [The Bloated Miller]
+> Mortimer: Well done! Please come inside.
+   Jetzt: Durch das Tor ins Lager | Story: [Durch das Tor ins Lager] | Lohnt sich: [] | Danach: Mit Renly reden, dann nach Clearfell | Karte: [Clearfell Encampment]
+== G1_town Clearfell Encampment
+   Jetzt: Mit Renly reden, dann nach Clearfell | Story: [Mit Renly reden, dann nach Clearfell] | Lohnt sich: [] | Danach: Ausgang zu The Grelwood finden | Karte: [Clearfell]
+== G1_2 Clearfell
+   Jetzt: Ausgang zu The Grelwood finden | Story: [Ausgang zu The Grelwood finden] | Lohnt sich: [Beira töten und ihren Kopf benutzen, Varric befreien, The Devourer in der Höhle Mud Burrow töten, Truhe im Mysterious Campsite] | Danach: Eingang zu The Red Vale finden | Karte: [The Grelwood]
+== G1_4 The Grelwood
+   Jetzt: Eingang zu The Red Vale finden | Story: [Eingang zu The Red Vale finden] | Lohnt sich: [Wegpunkt am Tree of Souls holen, The Grim Tangle: Wegpunkt holen und zurück, Kessel in Areagne's Hut anklicken, Vorratskiste für Varric, Nebenboss Gerung, the Brambleghast] | Danach: Drei Obelisks of Rust erledigen | Karte: [The Red Vale]
+== G1_6 The Grim Tangle
+   Jetzt: Eingang zu The Red Vale finden | Hin: Wegpunkt „The Grelwood“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Clearfell. | Story: [Eingang zu The Red Vale finden] | Lohnt sich: [Wegpunkt holen, dann zurück nach The Grelwood, Nebenboss Ervig, the Rotted Druid] | Danach: Drei Obelisks of Rust erledigen | Karte: [The Grelwood]
+== G1_4 The Grelwood
+   Jetzt: Eingang zu The Red Vale finden | Story: [Eingang zu The Red Vale finden] | Lohnt sich: [Wegpunkt am Tree of Souls holen, Kessel in Areagne's Hut anklicken, Vorratskiste für Varric, Nebenboss Gerung, the Brambleghast] | Danach: Drei Obelisks of Rust erledigen | Karte: [The Red Vale]
+== G1_5 The Red Vale
+   Jetzt: Drei Obelisks of Rust erledigen | Story: [Drei Obelisks of Rust erledigen] | Lohnt sich: [Waffe aus Refined Arms nehmen] | Danach: The Rust King töten, dann in die Stadt | Karte: [Obelisk, Obelisk, Obelisk]
+> The Rust King: Interloper!
+   Jetzt: The Rust King töten, dann in die Stadt | Story: [The Rust King töten, dann in die Stadt] | Lohnt sich: [Waffe aus Refined Arms nehmen] | Danach: Runen zu Renly bringen | Karte: []
+== G1_town Clearfell Encampment
+   Jetzt: Runen zu Renly bringen | Story: [Runen zu Renly bringen, The Rust King töten, dann in die Stadt] | Lohnt sich: [] | Danach: Drei Siegel am Tree of Souls zerstören | Karte: []
+== G1_4 The Grelwood
+   Jetzt: Drei Siegel am Tree of Souls zerstören | Story: [Drei Siegel am Tree of Souls zerstören, The Rust King töten, dann in die Stadt] | Lohnt sich: [Kessel in Areagne's Hut anklicken, Vorratskiste für Varric, Nebenboss Gerung, the Brambleghast] | Danach: Weiter zu The Grim Tangle | Karte: [checkpoint, checkpoint, checkpoint, checkpoint]
+> Una: Good. Now the others!
+   Jetzt: Drei Siegel am Tree of Souls zerstören | Story: [Drei Siegel am Tree of Souls zerstören, Weiter zu The Grim Tangle] | Lohnt sich: [Kessel in Areagne's Hut anklicken, Vorratskiste für Varric, Nebenboss Gerung, the Brambleghast] | Danach: Una rufen, damit sie die Wurzeln wegräumt | Karte: [checkpoint, checkpoint, checkpoint, checkpoint]
+== G1_6 The Grim Tangle
+   Jetzt: Una rufen, damit sie die Wurzeln wegräumt | Story: [Una rufen, damit sie die Wurzeln wegräumt, Ausgang zum Friedhof finden] | Lohnt sich: [Nebenboss Ervig, the Rotted Druid] | Danach: Wegpunkt holen und mit Lachlann reden | Karte: []
+> Una: The old magicks still thrive! The way is open. Please, hurry.
+   Jetzt: Ausgang zum Friedhof finden | Story: [Ausgang zum Friedhof finden] | Lohnt sich: [Nebenboss Ervig, the Rotted Druid] | Danach: Wegpunkt holen und mit Lachlann reden | Karte: [Friedhof]
+== G1_7 Cemetery of the Eternals
+   Jetzt: Wegpunkt holen und mit Lachlann reden | Story: [Wegpunkt holen und mit Lachlann reden, Gruft 1: Mausoleum of the Praetor, Gruft 2: Tomb of the Consort] | Lohnt sich: [Knight's Sword zum Knight's Grave bringen, Sarkophag in den Ancient Ruins] | Danach: Memorial Gate öffnen | Karte: [Memorial Gate]
+== G1_9 Tomb of the Consort
+   Jetzt: Asinia finden | Story: [Asinia finden] | Lohnt sich: [Haunted Treasure] | Karte: [Asinia]
+> Asinia, the Praetor's Consort: Wilt and rot!
+   Jetzt: Asinia töten, Schlüsselteil aufheben | Story: [Asinia töten, Schlüsselteil aufheben] | Lohnt sich: [Haunted Treasure] | Karte: [Asinia]
+== G1_7 Cemetery of the Eternals
+   Jetzt: Gruft 1: Mausoleum of the Praetor | Story: [Gruft 1: Mausoleum of the Praetor, Memorial Gate öffnen] | Lohnt sich: [Knight's Sword zum Knight's Grave bringen, Sarkophag in den Ancient Ruins] | Danach: Lachlann töten und Ring aufheben | Karte: [Mausoleum of the Praetor]
+== G1_8 Mausoleum of the Praetor
+   Jetzt: Draven finden | Story: [Draven finden] | Lohnt sich: [Forged in Blood, Forgotten Riches] | Karte: [Draven]
+> Draven, the Eternal Praetor: Cut down!
+   Jetzt: Draven töten, Schlüsselteil aufheben | Story: [Draven töten, Schlüsselteil aufheben] | Lohnt sich: [Forged in Blood, Forgotten Riches] | Karte: [Draven]
+== G1_7 Cemetery of the Eternals
+   Jetzt: Memorial Gate öffnen | Story: [Memorial Gate öffnen] | Lohnt sich: [Knight's Sword zum Knight's Grave bringen, Sarkophag in den Ancient Ruins] | Danach: Lachlann töten und Ring aufheben | Karte: [Memorial Gate]
+> Lachlann the Lost: At last! It's open! Praise the First Ones!
+   Jetzt: Lachlann töten und Ring aufheben | Story: [Lachlann töten und Ring aufheben] | Lohnt sich: [Knight's Sword zum Knight's Grave bringen, Sarkophag in den Ancient Ruins] | Danach: Weiter in die Hunting Grounds | Karte: [Memorial Gate]
+> Lachlann of Endless Lament: Together... at last...
+   Jetzt: Weiter in die Hunting Grounds | Story: [Weiter in die Hunting Grounds] | Lohnt sich: [Knight's Sword zum Knight's Grave bringen, Sarkophag in den Ancient Ruins] | Danach: Una den Ring von Lachlann geben | Karte: [Memorial Gate]
+== G1_town Clearfell Encampment
+   Jetzt: Una den Ring von Lachlann geben | Story: [Una den Ring von Lachlann geben, Weiter in die Hunting Grounds] | Lohnt sich: [Renly ansprechen: Finding the Forge] | Danach: Ausgang zu Ogham Farmlands finden | Karte: []
+== G1_11 Hunting Grounds
+   Jetzt: Ausgang zu Ogham Farmlands finden | Story: [Ausgang zu Ogham Farmlands finden, Una den Ring von Lachlann geben] | Lohnt sich: [The Crowbell töten, Eingang zu Freythorn finden, Dryadic Ritual] | Danach: Eingang zu Ogham Village finden | Karte: [Ogham Farmlands]
+> : You have received 2 Passive Skill Points.
+   Jetzt: Ausgang zu Ogham Farmlands finden | Story: [Ausgang zu Ogham Farmlands finden, Una den Ring von Lachlann geben] | Lohnt sich: [Eingang zu Freythorn finden, Dryadic Ritual] | Danach: Eingang zu Ogham Village finden | Karte: [Ogham Farmlands]
+== G1_13_1 Ogham Farmlands
+   Jetzt: Eingang zu Ogham Village finden | Story: [Eingang zu Ogham Village finden, Una den Ring von Lachlann geben] | Lohnt sich: [Una's Lute holen, Crop Circle] | Danach: The Executioner töten | Karte: [Ogham Village]
+== G1_11 Hunting Grounds
+   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Eingang zu Freythorn finden, Dryadic Ritual] | Danach: The Executioner töten | Karte: [Ogham Farmlands]
+== G1_12 Freythorn
+   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Drei kleine Altäre erledigen, The King in the Mists töten] | Danach: The Executioner töten | Karte: [Hunting Grounds]
+> The King in the Mists: Begone!
+   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Drei kleine Altäre erledigen, The King in the Mists töten] | Danach: The Executioner töten | Karte: [Hunting Grounds]
+> The King in the Mists: You have your audience, traveller!
+   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [The King in the Mists töten] | Danach: The Executioner töten | Karte: [Hunting Grounds]
+> The King in the Mists: We will meet again...
+   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Gembloom Skull benutzen] | Danach: The Executioner töten | Karte: [Hunting Grounds]
+== G1_town Clearfell Encampment
+   Jetzt: Una den Ring von Lachlann geben | Story: [Una den Ring von Lachlann geben] | Lohnt sich: [Renly ansprechen: Finding the Forge, Belohnung bei Finn holen, Spirit Gem einsetzen, Una die Laute geben] | Danach: Eingang zu Ogham Village finden | Karte: []
+> Achivement stored: FRGemSkull1
+   Jetzt: Una den Ring von Lachlann geben | Story: [Una den Ring von Lachlann geben] | Lohnt sich: [Renly ansprechen: Finding the Forge, Belohnung bei Finn holen, Spirit Gem einsetzen, Una die Laute geben] | Danach: Eingang zu Ogham Village finden | Karte: []
+== G1_13_1 Ogham Farmlands
+   Jetzt: Eingang zu Ogham Village finden | Story: [Eingang zu Ogham Village finden, Una den Ring von Lachlann geben] | Lohnt sich: [Una's Lute holen, Crop Circle] | Danach: The Executioner töten | Karte: [Ogham Village]
+== G1_13_2 Ogham Village
+   Jetzt: The Executioner töten | Story: [The Executioner töten, Hebel ziehen und Leitis befreien, Weiter zu The Manor Ramparts, Una den Ring von Lachlann geben] | Lohnt sich: [Smithing Tools für Renly holen] | Danach: Eingang zu Ogham Manor finden | Karte: [The Executioner]
+== G1_14 The Manor Ramparts
+   Jetzt: Eingang zu Ogham Manor finden | Story: [Eingang zu Ogham Manor finden] | Lohnt sich: [Vom Wegpunkt kurz in die Stadt, Vor dem Schloss: Ausrüstung prüfen, The Gallows] | Danach: Durch zwei Stockwerke nach unten | Karte: [Ogham Manor]
+== G1_town Clearfell Encampment
+   Jetzt: Eingang zu Ogham Manor finden | Hin: Wegpunkt „The Manor Ramparts“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Ogham Village. | Story: [Eingang zu Ogham Manor finden] | Lohnt sich: [Una die Laute geben, Renly das Werkzeug geben] | Danach: Durch zwei Stockwerke nach unten | Karte: [wegpunkt]
+> : You have received 2 Passive Skill Points.
+   Jetzt: Eingang zu Ogham Manor finden | Hin: Wegpunkt „The Manor Ramparts“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Ogham Village. | Story: [Eingang zu Ogham Manor finden] | Lohnt sich: [Renly das Werkzeug geben] | Danach: Durch zwei Stockwerke nach unten | Karte: [wegpunkt]
+== G1_14 The Manor Ramparts
+   Jetzt: Eingang zu Ogham Manor finden | Story: [Eingang zu Ogham Manor finden] | Lohnt sich: [Vom Wegpunkt kurz in die Stadt, Vor dem Schloss: Ausrüstung prüfen, The Gallows] | Danach: Durch zwei Stockwerke nach unten | Karte: [Ogham Manor]
+== G1_15 Ogham Manor
+   Jetzt: Durch zwei Stockwerke nach unten | Story: [Durch zwei Stockwerke nach unten, Count Geonor töten] | Lohnt sich: [Candlemass im ersten Stock töten] | Danach: Mit dem Hooded One reden und abreisen | Karte: [Treppe]
+== G1_town Clearfell Encampment
+   Jetzt: Durch zwei Stockwerke nach unten | Hin: Wegpunkt „Ogham Manor“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über The Manor Ramparts. | Story: [Durch zwei Stockwerke nach unten, Count Geonor töten] | Lohnt sich: [Renly das Werkzeug geben] | Danach: Mit dem Hooded One reden und abreisen | Karte: [wegpunkt]
+== G2_1 Vastiri Outskirts
+   Jetzt: Rathbreaker töten | Story: [Rathbreaker töten, Mit Zarka reden, dann in die Karawane] | Lohnt sich: [Lager mit Support Gem] | Danach: Hooded One und Sekhema Asala ansprechen | Karte: [Rathbreaker]
+== G2_town The Ardura Caravan
+   Jetzt: Hooded One und Sekhema Asala ansprechen | Story: [Hooded One und Sekhema Asala ansprechen] | Lohnt sich: [Resistenzen prüfen] | Danach: Eingang zu Mawdun Mine finden | Karte: [Desert Map]
+== G2_10_1 Mawdun Quarry
+   Jetzt: Eingang zu Mawdun Mine finden | Story: [Eingang zu Mawdun Mine finden] | Lohnt sich: [Faridun War Cache] | Danach: Rudja, the Dread Engineer töten | Karte: [Mawdun Mine]
+== G2_10_2 Mawdun Mine
+   Jetzt: Rudja, the Dread Engineer töten | Story: [Rudja, the Dread Engineer töten, Risu im Käfig ansprechen, dann in die Stadt] | Lohnt sich: [] | Danach: Risu und Asala ansprechen | Karte: [Rudja]
+== G2_town The Ardura Caravan
+   Jetzt: Rudja, the Dread Engineer töten | Hin: Wegpunkt „Mawdun Mine“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Mawdun Quarry. | Story: [Rudja, the Dread Engineer töten, Risu im Käfig ansprechen, dann in die Stadt] | Lohnt sich: [Resistenzen prüfen] | Danach: Risu und Asala ansprechen | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Risu und Asala ansprechen | Story: [Risu und Asala ansprechen] | Lohnt sich: [Resistenzen prüfen] | Danach: Ausgang zu The Halani Gates finden | Karte: [Desert Map]
+== G2_2 Traitor's Passage
+   Jetzt: Ausgang zu The Halani Gates finden | Story: [Ausgang zu The Halani Gates finden] | Lohnt sich: [Balbala töten für die Aufstiegsprüfung, Bell Chest] | Danach: Asala rufen und drei Tore öffnen | Karte: [The Halani Gates]
+== G2_3 The Halani Gates
+   Jetzt: Asala rufen und drei Tore öffnen | Story: [Asala rufen und drei Tore öffnen, Jamanra, the Risen King besiegen] | Lohnt sich: [] | Danach: Zarka und Asala ansprechen | Karte: [Jamanra]
+> Jamanra, the Risen King: We will finish this, but not today.
+   Jetzt: Zarka und Asala ansprechen | Hin: Portal in die Stadt, nach The Ardura Caravan. | Story: [Zarka und Asala ansprechen] | Lohnt sich: [] | Danach: Eingang zu The Bone Pits finden | Karte: [The Ardura Caravan]
+== G2_town The Ardura Caravan
+   Jetzt: Zarka und Asala ansprechen | Story: [Zarka und Asala ansprechen] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Eingang zu The Bone Pits finden | Karte: []
+== G2_4_1 Keth
+   Jetzt: Eingang zu The Lost City finden | Story: [Eingang zu The Lost City finden, Eingang zu The Bone Pits finden, Iktab und Ekbab töten, Stoßzähne nehmen] | Lohnt sich: [Kabala, Constrictor Queen töten, Kabala Clan Relic sammeln] | Danach: Eingang zu Buried Shrines finden | Karte: [The Lost City]
+== G2_town The Ardura Caravan
+   Jetzt: Eingang zu The Lost City finden | Hin: Wegpunkt „Keth“ auf der Weltkarte anklicken. Fehlt er dir: Desert Map vorn am Wagen, Ziel Keth. | Story: [Eingang zu The Bone Pits finden, Eingang zu The Lost City finden, Drei Ancient Seals anklicken] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Zalmarath töten, Flame Ruby nehmen | Karte: [wegpunkt]
+== G2_5_1 Mastodon Badlands
+   Jetzt: Eingang zu The Bone Pits finden | Story: [Eingang zu The Bone Pits finden] | Lohnt sich: [Lightless Passage, Shrine of Bones] | Danach: Iktab und Ekbab töten, Stoßzähne nehmen | Karte: [The Bone Pits]
+== G2_5_2 The Bone Pits
+   Jetzt: Iktab und Ekbab töten, Stoßzähne nehmen | Story: [Iktab und Ekbab töten, Stoßzähne nehmen] | Lohnt sich: [Sun Clan Relic sammeln] | Danach: Stoßzähne zu Zarka | Karte: [Ekbab, Iktab]
+== G2_town The Ardura Caravan
+   Jetzt: Iktab und Ekbab töten, Stoßzähne nehmen | Hin: Wegpunkt „The Bone Pits“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Mastodon Badlands. | Story: [Iktab und Ekbab töten, Stoßzähne nehmen, Eingang zu The Lost City finden, Drei Ancient Seals anklicken] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Zalmarath töten, Flame Ruby nehmen | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Stoßzähne zu Zarka | Story: [Stoßzähne zu Zarka] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Eingang zu The Lost City finden | Karte: [Desert Map]
+== G2_4_1 Keth
+   Jetzt: Eingang zu The Lost City finden | Story: [Eingang zu The Lost City finden] | Lohnt sich: [Kabala, Constrictor Queen töten, Kabala Clan Relic sammeln] | Danach: Eingang zu Buried Shrines finden | Karte: [The Lost City]
+== G2_4_2 The Lost City
+   Jetzt: Eingang zu Buried Shrines finden | Story: [Eingang zu Buried Shrines finden] | Lohnt sich: [Sarkophag im Golden Tomb öffnen] | Danach: The Heart of Keth finden | Karte: [Buried Shrines]
+== G2_4_3 Buried Shrines
+   Jetzt: The Heart of Keth finden | Story: [The Heart of Keth finden, Azarian töten, Göttin anzünden, Essence of Water nehmen] | Lohnt sich: [Elemental Offering: Ring aussuchen, Bewachter Sarkophag] | Danach: Essence of Water zu Zarka | Karte: [The Heart of Keth]
+> Azarian, the Forsaken Son: She didn't... want me...
+   Jetzt: Göttin anzünden, Essence of Water nehmen | Story: [Göttin anzünden, Essence of Water nehmen] | Lohnt sich: [Elemental Offering: Ring aussuchen, Bewachter Sarkophag] | Danach: Essence of Water zu Zarka | Karte: [Wassergöttin]
+> The Water Goddess: At last... death... Thank you...
+   Jetzt: Essence of Water zu Zarka | Hin: Portal in die Stadt, nach The Ardura Caravan. | Story: [Essence of Water zu Zarka] | Lohnt sich: [Elemental Offering: Ring aussuchen, Bewachter Sarkophag] | Danach: Drei Ancient Seals anklicken | Karte: [wegpunkt]
+== G2_town The Ardura Caravan
+   Jetzt: Essence of Water zu Zarka | Story: [Essence of Water zu Zarka] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Drei Ancient Seals anklicken | Karte: [Desert Map]
+== G2_6 Valley of the Titans
+   Jetzt: Drei Ancient Seals anklicken | Story: [Drei Ancient Seals anklicken] | Lohnt sich: [Beide Relikte in den Altar legen] | Danach: Zalmarath töten, Flame Ruby nehmen | Karte: [Ancient Seal, Ancient Seal, Ancient Seal]
+== G2_7 The Titan Grotto
+   Jetzt: Zalmarath töten, Flame Ruby nehmen | Story: [Zalmarath töten, Flame Ruby nehmen] | Lohnt sich: [] | Danach: Flame Ruby zu Zarka | Karte: [Zalmarath]
+== G2_town The Ardura Caravan
+   Jetzt: Zalmarath töten, Flame Ruby nehmen | Hin: Wegpunkt „The Titan Grotto“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Valley of the Titans. | Story: [Zalmarath töten, Flame Ruby nehmen] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Flame Ruby zu Zarka | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Flame Ruby zu Zarka | Story: [Flame Ruby zu Zarka, Horn am Sandsturm blasen] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Ausgang zu Path of Mourning finden | Karte: []
+== G2_8 Deshar
+   Jetzt: Ausgang zu Path of Mourning finden | Story: [Ausgang zu Path of Mourning finden] | Lohnt sich: [Final Letter finden, The Watchful Twins töten, The Unremembered] | Danach: Durch zu The Spires of Deshar | Karte: [Path of Mourning]
+== G2_9_1 Path of Mourning
+   Jetzt: Durch zu The Spires of Deshar | Story: [Durch zu The Spires of Deshar] | Lohnt sich: [Hushed Urn] | Danach: Tor Gul, the Defiler töten | Karte: [The Spires of Deshar]
+== G2_9_2 The Spires of Deshar
+   Jetzt: Tor Gul, the Defiler töten | Story: [Tor Gul, the Defiler töten] | Lohnt sich: [Statue der Sisters of Garukhan anklicken] | Danach: Mit Asala reden, dann zum Dreadnought | Karte: [Tor Gul]
+== G2_town The Ardura Caravan
+   Jetzt: Tor Gul, the Defiler töten | Hin: Wegpunkt „The Spires of Deshar“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Path of Mourning. | Story: [Tor Gul, the Defiler töten] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas, Shambrin den Final Letter geben, Vor dem Endboss: Blitz-Resistenz und Level] | Danach: Mit Asala reden, dann zum Dreadnought | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Mit Asala reden, dann zum Dreadnought | Story: [Mit Asala reden, dann zum Dreadnought] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas, Shambrin den Final Letter geben, Vor dem Endboss: Blitz-Resistenz und Level] | Danach: Jamanra, the Abomination töten | Karte: [Desert Map]
+== G2_12 The Dreadnought
+   Jetzt: Jamanra, the Abomination töten | Story: [Jamanra, the Abomination töten] | Lohnt sich: [] | Danach: Mit dem Hooded One im Schrein reden | Karte: [Jamanra]
+== G2_town The Ardura Caravan
+   Jetzt: Jamanra, the Abomination töten | Hin: Wegpunkt „The Dreadnought“ auf der Weltkarte anklicken. Fehlt er dir: Desert Map vorn am Wagen, Ziel The Dreadnought. | Story: [Jamanra, the Abomination töten] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas, Shambrin den Final Letter geben, Vor dem Endboss: Blitz-Resistenz und Level] | Danach: Mit dem Hooded One im Schrein reden | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Mit dem Hooded One im Schrein reden | Story: [Mit dem Hooded One im Schrein reden, Mit Asala reden und nach Akt 3 reisen] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas, Shambrin den Final Letter geben] | Danach: Das Ziggurat Encampment finden | Karte: []
+== G3_1 Sandswept Marsh
+   Jetzt: Das Ziggurat Encampment finden | Story: [Das Ziggurat Encampment finden] | Lohnt sich: [Rootdredge töten, Orok Campfire] | Danach: Alva, Oswald und Hooded One ansprechen | Karte: [Ziggurat Encampment]
+== G3_town Ziggurat Encampment
+   Jetzt: Alva, Oswald und Hooded One ansprechen | Story: [Alva, Oswald und Hooded One ansprechen] | Lohnt sich: [Resistenzen und Flaschen prüfen] | Danach: Ausgang zu Infested Barrens finden | Karte: [Jungle Ruins]
+== G3_3 Jungle Ruins
+   Jetzt: Ausgang zu Infested Barrens finden | Story: [Ausgang zu Infested Barrens finden] | Lohnt sich: [Mighty Silverfist töten, The Venom Crypts: Schlangengift holen, Händlerin Gwendolyn Albright] | Danach: Ausgang zu Chimeral Wetlands finden | Karte: [Infested Barrens]
+== G3_4 The Venom Crypts
+   Jetzt: Ausgang zu Infested Barrens finden | Hin: Wegpunkt „Jungle Ruins“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Ziggurat Encampment. | Story: [Ausgang zu Infested Barrens finden] | Lohnt sich: [Schlangengift holen (Corpse-snake Venom)] | Danach: Ausgang zu Chimeral Wetlands finden | Karte: [Jungle Ruins, Jungle Ruins]
+== G3_town Ziggurat Encampment
+   Jetzt: Ausgang zu Infested Barrens finden | Hin: Wegpunkt „Jungle Ruins“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Ziggurat Encampment. | Story: [Ausgang zu Infested Barrens finden] | Lohnt sich: [Resistenzen und Flaschen prüfen, Gift zu Servi: Bonus wählen] | Danach: Ausgang zu Chimeral Wetlands finden | Karte: [Jungle Ruins]
+== G3_2_1 Infested Barrens
+   Jetzt: Ausgang zu Chimeral Wetlands finden | Story: [Ausgang zu Chimeral Wetlands finden] | Lohnt sich: [Händler Sebastian Carroway] | Danach: Xyclucian, the Chimera töten | Karte: [Chimeral Wetlands]
+== G3_5 Chimeral Wetlands
+   Jetzt: Xyclucian, the Chimera töten | Story: [Xyclucian, the Chimera töten] | Lohnt sich: [The Temple of Chaos: Wegpunkt holen, Ravaged Camp] | Danach: Erste Tür mit einem Small Soul Core öffnen | Karte: [Xyclucian]
+== G3_6_1 Jiquani's Machinarium
+   Jetzt: Erste Tür mit einem Small Soul Core öffnen | Story: [Erste Tür mit einem Small Soul Core öffnen, Tür zu Jiquani's Sanctum öffnen] | Lohnt sich: [Blackjaw, the Remnant töten] | Danach: Zwei Generatoren einschalten | Karte: [Stone Altar, Stone Altar, Stone Altar]
+== G3_6_2 Jiquani's Sanctum
+   Jetzt: Zwei Generatoren einschalten | Story: [Zwei Generatoren einschalten, Zicoatl töten, Large Soul Core nehmen] | Lohnt sich: [] | Danach: Large Soul Core in den Steinaltar setzen | Karte: [Generator, Generator]
+> Alva: The Soul Core is charged! Now to open the way.
+   Jetzt: Zicoatl töten, Large Soul Core nehmen | Story: [Zicoatl töten, Large Soul Core nehmen] | Lohnt sich: [] | Danach: Large Soul Core in den Steinaltar setzen | Karte: [Zicoatl]
+== G3_3 Jungle Ruins
+   Jetzt: Large Soul Core in den Steinaltar setzen | Story: [Large Soul Core in den Steinaltar setzen, Zicoatl töten, Large Soul Core nehmen] | Lohnt sich: [Mighty Silverfist töten, Händlerin Gwendolyn Albright] | Danach: Bis zum großen Hebel am Ende laufen | Karte: [The Matlan Waterways]
+== G3_2_2 The Matlan Waterways
+   Jetzt: Bis zum großen Hebel am Ende laufen | Story: [Bis zum großen Hebel am Ende laufen] | Lohnt sich: [Eingang zu The Azak Bog finden, Ravaged Corpse: Servi rufen] | Danach: Mit Alva reden, dann in The Drowned City | Karte: [Canal Mechanism]
+== G3_7 The Azak Bog
+   Jetzt: Bis zum großen Hebel am Ende laufen | Hin: Wegpunkt „The Matlan Waterways“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Jungle Ruins. | Story: [Bis zum großen Hebel am Ende laufen] | Lohnt sich: [Ignagduk, the Bog Witch töten, Flameskin Ritual] | Danach: Mit Alva reden, dann in The Drowned City | Karte: [The Matlan Waterways]
+== G3_2_2 The Matlan Waterways
+   Jetzt: Bis zum großen Hebel am Ende laufen | Story: [Bis zum großen Hebel am Ende laufen] | Lohnt sich: [Ravaged Corpse: Servi rufen] | Danach: Mit Alva reden, dann in The Drowned City | Karte: [Canal Mechanism]
+== G3_town Ziggurat Encampment
+   Jetzt: Bis zum großen Hebel am Ende laufen | Hin: Wegpunkt „The Matlan Waterways“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Jungle Ruins. | Story: [Bis zum großen Hebel am Ende laufen] | Lohnt sich: [Gift zu Servi: Bonus wählen, Speer zu Servi] | Danach: Mit Alva reden, dann in The Drowned City | Karte: [Jungle Ruins]
+> !Ja, weiter
+   Jetzt: Mit Alva reden, dann in The Drowned City | Story: [Mit Alva reden, dann in The Drowned City] | Lohnt sich: [Gift zu Servi: Bonus wählen, Speer zu Servi] | Danach: Eingang zu Apex of Filth finden | Karte: [The Drowned City]
+== G3_8 The Drowned City
+   Jetzt: Eingang zu Apex of Filth finden | Story: [Eingang zu Apex of Filth finden] | Lohnt sich: [The Molten Vault: Wegpunkt holen] | Danach: The Queen of Filth töten, Idol nehmen | Karte: [Apex of Filth]
+== G3_9 The Molten Vault
+   Jetzt: Eingang zu Apex of Filth finden | Hin: Wegpunkt „The Drowned City“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Ziggurat Encampment. | Story: [Eingang zu Apex of Filth finden] | Lohnt sich: [Mektul, the Forgemaster töten] | Danach: The Queen of Filth töten, Idol nehmen | Karte: [The Drowned City]
+== G3_town Ziggurat Encampment
+   Jetzt: Eingang zu Apex of Filth finden | Hin: Wegpunkt „The Drowned City“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Ziggurat Encampment. | Story: [Eingang zu Apex of Filth finden] | Lohnt sich: [Gift zu Servi: Bonus wählen, Speer zu Servi, Oswald den Hammer geben] | Danach: The Queen of Filth töten, Idol nehmen | Karte: [The Drowned City]
+== G3_11 Apex of Filth
+   Jetzt: The Queen of Filth töten, Idol nehmen | Story: [The Queen of Filth töten, Idol nehmen] | Lohnt sich: [Cauldron Keeper] | Danach: Idol zu Alva, dann in den Temple of Kopec | Karte: [The Queen of Filth]
+== G3_town Ziggurat Encampment
+   Jetzt: The Queen of Filth töten, Idol nehmen | Hin: Wegpunkt „Apex of Filth“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über The Drowned City. | Story: [The Queen of Filth töten, Idol nehmen] | Lohnt sich: [Gift zu Servi: Bonus wählen, Oswald den Hammer geben] | Danach: Idol zu Alva, dann in den Temple of Kopec | Karte: [The Drowned City]
+> !Ja, weiter
+   Jetzt: Idol zu Alva, dann in den Temple of Kopec | Story: [Idol zu Alva, dann in den Temple of Kopec] | Lohnt sich: [Gift zu Servi: Bonus wählen, Oswald den Hammer geben] | Danach: Ketzuli ganz oben töten | Karte: [Temple of Kopec]
+== G3_12 Temple of Kopec
+   Jetzt: Ketzuli ganz oben töten | Story: [Ketzuli ganz oben töten] | Lohnt sich: [] | Danach: Durchs Zeitportal nach Utzaal | Karte: [Ketzuli]
+== G3_town Ziggurat Encampment
+   Jetzt: Ketzuli ganz oben töten | Hin: Von hier zu Fuß nach Temple of Kopec. | Story: [Ketzuli ganz oben töten] | Lohnt sich: [Gift zu Servi: Bonus wählen, Oswald den Hammer geben] | Danach: Durchs Zeitportal nach Utzaal | Karte: [Temple of Kopec]
+> !Ja, weiter
+   Jetzt: Durchs Zeitportal nach Utzaal | Story: [Durchs Zeitportal nach Utzaal] | Lohnt sich: [Gift zu Servi: Bonus wählen, Oswald den Hammer geben] | Danach: Viper Napuatzi töten | Karte: []
+== G3_14 Utzaal
+   Jetzt: Viper Napuatzi töten | Story: [Viper Napuatzi töten, Eingang zu Aggorat finden] | Lohnt sich: [Sacrificial Heart sammeln] | Danach: Eingang zu The Black Chambers finden | Karte: [Viper Napuatzi]
+== G3_16 Aggorat
+   Jetzt: Eingang zu The Black Chambers finden | Story: [Eingang zu The Black Chambers finden] | Lohnt sich: [Herz opfern] | Danach: Doryani töten | Karte: [The Black Chambers]
+== G3_17 The Black Chambers
+   Jetzt: Doryani töten | Story: [Doryani töten] | Lohnt sich: [] | Danach: Doryani, Hooded One und Alva ansprechen | Karte: [Doryani]
+== G3_town Ziggurat Encampment
+   Jetzt: Doryani töten | Hin: Wegpunkt „The Black Chambers“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Aggorat. | Story: [Doryani töten] | Lohnt sich: [Gift zu Servi: Bonus wählen, Oswald den Hammer geben] | Danach: Doryani, Hooded One und Alva ansprechen | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Doryani, Hooded One und Alva ansprechen | Story: [Doryani, Hooded One und Alva ansprechen] | Lohnt sich: [Gift zu Servi: Bonus wählen, Oswald den Hammer geben] | Danach: Boat Charter holen und zu Makoru | Karte: []
+== G4_town Kingsmarch
+   Jetzt: Boat Charter holen und zu Makoru | Story: [Boat Charter holen und zu Makoru] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Isle of Kin: Matiki befreien, Farrow ansprechen: The Runeseeker, Resistenzen prüfen] | Danach: Eingang zu Singing Caverns finden | Karte: [Makoru]
+== G4_1_1 Isle of Kin
+   Jetzt: Eingang zu Singing Caverns finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Whakapanu Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Eingang zu Volcanic Warrens finden, Kartenstück beim Flayed Sailor, Beast Pen, The Blind Beast] | Danach: The Prisoner töten | Karte: []
+== G4_1_2 Volcanic Warrens
+   Jetzt: Eingang zu Singing Caverns finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Whakapanu Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Krutog töten und Matiki befreien, Volcanic Nest] | Danach: The Prisoner töten | Karte: [wegpunkt]
+== G4_town Kingsmarch
+   Jetzt: Eingang zu Singing Caverns finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Whakapanu Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Eye of Hinekora: +2 Punkte und mehr, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
+== G4_7 Shrike Island
+   Jetzt: Scourge of the Skies töten | Story: [Scourge of the Skies töten, Eingang zu Singing Caverns finden, Diamora, Song of Death töten] | Lohnt sich: [Kartenstück im Corpse Nest] | Danach: Eingang zu Solitary Confinement finden | Karte: [Scourge of the Skies]
+== G4_town Kingsmarch
+   Jetzt: Scourge of the Skies töten | Hin: Wegpunkt „Shrike Island“ auf der Weltkarte anklicken. Fehlt er dir: Schiff in Kingsmarch, Makoru, Ziel Shrike Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Eye of Hinekora: +2 Punkte und mehr, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Eye of Hinekora: +2 Punkte und mehr, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
+== G4_4_1 Eye of Hinekora
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Drei Prüfungen bestehen, In The Silent Hall beten, Truhe hinter dem Wasserfall] | Danach: The Prisoner töten | Karte: [wegpunkt]
+== G4_4_2 Halls of the Dead
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Drei Tests für Tattoos, Yama the White besiegen] | Danach: The Prisoner töten | Karte: [wegpunkt]
+== G4_4_3 Trial of the Ancestors
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Silver Coin zu Navali] | Danach: The Prisoner töten | Karte: [wegpunkt]
+> : You have received 2 Passive Skill Points.
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [] | Danach: The Prisoner töten | Karte: [wegpunkt]
+== G4_town Kingsmarch
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
+== G4_3_1 Whakapanu Island
+   Jetzt: Eingang zu Singing Caverns finden | Story: [Eingang zu Singing Caverns finden] | Lohnt sich: [Great White One töten, Kartenstück beim Petrified Pirate] | Danach: Diamora, Song of Death töten | Karte: [Singing Caverns]
+== G4_3_2 Singing Caverns
+   Jetzt: Diamora, Song of Death töten | Story: [Diamora, Song of Death töten] | Lohnt sich: [Beckoning Clam] | Danach: Eingang zu Solitary Confinement finden | Karte: [Diamora]
+== G4_town Kingsmarch
+   Jetzt: Diamora, Song of Death töten | Hin: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
+> !Noch nicht
+   Jetzt: Diamora, Song of Death töten | Hin: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
+== G4_5_1 Abandoned Prison
+   Jetzt: Eingang zu Solitary Confinement finden | Story: [Eingang zu Solitary Confinement finden, Diamora, Song of Death töten] | Lohnt sich: [Statue der Goddess of Justice anklicken] | Danach: The Prisoner töten | Karte: [Solitary Confinement]
+== G4_5_2 Solitary Confinement
+   Jetzt: The Prisoner töten | Story: [The Prisoner töten, Diamora, Song of Death töten] | Lohnt sich: [] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [The Prisoner]
+== G4_town Kingsmarch
+   Jetzt: The Prisoner töten | Hin: Wegpunkt „Solitary Confinement“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Abandoned Prison. | Story: [Diamora, Song of Death töten, The Prisoner töten] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Diamora, Song of Death töten | Hin: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [wegpunkt]
+== G4_3_2 Singing Caverns
+   Jetzt: Diamora, Song of Death töten | Story: [Diamora, Song of Death töten] | Lohnt sich: [Beckoning Clam] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [Diamora]
+== G4_town Kingsmarch
+   Jetzt: Diamora, Song of Death töten | Hin: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Story: [Mit drei Waffenteilen zum Hooded One, dann nach Arastas] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: Torvian, Hand of the Saviour töten | Karte: [The Hooded One]
+== G4_8b Arastas
+   Jetzt: Torvian, Hand of the Saviour töten | Story: [Torvian, Hand of the Saviour töten] | Lohnt sich: [Zwei Glocken läuten] | Danach: Benedictus töten | Karte: [Torvian]
+== G4_10 The Excavation
+   Jetzt: Benedictus töten | Story: [Benedictus töten] | Lohnt sich: [] | Danach: Mit Rhodri nach Ngakanu segeln | Karte: [Benedictus]
+== G4_town Kingsmarch
+   Jetzt: Benedictus töten | Hin: Wegpunkt „The Excavation“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Arastas. | Story: [Benedictus töten] | Lohnt sich: [Insel Kedge Bay: +2 Punkte] | Danach: Mit Rhodri nach Ngakanu segeln | Karte: [wegpunkt]
+> !Ja, weiter
+   Jetzt: Mit Rhodri nach Ngakanu segeln | Story: [Mit Rhodri nach Ngakanu segeln] | Lohnt sich: [Insel Kedge Bay: +2 Punkte] | Danach: Eingang zu Heart of the Tribe finden | Karte: [The Hooded One]
+== G4_11_1b Ngakanu
+   Jetzt: Eingang zu Heart of the Tribe finden | Story: [Eingang zu Heart of the Tribe finden] | Lohnt sich: [Shark Fin zu Kaimana] | Danach: Tavakai, the Chieftain töten | Karte: [Heart of the Tribe]
+== G4_11_2 Heart of the Tribe
+   Jetzt: Tavakai, the Chieftain töten | Story: [Tavakai, the Chieftain töten] | Lohnt sich: [] | Danach: Hooded One, dann mit Makoru nach Oriath | Karte: [Tavakai]
+> Tavakai: What... what have I done?
+   Jetzt: Hooded One, dann mit Makoru nach Oriath | Hin: Portal in die Stadt, nach Kingsmarch. | Story: [Hooded One, dann mit Makoru nach Oriath] | Lohnt sich: [] | Danach: Cedrus an der Stadtmauer befreien | Karte: []
+== G4_town Kingsmarch
+   Jetzt: Hooded One, dann mit Makoru nach Oriath | Story: [Hooded One, dann mit Makoru nach Oriath] | Lohnt sich: [Insel Kedge Bay: +2 Punkte] | Danach: Cedrus an der Stadtmauer befreien | Karte: [Makoru, The Hooded One]
+== G5_1 Oriath Harbour
+   Jetzt: Cedrus an der Stadtmauer befreien | Story: [Cedrus an der Stadtmauer befreien, Odyg, the Watch Sergeant töten] | Lohnt sich: [The Fair Marylene] | Danach: Cedrus und Hooded One ansprechen
+== G5_town The Hideaway
+   Jetzt: Cedrus und Hooded One ansprechen | Story: [Cedrus und Hooded One ansprechen] | Lohnt sich: [Elwynian ansprechen: Restoring the Supply, Resistenzen prüfen] | Danach: Abstieg zu The Cisterns finden
+== G5_2 Slums of Theopolis
+   Jetzt: Abstieg zu The Cisterns finden | Story: [Abstieg zu The Cisterns finden] | Lohnt sich: [Ursea im Waisenhaus] | Danach: The Vermin Lord töten
+== G5_3_1 The Cisterns
+   Jetzt: The Vermin Lord töten | Story: [The Vermin Lord töten] | Lohnt sich: [Nester am Wasserrad zerstören] | Danach: Ausgang zum Eternal Pantheon finden
+== G5_5 Plaza of Patrons
+   Jetzt: Ausgang zum Eternal Pantheon finden | Story: [Ausgang zum Eternal Pantheon finden] | Lohnt sich: [Kurz in die Stadt: Trank von Elwynian, The Grand Arena finden] | Danach: Temple of Innocence öffnen
+== G5_town The Hideaway
+   Jetzt: Ausgang zum Eternal Pantheon finden | Hin: Wegpunkt „Plaza of Patrons“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über The Cisterns. | Story: [Ausgang zum Eternal Pantheon finden] | Lohnt sich: [Trank von Elwynian trinken] | Danach: Temple of Innocence öffnen
+== G5_5 Plaza of Patrons
+   Jetzt: Ausgang zum Eternal Pantheon finden | Story: [Ausgang zum Eternal Pantheon finden] | Lohnt sich: [Kurz in die Stadt: Trank von Elwynian, The Grand Arena finden] | Danach: Temple of Innocence öffnen
+== G5_6 The Grand Arena
+   Jetzt: Ausgang zum Eternal Pantheon finden | Hin: Wegpunkt „Plaza of Patrons“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über The Cisterns. | Story: [Ausgang zum Eternal Pantheon finden] | Lohnt sich: [Thrax töten, Veronica mitnehmen, Cassius, the Wounded] | Danach: Temple of Innocence öffnen
+== G5_town The Hideaway
+   Jetzt: Ausgang zum Eternal Pantheon finden | Hin: Wegpunkt „Plaza of Patrons“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über The Cisterns. | Story: [Ausgang zum Eternal Pantheon finden] | Lohnt sich: [Trank von Elwynian trinken, Cedrus die Figur Veronica geben] | Danach: Temple of Innocence öffnen
+> : You have received 2 Passive Skill Points.
+   Jetzt: Ausgang zum Eternal Pantheon finden | Hin: Wegpunkt „Plaza of Patrons“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über The Cisterns. | Story: [Ausgang zum Eternal Pantheon finden] | Lohnt sich: [Trank von Elwynian trinken] | Danach: Temple of Innocence öffnen
+== G5_7 Eternal Pantheon
+   Jetzt: Temple of Innocence öffnen | Story: [Temple of Innocence öffnen] | Lohnt sich: [Ring of Statues] | Danach: Ausgang zu Gardens of Cecilia finden
+== G5_8_1 The Hallowed Tombs
+   Jetzt: Ausgang zu Gardens of Cecilia finden | Story: [Ausgang zu Gardens of Cecilia finden] | Lohnt sich: [Blighted Crypt finden] | Danach: Durch zu den Fallen Estates
+== G5_8_2 Blighted Crypt
+   Jetzt: Ausgang zu Gardens of Cecilia finden | Hin: Wegpunkt „The Hallowed Tombs“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Eternal Pantheon. | Story: [Ausgang zu Gardens of Cecilia finden] | Lohnt sich: [Heart of the Blight zerstören] | Danach: Durch zu den Fallen Estates
+== G5_8_1 The Hallowed Tombs
+   Jetzt: Ausgang zu Gardens of Cecilia finden | Story: [Ausgang zu Gardens of Cecilia finden] | Lohnt sich: [] | Danach: Durch zu den Fallen Estates
+== G5_9 Gardens of Cecilia
+   Jetzt: Durch zu den Fallen Estates | Story: [Durch zu den Fallen Estates] | Lohnt sich: [Schachbrett (Unfinished Match)] | Danach: Zum versiegelten Tor
+== G5_10 Fallen Estates
+   Jetzt: Zum versiegelten Tor | Story: [Zum versiegelten Tor] | Lohnt sich: [Den of Pleasure finden] | Danach: Vier Büsten sammeln
+== G5_4 Den of Pleasure
+   Jetzt: Zum versiegelten Tor | Hin: Wegpunkt „Fallen Estates“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Gardens of Cecilia. | Story: [Zum versiegelten Tor] | Lohnt sich: [Armando, the Showman töten] | Danach: Vier Büsten sammeln
+== G5_10 Fallen Estates
+   Jetzt: Zum versiegelten Tor | Story: [Zum versiegelten Tor] | Lohnt sich: [] | Danach: Vier Büsten sammeln
+== G5_11 Estate of the High Templar
+   Jetzt: Vier Büsten sammeln | Story: [Vier Büsten sammeln, Büsten aufstellen, Siro töten] | Lohnt sich: [Exhibit of Wealth] | Danach: Ausgang zu Cradle of the Nine finden
+== G5_12 The Undercroft
+   Jetzt: Ausgang zu Cradle of the Nine finden | Story: [Ausgang zu Cradle of the Nine finden] | Lohnt sich: [Rafe im Makeshift Prison] | Danach: Zeremonie ansehen, Paulius töten
+== G5_13 Cradle of the Nine
+   Jetzt: Zeremonie ansehen, Paulius töten | Story: [Zeremonie ansehen, Paulius töten] | Lohnt sich: [Twilight Doctrine in der Bibliothek] | Danach: Nero, Pontifex of Utopia töten
+== G5_14 The Procession Hall
+   Jetzt: Nero, Pontifex of Utopia töten | Story: [Nero, Pontifex of Utopia töten] | Lohnt sich: [] | Danach: Magnus töten, Hebel ziehen
+== G5_15 Noble Terraces
+   Jetzt: Magnus töten, Hebel ziehen | Story: [Magnus töten, Hebel ziehen] | Lohnt sich: [Drei Glocken] | Danach: Lumerius, the Saviour töten
+== G5_16 Square of the Saviour
+   Jetzt: Lumerius, the Saviour töten | Story: [Lumerius, the Saviour töten] | Lohnt sich: [] | Danach: Mit dem Hooded One reden
+== G6_town All That Remains
+   Jetzt: Mit dem Hooded One reden | Story: [Mit dem Hooded One reden] | Lohnt sich: [Resistenzen prüfen] | Danach: Asala's Dream machen
+== G6_1 Corrupted Expanse
+   Jetzt: Asala's Dream machen | Story: [Asala's Dream machen, Doryani's Dream machen, Tavakai's Dream machen] | Lohnt sich: [] | Danach: Nach allen drei Träumen: Oriana's Dream
+== G6_3 Doryani's Dream
+   Jetzt: Doryani töten, Kokon öffnen | Story: [Doryani töten, Kokon öffnen] | Lohnt sich: []
+== G6_1 Corrupted Expanse
+   Jetzt: Asala's Dream machen | Story: [Asala's Dream machen, Doryani's Dream machen, Tavakai's Dream machen] | Lohnt sich: [] | Danach: Nach allen drei Träumen: Oriana's Dream
+> !Ja, weiter
+   Jetzt: Asala's Dream machen | Story: [Asala's Dream machen, Tavakai's Dream machen] | Lohnt sich: [] | Danach: Nach allen drei Träumen: Oriana's Dream
+== G6_2 Asala's Dream
+   Jetzt: Asala töten, Kokon öffnen | Story: [Asala töten, Kokon öffnen] | Lohnt sich: [Kaladi, the Water Priestess]
+== G6_1 Corrupted Expanse
+   Jetzt: Asala's Dream machen | Story: [Asala's Dream machen, Tavakai's Dream machen] | Lohnt sich: [] | Danach: Nach allen drei Träumen: Oriana's Dream
+> !Ja, weiter
+   Jetzt: Tavakai's Dream machen | Story: [Tavakai's Dream machen] | Lohnt sich: [] | Danach: Nach allen drei Träumen: Oriana's Dream
+== G6_4 Tavakai's Dream
+   Jetzt: Tavakai töten, Kokon öffnen | Story: [Tavakai töten, Kokon öffnen] | Lohnt sich: []
+== G6_1 Corrupted Expanse
+   Jetzt: Tavakai's Dream machen | Story: [Tavakai's Dream machen] | Lohnt sich: [] | Danach: Nach allen drei Träumen: Oriana's Dream
+> !Ja, weiter
+   Jetzt: Nach allen drei Träumen: Oriana's Dream | Story: [Nach allen drei Träumen: Oriana's Dream] | Lohnt sich: [] | Danach: Oriana, the Fractured töten
+== G6_5 Oriana's Dream
+   Jetzt: Oriana, the Fractured töten | Story: [Oriana, the Fractured töten, Weiter zum Domain of the Beast] | Lohnt sich: [] | Danach: Bis zum Nexus of Nightmare
+== G6_6_1 Domain of the Beast
+   Jetzt: Bis zum Nexus of Nightmare | Story: [Bis zum Nexus of Nightmare] | Lohnt sich: [] | Danach: The Beast töten
+== G6_6_2 Nexus of Nightmare
+   Jetzt: The Beast töten | Story: [The Beast töten] | Lohnt sich: [Strongboxes] | Danach: Mit Doryani reden und Buch benutzen
+== G_Endgame_Town The Ziggurat Refuge
+   Jetzt: Mit Doryani reden und Buch benutzen | Story: [Mit Doryani reden und Buch benutzen, Waystone holen und die erste Karte öffnen] | Lohnt sich: [Resistenzen auf 75 % bringen] | Danach: Die erste Karte schaffen | Karte: [Doryani]
+> : You have received 2 Passive Skill Points.
+   Jetzt: Waystone holen und die erste Karte öffnen | Story: [Waystone holen und die erste Karte öffnen] | Lohnt sich: [Resistenzen auf 75 % bringen] | Danach: Die erste Karte schaffen | Karte: [Doryani, Map Device]

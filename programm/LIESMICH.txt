@@ -6,7 +6,8 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 
 Was es macht
   Ein kleines Fenster über Path of Exile 2, das dir in der Kampagne und danach im Endgame den
-  nächsten Schritt zeigt, in der Kampagne mit einer Kartenskizze des Gebiets. Beides lässt sich durchsichtig stellen und ausblenden.
+  nächsten Schritt zeigt, in Akt 1 bis 4 mit einer Kartenskizze des Gebiets. Beides lässt sich
+  durchsichtig stellen und ausblenden.
   Außerdem sagt es dir, was deinen Charakter stärker macht und woher du es bekommst.
   Das Spiel muss dafür als "Windowed Fullscreen" oder im Fenster laufen, am besten auf Englisch:
   Level, Punkte und Bosse erkennt Vadem bisher nur in der englischen Fassung.
@@ -18,7 +19,8 @@ Was es liest
 
 Was es speichert
   In %APPDATA%\Vadem:
-    verlauf.txt         Meldungen des Spiels zu Gebieten, Level, Quests und Punkten, dazu deine Haken
+    verlauf.txt         Meldungen des Spiels zu Gebieten, Level, Quests und Punkten, Sätze von Bossen
+                        und Personen der Story, dazu deine Haken
     einstellungen.txt   Regler, Tasten, Fensterplatz, Ausrüstung und Skills, die du gezeigt hast
     stimmt-nicht.txt    was du über "Stimmt nicht" gemeldet hast
     Builds              Kopien deiner Build-Dateien

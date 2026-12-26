@@ -351,7 +351,12 @@ final class Advice {
   int resistance(String[] element) {
     int gear = OTHERS.stream().map(own::worn).filter(i -> i != null).mapToInt(i -> i.resistance(element[0])).sum();
     int bonuses = app.route().bonuses().stream().filter(app.progress()::isDone).mapToInt(s -> bonus(s, element[1])).sum();
-    return gear + fromTree(element[0]) + bonuses - LOSS_PER_ACT * (app.progress().highestAct() - 1);
+    return gear + fromTree(element[0]) + bonuses - lossAt(app.progress().highestAct());
+  }
+
+  /** So viel Prozent fehlen in diesem Akt an jeder Resistenz. In den Karten ist es so viel wie in einem siebten. */
+  static int lossAt(int act) {
+    return LOSS_PER_ACT * (act - 1);
   }
 
   private int fromTree(String element) {

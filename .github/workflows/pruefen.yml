@@ -54,5 +54,11 @@ jobs:
         run: ./test.sh RetryTest
       - name: Nachlesen und zurück an dieselbe Stelle
         run: ./test.sh BackTest
+      - name: Logdatei, Chat, Sprache und falsche Datei
+        run: ./test.sh LogTest
+      - name: Angaben gegen Spieldaten und Programm
+        run: ./test.sh FactsTest
+      - name: Gegenproben aus der Prüfung von außen
+        run: ./test.sh Gegenproben
       - name: Ganze Kampagne
         run: ./test.sh Campaign test/route.txt

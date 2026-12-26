@@ -24,7 +24,7 @@ fassung: Passt nicht? Fassung {n} von {alle}, nächste zeigen
 erledigt: Erledigt
 art.story: Story
 art.lohnt: Lohnt sich
-art.kann: Kann weg
+art.kann: Kann warten
 art.liga: Liga
 mehr: Mehr dazu
 feld.gibt: Gibt
@@ -52,7 +52,7 @@ zeichen.boss+: Boss mit dauerhaftem Bonus
 zeichen.bonus: Dauerhafter Bonus
 zeichen.gegner: Starker Gegner
 zeichen.person: Person
-zeichen.quest: Questding
+zeichen.quest: Questgegenstand
 zeichen.beute: Truhe oder Beute
 zeichen.altar: Altar, zum Beispiel Ritual
 zeichen.spalte: Abyss
