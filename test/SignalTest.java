@@ -27,6 +27,7 @@ public class SignalTest {
         tests();
         older();
         heart();
+        beast();
         side();
         tangle();
         skull();
@@ -323,5 +324,22 @@ public class SignalTest {
     rig = rig("G5_town");
     rig.line("Elwynian: Nice work!");
     Checks.check(!rig.app.progress().isHalfway(step(rig, "Heart of the Blight zerstören")), "In der Stadt sagt derselbe Satz nichts");
+  }
+
+  private static void beast() throws Exception {
+    System.out.println("-- The Beast");
+    var rig = rig("G6_town", "G6_6_1", "G6_6_2");
+    var step = step(rig, "The Beast töten");
+    rig.line("Doryani: And so at last... it is done!");
+    rig.line("The Hooded One: Good. You made it in time.");
+    Checks.check(!rig.app.progress().isHalfway(step), "Anderer Sprecher, anderer Satz");
+    rig.line("The Hooded One: And so at last... it is done!");
+    Checks.check(rig.app.progress().isHalfway(step) && !rig.app.progress().isDone(step), "Der Kampf ist gewonnen, Beute und Doryani sind noch offen");
+    rig.has(true, "Öffne jetzt The Beast's Loot und rede mit Doryani.");
+    go(rig, "G_Endgame_Town");
+    Checks.check(!rig.app.route().next().title().contains("The Beast töten"), "In der Endgame-Stadt ist es vorbei wie bisher");
+    rig = rig("G6_town");
+    rig.line("The Hooded One: And so at last... it is done!");
+    Checks.check(!rig.app.progress().isHalfway(step(rig, "The Beast töten")), "Woanders sagt derselbe Satz nichts");
   }
 }
