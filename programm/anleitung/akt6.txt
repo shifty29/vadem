@@ -122,4 +122,7 @@ erstmals: Auf der Weltkarte (Taste U) The Ziggurat Refuge anklicken.
   lohn: +2 Punkte im Passivbaum
   bonus: ja
   warum: Die letzten zwei Punkte übersieht man leicht. Danach ist die Kampagne geschafft und das Endgame beginnt.
-  fertig: hier You have received 2 Passive Skill Points || stufe 1
+  ende: „You have received 2 Passive Skill Points“ steht im Chat.
+  fertig: hier You have received 2 Passive Skill Points
+  bleibt: ja
+  frage: Hast du Doryanis Buch benutzt und die zwei Punkte bekommen?

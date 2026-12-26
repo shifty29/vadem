@@ -19,6 +19,11 @@ final class Item {
   private static final Pattern NEED = Pattern.compile("(\\d+) (Str|Dex|Int)\\b");
   private static final Pattern RESISTANCE = Pattern.compile("^([+-]\\d+)% to (?!Maximum )(.*?) Resistances?\\b");
 
+  private static final Pattern RECOVERS = Pattern.compile("^Recovers ([\\d,.]+) (Life|Mana) over ([\\d.]+) Seconds?");
+  /** Zeilen, die Vadem versteht, oder die das Spiel schon in die Werte weiter oben eingerechnet hat. */
+  private static final Pattern READ = Pattern.compile("^\\+\\d+ to (?:maximum (?:Life|Mana)|Spirit|Strength|Dexterity|Intelligence|all Attributes|Armour|Evasion Rating|maximum Energy Shield)\\b"
+      + "|^[+-]\\d+% to (?!Maximum ).*Resistances?\\b|^\\d+% increased (?:Movement Speed|Attack Speed|Physical Damage|Armour|Evasion|Energy Shield)\\b|^Adds [\\d.]+ to [\\d.]+ \\w+ Damage(?: \\(\\w+\\))?$"
+      + "|(?:Amount Recovered|Recovery [Rr]ate|Charges per use|Charges used|increased Charges)$|^Quality");
   /** Eine Notiz, die der Spieler selbst an das Teil geschrieben hat, meist ein Preis. Vadem braucht sie nicht und behält sie nicht. */
   private static final Pattern NOTE = Pattern.compile("(?m)^\\s*Note:.*\\R?");
   private final String text;
@@ -163,6 +168,34 @@ final class Item {
   /** So viele Zeilen machen Begleiter oder Verbündete stärker. Der Skill, den das Teil mitbringt, zählt nicht dazu. */
   int minionLines() {
     return (int) lines.stream().filter(l -> !l.startsWith("Grants Skill") && (l.contains("Minion") || l.contains("Companion") || l.startsWith("Allies in your Presence"))).count();
+  }
+
+  /** Wie viel eine Flasche auffüllt, in wie vielen Sekunden, und was ein Schluck von ihrem Vorrat kostet. */
+  record Refill(int amount, String what, double seconds, int cost, int charges) {
+    int perSecond() {
+      return seconds == 0 ? 0 : (int) Math.round(amount / seconds);
+    }
+
+    /** So viele Schlucke sind in einer vollen Flasche. */
+    int sips() {
+      return cost == 0 ? 0 : charges / cost;
+    }
+  }
+
+  /** Was auf der Flasche steht, null, wenn Menge oder Dauer fehlen, zum Beispiel nach dem Einlesen aus Path of Building. */
+  Refill refill() {
+    for (String line : lines) {
+      var match = RECOVERS.matcher(line);
+      if (match.find()) return new Refill((int) number(match.group(1)), match.group(2), number(match.group(3)), (int) sum("^Consumes (\\d+) of \\d+ Charges"), (int) sum("^Consumes \\d+ of (\\d+) Charges"));
+    }
+    return null;
+  }
+
+  /** Zeilen mit einer Zahl, die Vadem weder bewertet noch vergleicht. Was schon in Schaden, Schutz oder Erholung steckt, zählt nicht dazu. */
+  List<String> unread() {
+    int start = 0;
+    for (int i = 0; i < lines.size(); i++) if (lines.get(i).startsWith("Item Level: ")) start = i + 1;
+    return start == 0 ? List.of() : lines.subList(start, lines.size()).stream().filter(l -> l.matches(".*\\d.*") && !l.startsWith("Right click") && !READ.matcher(l).find()).map(l -> l.replaceFirst(" \\((?:implicit|rune|enchant|crafted|desecrated|fractured)\\)$", "")).toList();
   }
 
   /** So viel Prozent der Treffer blockt ein Schild. */

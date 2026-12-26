@@ -39,6 +39,7 @@ public final class Seite {
   private final Names names;
   private final Maps maps;
   private final Route neutral;
+  private final Terms terms;
 
   public static void main(String[] args) throws IOException {
     for (var language : List.of(new Language("de", "/", Path.of("programm/anleitung")))) new Seite(language).write();
@@ -59,6 +60,7 @@ public final class Seite {
     names = new Names(Path.of("programm/daten/namen.txt"), guide);
     maps = new Maps(Path.of("programm/daten/karten.txt"));
     neutral = new Route(guide, new Progress(guide));
+    terms = new Terms(Path.of("programm/daten/begriffe.txt"), new Bases(Path.of("programm/daten/basen.txt"), Path.of("programm/daten/gegenstaende.txt")));
   }
 
   private Path folder() {
@@ -75,7 +77,7 @@ public final class Seite {
     page("", "start", Map.of("vorfuehrung", demo()));
     page("kampagne/", "kampagne", Map.of("akte", acts(), "zeichen", signs()));
     for (int act = 1; act <= Atlas.ACT; act++) act(act);
-    page("handbuch/", "handbuch", Map.of("handbuch", questions(Guide.MANUAL), "endgame", questions(Guide.ENDGAME)));
+    page("handbuch/", "handbuch", Map.of("handbuch", questions(Guide.MANUAL), "endgame", questions(Guide.ENDGAME), "begriffe", glossary(), "karten", charts()));
     page("hilfe/", "hilfe", Map.of("hilfe", questions(Guide.HELP)));
     page("impressum/", "impressum", Map.of());
     page("datenschutz/", "datenschutz", Map.of());
@@ -206,6 +208,7 @@ public final class Seite {
     parts.put(text("feld.gibt"), step.get("lohn"));
     if (place) parts.put(text("feld.weg"), step.get("weg"));
     parts.put(text("feld.boss"), step.get("boss"));
+    if (place) parts.put(text("feld.versuche"), Atlas.isMap(step.section().id()) ? guide.atlas().chart(step.section().id()).tries() : "");
     if (!step.section().id().equals(Guide.MANUAL) && !step.section().id().equals(Guide.HELP)) parts.put(text("feld.fertig"), place ? tickable ? neutral.finish(step).replace(" Das hakt sich selbst ab.", "") : neutral.finish(step) : step.get("ende"));
     if (!place) parts.put(text("feld.tipp"), step.get("tipp"));
     if (!place) parts.put(text("feld.warum"), step.get("warum"));
@@ -221,7 +224,7 @@ public final class Seite {
     });
     if (!rows.isEmpty()) out.append("<dl>\n").append(rows).append("</dl>\n");
     var more = new StringBuilder();
-    if (place) for (String field : List.of("tipp", "warum")) if (!step.get(field).isEmpty()) more.append(row(text("feld." + field), step.get(field), "feld"));
+    if (place) for (String field : List.of("tipp", "versuche", "warum")) if (!step.get(field).isEmpty()) more.append(row(text("feld." + field), step.get(field), "feld"));
     if (!step.cues().isEmpty()) more.append(row(text("feld.ansagen"), text("ansagen"), "feld"));
     for (var cue : step.cues()) more.append(row(String.join(", ", cue.lines().stream().limit(2).map(l -> "„" + l + "“").toList()), cue.name().substring(0, 1).toUpperCase() + cue.name().substring(1) + ". " + cue.advice(), "punkt"));
     if (!more.isEmpty()) out.append("<details class=\"mehr\"><summary>").append(text("mehr")).append("</summary><dl>\n").append(more).append("</dl></details>\n");
@@ -233,16 +236,71 @@ public final class Seite {
   }
 
   private String questions(String id) {
-    return guide.pages(id).stream().map(s -> "<li class=\"schritt frage\"><details><summary><span>" + escape(s.title()) + "</span></summary>\n" + body(s, false) + "</details></li>\n")
+    return guide.pages(id).stream().map(s -> "<li class=\"schritt frage\" id=\"" + anchor(s) + "\"><details><summary><span>" + escape(s.title()) + "</span></summary>\n" + body(s, false) + "</details></li>\n")
         .collect(Collectors.joining("", "<ul class=\"schritte\">\n", "</ul>\n"));
   }
 
+  // ---------- Begriffe und Karten ----------
+
+  /** Dieselben Begriffe wie im Programm unter „Begriffe von A bis Z“. Mehrere Namen für dieselbe Sache haben je einen Eintrag. */
+  private String glossary() {
+    var out = new StringBuilder("<ul class=\"schritte\">\n");
+    for (int i = 0; i < terms.all().size(); i++) {
+      var term = terms.all().get(i);
+      out.append("<li class=\"schritt frage\" id=\"begriff-").append(i + 1).append("\"><details><summary><span>").append(rich(term.name())).append("</span></summary>\n<p>").append(rich(term.text())).append("</p>\n");
+      var rows = new StringBuilder();
+      if (term.thing() != null) {
+        rows.append(row(text("feld.benutzen"), term.thing().now(), "feld"));
+        if (!term.thing().never().isEmpty()) rows.append(row(text("feld.nicht"), term.thing().never(), "feld"));
+        if (!term.thing().maps().isEmpty()) rows.append(row(text("feld.karten"), term.thing().maps(), "feld"));
+      }
+      if (!rows.isEmpty()) out.append("<dl>\n").append(rows).append("</dl>\n");
+      guide.allPages().stream().filter(s -> s.title().equals(term.page())).findFirst()
+          .ifPresent(s -> out.append("<p><a href=\"").append(language.root()).append(pageOf(s)).append('#').append(anchor(s)).append("\">").append(escape(s.title())).append("</a></p>\n"));
+      out.append("</details></li>\n");
+    }
+    return out.append("</ul>\n").toString();
+  }
+
+  private static String pageOf(Guide.Step step) {
+    return step.section().id().equals(Guide.HELP) ? "hilfe/" : "handbuch/";
+  }
+
+  private List<Atlas.Chart> maps() {
+    return guide.atlas().named();
+  }
+
+  private String charts() {
+    var out = new StringBuilder("<dl class=\"karten\">\n");
+    var all = maps();
+    for (int i = 0; i < all.size(); i++) out.append("<div id=\"karte-").append(i + 1).append("\"><dt>").append(escape(all.get(i).name())).append("</dt><dd>").append(rich(String.join(" ", about(all.get(i))))).append("</dd></div>\n");
+    return out.append("</dl>\n").toString();
+  }
+
+  private List<String> about(Atlas.Chart chart) {
+    var out = new ArrayList<String>();
+    out.add(chart.bosses().isEmpty() ? text("karte.ohne") : text("feld.boss") + ": " + String.join(" / ", chart.bosses()) + ".");
+    if (chart.hasBeacon()) out.add(text("karte.beacon"));
+    if (chart.isSingleTry()) out.add(chart.tries());
+    if (!chart.needsWaystone()) out.add(text("karte.fest"));
+    return out;
+  }
+
+  private static String entry(String title, String place, String link, String words) {
+    return "[" + quote(title) + "," + quote(place) + "," + quote(link) + "," + quote(words) + "]";
+  }
+
+  /** Schritte, Seiten, Begriffe und Karten. Was genau so heißt wie gesucht, holt das Skript der Seite nach vorn. */
   private String search() {
     var out = new ArrayList<String>();
+    for (var step : guide.allPages()) out.add(entry(step.title(), text(step.section().id().equals(Guide.HELP) ? "hilfe" : "handbuch"), language.root() + pageOf(step) + "#" + anchor(step),
+        String.join(" ", List.of(step.get("worte"), step.get("tun"), step.get("punkt"))).replaceAll("[|\\s]+", " ")));
+    for (int i = 0; i < terms.all().size(); i++) out.add(entry(terms.all().get(i).name(), text("begriff"), language.root() + "handbuch/#begriff-" + (i + 1), terms.all().get(i).text()));
+    for (int i = 0; i < maps().size(); i++) out.add(entry(maps().get(i).name(), text("karte.endgame"), language.root() + "handbuch/#karte-" + (i + 1), String.join(" ", maps().get(i).bosses())));
     for (int act = 1; act <= Atlas.ACT; act++) for (var section : sections(act)) {
       String page = language.root() + address(act) + "#";
       for (var step : section.steps())
-        out.add("[" + quote(step.title()) + "," + quote(section.name() + ", " + title(act)) + "," + quote(page + anchor(step)) + "," + quote(step.get("quest") + " " + step.get("lohn")) + "]");
+        out.add(entry(step.title(), section.name() + ", " + title(act), page + anchor(step), step.get("quest") + " " + step.get("lohn")));
     }
     return "[" + String.join(",\n", out) + "]\n";
   }

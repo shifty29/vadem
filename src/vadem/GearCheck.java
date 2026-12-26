@@ -1,6 +1,7 @@
 package vadem;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
@@ -35,8 +36,12 @@ final class GearCheck {
   private static final double GOOD_WEAPON = 1.4;
   private static final double WEAK_WEAPON = 0.95;
   private static final int EARLY = 16;
+  /** So viele Zeilen, die Vadem nicht bewertet, stehen beim Vergleich höchstens da. */
+  private static final int MOST_UNREAD = 3;
   /** So viel Spirit hat jedes Sceptre von sich aus. */
   private static final int PLAIN_SPIRIT = 100;
+
+  private static final Finding NO_LEVEL = new Finding("pruefen", "Dein Level kennt Vadem noch nicht. Ob das Teil dafür gut genug ist, bleibt deshalb offen. Beim nächsten Levelaufstieg weiß es mehr, oder du liest deinen Charakter ein.", Verdict.CHECK);
 
   private final Bases bases;
   private final Tiers tiers;
@@ -75,7 +80,7 @@ final class GearCheck {
     return check(item, base, level, true);
   }
 
-  /** usable ist falsch bei einer Waffe einer anderen Art als der eigenen. Dann sagt ihr Schaden nicht, ob sie zum Charakter passt. */
+  /** level 0 heißt, Vadem kennt es nicht. Dann urteilt es nicht über „dein Level“, sondern nennt nur, was dasteht. usable ist falsch bei einer Waffe einer anderen Art als der eigenen. Dann sagt ihr Schaden nicht, ob sie zum Charakter passt. */
   Result check(Item item, Bases.Base base, int level, boolean usable) {
     if (item.isUnidentified())
       return new Result(Verdict.CHECK, "noch nicht identifiziert", List.of(new Finding("pruefen", "Der Hooded One in der Stadt identifiziert es umsonst. Dann zeig es noch einmal.", Verdict.CHECK)));
@@ -116,6 +121,7 @@ final class GearCheck {
               : "Für Zauber zählen „+ Level aller Skills“ und mehr Zauberschaden. Beides fehlt hier.", helps ? Verdict.GOOD : Verdict.CHECK)));
     }
     double damage = item.damage();
+    if (level == 0) return new Result(Verdict.CHECK, Math.round(damage) + " Schaden pro Sekunde", List.of(NO_LEVEL));
     var best = bases.best(base, level);
     if (best == null) return new Result(Verdict.CHECK, Math.round(damage) + " Schaden pro Sekunde", List.of());
     double ratio = damage / best.value();
@@ -132,6 +138,7 @@ final class GearCheck {
   }
 
   private Result flask(Bases.Base base, int level) {
+    if (level == 0) return new Result(Verdict.CHECK, base.name(), List.of(NO_LEVEL));
     int behind = tiers.flasksBehind(base.name(), level);
     var verdict = behind <= 0 ? Verdict.GOOD : behind == 1 ? Verdict.CHECK : Verdict.BAD;
     String text = behind <= 0 ? "Das ist die beste Stufe für dein Level." : "Auf deinem Level gibt es schon die Stufe " + tiers.flaskName(level) + ". Sie füllt mehr auf.";
@@ -141,7 +148,8 @@ final class GearCheck {
   private Result armour(Item item, Bases.Base base, int level) {
     var findings = new ArrayList<Finding>();
     int points = 0;
-    var best = base.value() > 0 || item.defence() > 0 ? bases.best(base, level) : null;
+    if (level == 0) findings.add(NO_LEVEL);
+    var best = level > 0 && (base.value() > 0 || item.defence() > 0) ? bases.best(base, level) : null;
     boolean old = false;
     if (best != null) {
       double ratio = item.defence() / best.value();
@@ -151,7 +159,8 @@ final class GearCheck {
           ratio >= 0.85 ? Verdict.GOOD : old ? Verdict.BAD : Verdict.CHECK));
     }
     boolean boots = base.place().equals("stiefel");
-    if (boots) {
+    if (boots && level == 0) findings.add(new Finding("lauftempo", item.speed() == 0 ? "Kein Lauftempo. Das ist bei Stiefeln das Wichtigste." : item.speed() + " % Lauftempo.", item.speed() == 0 ? Verdict.CHECK : Verdict.GOOD));
+    else if (boots) {
       int possible = tiers.bootSpeed(level);
       points += item.speed() >= possible - 5 && item.speed() > 0 ? 2 : item.speed() > 0 ? 1 : level >= 10 ? -2 : 0;
       findings.add(new Finding("lauftempo", item.speed() == 0 ? "Kein Lauftempo. Das ist bei Stiefeln das Wichtigste." : item.speed() + " % Lauftempo, möglich sind gerade " + possible + " %.",
@@ -181,6 +190,7 @@ final class GearCheck {
     if (item.has("Damage to Attacks|increased Attack Speed|to Level of all .*Skills")) other.add("mehr Schaden");
     points += Math.min(2, other.size());
     if (!other.isEmpty()) findings.add(new Finding("attribute", "Außerdem: " + String.join(", ", other) + ".", Verdict.GOOD));
+    if (level == 0) return new Result(Verdict.CHECK, "Level noch unbekannt", findings);
     boolean slow = boots && item.speed() == 0 && level >= 10;
     var verdict = points >= (level < EARLY ? 2 : 3) && !old && !slow ? Verdict.GOOD : points <= 0 ? Verdict.BAD : Verdict.CHECK;
     String summary = slow ? "kein Lauftempo" : old ? "zu schwach für dein Level" : item.life() == 0 && resistances == 0 && other.isEmpty() ? "ohne nützliche Werte"
@@ -215,12 +225,52 @@ final class GearCheck {
       long percent = Math.round(100 * (next.damage() / damage - 1));
       out.add(new Change("schaden", "Schaden " + Math.round(next.damage()) + " statt " + Math.round(damage) + " (" + (percent > 0 ? "+" : "") + percent + " %)", next.damage() > damage));
     }
+    refills(now, next, out);
     for (var value : VALUES) {
       int before = now.stream().mapToInt(value.of()::applyAsInt).sum();
       int after = value.of().applyAsInt(next);
       if (before != after) out.add(new Change(value.icon(), value.name() + " " + after + value.unit() + " statt " + before + value.unit(), after > before));
     }
     return out;
+  }
+
+  /** Bei Flaschen sind Menge, Tempo und Kosten drei verschiedene Dinge. Eine größere Menge kann langsamer kommen oder mehr vom Vorrat brauchen. */
+  private static void refills(List<Item> now, Item next, List<Change> out) {
+    var after = next.refill();
+    var before = now.stream().map(Item::refill).filter(r -> r != null).findFirst().orElse(null);
+    if (after == null || before == null || !after.what().equals(before.what())) return;
+    String icon = after.what().equals("Life") ? "life-flask" : "mana-flask";
+    String what = after.what().equals("Life") ? " Leben" : " Mana";
+    if (after.amount() != before.amount()) out.add(new Change(icon, "Füllt pro Schluck " + after.amount() + what + " auf statt " + before.amount(), after.amount() > before.amount()));
+    if (after.perSecond() != before.perSecond()) out.add(new Change(icon, "Tempo: " + after.perSecond() + what + " pro Sekunde statt " + before.perSecond(), after.perSecond() > before.perSecond()));
+    if (after.cost() != before.cost() && after.cost() > 0 && before.cost() > 0) out.add(new Change(icon, "Ein Schluck kostet " + after.cost() + " Ladungen statt " + before.cost(), after.cost() < before.cost()));
+    if (after.sips() != before.sips() && after.sips() > 0 && before.sips() > 0) out.add(new Change(icon, "Voll reicht sie für " + after.sips() + (after.sips() == 1 ? " Schluck" : " Schlucke") + " statt " + before.sips(), after.sips() > before.sips()));
+  }
+
+  /** Was beim Vergleich offen bleibt, in ganzen Sätzen. Leer, wenn Vadem alles gegeneinandergehalten hat. */
+  static List<String> open(List<Item> now, Item next, boolean flask) {
+    var out = new ArrayList<String>();
+    if (flask && (next.refill() == null || now.stream().allMatch(i -> i.refill() == null)))
+      out.add("Die Erholung ist noch nicht verglichen: " + (next.refill() == null ? "Auf dieser Flasche" : "Bei deiner jetzigen") + " fehlen Vadem Menge und Dauer." + (next.refill() == null ? "" : " Zeig sie einmal mit Strg+C."));
+    var mine = now.stream().flatMap(i -> i.unread().stream()).toList();
+    var gained = next.unread().stream().filter(l -> !mine.contains(l)).limit(MOST_UNREAD).toList();
+    var lost = mine.stream().filter(l -> !next.unread().contains(l)).limit(MOST_UNREAD).toList();
+    if (!gained.isEmpty()) out.add("Neu dabei wäre: „" + String.join("“, „", gained) + "“.");
+    if (!lost.isEmpty()) out.add("Weg wäre: „" + String.join("“, „", lost) + "“.");
+    return out;
+  }
+
+  /** In einem kurzen Satz, was der Tausch vor allem bringt und was er vor allem kostet. Leer, wenn es nur eins von beiden gibt. */
+  static String summary(List<Change> changes) {
+    var gain = first(changes, true);
+    var loss = first(changes, false);
+    return gain == null || loss == null ? "" : "Vor allem mehr: " + gain.text() + ". Dafür weniger: " + loss.text() + ".";
+  }
+
+  /** Das Wichtigste zuerst. Beim Gewinn ist das der Schaden, beim Verlust sind es Leben und Resistenzen, denn daran stirbt man. */
+  private static Change first(List<Change> changes, boolean better) {
+    var order = better ? List.of("schaden", "life-flask", "mana-flask", "leben", "lauftempo") : List.of("leben", "feuerresistenz", "kaelteresistenz", "blitzresistenz", "life-flask", "mana-flask", "schaden", "lauftempo", "ruestung", "ausweichen", "energieschild");
+    return changes.stream().filter(c -> c.better() == better).min(Comparator.comparingInt(c -> order.contains(c.icon()) ? order.indexOf(c.icon()) : order.size())).orElse(null);
   }
 
   /** Was ein Teil alles gibt, in Worten. Das verliert, wer es ablegt. */

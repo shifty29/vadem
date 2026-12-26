@@ -61,7 +61,11 @@ if (suche) {
     const worte = suche.value.toLowerCase().split(/\s+/).filter(Boolean);
     if (!worte.length) return treffer.replaceChildren();
     liste ??= await fetch(new URL('../suche.json', location)).then(a => a.json());
-    treffer.replaceChildren(...liste.filter(e => { const t = [e[0], e[1], e[3]].join(' ').toLowerCase(); return worte.every(w => t.includes(w)); }).slice(0, 12).map(([titel, ort, adresse]) => {
+    // Zuerst, was genau so heißt, dann, was so anfängt, dann Treffer im Titel, zuletzt Treffer in der Erklärung
+    const gesucht = worte.join(' ');
+    const rang = ([titel]) => { const t = titel.toLowerCase(); return t === gesucht ? 0 : t.startsWith(gesucht) ? 1 : worte.every(w => t.includes(w)) ? 2 : 3; };
+    const passend = liste.filter(e => { const t = [e[0], e[1], e[3]].join(' ').toLowerCase(); return worte.every(w => t.includes(w)); });
+    treffer.replaceChildren(...passend.sort((a, b) => rang(a) - rang(b)).slice(0, 12).map(([titel, ort, adresse]) => {
       const a = Object.assign(document.createElement('a'), { href: adresse, textContent: titel });
       a.append(Object.assign(document.createElement('small'), { textContent: ort }));
       const li = document.createElement('li');

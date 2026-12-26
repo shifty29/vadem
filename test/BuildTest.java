@@ -237,6 +237,10 @@ public class BuildTest {
     rig.line("Viperfan: Ashes and dust! lol");
     rig.line(": Talvi has been slain.");
     show(rig);
+    rig.has(false, "Schon 2-mal");
+    rig.line("The Executioner: Ashes and dust!");
+    rig.line(": Talvi has been slain.");
+    show(rig);
     rig.has(true, "Schon 2-mal war kurz vor deinem Tod „Ashes and dust!“ zu hören.");
     rig.line("The Executioner: <i>{Ashen} oath!");
     rig.line(": Brakk has been slain.");

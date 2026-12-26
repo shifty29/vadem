@@ -3,6 +3,9 @@
 #     hin: Text         ganzer Hinweis zum Hinkommen
 #     waystone: 5       diese Stufe braucht der Waystone mindestens
 #   wenn / fertig:      stufe 5 = eine neue Karte ab Waystone Stufe 5    gebiet hideout = irgendein eigenes Hideout
+#                       geschafft TITEL = ein anderer Schritt ist fertig, vom Spieler abgehakt oder vom Spiel gemeldet
+#     versuche:         wie oft man sterben darf. Steht nicht da, wenn die Karte nach einem Tod verloren ist
+# Eine Karte betreten und verlassen zu haben ist weder Sieg noch Niederlage. Schritte mit Kampf brauchen deshalb eine „frage“.
 # Welche Karte welchen Boss hat, steht in daten/atlas.txt.
 #
 # Quellen: domistae/poe2-leveling (MIT), poe2db.tw (Schritte der Quest, nötige Stufen), poe2wiki.net, conquestcapped.com,
@@ -28,10 +31,12 @@ wenn: stufe 1
 - STORY | Die erste Karte schaffen
   tun: Töte den Boss der Karte. Danach gehen auf dem Atlas die Karten daneben auf.
   warum: Sonst musst du in einer Karte nichts. Der direkte Weg zum Boss ist am Anfang der beste.
-  tipp: Stirbst du, darfst du es noch einmal versuchen. Je mehr Zeilen auf dem Waystone stehen, desto seltener.
+  versuche: Stirbst du, darfst du es noch einmal versuchen, so oft, wie auf dem Waystone unter „Revives Available“ steht. Jede Zeile darauf nimmt dir einen Versuch. Sind alle weg, brauchst du einen neuen Waystone.
   quest: Legacy of the Precursors
-  ende: Der Boss ist tot und du bist zurück in der Stadt. Das hakt sich selbst ab.
-  fertig: stufe 1 -> gebiet G_Endgame_Town,hideout
+  ende: In der Questliste steht „Speak to Doryani“ statt „Complete the Map“. Auf dem Atlas sind die Karten daneben offen.
+  fertig: gebiet MapUniqueInitialTower
+  frage: Hast du den Boss der Karte besiegt?
+  nachsehen: Schau rechts auf die Questliste. „Complete the Map“ heißt noch nicht. „Speak to Doryani“ heißt geschafft. Oder öffne den Atlas: Nach dem Sieg sind die Karten daneben offen.
 - LOHNT | Hilda's Campsite besuchen
   tun: Jag mit Hilda ihr erstes Great Beast. Nimm als Belohnung „Mighty Prey“.
   weg: Auf dem Atlas knapp südwestlich vom Start.
@@ -46,11 +51,14 @@ wenn: stufe 1
   lohn: +2 Punkte in der Aufstiegsklasse
 
 == G_Endgame_Town | The Ziggurat Refuge
-wenn: stufe 1 -> gebiet G_Endgame_Town,hideout
+wenn: geschafft Die erste Karte schaffen
 - STORY | Mit Doryani und Farrow reden
   tun: Beide haben nach der ersten Karte eine Quest für dich. Doryani schickt dich zum Precursor Tower.
   quest: Legacy of the Precursors
-  fertig: stufe 1 -> gebiet G_Endgame_Town -> stufe 1
+  ende: In der Questliste steht „Travel to the Precursor Tower“.
+  fertig: geschafft Precursor Tower schaffen
+  bleibt: ja
+  frage: Hast du nach der ersten Karte mit Doryani und Farrow geredet?
 
 == MapUniqueInitialTower | Precursor Tower
 hin: Auf dem Atlas ist der Precursor Tower markiert. Spiel dich mit ein paar Karten bis dorthin vor.
@@ -212,7 +220,7 @@ waystone: 15
 gruppe: Halls
 - STORY | Patriarch Halls: Phyx töten
   tun: Töte Phyx, Sentinel of the Spark, aktiviere die Ancient Curiosity und nimm den Origin Spark mit.
-  tipp: Nur ein Versuch: Nach einem Tod brauchst du einen neuen Waystone. Nimm einen mit wenigen Zeilen.
+  tipp: Nach einem Tod brauchst du einen neuen Waystone. Nimm einen mit wenigen Zeilen, und geh erst hin, wenn du in normalen Karten dieser Stufe kaum noch stirbst.
   quest: Legacy of the Precursors
   lohn: Origin Spark
   frage: Hast du den Origin Spark von Phyx?
@@ -223,7 +231,7 @@ waystone: 15
 gruppe: Halls
 - STORY | Matriarch Halls: Phya töten
   tun: Töte Phya, Sentinel of the Cradle, aktiviere die Ancient Curiosity und nimm die Origin Cradle mit.
-  tipp: Nur ein Versuch: Nach einem Tod brauchst du einen neuen Waystone. Nimm einen mit wenigen Zeilen.
+  tipp: Nach einem Tod brauchst du einen neuen Waystone. Nimm einen mit wenigen Zeilen, und geh erst hin, wenn du in normalen Karten dieser Stufe kaum noch stirbst.
   quest: Legacy of the Precursors
   lohn: Origin Cradle
   frage: Hast du die Origin Cradle von Phya?

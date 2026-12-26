@@ -13,6 +13,8 @@ import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
 record Guide(List<Section> sections, List<String> signals, List<Step> callers, List<String> bosses, List<String> people, Map<Step, Step> finds, Areas areas, Atlas atlas) {
+  /** So heißt ein Gebiet, das weder in der Anleitung noch in den Daten steht, zum Beispiel nach einem Update des Spiels. Die Kennung daneben hilft niemandem weiter. */
+  static final String UNKNOWN = "Unbekanntes Gebiet";
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
@@ -262,7 +264,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
 
   String nameOf(String id) {
     String other = areas.name(id);
-    return sections.stream().filter(s -> s.id().equals(id)).map(Section::name).findFirst().orElseGet(() -> !other.isEmpty() ? other : Atlas.isMap(id) ? atlas.chart(id).name() : id);
+    return sections.stream().filter(s -> s.id().equals(id)).map(Section::name).findFirst().orElseGet(() -> !other.isEmpty() ? other : Atlas.isMap(id) ? atlas.chart(id).name() : id.isEmpty() ? "" : UNKNOWN);
   }
 
   /** Alle Seiten, die zu keinem Gebiet gehören: Handbuch, Hilfe und alles nach der Kampagne. */
@@ -355,10 +357,10 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     return fields.stream().flatMap(Guide::spoken).distinct().toList();
   }
 
-  /** Die Sätze des Spiels in einem Signal, ohne betretene Gebiete und Stufen von Karten. */
+  /** Die Sätze des Spiels in einem Signal, ohne betretene Gebiete, Stufen von Karten und andere Schritte. */
   private static Stream<String> spoken(String signals) {
     return Stream.of(signals.split("\\|\\||&&|->")).map(s -> s.strip().replaceFirst("^(?:hier |in \\S+ )", "").replaceFirst("^\\d+x ", ""))
-        .filter(s -> !s.isEmpty() && !s.startsWith("gebiet ") && !s.startsWith("stufe "));
+        .filter(s -> !s.isEmpty() && !s.startsWith("gebiet ") && !s.startsWith("stufe ") && !s.startsWith("geschafft "));
   }
 
   private static String[] split(String text, String where) throws IOException {

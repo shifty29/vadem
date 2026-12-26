@@ -37,6 +37,11 @@ public class EndgameTest {
     EventQueue.invokeAndWait(() -> {
       try {
         play();
+        book();
+        firstMap();
+        onlyOnce();
+        unknownLevel();
+        instances();
         accounts();
         manyMaps();
       } catch (Exception e) {
@@ -76,13 +81,17 @@ public class EndgameTest {
     rig.has(false, "MapBluff");
     home();
     rig.has(true, "Hideout");
-    ok(next().equals("Mit Doryani und Farrow reden"), "Zurück im Hideout: mit beiden reden");
+    ok(next().equals("Die erste Karte schaffen"), "Zurück im Hideout: Ob der Boss tot ist, weiß Vadem nicht");
+    rig.has(true, "Hast du den Boss der Karte besiegt?");
     ok(rig.app.route().isInTown(), "Das Hideout zählt wie die Stadt");
     rig.zone("MapBluff", 65, seed);
     ok(rig.app.progress().mapsOpened() == 1, "Durch das Portal zurück ist keine neue Karte");
     town();
+    rig.click("Ja");
+    ok(next().equals("Mit Doryani und Farrow reden"), "Bestätigt: mit beiden reden");
     map("MapKarst", 1);
     ok(next().equals("Precursor Tower schaffen") && rig.app.progress().mapsOpened() == 2, "Zweite Karte: weiter mit dem Turm");
+    rig.has(false, "Hast du den Boss der Karte besiegt?");
     rig.has(true, "Hauptquest");
     rig.has(true, "Lohnt sich nebenbei");
     rig.has(true, "Spiel dich mit ein paar Karten");
@@ -115,6 +124,10 @@ public class EndgameTest {
     rig.has(true, "Connal, the Tormented");
     map("MapNeueKarte_2", 5);
     rig.has(true, "Neue Karte");
+    rig.has(true, "Diese Karte kennt Vadem noch nicht");
+    rig.has(true, "vermutlich Stufe 5");
+    ok(next().equals("Karten bis Stufe 5 spielen") && rig.app.progress().bestTier() == 4, "Die abgeleitete Stufe einer unbekannten Karte beweist nichts");
+    map("MapMesa", 5);
     ok(next().startsWith("Western Gateway"), "Stufe 5 erreicht: weiter zum Western Gateway");
     rig.has(true, "Geht auch zuerst");
     rig.has(false, "Count Geonor töten");
@@ -201,6 +214,246 @@ public class EndgameTest {
     ok(rig.app.progress().bestTier() == 16 && rig.app.progress().mapsOpened() == kept + 1, "Citadel zählt als Stufe 16");
     rig.click("Jetzt");
     rig.has(true, "The Iron Citadel");
+  }
+
+  /** Eine Figur mit Level 65, die gerade in The Ziggurat Refuge ankommt. */
+  private static Rig arrived() throws Exception {
+    rig = new Rig(Files.createTempDirectory("stand"), Files.createTempDirectory("log").resolve("Client.txt"), true);
+    rig.app.allowUpdates(false);
+    rig.zone("G1_1", 1, 5);
+    rig.line(": ICH (Ranger) is now level 2");
+    rig.zone("G6_town", 60, 6);
+    rig.zone("G6_6_2", 64, 7);
+    rig.line(": ICH (Deadeye) is now level 65");
+    town();
+    return rig;
+  }
+
+  private static Rig again(Rig from) throws Exception {
+    var to = Files.createTempDirectory("neustart");
+    for (String file : List.of("verlauf.txt", "einstellungen.txt")) Files.copy(from.data.resolve(file), to.resolve(file));
+    return new Rig(to, from.log, true);
+  }
+
+  private static Guide.Step step(String title) {
+    return rig.app.guide().sections().stream().flatMap(s -> s.steps().stream()).filter(s -> s.title().equals(title)).findFirst().orElseThrow();
+  }
+
+  /** Doryanis Buch: Eine Karte zu öffnen beweist nicht, dass man es benutzt hat. */
+  private static void book() throws Exception {
+    System.out.println("-- Doryanis Buch");
+    var book = "Mit Doryani reden und Buch benutzen";
+    for (String answer : List.of("Ja, weiter", "Noch nicht", "")) {
+      rig = arrived();
+      map("MapBluff", 1);
+      ok(next().equals("Die erste Karte schaffen"), "In der Karte zählt die Karte");
+      home();
+      ok(!rig.app.progress().isDone(step(book)), "Der Kartenbesuch hakt das Buch nicht ab");
+      town();
+      rig.has(false, "Hast du Doryanis Buch");
+      rig.click("Noch nicht");
+      rig.has(true, "Hast du Doryanis Buch benutzt und die zwei Punkte bekommen?");
+      if (answer.isEmpty()) {
+        rig.line(": You have received 2 Passive Skill Points.");
+        rig.has(false, "Hast du Doryanis Buch");
+      } else rig.click(answer);
+      for (var one : List.of(rig, again(rig))) {
+        rig = one;
+        ok(rig.app.progress().isDone(step(book)) == !answer.equals("Noch nicht"), "Antwort „" + answer + "“ gilt");
+      }
+      if (answer.equals("Noch nicht")) {
+        ok(next().equals(book), "Noch nicht: Das Buch ist wieder als Nächstes dran");
+        map("MapUniqueInitialTower", 1);
+        ok(!rig.app.progress().isDone(step(book)), "Auch der Turm beweist es nicht");
+        town();
+        rig.click("Noch nicht");
+        rig.has(true, "Hast du Doryanis Buch benutzt und die zwei Punkte bekommen?");
+        rig.line(": You have received 2 Passive Skill Points.");
+        ok(rig.app.progress().isDone(step(book)), "Die Meldung des Spiels gewinnt gegen das frühere Nein");
+      }
+    }
+  }
+
+  /** Karte besucht, gestorben, freiwillig gegangen, gewonnen: Nur eine Antwort oder ein Beleg schließt den Schritt. */
+  private static void firstMap() throws Exception {
+    System.out.println("-- Die erste Karte: Besuch, Tod, Rückzug, Sieg");
+    String first = "Die erste Karte schaffen";
+    String talk = "Mit Doryani und Farrow reden";
+    String question = "Hast du den Boss der Karte besiegt?";
+    for (boolean died : new boolean[] {true, false}) {
+      for (String answer : List.of("Ja", "Noch nicht", "Unsicher", "Neustart")) {
+        rig = arrived();
+        rig.line(": You have received 2 Passive Skill Points.");
+        map("MapBluff", 1);
+        if (died) rig.line(": ICH has been slain.");
+        home();
+        String what = (died ? "Tod" : "Rückzug") + ", " + answer + ": ";
+        rig.has(died, "In Bluff bist du zuletzt gestorben.");
+        rig.has(true, question);
+        ok(!rig.app.progress().isDone(step(first)) && !rig.app.progress().isDone(step(talk)), what + "Weder Sieg noch Gespräch sind belegt");
+        for (int i = 0; i < 5; i++) rig.app.refresh();
+        switch (answer) {
+          case "Ja" -> {
+            rig.click("Ja");
+            rig.has(false, question);
+            ok(next().equals(talk) && !rig.app.progress().isDone(step(talk)), what + "Als Nächstes kommt das Gespräch, es gilt nicht schon als geführt");
+            // Vertan: Der Haken lässt sich zurücknehmen, und alles danach auch.
+            rig.app.remember("offen " + step(first).key());
+            rig.app.refresh();
+            ok(next().equals(first) && !rig.app.progress().isVisible(step(talk)), what + "Zurückgenommen ist wieder die Karte dran");
+          }
+          case "Noch nicht" -> {
+            rig.click("Noch nicht");
+            for (int i = 0; i < 5; i++) rig.app.refresh();
+            rig.has(false, question);
+            ok(next().equals(first), what + "Die Karte bleibt dran");
+            town();
+            rig.has(false, question);
+            rig.zone("MapBluff", 65, seed);
+            ok(rig.app.progress().mapsOpened() == 1, what + "Durch dasselbe Portal ist es keine zweite Karte");
+            home();
+            rig.has(true, question);
+            rig.click("Ja");
+            ok(next().equals(talk), what + "Ein früheres Nein sperrt den späteren Sieg nicht");
+          }
+          case "Unsicher" -> {
+            rig.click("Unsicher");
+            rig.has(true, "So siehst du nach: Schau rechts auf die Questliste. „Complete the Map“ heißt noch nicht.");
+            if (died) Shots.save(Shots.shot(rig.app, false), "endgame-unsicher");
+            rig.click("Später");
+            rig.has(false, question);
+            ok(next().equals(first), what + "Offen bleibt offen");
+            town();
+            rig.has(false, question);
+            map("MapBluff", 1);
+            town();
+            rig.has(true, question);
+          }
+          default -> {
+            rig = again(rig);
+            rig.has(true, question);
+            ok(next().equals(first), what + "Danach steht dieselbe Frage da");
+            map("MapKarst", 1);
+            rig.has(false, question);
+            ok(next().equals(first), what + "Eine zweite Karte ist kein Beweis für die erste");
+            map("MapUniqueInitialTower", 1);
+            ok(rig.app.progress().isDone(step(first)) && !rig.app.progress().isDone(step("Precursor Tower schaffen")), what + "Der Turm ist erst nach einer geschafften Karte erreichbar");
+            home();
+            rig.has(false, question);
+            rig.has(true, "Hast du im Precursor Tower den Beacon aktiviert?");
+          }
+        }
+      }
+    }
+    // Das Gespräch gilt nicht von selbst als geführt, fragt aber nur nach und hält nicht auf.
+    rig = arrived();
+    rig.line(": You have received 2 Passive Skill Points.");
+    map("MapBluff", 1);
+    town();
+    rig.click("Ja");
+    map("MapKarst", 1);
+    ok(next().equals("Precursor Tower schaffen") && !rig.app.progress().isDone(step(talk)), "Der Turm ist dran, das Gespräch bleibt offen");
+    town();
+    rig.has(true, "Hast du nach der ersten Karte mit Doryani und Farrow geredet?");
+    rig.click("Noch nicht");
+    ok(next().equals(talk), "Noch nicht: Es ist wieder dran");
+    map("MapUniqueInitialTower", 1);
+    town();
+    rig.click("Ja");
+    ok(rig.app.progress().isDone(step(talk)), "Ist der Turm geschafft, hat Doryani geredet");
+  }
+
+  /** Karten, die nach einem Tod verloren sind: Das steht da, bevor man sie öffnet, und auf der Karte selbst. */
+  private static void onlyOnce() throws Exception {
+    System.out.println("-- Karten mit nur einem Versuch");
+    String warning = "Versuche Nur einer. Stirbst du dort, ist die Karte verloren";
+    var once = Files.readAllLines(Path.of("programm/daten/atlas.txt")).stream().filter(l -> l.endsWith("einmal")).map(l -> l.split(" \\| ")[0]).toList();
+    ok(once.size() == 8, "Acht Einträge");
+    for (String id : once) {
+      rig = arrived();
+      rig.line(": You have received 2 Passive Skill Points.");
+      rig.zone(id, 79, ++seed);
+      String text = String.join("\n", rig.texts());
+      ok(text.contains("Nur einer. Stirbst du dort, ist die Karte verloren"), id + ": steht ohne Klick da");
+      if (text.contains("Mehr dazu")) rig.click("Mehr dazu");
+      rig.has(false, "darfst du es noch einmal versuchen");
+      rig.has(true, "Nur einer. Stirbst du dort, ist die Karte verloren");
+    }
+    rig = arrived();
+    rig.line(": You have received 2 Passive Skill Points.");
+    map("MapWillow", 1);
+    rig.has(false, "Nur einer.");
+    rig.has(true, "Revives Available");
+    rig.click("Mehr dazu");
+    rig.has(true, "Stirbst du, darfst du es noch einmal versuchen");
+    map("MapNeueKarte_2", 1);
+    rig.has(false, "Nur einer.");
+    rig.has(true, "Diese Karte kennt Vadem noch nicht");
+    // Vor dem Einsatz, noch in der Stadt
+    town();
+    for (String done : List.of("Die erste Karte schaffen", "Mit Doryani und Farrow reden", "Precursor Tower schaffen", "Ancient Gateway öffnen", "Burning Monolith ansehen", "Karten bis Stufe 5 spielen", "Karten bis Stufe 10 spielen", "The Arbiter of Ash töten", "Origin Tower ansehen", "Karten bis Stufe 15 spielen")) rig.app.remember("haken " + step(done).key());
+    for (var gate : rig.app.guide().sections()) for (var one : gate.steps()) if (one.title().contains("Gateway: ") || one.title().contains("Enigma Chamber: ")) rig.app.remember("haken " + one.key());
+    map("MapUberBoss_Divinity", 15);
+    town();
+    ok(next().startsWith("Patriarch Halls"), "Die Halls sind dran: " + next());
+    rig.has(true, warning);
+    rig.has(true, "Braucht Waystone ab Stufe 15");
+    Shots.save(Shots.shot(rig.app, false), "endgame-halls");
+    rig.app.allowItems(true);
+    rig.app.showItem(GearTest.WAYSTONE);
+    rig.has(true, "Derelict Mansion, Sacred Reservoir, Sealed Vault, The Jade Isles, The Matriarch Halls, The Patriarch Halls");
+  }
+
+  /** Ohne Levelmeldung rechnet Vadem keinen persönlichen Abstand aus, und es leitet ihn auch nicht aus dem Gebiet ab. */
+  private static void unknownLevel() throws Exception {
+    System.out.println("-- Waystone ohne bekanntes Level");
+    rig = new Rig(Files.createTempDirectory("stand"), Files.createTempDirectory("log").resolve("Client.txt"), true);
+    rig.app.allowUpdates(false);
+    town();
+    rig.app.allowItems(true);
+    rig.app.showItem(GearTest.WAYSTONE);
+    rig.has(true, "Öffnet eine Karte der Stufe 14, das ist Gebietslevel 78.");
+    rig.has(true, "Dein Level kennt Vadem noch nicht.");
+    rig.has(false, "über dir");
+    rig.has(false, "höchstens Stufe");
+    rig.has(true, "2-mal wiederbeleben");
+    Shots.save(Shots.shot(rig.app, false), "endgame-waystone-unbekannt");
+    rig.app.showItem(GearTest.CROSSBOW);
+    rig.has(false, "für dein Level");
+    rig.has(true, "Dein Level kennt Vadem noch nicht.");
+    rig.app.showItem(GearTest.FLASK);
+    rig.has(false, "für dein Level");
+    rig.app.showItem(GearTest.BOOTS);
+    rig.has(false, "deinem Level.");
+    rig.has(true, "10 % Lauftempo");
+    rig.line(": ICH (Deadeye) is now level 66");
+    rig.app.showItem(GearTest.WAYSTONE);
+    rig.has(true, "Das sind 12 Level über dir.");
+    rig.has(false, "Dein Level kennt Vadem noch nicht.");
+  }
+
+  /** Dieselbe Karte mit anderer Kennzahl ist eine neue, dieselbe Kennzahl ist dieselbe. */
+  private static void instances() throws Exception {
+    System.out.println("-- Portale und neue Instanzen");
+    rig = arrived();
+    rig.zone("MapWillow", 75, 101);
+    rig.line(": ICH has been slain.");
+    home();
+    rig.zone("MapWillow", 76, 102);
+    ok(rig.app.progress().deathsInMap() == 0, "Neue Instanz: kein Tod");
+    rig.line(": ICH has been slain.");
+    rig.line(": ICH has been slain.");
+    home();
+    rig.zone("MapWillow", 75, 101);
+    for (var one : List.of(rig, again(rig))) ok(one.app.progress().deathsInMap() == 1 && one.app.progress().mapsOpened() == 2 && one.app.progress().bestTier() == 12, "Zurück in der ersten gilt ihr eigener Stand");
+    rig.zone("EndgameDoodad_BeastGroundZero", 70, 5);
+    rig.has(true, "The Chained Beast");
+    rig.has(false, "EndgameDoodad");
+    ok(rig.app.progress().mapsOpened() == 2, "Ohne Waystone zählt es nicht als Karte");
+    rig.zone("Irgendwas_Neues_7", 70, 5);
+    rig.has(true, "Unbekanntes Gebiet");
+    rig.has(false, "Irgendwas_Neues_7");
+    ok(rig.app.progress().bestTier() == 12, "Und ändert nichts am Fortschritt");
   }
 
   /** Wer lange spielt, hat Tausende Karten im Verlauf. Das Fenster muss trotzdem sofort da sein. */

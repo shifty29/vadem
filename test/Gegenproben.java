@@ -860,11 +860,20 @@ public final class Gegenproben {
       boolean seite = s.steht("Gale Song") || passt(s.alles(), "Zuletzt gezeigt|Letzter Vergleich");
       return je(!gleich && !seite, gleich || seite, "noch offen: " + gleich + ", unter „Ausrüstung“ wieder zu finden: " + seite);
     });
-    probe("E21", "Nachschlagen hat eine Suche.", () -> {
+    probe("E21", "Im Verzeichnis von A bis Z lässt sich ein Begriff öffnen, und „Zurück“ führt wieder an dieselbe Stelle.", () -> {
       var s = figur("Ranger", 14);
+      String vorher = s.dran();
       s.klick("Nachschlagen");
-      boolean suche = passt(s.alles(), "Such");
-      return je(!suche, suche, s.texte().stream().skip(9).toList());
+      s.klick("Begriffe von A bis Z");
+      var liste = s.app.guideWindow().board();
+      liste.dispatchEvent(new MouseWheelEvent(liste, MouseWheelEvent.MOUSE_WHEEL, 0, 0, 50, 300, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, 4));
+      int stelle = s.app.guideWindow().board().scroll();
+      s.klick("Uncut Support Gem");
+      boolean offen = s.steht("Daraus machst du mit Rechtsklick ein Support Gem");
+      s.klick("‹ Zurück");
+      boolean zurueck = s.steht("Begriffe von A bis Z") && s.app.guideWindow().board().scroll() == stelle && stelle > 0;
+      s.klick("Jetzt");
+      return je(!offen, offen && zurueck && s.dran().equals(vorher), "geöffnet: " + offen + ", zurück an Stelle " + stelle + ": " + zurueck + ", Schritt danach: " + s.dran());
     });
     probe("E24", "Es gibt Kartenskizzen für Akt 5 und 6.", () -> {
       var s = new Spiel();

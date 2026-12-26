@@ -229,6 +229,23 @@ public class BackTest {
       }
     }
     System.out.println("ok  " + all.size() + " Begriffe von " + all.getFirst().name() + " bis " + all.getLast().name());
+    // Karten vor dem Einsetzen nachschlagen: Boss, Versuche, und zurück an dieselbe Stelle
+    var charts = rig(66, "G_Endgame_Town");
+    charts.click("Nachschlagen");
+    charts.click("Nach der Kampagne");
+    charts.click("Alle Karten von A bis Z");
+    charts.click("Alpine Ridge");
+    charts.has(true, "Revives Available");
+    charts.has(false, "Nur einer.");
+    charts.click("‹ Zurück");
+    wheel(charts, 3);
+    int at = scroll(charts);
+    charts.click("Sacred Reservoir");
+    charts.has(true, "Nur einer. Stirbst du dort");
+    picture(charts, "atlaskarte");
+    charts.click("‹ Zurück");
+    same(at, scroll(charts), "Zurück an derselben Stelle der Kartenliste");
+    picture(charts, "atlaskarten");
     System.out.println("   Von einem Tipp zur Erklärung und zurück zum aufgeklappten Tipp");
     var behind = rig(5, "G1_town", "G1_11");
     behind.click("Charakter");

@@ -21,7 +21,9 @@ public class PaintTest {
       try {
         values();
         star();
+        finds();
         rings();
+        labels();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -80,6 +82,84 @@ public class PaintTest {
     rig.zone("G5_12", 58, 102);
     Checks.check(!rig.app.route().here(false).isEmpty(), "Hier gibt es etwas Freiwilliges, aber nichts für immer");
     rig.has(false, "Bonus hier");
+  }
+
+  /** Alle Fundstücke, die man woanders gegen einen Bonus abgibt: Der Stern steht am Fundort und geht mit der Abgabe weg. */
+  private static void finds() throws Exception {
+    int bonuses = 0;
+    for (var pair : rig().app.guide().finds().entrySet()) {
+      var bonus = pair.getKey();
+      var find = pair.getValue();
+      if (!bonus.isBonus()) continue;
+      bonuses++;
+      String star = "Bonus hier: ";
+      for (boolean map : new boolean[] {true, false}) {
+        var rig = rig();
+        rig.zone("G1_1", 1, 5);
+        rig.zone(find.section().id(), 14, 11);
+        if (!map) rig.click("karte");
+        // Groß steht der Fund mit dem Bonus dahinter in der Liste, klein als Stern.
+        Checks.check(rig.app.route().here(false).stream().anyMatch(s -> s.equals(find)), find.key() + " ist offen");
+        rig.click("klein");
+        rig.has(true, star);
+        rig.has(true, bonus.get("lohn"));
+        Checks.check(!rig.app.progress().isDone(bonus), "Der Fundort allein zählt nicht als Bonus");
+        // Gefunden, aber nicht abgegeben: Am Fundort ist nichts mehr zu holen, gezählt wird noch nichts.
+        rig.app.remember("haken " + find.key());
+        rig.app.refresh();
+        boolean more = rig.app.route().here(false).stream().anyMatch(s -> !s.equals(rig.app.guideWindow().focus()) && rig.app.route().bonusOf(s) != null);
+        rig.has(more, star);
+        Checks.check(!rig.app.progress().isDone(bonus) && rig.app.route().todo(bonus).equals(bonus), "Gefunden heißt noch abzugeben: " + bonus.title());
+        rig.app.remember("haken " + bonus.key());
+        rig.app.refresh();
+        Checks.check(rig.app.progress().isDone(bonus) && rig.app.route().bonusOf(find) == null, "Erst die Abgabe zählt");
+      }
+    }
+    Checks.check(bonuses == 10, "Zehn Wege vom Fund zum Bonus");
+    var rig = rig();
+    rig.zone("G1_13_1", 12, 7);
+    rig.click("Una's Lute holen");
+    rig.app.remember("haken G1_13_1/Una's Lute holen");
+    rig.app.refresh();
+    rig.click("klein");
+    Checks.check(rig.app.route().here(false).stream().noneMatch(s -> rig.app.route().bonusOf(s) != null) && !rig.app.route().here(false).isEmpty(), "Übrig ist nur Beute wie der Kornkreis");
+    rig.has(false, "Bonus hier");
+  }
+
+  /** Bei jeder Größe und Schrift ist jeder Name lesbar: auf der Skizze ohne Überdeckung oder als Nummer mit dem Namen darunter. */
+  private static void labels() throws Exception {
+    var rig = rig();
+    var app = rig.app;
+    int numbers = 0;
+    int all = 0;
+    double most = 0;
+    for (var section : app.guide().sections()) {
+      if (app.maps().of(section.id()).isEmpty() || section.id().equals(app.progress().zone)) continue;
+      rig.zone(section.id(), 14, 11 + all);
+      for (int size : new int[] {220, 260, 296, 480}) for (int scale : new int[] {80, 100, 150}) {
+        app.settings().set("karte.groesse", size);
+        app.setScale(scale);
+        app.refresh();
+        var sketch = app.maps().of(section.id()).getFirst();
+        var labels = app.mapWindow().shownLabels();
+        long named = sketch.places().stream().filter(p -> !p.name().isEmpty()).count();
+        Checks.check0(labels.placed().size() == named, section.id() + " " + size + "/" + scale + ": Jeder Ort hat seinen Namen oder eine Nummer");
+        most = Math.max(most, labels.overlap());
+        Checks.check0(labels.overlap() < 120, section.id() + " " + size + "/" + scale + ": Namen verdecken sich um " + Math.round(labels.overlap()));
+        Checks.check0(app.mapWindow().view().getHeight() >= size + labels.notesHeight(), section.id() + ": Die Namen unter der Skizze haben Platz");
+        numbers += labels.notes().size();
+        all++;
+      }
+    }
+    System.out.println("    " + all + " Skizzen gezeichnet, " + numbers + " Namen stehen unter der Skizze, größte Überdeckung " + Math.round(most) + " Quadratpixel");
+    app.setScale(100);
+    app.settings().set("karte.groesse", 260);
+    app.refresh();
+    // Gegenprobe: Fünf Orte auf engstem Raum ergeben Nummern, nie zwei Namen übereinander.
+    var crowd = java.util.stream.IntStream.range(0, 5).mapToObj(i -> new Maps.Place("punkt", "Ein ziemlich langer Name " + i, 500 + i, 500)).toList();
+    var tight = new Labels(crowd, java.util.Set.of(), p -> new java.awt.geom.Point2D.Double(45, 20), p -> Theme.TEXT, new java.awt.Rectangle(0, 0, 90, 34), 80);
+    Checks.check(!tight.notes().isEmpty(), "Ist kein Platz, wird daraus eine Nummer");
+    Checks.check(all > 500, "Jede Skizze in zwölf Größen");
   }
 
   /** Der goldene Ring liegt um das Ziel des Schritts, um den es geht, und um keinen anderen Ort. */

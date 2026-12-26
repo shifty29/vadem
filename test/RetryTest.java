@@ -10,7 +10,7 @@ public class RetryTest {
   private static final String[] COLD = GearCheck.ELEMENTS[1];
   private static final String RING = "Item Class: Rings\nRarity: Rare\nRune Loop\nSapphire Ring\n--------\nItem Level: 14\n--------\n+25% to Cold Resistance (implicit)\n--------\n+20 to maximum Life\n";
   private static final String BOW = "Item Class: Bows\nRarity: Rare\nStorm Wing\nShortbow\n--------\nPhysical Damage: 60-90\nCritical Hit Chance: 5.00%\nAttacks per Second: 1.25\n--------\nItem Level: 16\n--------\n+20 to maximum Life\n";
-  private static final String BEAMS = "Vor deinen letzten beiden Toden kam derselbe Angriff: Strahlen von oben, angekündigt mit „Requiem on high“ und „Solstice of pain“.";
+  private static final String BEAMS = "Vor deinen letzten beiden Toden hat er dasselbe angekündigt: Strahlen von oben, mit „Requiem on high“ und „Solstice of pain“.";
   private static Path folder;
   private static int rigs;
 
@@ -115,7 +115,7 @@ public class RetryTest {
     rig.line("Count Geonor: No noose this time. I'll remove your head myself!");
     die(rig, "Geonor, the Putrid Wolf: Requiem on high.");
     rig.has(true, "Kurz vor deinem Tod rief er „Requiem on high“. Das ist: Strahlen von oben.");
-    rig.has(false, "derselbe Angriff");
+    rig.has(false, "dasselbe angekündigt");
     rig.has(true, "Deine Resistenz gegen Kälte kennt Vadem noch nicht.");
     die(rig, "Geonor, the Putrid Wolf: Solstice of pain.");
     rig.has(true, BEAMS);
@@ -138,7 +138,7 @@ public class RetryTest {
     new Rig(data, folder.resolve("leer.txt"), true).has(true, BEAMS);
     die(rig, "Geonor, the Putrid Wolf: Tortured under the moon...");
     rig.has(true, "Kurz vor deinem Tod rief er „Tortured under the moon“. Das ist: der Nebel.");
-    rig.has(false, "derselbe Angriff");
+    rig.has(false, "dasselbe angekündigt");
     rig.line("The Hooded One: Allow me to clear your mind.");
     go(rig, "G1_town");
     rig.has(false, "Zuletzt");
@@ -173,7 +173,7 @@ public class RetryTest {
     rig.has(false, "Kurz vor deinem Tod");
     die(rig, "Count Geonor: Easy prey!");
     rig.has(true, "Kurz vor deinem Tod rief er „Easy prey“.");
-    rig.has(false, "derselbe Angriff");
+    rig.has(false, "dasselbe angekündigt");
   }
 
   private static void strangers() throws Exception {
@@ -192,9 +192,9 @@ public class RetryTest {
     die(rig, "The Executioner: Nowhere to run!");
     rig.has(true, "Das ist: aufgeladener Schlag, vor ihm bricht der Boden auf.");
     die(rig, "The Executioner: Justice will be served!");
-    rig.has(true, "angekündigt mit „Nowhere to run“ und „Justice will be served“.");
+    rig.has(true, "mit „Nowhere to run“ und „Justice will be served“.");
     die(rig, "The Executioner: Cut asunder!");
-    rig.has(false, "derselbe Angriff");
+    rig.has(false, "dasselbe angekündigt");
     rig.has(true, "Das ist: Hieb mit der Axt.");
     picture(rig, "executioner");
   }

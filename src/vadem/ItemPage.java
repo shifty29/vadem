@@ -9,6 +9,9 @@ final class ItemPage {
   private final App app;
   private final Board board;
   private final GuideWindow window;
+  /** Ab mehr Unterschieden als diesen steht das Wichtigste vorweg in einem Satz. */
+  private static final int MANY = 2;
+
   private String copied = "";
   /** Die Erklärung zur anderen Waffenart ist aufgeklappt. */
   private boolean more;
@@ -48,8 +51,9 @@ final class ItemPage {
     window.askWhoPlays();
   }
 
+  /** 0, solange Vadem es nicht kennt. Aus dem Gebiet lässt es sich nicht ablesen. */
   private int level() {
-    return Math.max(1, app.own().level());
+    return app.own().level();
   }
 
   /** Ein Ausrüstungsteil: Urteil, Vergleich mit dem getragenen und die Frage, ob es jetzt getragen wird. */
@@ -134,9 +138,13 @@ final class ItemPage {
     var changes = GearCheck.compare(lost == null ? List.of(now) : List.of(now, lost), item);
     long better = changes.stream().filter(GearCheck.Change::better).count();
     String mine = lost == null ? "dein jetziges Teil" + where : "beides zusammen";
-    board.part("", changes.isEmpty() ? "Genauso gut wie " + mine + ", jedenfalls bei den Werten, die Vadem vergleicht." : !usable ? "Die Werte gegen " + mine + ":"
+    var open = GearCheck.open(lost == null ? List.of(now) : List.of(now, lost), item, place.icon.endsWith("flask"));
+    board.part("", changes.isEmpty() ? open.isEmpty() ? "Genauso gut wie " + mine + "." : "Bei den Werten, die Vadem vergleicht, kein Unterschied zu " + (lost == null ? "deinem jetzigen Teil" + where : "beidem zusammen") + "." : !usable ? "Die Werte gegen " + mine + ":"
         : better == changes.size() ? "Besser als " + mine + ":" : better == 0 ? "Schlechter als " + mine + ":" : "Teils besser, teils schlechter als " + mine + ":");
+    String summary = changes.size() > MANY ? GearCheck.summary(changes) : "";
+    board.part("Kurz", summary);
     for (var change : changes) board.fact(change.icon(), change.text(), change.better() ? Theme.GOOD : Theme.WARN);
+    for (int i = 0; i < open.size(); i++) board.part(i == 0 ? "Offen" : " ", open.get(i));
   }
 
   /** Was der Wechsel in der anderen Hand kostet. Das steht vor den Vorteilen, denn sonst merkt man es erst im Kampf. */
@@ -211,27 +219,29 @@ final class ItemPage {
       int behind = area - level();
       int fits = level() + Advice.LEVELS_FINE - Atlas.level(0);
       board.part("", "Öffnet eine Karte der Stufe " + tier + ", das ist Gebietslevel " + area + ". Danach ist er weg.");
-      if (behind > Advice.LEVELS_FINE) board.fact("unique", "Das sind " + behind + " Level über dir. Gut machbar sind bis zu drei, für dich also " + (fits > 1 ? "höchstens Stufe " + fits : "Stufe 1") + ".", Theme.WARN);
+      if (level() == 0) board.fact("pruefen", "Dein Level kennt Vadem noch nicht. Gut machbar sind Karten bis drei Gebietslevel über deinem eigenen. Deins zeigt im Spiel die Taste C.", Theme.TEXT);
+      else if (behind > Advice.LEVELS_FINE) board.fact("unique", "Das sind " + behind + " Level über dir. Gut machbar sind bis zu drei, für dich also " + (fits > 1 ? "höchstens Stufe " + fits : "Stufe 1") + ".", Theme.WARN);
       else board.fact("gut", "Für dein Level gut machbar.", Theme.TEXT);
     }
     if (item.isUnidentified()) board.fact("pruefen", "Er ist noch nicht identifiziert. So nimmt ihn das Map Device nicht.", Theme.WARN);
     int revives = item.revives();
     if (revives == 0) board.part("Versuche", "Nur einer. Beim ersten Tod ist die Karte verloren.");
     else if (revives > 0) board.part("Versuche", "Du kannst dich dort " + revives + "-mal wiederbeleben. Beim Tod danach ist die Karte verloren.");
+    board.part("Ausnahme", "Immer nur ein Versuch, egal was hier steht: " + String.join(", ", app.guide().atlas().singleTries()) + ".");
     var next = app.route().nextMap();
     if (next == null) return;
     int needed = Route.neededTier(next);
     String quest = "„" + next.title() + "“";
-    if (needed == 0) board.part("Hauptquest", "Für " + quest + " reicht jede Stufe.");
-    else if (tier >= needed) board.part("Hauptquest", "Reicht für " + quest + ". Dafür brauchst du Stufe " + needed + " oder mehr.");
-    else if (tier > 0) board.part("Hauptquest", "Für " + quest + " brauchst du Stufe " + needed + " oder mehr. Spiel diesen auf dem Weg dorthin.");
+    if (needed == 0) board.part("Quest", "Für " + quest + " reicht jede Stufe.");
+    else if (tier >= needed) board.part("Quest", "Reicht für " + quest + ". Dafür brauchst du Stufe " + needed + " oder mehr.");
+    else if (tier > 0) board.part("Quest", "Für " + quest + " brauchst du Stufe " + needed + " oder mehr. Spiel diesen auf dem Weg dorthin.");
   }
 
   /** Welche Skills der Build gerade vorsieht. Auf die gehört ein gutes Gem zuerst. */
   private void skillAdvice(int gemLevel) {
     var build = app.build();
     if (gemLevel > 0) board.part("Level", "Dieses geht bis Level " + gemLevel + ". Es lohnt sich für Skills, die darunter liegen.");
-    if (build == null) return;
+    if (build == null || level() == 0) return;
     String planned = build.skills().stream().filter(s -> s.isFor(level())).map(s -> app.gems().name(s.id())).distinct().collect(Collectors.joining(", "));
     if (!planned.isEmpty()) board.part("Dein Build", "In dieser Reihenfolge: " + planned + ".");
   }

@@ -20,6 +20,7 @@ public class BonusTest {
         pairs();
         late();
         skipped();
+        answered();
         trial();
         inside();
         ascent();
@@ -209,7 +210,61 @@ public class BonusTest {
     Checks.check(missed(rig).contains("Smithing Tools für Renly holen"), "Ein Besuch in der Stadt ändert daran nichts");
     go(rig, "G1_13_2");
     go(rig, "G2_town");
-    same("Renly das Werkzeug geben", rig.app.route().openQuestion().title(), "Wer noch einmal beim Fundort war, wird wieder gefragt");
+    Checks.check(rig.app.route().openQuestion() == null || !rig.app.route().openQuestion().title().equals("Renly das Werkzeug geben"), "Wer am Fundort nur durchläuft, wird nicht wieder gefragt");
+    go(rig, "G1_13_2");
+    rig.pass(400);
+    go(rig, "G2_town");
+    same("Renly das Werkzeug geben", rig.app.route().openQuestion().title(), "Wer lange dort war, wird noch einmal gefragt");
+    rig.click("Nein");
+    go(rig, "G1_13_2");
+    rig.pass(400);
+    go(rig, "G2_town");
+    Checks.check(missed(rig).contains("Smithing Tools für Renly holen"), "Nach dem zweiten Nein ist Ruhe");
+  }
+
+  /** Beira: Das Nein gilt beim Durchlaufen weiter. Ein neuer Kampf, eine Meldung oder der Spieler selbst ändern es. */
+  private static void answered() throws Exception {
+    System.out.println("-- Ein Nein bleibt ein Nein");
+    String question = "Hast du den Wolfskopf von Beira";
+    var bonus = "Beira töten und ihren Kopf benutzen";
+    var rig = rig("G1_1", "G1_2", "G1_town");
+    rig.has(true, question);
+    rig.click("Nein");
+    for (int i = 0; i < 3; i++) {
+      go(rig, "G1_2");
+      rig.pass(90);
+      go(rig, "G1_town");
+      rig.has(false, question);
+    }
+    Checks.check(missed(rig).contains(bonus), "Es steht weiter bei dem, was fehlt");
+    // Beira spricht: Das ist ein neuer Kampf, danach lohnt die Frage.
+    go(rig, "G1_2");
+    rig.line("Beira of the Rotten Pack: Feast!");
+    go(rig, "G1_town");
+    rig.has(true, question);
+    rig.click("Nein");
+    go(rig, "G1_2");
+    go(rig, "G1_town");
+    rig.has(false, question);
+    // Der Spieler kann seine Antwort jederzeit ändern.
+    rig.click("Charakter");
+    rig.click("Dauerhafte Boni");
+    rig.click("+10 % Kälte-Resistenz");
+    rig.clickBelow("+10 % Kälte-Resistenz", "Erledigt");
+    Checks.check(missed(rig).stream().noneMatch(bonus::equals), "Von Hand berichtigt");
+    // Mitspieler, die zufällig so heißen, sind kein Kampf.
+    var other = rig("G1_1", "G1_2", "G1_town");
+    other.click("Nein");
+    go(other, "G1_4");
+    other.line("Beira: hallo");
+    go(other, "G1_town");
+    other.has(false, question);
+    // „Ja“ und „Später“ bleiben, wie sie waren.
+    var yes = rig("G1_1", "G1_2", "G1_town");
+    yes.click("Ja");
+    go(yes, "G1_2");
+    go(yes, "G1_town");
+    yes.has(false, question);
   }
 
   /** Wer in einer Aufstiegsprüfung steht, braucht die Regeln dort und nicht den nächsten Schritt der Hauptquest. */

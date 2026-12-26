@@ -131,8 +131,10 @@ public class GearTest {
     same(List.of(14, 2), List.of(waystone.tier(), waystone.revives()), "Stufe und Wiederbelebungen");
     same(-1, ring.revives(), "Steht nicht da");
 
+    flasks();
     window();
     hands();
+    beginner();
     System.exit(0);
   }
 
@@ -142,6 +144,67 @@ public class GearTest {
   static final String BOW = "Item Class: Bows\nRarity: Rare\nStorm Wing\nShortbow\n--------\nPhysical Damage: 20-32\nAttacks per Second: 1.25\n--------\nRequires: Level 5, 15 Dex\n--------\nItem Level: 8\n";
   static final String SCEPTRE = "Item Class: Sceptres\nRarity: Normal\nRattling Sceptre\n--------\nSpirit: 100\n--------\nRequires: Level 1\n--------\nItem Level: 12\n--------\nGrants Skill: Level 3 Skeletal Warrior Minion\n";
   static final String WAYSTONE = "Item Class: Waystones\nRarity: Rare\nGrim Vector\nWaystone (Tier 14)\n--------\nRevives Available: 2\n--------\nItem Level: 82\n--------\n20% more Monster Life\n--------\nCan be used in a Map Device, allowing you to enter a Map.\n";
+
+  private static String flask(String kind, int amount, double seconds, int cost, int charges, String more) {
+    return "Item Class: " + kind + " Flasks\nRarity: Magic\nMedium " + kind + " Flask\n--------\nRecovers " + amount + " " + kind + " over " + seconds + " Seconds\nConsumes " + cost + " of " + charges + " Charges on use\n--------\nRequires: Level 4\n--------\nItem Level: 8\n" + (more.isEmpty() ? "" : "--------\n" + more + "\n");
+  }
+
+  /** Menge, Tempo und Kosten einer Flasche sind drei verschiedene Dinge, und was Vadem nicht liest, nennt es. */
+  private static void flasks() {
+    var now = new Item(flask("Life", 100, 4, 10, 60, ""));
+    same(List.of("Füllt pro Schluck 150 Leben auf statt 100", "Tempo: 15 Leben pro Sekunde statt 25", "Ein Schluck kostet 20 Ladungen statt 10", "Voll reicht sie für 3 Schlucke statt 6"),
+        texts(now, flask("Life", 150, 10, 20, 60, "")), "Mehr, aber langsamer und teurer");
+    same(List.of(true, false, false, false), GearCheck.compare(now, new Item(flask("Life", 150, 10, 20, 60, ""))).stream().map(GearCheck.Change::better).toList(), "Drei Nachteile zählen als Nachteile");
+    same("Vor allem mehr: Füllt pro Schluck 150 Leben auf statt 100. Dafür weniger: Tempo: 15 Leben pro Sekunde statt 25.", GearCheck.summary(GearCheck.compare(now, new Item(flask("Life", 150, 10, 20, 60, "")))), "In einem Satz");
+    same(List.of(), texts(now, flask("Life", 100, 4, 10, 60, "")), "Gleiche Flasche, kein Unterschied");
+    same(List.of(), GearCheck.open(List.of(now), new Item(flask("Life", 100, 4, 10, 60, "")), true), "Und nichts offen");
+    same(List.of(), texts(now, flask("Mana", 900, 1, 1, 60, "")), "Leben gegen Mana wird nicht verglichen");
+    var bare = new Item("Item Class: Life Flasks\nRarity: Normal\nMedium Life Flask\n--------\nItem Level: 8\n");
+    same(List.of(), GearCheck.compare(now, bare).stream().map(GearCheck.Change::text).toList(), "Fehlen Menge und Dauer, wird nichts erfunden");
+    Checks.check(GearCheck.open(List.of(now), bare, true).getFirst().startsWith("Die Erholung ist noch nicht verglichen: Auf dieser Flasche"), "Sondern gesagt, was fehlt");
+    Checks.check(GearCheck.open(List.of(bare), now, true).getFirst().contains("Bei deiner jetzigen"), "Auch, wenn es an der eigenen liegt");
+    var instant = new Item(flask("Life", 100, 4, 10, 60, "50% of Recovery applied Instantly"));
+    same(List.of("Neu dabei wäre: „50% of Recovery applied Instantly“."), GearCheck.open(List.of(now), instant, true), "Eine Zeile, die Vadem nicht bewertet, steht da");
+    same(List.of("Weg wäre: „50% of Recovery applied Instantly“."), GearCheck.open(List.of(instant), now, true), "Und beim Rückweg auch");
+  }
+
+  private static List<String> texts(Item now, String next) {
+    return GearCheck.compare(now, new Item(next)).stream().map(GearCheck.Change::text).toList();
+  }
+
+  /** Ganz am Anfang und beim späten Einstieg: Vadem behauptet nicht, alles passe, solange es nichts weiß. */
+  private static void beginner() throws Exception {
+    var folder = Files.createTempDirectory("anfang");
+    EventQueue.invokeAndWait(() -> {
+      try {
+        var rig = new Rig(folder.resolve("daten"), folder.resolve("Client.txt"), true);
+        rig.app.allowUpdates(false);
+        rig.app.allowItems(true);
+        rig.zone("G1_1", 1, 5);
+        rig.line(": Talvi (Warrior) is now level 2");
+        rig.app.remember("verteilt");
+        rig.click("Charakter");
+        rig.has(false, "Gerade passt alles");
+        rig.has(true, "Zeig als Erstes deine Waffe");
+        Shots.save(Shots.shot(rig.app, false), "charakter-anfang");
+        rig.app.own().wear(GearCheck.Place.WEAPON, new Item("Item Class: One Hand Maces\nRarity: Normal\nWooden Club\n--------\nPhysical Damage: 6-10\nAttacks per Second: 1.45\n--------\nItem Level: 1\n"));
+        rig.app.refresh();
+        rig.has(false, "Gerade passt alles");
+        rig.has(true, "Die restlichen Teile zeigen");
+        // Mitten in der Kampagne dazugekommen: Boni aus früheren Gebieten sind unklar, nicht verpasst.
+        var late = new Rig(folder.resolve("spaet"), folder.resolve("Spaet.txt"), true);
+        late.app.allowUpdates(false);
+        late.zone("G1_11", 10, 5);
+        late.line(": Talvi (Warrior) is now level 11");
+        late.click("Charakter");
+        Checks.check(late.texts().stream().anyMatch(t -> t.matches("(?s).*Bis hierher 0 bestätigt, \\d+ unklar.*")), "Später Einstieg: bestätigt und unklar getrennt");
+        late.has(false, "0 von ");
+        Shots.save(Shots.shot(late.app, false), "charakter-spaet");
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
+  }
 
   /** Was eine Waffe kostet: der Schild in der anderen Hand, eine andere Waffenart, zu wenig Stärke. */
   private static void hands() throws Exception {

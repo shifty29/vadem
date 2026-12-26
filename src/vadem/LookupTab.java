@@ -34,6 +34,8 @@ final class LookupTab {
       case "handbuch" -> pages("Handbuch", Guide.MANUAL);
       case "endgame" -> endgame();
       case "quest" -> quest();
+      case "karten" -> charts();
+      case "karte" -> chart(app.guide().atlas().named().get(Integer.parseInt(parts[1])));
       case "hilfe" -> {
         pages("Hilfe", Guide.HELP);
         signs();
@@ -53,7 +55,8 @@ final class LookupTab {
     return switch (parts[0]) {
       case "akt" -> "gebiete";
       case "gebiet" -> "akt " + app.guide().sections().get(Integer.parseInt(parts[1])).act();
-      case "quest" -> "endgame";
+      case "quest", "karten" -> "endgame";
+      case "karte" -> "karten";
       case "zeichen" -> "hilfe";
       case "begriff" -> "begriffe";
       case "seite" -> switch (app.guide().allPages().get(Integer.parseInt(parts[1])).section().id()) {
@@ -125,14 +128,41 @@ final class LookupTab {
     board.heading("Nach der Kampagne");
     int maps = progress.mapsOpened();
     if (maps > 0) {
-      board.text((maps == 1 ? "Bisher eine Karte" : "Bisher " + maps + " Karten") + ", höchste Stufe " + progress.bestTier() + ".", 13, false, Theme.TEXT);
+      board.text((maps == 1 ? "Bisher eine Karte" : "Bisher " + maps + " Karten") + (progress.bestTier() > 0 ? ", höchste Stufe " + progress.bestTier() : "") + ".", 13, false, Theme.TEXT);
       board.gap(5);
     }
     var story = app.route().questSteps().toList();
     long done = story.stream().filter(progress::isDone).count();
     link("quest", "Hauptquest", done == story.size() ? "Geschafft" : done == 0 ? "Vom ersten Waystone bis zum Arbiter of Divinity" : done + " von " + story.size() + " Schritten geschafft");
+    link("karten", "Alle Karten von A bis Z", "Boss und Versuche, bevor du einen Waystone einsetzt");
     board.gap(3);
     pages("Gut zu wissen", Guide.ENDGAME);
+  }
+
+  private void charts() {
+    board.heading("Alle Karten von A bis Z");
+    board.text("Nach einem Tod sofort verloren: " + String.join(", ", app.guide().atlas().singleTries()) + ".", 13, false, Theme.TEXT);
+    var all = app.guide().atlas().named();
+    for (String letter : all.stream().map(c -> letter(c.name())).distinct().toList())
+      board.index(letter, all.stream().filter(c -> letter(c.name()).equals(letter)).map(c -> new Board.Choice(c.name(), false, () -> window.show(GuideWindow.Tab.LOOKUP, "karte " + all.indexOf(c)))).toList());
+  }
+
+  private static String letter(String name) {
+    return name.substring(0, 1);
+  }
+
+  /** Eine Karte, bevor man sie öffnet. */
+  private void chart(Atlas.Chart chart) {
+    board.gap(5);
+    board.card(new Board.Card("", chart.name(), "", "", "", Theme.GOLD), true, null);
+    board.part("Boss", chart.bosses().isEmpty() ? "Kennt Vadem nicht." : String.join(" / ", chart.bosses()));
+    if (!chart.needsWaystone()) board.part("Öffnen", "Dafür brauchst du keinen Waystone.");
+    else if (chart.isSingleTry()) board.part("Versuche", chart.tries());
+    else board.part("Versuche", "So viele, wie auf dem Waystone unter „Revives Available“ stehen, und einer dazu.");
+    if (chart.hasBeacon()) board.part("Danach", "Aktiviere den Precursor Beacon. Er deckt ein Stück vom Atlas auf.");
+    board.gap(5);
+    window.more("Waystones: Stufe, Zeilen und Versuche", 12);
+    board.endPanel();
   }
 
   private void quest() {

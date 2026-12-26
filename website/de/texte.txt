@@ -57,3 +57,16 @@ zeichen.beute: Truhe oder Beute
 zeichen.altar: Altar, zum Beispiel Ritual
 zeichen.spalte: Abyss: Risse im Boden, aus denen Gegner kommen
 zeichen.punkt: Sonstiger Ort
+
+# Begriffe und Karten
+feld.versuche: Versuche
+feld.benutzen: Benutzen
+feld.nicht: Nicht
+feld.karten: In Karten
+begriff: Begriff
+handbuch: Handbuch
+hilfe: Hilfe
+karte.endgame: Karte im Endgame
+karte.beacon: Hier steht ein Precursor Beacon, er deckt ein Stück vom Atlas auf.
+karte.ohne: Den Boss kennt Vadem nicht.
+karte.fest: Dafür brauchst du keinen Waystone.

@@ -13,9 +13,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
-import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import javax.swing.JComponent;
@@ -44,6 +42,8 @@ final class MapWindow {
   private String tool = OWN.getFirst();
   private boolean editing;
   private boolean moving;
+  /** Die Namen zur jetzigen Skizze, null ohne Skizze. */
+  private Labels labels;
 
   MapWindow(App app) {
     this.app = app;
@@ -82,6 +82,28 @@ final class MapWindow {
     return Theme.px(28);
   }
 
+  /** Hier endet die Skizze samt den Namen, die in ihr keinen Platz haben. */
+  private int below() {
+    return head() + side() + (labels == null ? 0 : labels.notesHeight());
+  }
+
+  /** Orte, um die es im Schritt geht, der gerade dran oder aufgeklappt ist. */
+  private Set<Maps.Place> targets(Maps.Sketch sketch) {
+    var route = app.route();
+    var next = app.guideWindow().focus();
+    return next != null && route.isHere(next) ? route.targets(next, sketch) : route.wayTo(next, sketch);
+  }
+
+  private Labels labels() {
+    var sketch = current();
+    return sketch == null ? null : new Labels(sketch.places(), targets(sketch), this::spot, this::color, new Rectangle(0, head(), side(), side()), side() - 24);
+  }
+
+  /** Was gerade gezeichnet ist, null ohne Skizze. */
+  Labels shownLabels() {
+    return labels;
+  }
+
   private String zone() {
     return app.progress().zone;
   }
@@ -92,7 +114,8 @@ final class MapWindow {
   }
 
   void render() {
-    var size = new Dimension(side(), head() + side() + (editing ? 46 + Theme.px(30) : 0));
+    labels = labels();
+    var size = new Dimension(side(), below() + (editing ? 46 + Theme.px(30) : 0));
     view.setSize(size);
     view.setPreferredSize(size);
     window.fit(size);
@@ -132,9 +155,11 @@ final class MapWindow {
     }
 
     private void content(Graphics2D g) {
-      var font = Theme.title(14);
-      String name = RichText.clip(app.guide().nameOf(zone()), font, getWidth() - 40);
-      var title = RichText.plain(name, font, Theme.GOLD, getWidth());
+      String name = app.guide().nameOf(zone());
+      double size = 14;
+      while (size > 10 && RichText.width(name, Theme.title(size)) > getWidth() - 24) size -= 0.5;
+      var font = Theme.title(size);
+      var title = RichText.plain(RichText.clip(name, font, getWidth() - 16), font, Theme.GOLD, getWidth());
       title.paint(g, (getWidth() - title.widest()) / 2, 7, 1);
       var sketch = current();
       if (sketch != null) sketch(g, sketch);
@@ -150,9 +175,7 @@ final class MapWindow {
 
     private void sketch(Graphics2D g, Maps.Sketch sketch) {
       var route = app.route();
-      var next = app.guideWindow().focus();
-      boolean here = next != null && route.isHere(next);
-      var targets = here ? route.targets(next, sketch) : route.wayTo(next, sketch);
+      var targets = targets(sketch);
       for (int[] path : sketch.paths()) {
         var a = spot(sketch.places().get(path[0]));
         var b = spot(sketch.places().get(path[1]));
@@ -164,13 +187,15 @@ final class MapWindow {
         g.setColor(Theme.GOLD);
         g.draw(line);
       }
-      var taken = new ArrayList<Rectangle2D>();
-      for (var place : sketch.places()) {
-        var spot = spot(place);
-        taken.add(new Rectangle2D.Double(spot.x - 9, spot.y - 9, 18, 18));
+      if (labels != null) {
+        for (var label : labels.placed()) label.text().paint(g, (float) label.x(), (float) label.y(), 1);
+        int top = head() + side() + Theme.px(2);
+        for (var note : labels.notes()) {
+          RichText.plain(note.number() + "", Theme.bold(11.5), Theme.TEXT, 100).paint(g, 12, top, 1);
+          note.text().paint(g, 12 + Theme.px(16), top, 1);
+          top += note.text().height();
+        }
       }
-      for (var place : sketch.places()) if (targets.contains(place)) label(g, place, taken, targets);
-      for (var place : sketch.places()) if (!targets.contains(place)) label(g, place, taken, targets);
       for (var place : sketch.places()) {
         var spot = spot(place);
         boolean done = route.isDone(place, sketch);
@@ -186,38 +211,8 @@ final class MapWindow {
       }
     }
 
-    /** Schreibt den Namen dorthin, wo er nichts verdeckt: darunter, darüber, rechts oder links. */
-    private void label(Graphics2D g, Maps.Place place, List<Rectangle2D> taken, Set<Maps.Place> targets) {
-      if (place.name().isEmpty()) return;
-      boolean target = targets.contains(place);
-      var font = target ? Theme.bold(12) : Theme.text(11.5);
-      var text = RichText.plain(place.name(), font, color(place), Math.min(130, side() * 0.45f));
-      var spot = spot(place);
-      double w = text.widest();
-      double h = text.height();
-      double reach = target ? 17 : 11;
-      Rectangle2D best = null;
-      double least = Double.MAX_VALUE;
-      for (double[] shift : new double[][] {{-w / 2, reach}, {-w / 2, -reach - h}, {reach + 2, -h / 2}, {-reach - 2 - w, -h / 2}, {4, reach}, {-w - 4, reach}, {4, -reach - h}, {-w - 4, -reach - h}}) {
-        double x = Math.clamp(spot.x + shift[0], 5, Math.max(5, getWidth() - w - 5));
-        double y = Math.clamp(spot.y + shift[1], head(), Math.max(head(), head() + side() - h - 3));
-        var box = new Rectangle2D.Double(x, y, w, h);
-        double hidden = 0;
-        for (var other : taken) {
-          var both = box.createIntersection(other);
-          if (both.getWidth() > 0 && both.getHeight() > 0) hidden += both.getWidth() * both.getHeight();
-        }
-        if (hidden < least) {
-          least = hidden;
-          best = box;
-        }
-      }
-      taken.add(best);
-      text.paint(g, (float) best.getX(), (float) best.getY(), 1);
-    }
-
     private void tools(Graphics2D g) {
-      int top = head() + side();
+      int top = below();
       g.setColor(Theme.EDGE);
       g.drawLine(14, top, getWidth() - 14, top);
       for (int i = 0; i < OWN.size(); i++) {
@@ -267,11 +262,11 @@ final class MapWindow {
   }
 
   private Rectangle toolArea(int i) {
-    return new Rectangle(12 + i * 28, head() + side() + 8, 25, 25);
+    return new Rectangle(12 + i * 28, below() + 8, 25, 25);
   }
 
   private Rectangle doneArea() {
-    return new Rectangle(side() - 60, head() + side() + 8, 50, 25);
+    return new Rectangle(side() - 60, below() + 8, 50, 25);
   }
 
   // ---------- Maus, nur beim Bearbeiten ----------

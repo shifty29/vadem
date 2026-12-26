@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 
 /** Die Karten im Endgame: wie sie heißen, wer dort der Boss ist und was an ihnen besonders ist. */
 final class Atlas {
@@ -27,6 +28,11 @@ final class Atlas {
     /** Ist nach einem Tod Schluss? */
     boolean isSingleTry() {
       return signs.contains("einmal");
+    }
+
+    /** Wie oft man hier sterben darf, in Worten. Leer, wenn das nur auf dem Waystone steht. */
+    String tries() {
+      return isSingleTry() ? "Nur einer. Stirbst du dort, ist die Karte verloren, egal was auf dem Waystone steht." : "";
     }
 
     /** Wird sie mit einem Waystone geöffnet? Nur dann sagt das Gebietslevel etwas über seine Stufe. */
@@ -58,9 +64,26 @@ final class Atlas {
     return id.toLowerCase(Locale.ROOT).contains("hideout") && !id.startsWith("Map");
   }
 
+  /** Alle Karten von A bis Z. Kommt dieselbe zweimal vor, etwa in der Hauptquest und danach, steht sie nur einmal da. */
+  List<Chart> named() {
+    var out = new TreeMap<String, Chart>();
+    for (var chart : charts.values()) out.merge(chart.name(), chart, (a, b) -> a.id().length() <= b.id().length() ? a : b);
+    return List.copyOf(out.values());
+  }
+
+  /** Steht dieses Gebiet in der Liste? Sonst sind Name und Stufe nur abgeleitet. */
+  boolean isKnown(String id) {
+    return charts.containsKey(id);
+  }
+
+  /** Die Karten, die beim ersten Tod verloren sind, mit ihrem Namen. */
+  List<String> singleTries() {
+    return charts.values().stream().filter(Chart::isSingleTry).map(Chart::name).distinct().sorted().toList();
+  }
+
   /** Eine Karte, auch wenn sie nach einem Update des Spiels noch nicht in der Liste steht. */
   static boolean isMap(String id) {
-    return id.startsWith("Map") || id.startsWith("Conquerors_") && id.contains("Endgame") || id.equals("IncursionHubEndgame");
+    return id.startsWith("Map") || id.startsWith("EndgameDoodad_") || id.startsWith("Conquerors_") && id.contains("Endgame") || id.equals("IncursionHubEndgame");
   }
 
   /** Eine Kennung aus Path of Exile 1. Dort beginnen Gebiete mit einer Ziffer und Karten mit MapWorlds. */

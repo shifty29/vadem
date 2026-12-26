@@ -295,9 +295,12 @@ final class GuideWindow {
         CLOSE));
   }
 
-  /** Verkleinert steht nur ein Schritt da. Ist im selben Gebiet noch ein dauerhafter Bonus offen, sagt es ein Stern daneben. Leer, wenn nicht. */
+  /**
+   * Verkleinert steht nur ein Schritt da. Ist im selben Gebiet noch ein dauerhafter Bonus offen, sagt es ein Stern daneben.
+   * Das gilt auch für einen Fund, den man erst woanders abgibt. Leer, wenn nicht.
+   */
   private String bonusNearby(Guide.Step shown) {
-    var near = app.route().here(false).stream().filter(s -> s.isBonus() && !s.equals(shown)).map(s -> s.get("lohn")).toList();
+    var near = app.route().here(false).stream().filter(s -> !s.equals(shown)).map(app.route()::bonusOf).filter(b -> b != null).map(b -> b.get("lohn")).distinct().toList();
     return near.isEmpty() ? "" : "Bonus hier: " + String.join(", ", near);
   }
 
@@ -372,13 +375,13 @@ final class GuideWindow {
   /** Im Endgame die Stufe des Waystones, mit dem die Karte geöffnet wurde. */
   private String tier() {
     int tier = app.guide().atlas().tier(app.progress().zone, app.progress().zoneLevel);
-    return tier == 0 ? "" : ", Stufe " + tier;
+    return tier == 0 ? "" : (app.guide().atlas().isKnown(app.progress().zone) ? ", Stufe " : ", vermutlich Stufe ") + tier;
   }
 
   private void content() {
     if (tab == Tab.NOW) news = false;
     long tips = app.advice().tips().stream().filter(t -> t.topic() != Advice.Topic.SHOW).count();
-    board.tabs(List.of(new Board.Choice("Jetzt", tab == Tab.NOW, news, () -> show(Tab.NOW, "")), tab("Charakter" + (tips > 0 ? " " + tips : ""), Tab.HERO), tab("Nachschlagen", Tab.LOOKUP)));
+    board.tabs(List.of(new Board.Choice("Jetzt", tab == Tab.NOW, news, () -> show(Tab.NOW, "")), tab("Charakter" + (tips > 0 ? ": " + tips + (tips == 1 ? " Tipp" : " Tipps") : ""), Tab.HERO), tab("Nachschlagen", Tab.LOOKUP)));
     board.gap(6);
     // Der Rückweg rollt nicht mit, sonst müsste man auf langen Seiten erst wieder nach oben.
     if (!page.isEmpty() || !past.isEmpty() && !past.getLast().page().isEmpty()) board.back(this::back);

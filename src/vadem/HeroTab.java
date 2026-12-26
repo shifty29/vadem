@@ -65,7 +65,9 @@ final class HeroTab {
     int most = window.isUnfolded(ALL_TIPS) ? rest.size() : Math.min(rest.size(), MOST_TIPS - boss.size());
     if (!rest.isEmpty() || boss.isEmpty()) board.heading("Bringt am meisten");
     if (rest.isEmpty() && boss.isEmpty()) {
-      board.text("Gerade passt alles. Nach dem nächsten Levelaufstieg lohnt es sich, wieder hier hineinzusehen.", 13, false, Theme.TEXT);
+      board.text(show.isEmpty() ? "Gerade passt alles. Nach dem nächsten Levelaufstieg lohnt es sich, wieder hier hineinzusehen."
+          : own.worn(GearCheck.Place.WEAPON) == null ? "Noch kein sicherer Tipp, dafür weiß Vadem zu wenig. Zeig als Erstes deine Waffe, sie macht am meisten aus."
+          : "Zu dem, was Vadem kennt, gibt es gerade keinen Tipp. Über die übrigen Teile weiß es nichts.", 13, false, Theme.TEXT);
       board.gap(5);
     }
     window.tips(rest.subList(0, most));
@@ -90,7 +92,7 @@ final class HeroTab {
     var due = due();
     long got = due.stream().filter(app.progress()::isDone).count();
     int unclear = app.route().unclearBonuses().size();
-    link("boni", "Dauerhafte Boni", got + " von " + due.size() + " bis hierher geholt" + (unclear > 0 ? ", " + unclear + " unklar" : ""));
+    link("boni", "Dauerhafte Boni", due.isEmpty() ? "Bis hierher gab es noch keine" : unclear == 0 ? got + " von " + due.size() + " bis hierher geholt" : "Bis hierher " + got + " bestätigt, " + unclear + " unklar" + (due.size() - got - unclear > 0 ? ", " + (due.size() - got - unclear) + " offen" : ""));
     link(GuideWindow.BUILD, "Build", build != null ? build.name() : app.builds().all().isEmpty() ? "Keiner geladen" : "Noch keiner für diesen Charakter");
   }
 
@@ -362,7 +364,7 @@ final class HeroTab {
   private void wornCard(GearCheck.Place place) {
     var item = own.worn(place);
     var base = app.gearCheck().bases().of(item);
-    var result = app.gearCheck().check(item, base, level());
+    var result = app.gearCheck().check(item, base, own.level());
     boolean open = window.isOpen(place.name());
     board.card(new Board.Card(place.icon, item.rarity().equals("Unique") ? item.name() : base.name(), place.title + ": " + result.summary(), "", sign(result.verdict()), color(result.verdict())), open, () -> window.toggle(place.name()));
     if (open) {
@@ -452,7 +454,8 @@ final class HeroTab {
     var unclear = app.route().unclearBonuses();
     var open = due.stream().filter(s -> !app.progress().isDone(s) && !unclear.contains(s)).toList();
     board.heading("Dauerhafte Boni");
-    board.text(got.size() + " von " + due.size() + " aus den Gebieten, in denen du schon warst.", 13, false, Theme.TEXT);
+    board.text(unclear.isEmpty() ? got.size() + " von " + due.size() + " bis hierher geholt."
+        : "Bis hierher " + got.size() + " bestätigt. Bei " + unclear.size() + " weiß Vadem nicht, ob du sie hast." + (open.isEmpty() ? "" : " " + open.size() + (open.size() == 1 ? " fehlt" : " fehlen") + " sicher."), 13, false, Theme.TEXT);
     board.bar(got.size(), due.size());
     if (!unclear.isEmpty()) {
       board.heading("Hast du die schon?");

@@ -21,6 +21,11 @@ final class NowTab {
   /** Bis zum nächsten Programmstart nicht mehr fragen. Die offenen Boni stehen weiter unter „Charakter“. */
   private boolean askLater;
 
+  /** Der Schritt, bei dem der Spieler „Unsicher“ gesagt hat, sonst leer. */
+  private String checking = "";
+  /** Nach so vielen Kartenbesuchen hat er „Später“ gesagt. Bis zur nächsten Karte fragt Vadem dann nicht mehr. */
+  private int later = -1;
+
   NowTab(App app, Board board, GuideWindow window, StepView steps) {
     this.app = app;
     this.board = board;
@@ -42,8 +47,9 @@ final class NowTab {
     var story = route.here(true);
     var next = route.next();
     var fight = route.unsure();
-    if (route.justLeft() != null) cameFrom(route.justLeft());
-    if (fight != null) howDidItGo(fight);
+    var left = later == app.progress().mapVisits() ? null : route.justLeft();
+    if (left != null) cameFrom(left);
+    else if (fight != null) howDidItGo(fight);
     if (route.isInOrdinaryMap()) thisMap();
     if (next == null) finished(route);
     else {
@@ -55,7 +61,7 @@ final class NowTab {
     var buys = route.isInTown() && !app.hero().isListClosed() ? app.advice().shopping().stream().limit(MOST_TIPS).toList() : List.<Advice.Tip>of();
     if (!buys.isEmpty()) shopping(buys);
     stuck(route, buys);
-    if (isAsking() && isResting(route) && fight == null) {
+    if (isAsking() && isResting(route) && fight == null && left == null) {
       board.heading("Kurze Frage");
       question();
     }
@@ -64,10 +70,10 @@ final class NowTab {
       board.heading("Danach in diesem Gebiet");
       steps.rows(rest, false);
     }
-    var left = next == null ? List.<Guide.Step>of() : elsewhere(route.elsewhere().stream().filter(s -> !s.equals(next)).toList(), next);
-    if (!left.isEmpty() && isResting(route)) {
+    var undone = next == null ? List.<Guide.Step>of() : elsewhere(route.elsewhere().stream().filter(s -> !s.equals(next)).toList(), next);
+    if (!undone.isEmpty() && isResting(route)) {
       board.heading("Noch nicht abgehakt");
-      unticked(left);
+      unticked(undone);
     }
     optional(route.here(false));
     var waiting = isResting(route) ? route.toDeliver() : List.<Guide.Step>of();
@@ -77,7 +83,7 @@ final class NowTab {
     }
     beside(route);
     if (next != null && rest.isEmpty()) afterwards(route, story, next);
-    footer(route, left);
+    footer(route, undone);
   }
 
   /** In der Stadt oder nach mehreren Toden ist Zeit für Fragen und Liegengebliebenes. Unterwegs steht dafür nur eine Zeile ganz unten. */
@@ -133,17 +139,30 @@ final class NowTab {
     board.heading("Diese Karte");
     board.part("Boss", chart.bosses().isEmpty() ? "" : String.join(" / ", chart.bosses()));
     if (chart.hasBeacon()) board.part("Danach", "Aktiviere den Precursor Beacon. Er deckt ein Stück vom Atlas auf.");
-    if (chart.isSingleTry()) board.part("Achtung", "Hier hast du nur einen Versuch. Nach einem Tod ist die Karte verloren.");
+    if (chart.isSingleTry()) board.part("Achtung", chart.tries());
+    else board.part("Versuche", "Wie oft du dich wiederbeleben kannst, stand auf dem Waystone unter „Revives Available“.");
+    if (!app.guide().atlas().isKnown(progress.zone)) board.part("Neu", "Diese Karte kennt Vadem noch nicht, vielleicht kam sie mit einem Update. Boss und Besonderheiten fehlen deshalb. Die Stufe ist aus dem Gebietslevel abgeleitet und zählt nicht für die Hauptquest. Reicht sie dort wirklich, hak den Schritt selbst ab.");
     if (progress.deathsInMap() > 0) board.part("Tode", progress.deathsInMap() == 1 ? "Einer in dieser Karte." : progress.deathsInMap() + " in dieser Karte.");
-    if (chart.bosses().isEmpty() && chart.signs().isEmpty() && progress.deathsInMap() == 0) board.text("Zu dieser Karte weiß Vadem nichts Besonderes.", 13, false, Theme.SOFT);
     board.gap(4);
   }
 
-  /** Nach einer Karte der Hauptquest: Das Spiel meldet nicht, ob sie geschafft ist, also fragt Vadem. */
+  /**
+   * Nach einer Karte, in der es um die Hauptquest ging: Das Spiel meldet nicht, ob sie geschafft ist, also fragt Vadem. Wer es
+   * nicht weiß, erfährt, woran man es sieht. „Später“ gilt bis zur nächsten Karte.
+   */
   private void cameFrom(Guide.Step step) {
+    var progress = app.progress();
+    String field = progress.lastField();
     String asked = step.get("frage").isEmpty() ? "Hast du „" + step.title() + "“ geschafft?" : step.get("frage");
-    ask(asked, new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
-        new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))));
+    boolean lost = progress.hasLost(field) && (step.section().isAnyMap() || step.section().id().equals(field));
+    boolean open = checking.equals(step.key());
+    ask((lost ? "In " + app.guide().nameOf(field) + " bist du zuletzt gestorben. " : "") + asked + (open ? "\n\nSo siehst du nach: " + (step.get("nachsehen").isEmpty() ? app.route().finish(step) : step.get("nachsehen")) : ""),
+        new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
+        new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
+        open ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> {
+          checking = "";
+          later = progress.mapVisits();
+        })) : new Board.Button("Unsicher", Board.Look.SECOND, window.then(() -> checking = step.key())));
   }
 
   /**

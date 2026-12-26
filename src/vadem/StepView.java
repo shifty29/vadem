@@ -92,6 +92,7 @@ final class StepView {
       board.point(parts[0].strip(), parts[1].strip());
     }
     counter(step);
+    tries(step);
     boolean open = details.equals(step.key());
     if (!brief || open) boss(step);
     if (page || !section.isPlace()) {
@@ -107,6 +108,14 @@ final class StepView {
     board.gap(10);
     buttons(step, brief);
     if (reporting.equals(step.key())) report(step);
+  }
+
+  /** Ist die Karte nach dem ersten Tod verloren, steht das da, bevor jemand einen Waystone dafür hergibt. */
+  private void tries(Guide.Step step) {
+    var atlas = app.guide().atlas();
+    String here = app.progress().zone;
+    String once = step.section().isAnyMap() ? app.route().isInTown() ? "" : atlas.chart(here).tries() : atlas.chart(step.section().id()).tries();
+    if (!once.isEmpty() && !app.progress().isDone(step)) board.part("Versuche", once);
   }
 
   /** Was der Boss macht und was kurz vor dem letzten Tod zu hören war. */
@@ -126,7 +135,7 @@ final class StepView {
     var cue = progress.lastCue(step);
     var again = progress.sameAgain(step);
     int often = progress.timesHeard(step);
-    if (!again.isEmpty()) board.part("Zuletzt", "Vor deinen letzten beiden Toden kam derselbe Angriff: " + cue.name() + ", angekündigt mit „" + String.join("“ und „", again) + "“. " + cue.advice());
+    if (!again.isEmpty()) board.part("Zuletzt", "Vor deinen letzten beiden Toden hat er dasselbe angekündigt: " + cue.name() + ", mit „" + String.join("“ und „", again) + "“. " + cue.advice());
     else if (cue != null) board.part("Zuletzt", "Kurz vor deinem Tod rief er „" + cue.spoken(last) + "“. Das ist: " + cue.name() + ". " + cue.advice());
     else if (often > 1) board.part("Zuletzt", "Schon " + often + "-mal war kurz vor deinem Tod „" + last + "“ zu hören. Hörst du das wieder, hör auf anzugreifen und weich aus.");
     else board.part("Zuletzt", "Kurz vor deinem Tod war „" + last + "“ zu hören. Vielleicht kündigt das einen Angriff an. Achte beim nächsten Versuch darauf, was danach kommt.");
@@ -136,6 +145,7 @@ final class StepView {
   private void details(Guide.Step step) {
     if (!step.get("fertig").isEmpty()) finish(step);
     board.part("Tipp", step.get("tipp"));
+    if (!step.get("versuche").isEmpty() && !app.guide().atlas().chart(app.progress().zone).isSingleTry()) board.part("Versuche", step.get("versuche"));
     board.part("Warum", step.get("warum"));
     board.part("Quest", step.get("quest"));
     if (!app.progress().lastWords(step).isEmpty()) board.part("Tod", "Welcher Treffer dich getötet hat, meldet das Spiel nicht. Vadem kennt nur den letzten Satz davor.");
@@ -164,7 +174,7 @@ final class StepView {
     if (!preview) buttons.add(tick);
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
     // Woran man das Ende erkennt, steht nur dann erst unter „Mehr dazu“, wenn Vadem es selbst merkt.
-    boolean more = Stream.of("tipp", "warum", "quest", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || !step.get("ende").isEmpty() && !step.get("fertig").isEmpty()
+    boolean more = Stream.of("tipp", "versuche", "warum", "quest", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || !step.get("ende").isEmpty() && !step.get("fertig").isEmpty()
         || brief && !step.get("boss").isEmpty() || !app.progress().lastWords(step).isEmpty();
     if (more && step.section().isPlace()) buttons.add(new Board.Button(details.equals(step.key()) ? "Weniger" : "Mehr dazu", Board.Look.SECOND, () -> {
       details = details.equals(step.key()) ? "" : step.key();

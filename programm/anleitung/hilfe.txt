@@ -18,10 +18,10 @@
   tipp: Klick auf der Karte im Spiel auf einen Checkpoint oder Wegpunkt im selben Gebiet, dann springst du zwischen ihnen hin und her.
 - LOHNT | Wie ist Vadem aufgebaut?
   punkt: Jetzt | Der nächste Schritt, wie du hinkommst und was sich in diesem Gebiet noch lohnt. Ein Punkt am Reiter heißt: Du bist inzwischen in einem anderen Gebiet.
-  punkt: Charakter | Was dich stärker macht und woher du es bekommst. Darunter Passivbaum, Skills, Ausrüstung und Boni. Die Zahl am Reiter sagt, wie viele Tipps gerade offen sind.
+  punkt: Charakter | Was dich stärker macht und woher du es bekommst. Darunter Passivbaum, Skills, Ausrüstung und Boni. Am Reiter steht, wie viele Tipps gerade offen sind.
   punkt: Nachschlagen | Begriffe von A bis Z, alle Gebiete, das Handbuch und diese Hilfe.
   punkt: Oben rechts | Vier Zeichen, von links: Karte ein- oder ausblenden, Einstellungen, verkleinern, beenden. Mit dem Kreuz ist Vadem ganz aus. Zurück kommt es über das Startmenü.
-  punkt: Verkleinert | Nur das Gebiet und der nächste Schritt. Ein grüner Stern links daneben heißt: In diesem Gebiet ist noch ein dauerhafter Bonus offen.
+  punkt: Verkleinert | Nur der nächste Schritt. Ein grüner Stern links daneben heißt: In diesem Gebiet ist noch ein dauerhafter Bonus offen, oder hier liegt etwas, das du für einen abgibst.
   tipp: Was du aufgeschlagen hast, bleibt offen, auch wenn ein neues Gebiet lädt. Mit „Zurück“ kommst du an dieselbe Stelle.
 - LOHNT | Was brauche ich für die Story, was nicht?
   tun: Unter „Als Nächstes“ steht immer die Hauptquest. Ohne sie geht es nicht weiter.
@@ -53,5 +53,6 @@
 - LOHNT | Wie lese ich die Karte?
   tun: Sie zeigt ungefähr, wo etwas liegt. Dein Gebiet kann gedreht oder gespiegelt sein. Such zuerst deinen Eingang.
   weg: Der goldene Ring markiert das Ziel des Schritts, der gerade dran ist. Klappst du einen anderen Schritt in diesem Gebiet auf, zeigt er dessen Ziel. Ein grüner Stern ist ein dauerhafter Bonus.
+  punkt: Nummern | Hat ein Name auf der Karte keinen Platz, steht dort eine Nummer und der Name darunter.
   punkt: Zeichen | Was sie bedeuten, zeigt dir ganz unten unter „Jetzt“ der Verweis „Was bedeuten die Zeichen?“.
   tipp: Passt die Karte gar nicht, blätter zur nächsten Fassung. In den Einstellungen setzt du über „Karte bearbeiten“ eigene Zeichen.

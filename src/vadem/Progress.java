@@ -37,6 +37,8 @@ final class Progress {
   private static final int ECHO = 10;
   /** Wer kürzer in einem Gebiet war und von dort keinen Kampf mitbringt, hat nur hineingesehen. In Sekunden. */
   private static final int SHORT_VISIT = 60;
+  /** Wer länger in einem Gebiet war, hat dort vielleicht nachgeholt, was fehlte. In Sekunden. */
+  private static final int LONG_VISIT = 300;
 
   private record Event(String zone, String text) {}
 
@@ -63,6 +65,8 @@ final class Progress {
   private final Set<String> reported = new HashSet<>();
   /** Boni, zu denen der Spieler gesagt hat, dass sie noch fehlen. */
   private final Set<String> missing = new HashSet<>();
+  /** Boni, nach denen Vadem nach einem „Nein“ schon ein zweites Mal gefragt hat. */
+  private final Set<String> askedAgain = new HashSet<>();
   private boolean fromStart;
   private int questPoints;
   private int ascendancyPoints;
@@ -78,7 +82,10 @@ final class Progress {
   /** Karten samt Kennzahl, die schon einmal offen waren. Durch ein Portal zurück ist keine neue Karte. */
   private final Set<String> opened = new HashSet<>();
   private int bestTier;
-  private int deathsInMap;
+  /** Tode je Karte samt Kennzahl. Durch ein Portal zurück in dieselbe Karte zählen sie weiter. */
+  private final Map<String, Integer> deathsInMaps = new HashMap<>();
+  private String map = "";
+  private int mapVisits;
   int zoneLevel;
   int level;
   /** Tode je Stelle. Eine Stelle ist ein Gebiet und der Schritt der Story, der dort gerade offen ist. */
@@ -149,11 +156,17 @@ final class Progress {
       inHideout = false;
       lastWords = "";
       said = "";
-      missing.removeIf(key -> placeOf(key).startsWith(id + "/"));
+      missing.removeIf(key -> placeOf(key).startsWith(id + "/") && !isOptional(key));
       if (logStart == Integer.MAX_VALUE && !isInTown()) logStart = guide.sections().stream().filter(s -> s.id().equals(id)).mapToInt(Guide.Section::index).max().orElse(logStart);
       if (!isInTown() && !spot(id).equals(spot(deathZone))) deathZone = "";
       zoneLevel = Integer.parseInt(area.group(1));
-      if (Atlas.isMap(id) && opened.add(id + " " + area.group(3))) open(id);
+      if (Atlas.isMap(id)) {
+        map = id + " " + area.group(3);
+        mapVisits++;
+        // Jede Karte ist ein neuer Anlauf für alles, was in irgendeiner Karte zu schaffen ist.
+        missing.removeIf(key -> key.startsWith(Atlas.ANY + "/"));
+        if (opened.add(map)) open(id);
+      }
       events.add(new Event(id, "@" + id));
       doneCache.clear();
       enter(id);
@@ -177,11 +190,15 @@ final class Progress {
       if (slain.group(1).equals(ownName)) {
         deathZone = zone;
         fought.add(zone);
+        tryAgain(zone, "");
         lost.add(zone);
         isDown = true;
-        deathsInMap++;
+        if (Atlas.isMap(zone)) deathsInMaps.merge(map, 1, Integer::sum);
         deaths.merge(spot(zone), 1, Integer::sum);
         ends.add(new Death(zone, isEcho(lastWords, lastWordsTime) ? lastWords : isEcho(said, saidTime) ? said : ""));
+        // Dieser Satz gehört zu diesem Tod. Vor dem nächsten muss der Boss wieder etwas sagen.
+        lastWords = "";
+        said = "";
       }
       return;
     }
@@ -197,6 +214,7 @@ final class Progress {
     String boss = guide.speaker(text, zone);
     if (!boss.isEmpty()) {
       fought.add(zone);
+      tryAgain(zone, boss);
       if (!isDown) lost.remove(zone);
       speeches.put(zone + "/" + boss, new Speech(visit, events.size()));
       doneCache.clear();
@@ -216,16 +234,38 @@ final class Progress {
   }
 
   private boolean isEcho(String words, String time) {
-    return !words.isEmpty() && secondsSince(time) <= ECHO;
+    if (words.isEmpty()) return false;
+    long passed = secondsSince(time);
+    return passed >= 0 && passed <= ECHO;
   }
 
   private long secondsSince(String time) {
     return Duration.between(Hero.time(time), Hero.time(now)).toSeconds();
   }
 
+  private Guide.Step step(String key) {
+    return guide.sections().stream().flatMap(s -> s.steps().stream()).filter(s -> s.key().equals(key)).findFirst().orElse(null);
+  }
+
+  /** Ein dauerhafter Bonus neben der Hauptquest. */
+  private boolean isOptional(String key) {
+    var step = step(key);
+    return step != null && step.isBonus() && !step.isStory();
+  }
+
+  /**
+   * Gab es hier einen neuen Anlauf auf einen Bonus, zu dem der Spieler „Nein“ gesagt hat? Sicher ist es, wenn sein Boss
+   * wieder spricht. Wer dort starb oder lange blieb, wird höchstens noch einmal gefragt. Nur durchzulaufen ist kein Anlauf.
+   */
+  private void tryAgain(String id, String boss) {
+    missing.removeIf(key -> isOptional(key) && placeOf(key).startsWith(id + "/") && (!boss.isEmpty() && (step(key).isAbout(boss) || step(placeOf(key)).isAbout(boss)) || boss.isEmpty() && askedAgain.add(key)));
+  }
+
   /** Es geht in ein anderes Gebiet. Dort beginnt ein neuer Besuch. */
   private void leave(String next) {
-    if (!enteredAt.isEmpty() && secondsSince(enteredAt) > SHORT_VISIT) fought.add(zone);
+    long stayed = enteredAt.isEmpty() ? 0 : secondsSince(enteredAt);
+    if (stayed > SHORT_VISIT) fought.add(zone);
+    if (stayed > LONG_VISIT) tryAgain(zone, "");
     fought.remove(next);
     lost.remove(next);
     enteredAt = now;
@@ -322,11 +362,17 @@ final class Progress {
   }
 
   private void open(String id) {
-    deathsInMap = 0;
     int tier = guide.atlas().tier(id, zoneLevel);
     if (tier == 0) return;
-    bestTier = Math.max(bestTier, tier);
-    events.add(new Event(id, OPENED + tier));
+    // Bei einer unbekannten Karte ist die Stufe nur aus dem Gebietslevel abgeleitet. Eine Karte war es, für mehr reicht das nicht als Beleg.
+    boolean sure = guide.atlas().isKnown(id);
+    if (sure) bestTier = Math.max(bestTier, tier);
+    events.add(new Event(id, OPENED + (sure ? tier : 1)));
+  }
+
+  /** So oft ist man bisher in eine Karte gegangen, auch zurück in dieselbe. */
+  int mapVisits() {
+    return mapVisits;
   }
 
   /** Die höchste Stufe, auf der bisher eine Karte offen war, 0 vor der ersten. */
@@ -341,7 +387,7 @@ final class Progress {
 
   /** So oft ist man in der Karte gestorben, die gerade offen ist oder zuletzt offen war. */
   int deathsInMap() {
-    return deathsInMap;
+    return deathsInMaps.getOrDefault(map, 0);
   }
 
   /** Der höchste Akt, in dem man bisher war, mindestens der erste. */
@@ -629,11 +675,13 @@ final class Progress {
   private void tick(String key) {
     reopened.remove(key);
     ticked.put(key, events.size());
+    doneCache.clear();
   }
 
   private void reopen(String key) {
     ticked.remove(key);
     reopened.put(key, events.size());
+    doneCache.clear();
   }
 
   boolean isFromStart() {
@@ -697,7 +745,7 @@ final class Progress {
 
   /**
    * Signale: || heißt oder, && heißt und, -> heißt danach. Ein Signal ist "gebiet ID" (auch mehrere mit
-   * Komma), "stufe N" (eine neue Karte ab dieser Stufe), "TEXT", "hier TEXT" (nur in diesem Gebiet) oder
+   * Komma), "stufe N" (eine neue Karte ab dieser Stufe), "geschafft TITEL" (ein anderer Schritt), "TEXT", "hier TEXT" (nur in diesem Gebiet) oder
    * "in ID TEXT" (nur in jenem Gebiet). "2x " davor heißt zweimal.
    */
   private boolean matches(String here, String signals) {
@@ -724,8 +772,21 @@ final class Progress {
     return best;
   }
 
+  /** Die Stelle im Verlauf, an der ein Schritt geschafft war, vom Spieler abgehakt oder vom Spiel gemeldet, oder -1. */
+  private int doneAt(String title) {
+    var step = guide.sections().stream().flatMap(s -> s.steps().stream()).filter(s -> s.title().equals(title)).findFirst().orElse(null);
+    if (step == null) return -1;
+    if (ticked.containsKey(step.key())) return ticked.get(step.key());
+    String signals = step.get("fertig");
+    return signals.isEmpty() ? -1 : end(step.section().id(), signals, reopened.getOrDefault(step.key(), 0));
+  }
+
   /** Position hinter dem gesuchten Ereignis oder -1. */
   private int after(int from, String signal, String here) {
+    if (signal.startsWith("geschafft ")) {
+      int at = doneAt(signal.substring(10));
+      return at >= from ? at : -1;
+    }
     String only = "";
     if (signal.startsWith("hier ")) {
       only = here;

@@ -88,7 +88,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Wie es mit der Hauptquest weitergeht. Anders als in der Kampagne zählt nur die Reihenfolge der Anleitung, denn dazwischen liegen viele andere Karten. */
   private List<Guide.Step> quest() {
-    var open = questSteps().filter(s -> progress.isOpen(s) && !isHere(s.section())).toList();
+    var open = questSteps().filter(s -> progress.isOpen(s) && !isHere(s.section()) && !isProbablyGiven(s)).toList();
     if (open.isEmpty()) return List.of();
     var first = open.getFirst().section();
     String group = first.get("gruppe");
@@ -116,10 +116,13 @@ record Route(Guide guide, Progress progress) {
     return !progress.isInHideout() && section.id().equals(progress.zone);
   }
 
-  /** Ein Schritt in einer Karte der Hauptquest, aus der man gerade kommt, oder null. Das Spiel meldet nicht, ob man dort fertig geworden ist. */
+  /**
+   * Ein Schritt, den man in der Karte schaffen konnte, aus der man gerade kommt, oder null. Dass man dort war und wieder
+   * draußen ist, sagt nichts darüber, ob der Boss tot ist. Das Spiel meldet weder Sieg noch Rückzug, also fragt Vadem.
+   */
   Guide.Step justLeft() {
-    return !isEndgame() ? null : questSteps().filter(s -> !s.section().isTown() && !s.section().isAnyMap() && !isHere(s.section()))
-        .filter(s -> progress.isOpen(s) && !progress.isDenied(s) && progress.wasIn(s.section())).findFirst().orElse(null);
+    return !isEndgame() ? null : questSteps().filter(s -> !s.section().isTown() && !isHere(s.section()) && progress.isOpen(s) && !progress.isDenied(s))
+        .filter(s -> s.section().isAnyMap() ? !s.get("frage").isEmpty() && isInTown() && Atlas.isMap(progress.lastField()) : progress.wasIn(s.section())).findFirst().orElse(null);
   }
 
   // ---------- Wo es weitergeht ----------
@@ -252,6 +255,12 @@ record Route(Guide guide, Progress progress) {
   /** Boni aus der Zeit, bevor das Log dieses Charakters beginnt. Danach fragt Vadem nur einmal für alle zusammen. */
   List<Guide.Step> earlierBonuses() {
     return unclearBonuses().stream().filter(s -> progress.isBeforeLog(guide.placeOf(s))).toList();
+  }
+
+  /** Der dauerhafte Bonus, um den es in diesem Schritt geht: er selbst oder die Abgabe seines Fundstücks, solange sie offen ist. Sonst null. */
+  Guide.Step bonusOf(Guide.Step step) {
+    var bonus = step.isBonus() ? step : guide.deliveryOf(step);
+    return bonus == null || !bonus.isBonus() || progress.isDone(bonus) ? null : bonus;
   }
 
   /** Womit es bei diesem Bonus weitergeht: Fehlt das Fundstück noch, dort, sonst mit der Abgabe. */

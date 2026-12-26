@@ -28,7 +28,7 @@ public final class Checks {
 
   public static void main(String[] a) throws Exception {
     var g = Guide.load(Path.of("programm/anleitung"));
-    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "vorschnell", "karte", "punkt", "frage", "nachsehen", "hiess", "ring", "ansage", "mit", "fund", "dabei", "ort");
+    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "vorschnell", "karte", "punkt", "frage", "nachsehen", "hiess", "ring", "ansage", "mit", "fund", "dabei", "ort", "versuche");
     var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "erstmals", "hin", "level", "steigt", "waystone");
     var ids = new HashSet<String>();
     g.sections().forEach(s -> ids.add(s.id()));
@@ -74,6 +74,9 @@ public final class Checks {
             if (!ids.contains(id) && !areas.contains(id) && !id.equals("hideout") && !charts.contains(id)) bad.add(x.key() + " Gebiet " + id);
       }
     }
+    var titles = g.sections().stream().flatMap(s -> s.steps().stream()).map(Guide.Step::title).toList();
+    for (var s : g.sections()) for (var x : s.steps()) for (var sig : (x.get("fertig") + " || " + x.get("wenn") + " || " + s.get("wenn")).split("\\|\\||&&|->"))
+      if (sig.contains("geschafft ") && java.util.Collections.frequency(titles, sig.strip().replaceFirst("^.*geschafft ", "")) != 1) bad.add(x.key() + " verweist auf keinen oder mehrere Schritte: " + sig.strip());
     check(bad.isEmpty(), steps + " Schritte in " + g.sections().size() + " Abschnitten geprüft " + bad);
 
     var r = new Roster(g);
