@@ -151,6 +151,16 @@ public class BackTest {
     rig.click("gross");
     rig.has(true, "Als Nächstes");
     rig.has(false, "‹ Zurück");
+    var narrow = rig(30, "G1_town", "G1_11");
+    narrow.click("klein");
+    same("Ausgang zu Ogham Farmlands finden", narrow.app.guideWindow().board().texts().getFirst(), "Klein steht der Schritt da");
+    int one = Shots.shot(narrow.app, false).getHeight();
+    go(narrow, "G3_town");
+    go(narrow, "G3_6_1");
+    same("Erste Tür mit einem Small Soul Core öffnen", narrow.app.guideWindow().board().texts().getFirst(), "Danach dieser");
+    int two = Shots.shot(narrow.app, false).getHeight();
+    Checks.check(two > one, "Ein langer Schritt bekommt klein eine zweite Zeile: " + one + ", " + two);
+    picture(narrow, "klein-lang");
   }
 
   private static void compared() throws Exception {

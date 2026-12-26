@@ -408,15 +408,15 @@ final class Board extends JComponent {
     y += size + px(8);
   }
 
-  /** Kopfzeile: Titel links, Bedienzeichen rechts. */
+  /** Kopfzeile: Titel links, Bedienzeichen rechts. Ein langer Titel bekommt eine zweite Zeile, denn verkleinert steht nichts anderes da. */
   void header(String title, Font font, Color color, List<Control> controls) {
     int size = px(24);
     int x = px(PAD);
     int free = inner() - controls.size() * size - px(4);
-    String shown = RichText.clip(title, font, free);
-    var rich = RichText.plain(shown, font, color, inner());
+    var rich = RichText.plain(title, font, color, free);
+    int h = Math.max(size, rich.height());
     int top = y;
-    add(title, new Rectangle(x, y, free, size), (g, hot) -> rich.paint(g, x, top + (size - rich.height()) / 2f, outline()), null, null);
+    add(title, new Rectangle(x, y, free, h), (g, hot) -> rich.paint(g, x, top + (h - rich.height()) / 2f, outline()), null, null);
     for (int i = 0; i < controls.size(); i++) {
       var control = controls.get(i);
       int left = width - px(PAD) - (controls.size() - i) * size + px(3);
@@ -425,7 +425,7 @@ final class Board extends JComponent {
         Icons.control(g, control.icon(), left + size / 2.0, top + size / 2.0, px(14), control.on() ? Theme.GOLD : hot ? Theme.TEXT : Theme.SOFT);
       }, control.click(), null);
     }
-    y += size;
+    y += h;
   }
 
   /** Etwas zum Auswählen. Mit news bekommt es einen Punkt: Dort hat sich etwas geändert. */
