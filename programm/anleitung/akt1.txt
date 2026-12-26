@@ -217,12 +217,12 @@ zaehlt: Una: Good. Now the others!
   ende: Una sagt „The way is open. Please, hurry.“
   quest: The Mysterious Shade
   tipp: Una lässt sich nicht rufen? Dann ist der Hooded One in The Grelwood noch nicht frei.
-  wenn: Una: Good. Now the others! || Una: The old magicks || 2x gebiet G1_6
+  wenn: Una: Good. Now the others! || Una: The old magicks || gebiet G1_5 -> gebiet G1_6
   fertig: Una: The old magicks still thrive!
 - STORY | Ausgang zum Friedhof finden
   tun: Er heißt Cemetery of the Eternals.
   weg: Weg vom Eingang, dorthin, wo es offen wird. Folge den Särgen am Wegrand.
-  wenn: Una: Good. Now the others! || Una: The old magicks || 2x gebiet G1_6
+  wenn: Una: Good. Now the others! || Una: The old magicks || gebiet G1_5 -> gebiet G1_6
   quest: The Mysterious Shade
 - LOHNT | Wegpunkt holen, dann zurück nach The Grelwood
   tun: Bis zur blauen Steinplatte laufen. Mehr brauchst du hier noch nicht, zuerst kommt The Red Vale.

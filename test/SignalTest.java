@@ -28,6 +28,7 @@ public class SignalTest {
         older();
         heart();
         side();
+        tangle();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -245,6 +246,44 @@ public class SignalTest {
       main++;
     }
     Checks.check(main > 60, main + " Abschnitte der Hauptquest bleiben, wie sie waren");
+  }
+
+  private static void big(Rig rig, String wanted, String where) {
+    rig.app.refresh();
+    var texts = rig.texts();
+    String found = texts.get(texts.indexOf("Als Nächstes") + 1);
+    Checks.check(found.equals(wanted), where + ": " + found);
+  }
+
+  /** The Grim Tangle zu früh betreten, auch mehrmals, ist kein Beweis. Die erste Folge stammt aus einem echten Lauf. */
+  private static void tangle() throws Exception {
+    System.out.println("-- The Grim Tangle");
+    var rig = rig("G1_town", "G1_2", "G1_4");
+    big(rig, "Eingang zu The Red Vale finden", "The Grelwood");
+    go(rig, "G1_6");
+    big(rig, "Eingang zu The Red Vale finden", "zu früh in The Grim Tangle");
+    go(rig, "G1_4");
+    go(rig, "G1_5");
+    big(rig, "Drei Obelisks of Rust erledigen", "The Red Vale");
+    rig.line("The Rust King: Rust and ruin.");
+    big(rig, "The Rust King töten, dann in die Stadt", "Der Boss ist da");
+    go(rig, "G1_town");
+    big(rig, "Runen zu Renly bringen", "Clearfell Encampment");
+    go(rig, "G1_4");
+    big(rig, "Drei Siegel am Tree of Souls zerstören", "zurück in The Grelwood");
+    rig.line("Una: Good. Now the others!");
+    big(rig, "Drei Siegel am Tree of Souls zerstören", "erstes Siegel");
+    go(rig, "G1_6");
+    big(rig, "Una rufen, damit sie die Wurzeln wegräumt", "The Grim Tangle");
+    rig.line("Una: The old magicks still thrive!");
+    big(rig, "Ausgang zum Friedhof finden", "nach Unas Satz");
+    go(rig, "G1_7");
+    big(rig, "Wegpunkt holen und mit Lachlann reden", "Cemetery of the Eternals");
+    rig = rig("G1_town", "G1_2", "G1_4", "G1_6", "G1_town", "G1_6", "G1_4", "G1_6");
+    big(rig, "Eingang zu The Red Vale finden", "dritter Besuch ohne The Red Vale");
+    // Ohne Unas Sätze reicht der Besuch, sobald The Red Vale davor lag.
+    rig = rig("G1_town", "G1_2", "G1_4", "G1_5", "G1_town", "G1_4", "G1_6");
+    Checks.check(rig.app.progress().isVisible(step(rig, "Una rufen, damit sie die Wurzeln wegräumt")), "Ohne die Sätze zählt der Besuch nach The Red Vale");
   }
 
   private static void heart() throws Exception {
