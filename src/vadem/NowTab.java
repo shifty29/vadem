@@ -18,6 +18,8 @@ final class NowTab {
   private final StepView steps;
   /** Der Spieler weiß es nicht mehr: Die Anleitung zum Nachsehen steht dabei. */
   private boolean unsure;
+  /** Der Spieler will nach Boni, die zusammengehören, einzeln gefragt werden. */
+  private boolean singly;
   /** Bis zum nächsten Programmstart nicht mehr fragen. Die offenen Boni stehen weiter unter „Charakter“. */
   private boolean askLater;
 
@@ -47,7 +49,7 @@ final class NowTab {
     var story = route.here(true);
     var next = route.next();
     var fight = route.unsure();
-    var left = later == app.progress().mapVisits() ? null : route.justLeft();
+    var left = leftMap();
     if (left != null) cameFrom(left);
     else if (fight != null) howDidItGo(fight);
     else whichBook();
@@ -154,12 +156,10 @@ final class NowTab {
   private void cameFrom(Guide.Step step) {
     var progress = app.progress();
     String field = progress.lastField();
-    String asked = step.get("frage").isEmpty() ? "Hast du „" + step.title() + "“ geschafft?" : step.get("frage");
     boolean lost = progress.hasLost(field) && (step.section().isAnyMap() || step.section().id().equals(field));
     boolean open = checking.equals(step.key());
-    ask((lost ? "In " + app.guide().nameOf(field) + " bist du zuletzt gestorben. " : "") + asked + (open ? "\n\nSo siehst du nach: " + (step.get("nachsehen").isEmpty() ? app.route().finish(step) : step.get("nachsehen")) : ""),
-        new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
-        new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
+    ask((lost ? "In " + app.guide().nameOf(field) + " bist du zuletzt gestorben. " : "") + asked(step) + (open ? "\n\nSo siehst du nach: " + (step.get("nachsehen").isEmpty() ? app.route().finish(step) : step.get("nachsehen")) : ""),
+        yes(step), notYet(step),
         open ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> {
           checking = "";
           later = progress.mapVisits();
@@ -171,16 +171,45 @@ final class NowTab {
    * selben Gebiet, nicht für das, was dort danach kommt. „Noch nicht“ gilt, bis man das Gebiet wieder betritt.
    */
   private void howDidItGo(Guide.Step fight) {
-    var steps = fight.section().steps();
-    var won = steps.subList(0, steps.indexOf(fight) + 1).stream().filter(s -> s.isStory() && app.progress().isOpen(s)).toList();
     ask(fight.get("frage") + "\nDaran erkennst du es: " + app.route().finish(fight),
-        new Board.Button("Ja, weiter", Board.Look.MAIN, window.then(() -> won.forEach(s -> app.remember("haken " + s.key())))),
-        new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + fight.key()))));
+        new Board.Button("Ja, weiter", Board.Look.MAIN, won(fight).click()), notYet(fight));
   }
 
-  /** Verkleinert steht unter dem Schritt nur eine Frage, die jetzt beantwortet werden muss. */
+  /**
+   * Verkleinert steht unter dem Schritt nur eine Frage, die den nächsten Schritt der Hauptquest bestimmt, in einer Zeile. Sonst
+   * bliebe dort ein Schritt stehen, der längst geschafft ist. Nach einem Buch fragt Vadem auch hier, denn nur jetzt weiß es der Spieler noch.
+   */
   void small() {
-    whichBook();
+    if (app.progress().zone.isEmpty()) return;
+    var left = leftMap();
+    var fight = app.route().unsure();
+    if (left != null) board.question(asked(left), yes(left), notYet(left));
+    else if (fight != null) board.question(fight.get("frage"), won(fight), notYet(fight));
+    else whichBook();
+  }
+
+  /** Die Karte der Hauptquest, aus der man gerade kommt, wenn der Spieler nicht „Später“ gesagt hat, sonst null. */
+  private Guide.Step leftMap() {
+    return later == app.progress().mapVisits() ? null : app.route().justLeft();
+  }
+
+  private static String asked(Guide.Step step) {
+    return step.get("frage").isEmpty() ? "Hast du „" + step.title() + "“ geschafft?" : step.get("frage");
+  }
+
+  private Board.Button yes(Guide.Step step) {
+    return new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key())));
+  }
+
+  private Board.Button notYet(Guide.Step step) {
+    return new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key())));
+  }
+
+  /** Gewonnen: Das gilt auch für alles, was im selben Gebiet davor kommt, nicht für das danach. */
+  private Board.Button won(Guide.Step fight) {
+    var steps = fight.section().steps();
+    var won = steps.subList(0, steps.indexOf(fight) + 1).stream().filter(s -> s.isStory() && app.progress().isOpen(s)).toList();
+    return new Board.Button("Ja", Board.Look.MAIN, window.then(() -> won.forEach(s -> app.remember("haken " + s.key()))));
   }
 
   /**
@@ -259,8 +288,17 @@ final class NowTab {
       return;
     }
     var step = app.route().openQuestion();
+    var together = app.route().askedTogether(step);
+    if (!singly && together.size() > 1) {
+      ask(step.get("zusammen") + (unsure ? "\n\nSo siehst du nach: " + app.route().lookUp(together) : ""),
+          new Board.Button("Ja, alle", Board.Look.MAIN, window.then(() -> together.forEach(s -> app.remember("haken " + s.key())))),
+          new Board.Button("Einzeln", Board.Look.SECOND, window.then(() -> singly = true)),
+          unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
+              : new Board.Button("Weiß ich nicht", Board.Look.SECOND, window.then(() -> unsure = true)));
+      return;
+    }
     String gain = step.get("lohn");
-    ask(step.get("frage") + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + app.route().lookUp(step) : ""),
+    ask((app.progress().isHalfway(step) ? step.thenQuestion() : step.get("frage")) + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + app.route().lookUp(step) : ""),
         new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
         new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
         unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))

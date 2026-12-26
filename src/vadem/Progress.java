@@ -644,6 +644,16 @@ final class Progress {
         .allMatch(e -> end(here, signals, e.getValue().at()) >= 0);
   }
 
+  /** Ist der Kampf gewonnen und nur noch offen, ob der Spieler die Belohnung genommen hat? Das meldet das Spiel nicht. */
+  boolean isHalfway(Guide.Step step) {
+    return !step.get("zwischen").isEmpty() && !isDone(step) && matches(step.section().id(), step.get("zwischen"));
+  }
+
+  /** Ist das die letzte offene von mehreren Prüfungen, die zusammengehören (Feld „rest“)? */
+  boolean isLastOfGroup(Guide.Step step) {
+    return !step.get("rest").isEmpty() && !isDone(step) && !isHalfway(step) && step.section().steps().stream().filter(s -> !s.equals(step) && !s.get("rest").isEmpty()).allMatch(s -> isDone(s) || isHalfway(s));
+  }
+
   /** War man in diesem Abschnitt, seit er sichtbar ist? */
   boolean wasIn(Guide.Section section) {
     return wasIn(section.id(), section);
@@ -746,18 +756,18 @@ final class Progress {
     String rest = command.substring(space + 1);
     String[] words = rest.split(" ");
     switch (space < 0 ? command : command.substring(0, space)) {
-      case "haken" -> tick(guide.currentKey(rest));
-      case "offen" -> reopen(guide.currentKey(rest));
+      case "haken" -> guide.currentKeys(rest).forEach(this::tick);
+      case "offen" -> guide.currentKeys(rest).forEach(this::reopen);
       case "fehlt" -> {
-        String key = guide.currentKey(rest);
-        missing.add(key);
-        for (var read : reads) if (read.book == null) read.from = read.from.stream().filter(b -> !b.key().equals(key)).toList();
+        var keys = guide.currentKeys(rest);
+        missing.addAll(keys);
+        for (var read : reads) if (read.book == null) read.from = read.from.stream().filter(b -> !keys.contains(b.key())).toList();
         settle();
       }
       case "buch-unklar" -> {
         if (asked() != null) asked().isWaved = true;
       }
-      case "gemeldet" -> reported.add(guide.currentKey(rest));
+      case "gemeldet" -> reported.addAll(guide.currentKeys(rest));
       case "punkte" -> {
         passives.clear();
         passives.addAll(List.of(words));
@@ -965,7 +975,7 @@ final class Progress {
     for (int i = from; i < events.size(); i++) {
       var event = events.get(i);
       boolean hit = tier > 0 ? event.text().startsWith(OPENED) && Integer.parseInt(event.text().substring(OPENED.length())) >= tier
-          : zones.isEmpty() ? event.text().contains(signal) : event.text().startsWith("@") && zones.contains(event.zone());
+          : zones.isEmpty() ? Guide.says(event.text(), signal) : event.text().startsWith("@") && zones.contains(event.zone());
       if (hit && (only.isEmpty() || event.zone().equals(only)) && --needed == 0) return i + 1;
     }
     return -1;

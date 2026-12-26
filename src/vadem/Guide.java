@@ -100,6 +100,16 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       return kind == Kind.STORY;
     }
 
+    /** Was noch zu tun bleibt, wenn der Kampf gewonnen und die Belohnung noch nicht sicher ist (Feld „dann“). */
+    String then() {
+      return get("dann").split(" \\| ")[0];
+    }
+
+    /** Wonach Vadem dann noch fragt. */
+    String thenQuestion() {
+      return get("dann").substring(get("dann").indexOf(" | ") + 3);
+    }
+
     /** Geht es in diesem Schritt um den Kampf gegen diesen Boss? */
     boolean isAbout(String boss) {
       return !get("boss").isEmpty() && title().contains(boss.startsWith("The ") ? boss.substring(4) : boss);
@@ -249,7 +259,15 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
 
   /** Fragt die Anleitung nach diesem Satz? */
   boolean asks(String text) {
-    return signals.stream().anyMatch(text::contains);
+    return signals.stream().anyMatch(s -> says(text, s));
+  }
+
+  /** Steht dieses Signal in der Zeile? Nennt es einen Sprecher („Name: Satz“), muss er es auch sein, vielleicht mit einem Beinamen dahinter. */
+  static boolean says(String text, String signal) {
+    int name = signal.indexOf(": ");
+    if (name < 1) return text.contains(signal);
+    int colon = text.indexOf(": ");
+    return colon > 0 && isNamed(text.substring(0, colon), signal.substring(0, name)) && text.substring(colon + 2).contains(signal.substring(name + 2));
   }
 
   /**
@@ -261,14 +279,13 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     if (colon < 1) return text;
     String name = text.substring(0, colon).replaceFirst("^The ", "");
     if (people.stream().anyMatch(p -> isNamed(name, p))) return text;
-    return signals.stream().filter(text::contains).max(Comparator.comparingInt(String::length)).map(s -> "?: " + s).orElse(text);
+    return signals.stream().filter(s -> says(text, s)).max(Comparator.comparingInt(String::length)).map(s -> "?: " + s).orElse(text);
   }
 
-  /** Der heutige Schlüssel eines Schritts, auch wenn er beim Abhaken noch anders hieß (Feld „hiess“). */
-  String currentKey(String key) {
-    for (var section : sections) if (key.startsWith(section.id() + "/"))
-      for (var step : section.steps()) if (key.equals(section.id() + "/" + step.get("hiess"))) return step.key();
-    return key;
+  /** Der heutige Schlüssel eines Schritts, auch wenn er beim Abhaken noch anders hieß (Feld „hiess“). Wurden aus einem Schritt mehrere, gilt der Klick für alle. */
+  List<String> currentKeys(String key) {
+    var out = sections.stream().filter(s -> key.startsWith(s.id() + "/")).flatMap(s -> s.steps().stream()).filter(s -> key.equals(s.section().id() + "/" + s.get("hiess"))).map(Step::key).toList();
+    return out.isEmpty() ? List.of(key) : out;
   }
 
   /** Gehört dieses Gebiet zu einer Aufstiegsprüfung? Dort spielt ein Schritt, der sonst in der Stadt oder im Vorraum steht. */
@@ -372,7 +389,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     for (var section : sections) {
       fields.add(section.get("wenn"));
       fields.add(section.get("zaehlt"));
-      for (var step : section.steps()) fields.addAll(List.of(step.get("wenn"), step.get("fertig"), step.get("zaehler")));
+      for (var step : section.steps()) fields.addAll(List.of(step.get("wenn"), step.get("fertig"), step.get("zwischen"), step.get("zaehler")));
     }
     return fields.stream().flatMap(Guide::spoken).distinct().toList();
   }

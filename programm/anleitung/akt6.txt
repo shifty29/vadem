@@ -41,6 +41,7 @@ seite: ja
   boss: Kälte. Weg von den Eiswänden, bevor sie platzen. Dem Pfeilregen ausweichen.
   punkt: Zurück | Ist der Kokon offen, sprich mit Asala. Danach kannst du direkt in die Corrupted Expanse zurückreisen. In der Stadt bietet sie dann Glücksspiel an.
   frage: Ist Asala frei?
+  fertig: hier The Hooded One: Good. You made it in time || hier The Hooded One: I shall free her
 - LOHNT | Kaladi, the Water Priestess
   tun: „Take Gift“ wählen und ein Unique aussuchen.
   weg: Eingang neben einem Wasserfall, in der Nähe eines Checkpoints.
@@ -56,6 +57,7 @@ seite: ja
   boss: Erst Blitz, dann Feuer. Laser und Flammenwerfer wegrollen, weg von Kristallen und Säulen.
   punkt: Zurück | Ist der Kokon offen, sprich mit Doryani. Danach kannst du direkt in die Corrupted Expanse zurückreisen. In der Stadt verkauft er dann Sachen für Zauberer und Schmuck.
   frage: Ist Doryani frei?
+  fertig: hier The Hooded One: The Thaumaturge endures || hier The Hooded One: I will untether him
 
 == G6_4 | Tavakai's Dream
 level: 61
@@ -67,6 +69,7 @@ seite: ja
   boss: Runter von der Jade am Boden, sie explodiert. Nach seinem Sprung wegrollen.
   punkt: Zurück | Ist der Kokon offen, sprich mit Tavakai. Danach kannst du direkt in die Corrupted Expanse zurückreisen. In der Stadt verkauft er dann Waffen.
   frage: Ist Tavakai frei?
+  fertig: hier The Hooded One: He still lives || hier The Hooded One: I will free him
 
 == G6_1 | Corrupted Expanse
 level: 61

@@ -284,6 +284,17 @@ record Route(Guide guide, Progress progress) {
     return passedBonuses().filter(s -> !guide.placeOf(s).equals(s.section()) && todo(s).equals(s)).toList();
   }
 
+  /** Alle Boni, nach denen Vadem mit derselben Frage auf einmal fragt (Feld „zusammen“). Leer, wenn einer davon schon halb geschafft ist oder der Spieler etwas dazu gesagt hat. */
+  List<Guide.Step> askedTogether(Guide.Step step) {
+    if (step.get("zusammen").isEmpty()) return List.of();
+    var group = bonuses().stream().filter(s -> s.get("zusammen").equals(step.get("zusammen"))).toList();
+    return group.stream().allMatch(s -> !progress.isDone(s) && !progress.isMissing(s) && !progress.isHalfway(s)) ? group : List.of();
+  }
+
+  String lookUp(List<Guide.Step> steps) {
+    return IN_RING + "Halte die Maus darauf. Findest du " + String.join(", ", steps.stream().flatMap(s -> s.marks().stream()).map(m -> "„" + m.name() + "“").toList()) + ", hast du alle.";
+  }
+
   /** Wo man im Spiel nachsieht, ob man einen Bonus schon hat. */
   String lookUp(Guide.Step step) {
     if (progress.isUndecided(step)) return step.proof();

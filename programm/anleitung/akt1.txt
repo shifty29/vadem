@@ -32,6 +32,11 @@
 #     karte: Name, Name         Orte oder Zeichen auf der Kartenskizze, falls sie sich nicht aus dem Titel ergeben
 #     wenn / fertig:            Signale aus dem Log, mit || als "oder" und -> als "danach"
 #       gebiet G1_5   |   Text   |   2x Text   |   hier Text   |   in G1_town Text
+#       Steht in Text „Name: Satz“, muss dieser Name es auch gesagt haben. Er muss dafür in daten/namen.txt stehen.
+#     zwischen: Signal          der Kampf ist gewonnen, ob die Belohnung genommen ist, meldet das Spiel aber nicht
+#     dann: Text | Frage        was danach noch zu tun ist und wonach Vadem dann fragt
+#     zusammen: Frage           Boni mit derselben Frage hier fragt Vadem erst einmal zusammen ab
+#     rest: Text                steht bei der letzten offenen von mehreren Prüfungen im selben Gebiet
 #     zaehler: Text             zeigt, wie oft das Signal schon kam
 #
 # Quellen: domistae/poe2-leveling (MIT), Qutm (Apache-2.0), mobalytics.gg, conquestcapped.com,
@@ -393,11 +398,11 @@ von: G1_11
   ansage: Keep running | lila Zeichen an dir | Bleib in Bewegung, bis es weg ist. Sonst hält er dich fest.
   ansage: Traveler's bane | rotes Zeichen an dir | Bleib stehen, bis es weg ist. Angreifen darfst du weiter.
   ansage: Rith!; Slaogarn | Zeichen an dir | Achte auf die Farbe. Bei Lila weiterlaufen, bei Rot stehen bleiben, bis es weg ist.
-  ende: Er sagt „We will meet again...“ und lässt einen Schädel fallen.
+  ende: Er lässt einen Schädel fallen. Oft sagt er dabei „We will meet again...“.
   lohn: Gembloom Skull für +30 Spirit
   quest: Ominous Altars
   tipp: Angreifen darfst du auch bei Rot, nur nicht laufen. Stirbst du oft, komm ein Level später wieder.
-  fertig: hier We will meet again
+  fertig: hier The King in the Mists: We will meet again || hier The King in the Mists: So long as you know me || hier The King in the Mists: This is not the end
 - LOHNT | Gembloom Skull benutzen
   fund: The King in the Mists töten
   dabei: Hast du den Gembloom Skull?
@@ -411,7 +416,7 @@ von: G1_11
   fertig: has received +30 to [Spirit|Spirit] || FRGemSkull
 
 == G1_town | Clearfell Encampment
-wenn: in G1_12 We will meet again
+wenn: geschafft The King in the Mists töten
 - LOHNT | Belohnung bei Finn holen
   tun: Finn ansprechen und einen Charm aussuchen.
   lohn: Charm

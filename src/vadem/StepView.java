@@ -55,6 +55,8 @@ final class StepView {
     for (var step : steps) {
       boolean open = window.isOpen(step.key());
       String sub = !step.section().isPlace() ? "" : withZone && !step.place().isEmpty() ? step.place() : step.get("lohn");
+      if (app.progress().isHalfway(step)) sub = step.then();
+      else if (app.progress().isLastOfGroup(step)) sub = step.get("rest");
       int tier = app.progress().isDone(step) ? 0 : Route.neededTier(step);
       if (tier > 1) sub += (sub.isEmpty() ? "" : ". ") + "Braucht Waystone ab Stufe " + tier;
       board.card(new Board.Card("", app.route().titleOf(step), sub, "", "", Theme.kind(step.kind())), open, () -> {
@@ -82,11 +84,13 @@ final class StepView {
     var section = step.section();
     boolean page = List.of(Guide.HELP, Guide.MANUAL).contains(section.id());
     if (isElsewhere(step)) board.part("Hin", app.route().travel(section));
-    board.part("", step.get("tun"));
+    boolean halfway = app.progress().isHalfway(step);
+    board.part("", halfway ? step.then() : step.get("tun"));
+    if (app.progress().isLastOfGroup(step)) board.part("", step.get("rest"));
     var find = app.route().todo(step);
     if (!find.equals(step)) board.part("Sonst", find.title() + ", " + find.section().name() + ".");
     // In der Prüfung selbst ist der Weg dorthin schon geschafft.
-    if (!app.route().isTrialHere(step)) board.part(page ? "" : "Weg", step.get("weg"));
+    if (!halfway && !app.route().isTrialHere(step)) board.part(page ? "" : "Weg", step.get("weg"));
     for (String line : step.get("punkt").split("\n")) if (!line.isEmpty()) {
       String[] parts = line.split("\\|", 2);
       board.point(parts[0].strip(), parts[1].strip());
@@ -94,7 +98,7 @@ final class StepView {
     counter(step);
     tries(step);
     boolean open = details.equals(step.key());
-    if (!brief || open) boss(step);
+    if (!halfway && (!brief || open)) boss(step);
     if (page || !section.isPlace()) {
       board.part(page ? "" : FINISH, step.get("ende"));
       board.part("Tipp", step.get("tipp"));

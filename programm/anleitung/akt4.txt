@@ -241,15 +241,48 @@ reise: Schiff in Kingsmarch, Makoru
 level: 47
 steigt: ja
 von: G4_4_1
-- LOHNT | Drei Tests für Tattoos
-  karte: Tawhoa's Test, Tasalio's Test, Ngamahu's Test
-  tun: Bei jedem Totem Test schaffen und Tattoo wählen: 5 % Resistenz oder 5 Attribut.
-  weg: Die Tests liegen in Seitenbereichen. An der linken Wand bleiben, dann kommst du an allen vorbei.
-  lohn: 3 dauerhafte Boni
+- LOHNT | Tawhoa's Test schaffen, Tattoo wählen
+  hiess: Drei Tests für Tattoos
+  karte: Tawhoa's Test
+  tun: Am Totem den Test schaffen und danach ein Tattoo wählen: 5 % Blitz-Resistenz oder 5 Attribut.
+  weg: Die drei Tests liegen in Seitenbereichen. An der linken Wand bleiben, dann kommst du an allen vorbei.
+  lohn: 5 % Blitz-Resistenz oder 5 Attribut
   bonus: ja
-  frage: Hast du alle drei Tests in den Halls of the Dead geschafft?
-  ring: 30762 Tattoo of Tawhoa; 61559 Tattoo of Tasalio; 7855 Tattoo of Ngamahu
-  tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum. Tawhoa: Blitz, Tasalio: Kälte, Ngamahu: Feuer.
+  frage: Hast du Tawhoa's Test geschafft und dein Tattoo gewählt?
+  zusammen: Hast du alle drei Tests in den Halls of the Dead geschafft und je ein Tattoo gewählt?
+  zwischen: hier Hinekora: The cycle of life continues
+  dann: Prüfung geschafft. Wähle jetzt dein Tattoo. | Tawhoa's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
+  rest: Von den drei Tests fehlt nur noch dieser.
+  ring: 30762 Tattoo of Tawhoa
+  tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
+- LOHNT | Tasalio's Test schaffen, Tattoo wählen
+  hiess: Drei Tests für Tattoos
+  karte: Tasalio's Test
+  tun: Am Totem den Test schaffen und danach ein Tattoo wählen: 5 % Kälte-Resistenz oder 5 Attribut.
+  weg: Die drei Tests liegen in Seitenbereichen. An der linken Wand bleiben, dann kommst du an allen vorbei.
+  lohn: 5 % Kälte-Resistenz oder 5 Attribut
+  bonus: ja
+  frage: Hast du Tasalio's Test geschafft und dein Tattoo gewählt?
+  zusammen: Hast du alle drei Tests in den Halls of the Dead geschafft und je ein Tattoo gewählt?
+  zwischen: hier Hinekora: The sea holds many secrets
+  dann: Prüfung geschafft. Wähle jetzt dein Tattoo. | Tasalio's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
+  rest: Von den drei Tests fehlt nur noch dieser.
+  ring: 61559 Tattoo of Tasalio
+  tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
+- LOHNT | Ngamahu's Test schaffen, Tattoo wählen
+  hiess: Drei Tests für Tattoos
+  karte: Ngamahu's Test
+  tun: Am Totem den Test schaffen und danach ein Tattoo wählen: 5 % Feuer-Resistenz oder 5 Attribut.
+  weg: Die drei Tests liegen in Seitenbereichen. An der linken Wand bleiben, dann kommst du an allen vorbei.
+  lohn: 5 % Feuer-Resistenz oder 5 Attribut
+  bonus: ja
+  frage: Hast du Ngamahu's Test geschafft und dein Tattoo gewählt?
+  zusammen: Hast du alle drei Tests in den Halls of the Dead geschafft und je ein Tattoo gewählt?
+  zwischen: hier Hinekora: The warrior emerges from the caldera
+  dann: Prüfung geschafft. Wähle jetzt dein Tattoo. | Ngamahu's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
+  rest: Von den drei Tests fehlt nur noch dieser.
+  ring: 7855 Tattoo of Ngamahu
+  tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
 - LOHNT | Yama the White besiegen
   tun: Silbermünze (Silver Coin) aufheben, dann weiter zum Trial of the Ancestors.
   weg: Am Rand des Gebiets entlang.

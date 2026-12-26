@@ -161,6 +161,8 @@ von: G5_8_1
   lohn: +40 Spirit
   bonus: ja
   frage: Hast du das Heart of the Blight zerstört und den Gemcrust Skull mit rechts angeklickt?
+  zwischen: hier Elwynian: Nice work!
+  dann: Das Herz ist zerstört. Klick jetzt den Gemcrust Skull im Inventar mit rechts an. | Das Heart of the Blight ist zerstört. Hast du auch den Gemcrust Skull mit rechts angeklickt?
   ring: 55625 Gemcrust Skull
   tipp: Zwei Level schwerer als die Gebiete daneben. Zu hart? Wegpunkt holen und später wiederkommen.
   fertig: hier to [Spirit|Spirit]

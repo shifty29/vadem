@@ -1,0 +1,225 @@
+package vadem;
+
+import java.awt.EventQueue;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Schlusssätze: Es zählt nur der richtige Sprecher im richtigen Gebiet. Fehlt der Satz, fragt auch das kleine Fenster. */
+public class SignalTest {
+  private static final List<List<String>> DREAMS = List.of(List.of("Asala", "G6_2", "Good. You made it in time.", "I shall free her. Stand back."),
+      List.of("Doryani", "G6_3", "The Thaumaturge endures...", "I will untether him. Stand back."), List.of("Tavakai", "G6_4", "He still lives.", "I will free him. Stand back."));
+  private static final List<List<String>> TESTS = List.of(List.of("Tawhoa", "The cycle of life continues. The lone traveller journeys on."),
+      List.of("Tasalio", "The sea holds many secrets for those who seek."), List.of("Ngamahu", "The warrior emerges from the caldera, born anew."));
+  private static final int[][] ORDERS = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+  private static Path folder;
+  private static int rigs;
+
+  public static void main(String[] args) throws Exception {
+    Thread.setDefaultUncaughtExceptionHandler((t, e) -> { e.printStackTrace(); System.exit(1); });
+    Files.createDirectories(Shots.OUT);
+    folder = Files.createTempDirectory("saetze");
+    EventQueue.invokeAndWait(() -> {
+      try {
+        dreams();
+        silent();
+        king();
+        tests();
+        older();
+        heart();
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
+    System.out.println("Alles stimmt");
+    System.exit(0);
+  }
+
+  private static Rig rig(String... zones) throws Exception {
+    String name = "rig" + ++rigs;
+    var rig = new Rig(folder.resolve(name), folder.resolve(name + ".txt"), true);
+    rig.app.allowUpdates(false);
+    rig.zone("G1_1", 1, 5);
+    rig.rise("Alba", "Ranger", 2, 4);
+    for (String zone : zones) go(rig, zone);
+    return rig;
+  }
+
+  private static void go(Rig rig, String zone) throws Exception {
+    rig.pass(120);
+    rig.zone(zone, 20, zone.endsWith("_town") ? 1 : 6);
+  }
+
+  private static Guide.Step step(Rig rig, String title) {
+    return rig.app.guide().sections().stream().flatMap(s -> s.steps().stream()).filter(s -> s.title().equals(title)).findFirst().orElseThrow();
+  }
+
+  private static boolean done(Rig rig, String title) {
+    return rig.app.progress().isDone(step(rig, title));
+  }
+
+  /** Der nächste Schritt, so wie er im großen und im kleinen Fenster steht. */
+  private static void next(Rig rig, String wanted) {
+    rig.app.refresh();
+    var big = rig.texts();
+    String found = big.get(big.indexOf("Als Nächstes") + 1);
+    rig.click("klein");
+    String small = rig.texts().getFirst();
+    rig.click("gross");
+    Checks.check(found.equals(wanted) && small.equals(wanted), "Groß und klein: " + found + (small.equals(found) ? "" : ", klein aber " + small));
+  }
+
+  private static void dreams() throws Exception {
+    System.out.println("-- Drei Träume in jeder Reihenfolge, mit dem Satz des Hooded One");
+    for (int second = 2; second < 4; second++) for (var order : ORDERS) {
+      var rig = rig("G5_16", "G6_town", "G6_1");
+      rig.app.remember("haken G6_town/Mit dem Hooded One reden");
+      for (int i = 0; i < 3; i++) {
+        var dream = DREAMS.get(order[i]);
+        go(rig, dream.get(1));
+        String title = dream.get(0) + " töten, Kokon öffnen";
+        rig.pass(120);
+        // Derselbe Satz von jemand anderem oder über einen anderen Traum sagt nichts.
+        rig.line("Alva: " + dream.get(second));
+        rig.line("Hooded: " + dream.get(second));
+        rig.line("The Hooded One: " + DREAMS.get((order[i] + 1) % 3).get(second));
+        Checks.check0(!done(rig, title), "Der falsche Satz zählt: " + title);
+        rig.line("The Hooded One: " + dream.get(second));
+        Checks.check0(done(rig, title), "Der Satz zählt nicht: " + title);
+        String wanted = i == 2 ? "Nach allen drei Träumen: Oriana's Dream" : DREAMS.get(java.util.stream.IntStream.range(i + 1, 3).map(k -> order[k]).min().orElseThrow()).get(0) + "'s Dream machen";
+        next(rig, wanted);
+        go(rig, "G6_1");
+        next(rig, wanted);
+        Checks.check0(rig.app.route().unsure() == null, "Fragt trotzdem noch: " + rig.app.route().unsure());
+      }
+    }
+  }
+
+  private static void silent() throws Exception {
+    System.out.println("-- Ohne die Sätze fragt das kleine Fenster");
+    var rig = rig("G5_16", "G6_town", "G6_1");
+    rig.app.remember("haken G6_town/Mit dem Hooded One reden");
+    rig.app.refresh();
+    rig.click("klein");
+    for (var dream : DREAMS) {
+      go(rig, dream.get(1));
+      rig.has(false, "Noch nicht");
+      go(rig, "G6_1");
+      rig.has(true, "Ist " + dream.get(0) + " frei?");
+      Shots.save0(rig.app, "klein-frage");
+      if (dream == DREAMS.getFirst()) {
+        rig.click("Noch nicht");
+        rig.has(false, "Ist Asala frei?");
+        Checks.check(rig.texts().getFirst().equals("Asala's Dream machen"), "Nach „Noch nicht“ bleibt der Traum dran");
+        go(rig, dream.get(1));
+        go(rig, "G6_1");
+      }
+      rig.click("Ja");
+      rig.has(false, "Ist " + dream.get(0) + " frei?");
+    }
+    Checks.check(rig.texts().getFirst().equals("Nach allen drei Träumen: Oriana's Dream"), "Danach klein: " + rig.texts().getFirst());
+    // Eine lange Frage steht über ihren Knöpfen, eine nach einem Bonus gibt es klein nicht.
+    rig = rig("G1_town", "G1_2", "G1_4", "G1_town");
+    rig.click("klein");
+    rig.has(false, "?");
+    // Endgame: Auch hier hängt der nächste Schritt an der Antwort.
+    rig = rig("G6_6_2", "G_Endgame_Town");
+    rig.app.remember("haken G6_6_2/The Beast töten");
+    rig.app.remember("haken G_Endgame_Town/Mit Doryani reden und Buch benutzen");
+    rig.pass(120);
+    rig.zone("MapHeadland", 65, 7);
+    go(rig, "G_Endgame_Town");
+    rig.app.refresh();
+    rig.click("klein");
+    rig.has(true, "Hast du den Boss der Karte besiegt?");
+    Shots.save0(rig.app, "klein-frage-karte");
+    rig.click("Ja");
+    Checks.check(done(rig, "Die erste Karte schaffen"), "Die erste Karte ist geschafft");
+  }
+
+  private static void king() throws Exception {
+    System.out.println("-- The King in the Mists");
+    String title = "The King in the Mists töten";
+    for (String words : List.of("We will meet again...", "So long as you know me, I will always exist...", "This is not the end...")) {
+      var rig = rig("G1_town", "G1_12");
+      for (String lost : List.of("Begone!", "Oblivion awaits!")) {
+        rig.line("The King in the Mists: " + lost);
+        rig.line(": Alba has been slain.");
+        go(rig, "G1_12");
+        Checks.check0(!done(rig, title), lost + " zählt als Sieg");
+      }
+      rig.line("Una: " + words);
+      Checks.check0(!done(rig, title), "Falscher Sprecher");
+      rig.line("The King in the Mists: " + words);
+      Checks.check(done(rig, title), words);
+      go(rig, "G1_town");
+      rig.has(true, "Belohnung bei Finn holen");
+      rig = rig("G1_town", "G1_12", "G1_town");
+      rig.line("The King in the Mists: " + words);
+      Checks.check0(!done(rig, title), "Falsches Gebiet");
+    }
+  }
+
+  private static String test(String name) {
+    return name + "'s Test schaffen, Tattoo wählen";
+  }
+
+  private static void tests() throws Exception {
+    System.out.println("-- Drei Tests in den Halls of the Dead");
+    for (var order : ORDERS) {
+      var rig = rig("G4_town", "G4_4_1", "G4_4_2");
+      for (int i = 0; i < 3; i++) {
+        String name = TESTS.get(order[i]).get(0);
+        String words = TESTS.get(order[i]).get(1);
+        rig.line(name + ": " + words);
+        Checks.check0(!rig.app.progress().isHalfway(step(rig, test(name))), "Es sagt nicht " + name + ", sondern Hinekora");
+        rig.line("Hinekora: " + words);
+        Checks.check0(rig.app.progress().isHalfway(step(rig, test(name))) && !done(rig, test(name)), "Bestanden ist noch nicht bestätigt: " + name);
+        rig.app.refresh();
+        String text = String.join("\n", rig.texts());
+        Checks.check0(text.split("Prüfung geschafft. Wähle jetzt dein Tattoo.", -1).length - 1 == i + 1, "So viele stehen als geschafft da, erwartet " + (i + 1) + ": " + text);
+        if (i == 1) {
+          String last = TESTS.get(order[2]).get(0);
+          Checks.check(text.contains(test(last) + " Von den drei Tests fehlt nur noch dieser.") && rig.app.progress().isLastOfGroup(step(rig, test(last))), "Es fehlt noch: " + last);
+          if (order == ORDERS[0]) Shots.save0(rig.app, "drei-tests");
+        }
+      }
+      rig.click(test("Tasalio"));
+      rig.clickBelow(test("Tasalio"), "Erledigt");
+      Checks.check0(done(rig, test("Tasalio")) && !done(rig, test("Tawhoa")), "Bestätigt gilt nur für diesen");
+      go(rig, "G4_town");
+      rig.has(true, "Hast du dort auch dein Tattoo gewählt?");
+    }
+    // Ein anderes Spiel als Englisch: Kein Satz kommt an. Dann reicht eine Frage für alle drei.
+    var rig = rig("G4_town", "G4_4_1", "G4_4_2", "G4_town");
+    rig.app.remember("haken G4_4_1/In The Silent Hall beten");
+    while (rig.app.route().openQuestion() != null && rig.app.route().askedTogether(rig.app.route().openQuestion()).isEmpty()) rig.app.remember("haken " + rig.app.route().openQuestion().key());
+    rig.app.refresh();
+    rig.has(true, "Hast du alle drei Tests in den Halls of the Dead geschafft und je ein Tattoo gewählt?");
+    rig.click("Ja, alle");
+    for (var one : TESTS) Checks.check0(done(rig, test(one.get(0))), "Nach „Ja, alle“ offen: " + one.get(0));
+    rig.has(false, "Halls of the Dead geschafft");
+  }
+
+  /** Ein Haken aus einer Fassung, in der die drei Tests noch ein Schritt waren. */
+  private static void older() throws Exception {
+    var rig = rig("G4_town", "G4_4_2", "G4_town");
+    rig.app.remember("haken G4_4_2/Drei Tests für Tattoos");
+    for (var one : TESTS) Checks.check(done(rig, test(one.get(0))), "Der alte Haken gilt auch für " + one.get(0));
+  }
+
+  private static void heart() throws Exception {
+    System.out.println("-- Heart of the Blight");
+    var rig = rig("G5_town", "G5_8_1", "G5_8_2");
+    var step = step(rig, "Heart of the Blight zerstören");
+    rig.line("Cedrus: Nice work!");
+    Checks.check(!rig.app.progress().isHalfway(step), "Es muss Elwynian sein");
+    rig.line("Elwynian: Nice work!");
+    Checks.check(rig.app.progress().isHalfway(step) && !rig.app.progress().isDone(step), "Der Kampf ist gewonnen, der Schädel noch offen");
+    go(rig, "G5_town");
+    rig.has(true, "Hast du auch den Gemcrust Skull mit rechts angeklickt?");
+    rig = rig("G5_town");
+    rig.line("Elwynian: Nice work!");
+    Checks.check(!rig.app.progress().isHalfway(step(rig, "Heart of the Blight zerstören")), "In der Stadt sagt derselbe Satz nichts");
+  }
+}

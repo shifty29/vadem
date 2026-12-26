@@ -348,6 +348,22 @@ final class Board extends JComponent {
     endPanel();
   }
 
+  /** Kurze Frage mit den Knöpfen rechts daneben. Passt beides nicht nebeneinander, stehen sie darunter. */
+  void question(String text, Button... answers) {
+    gap(3);
+    var buttons = List.of(answers);
+    double wide = buttons.stream().mapToDouble(b -> RichText.width(b.name(), Theme.bold(12.5)) + px(24)).sum() + px(5) * (buttons.size() - 1);
+    double free = inner() - wide - px(8);
+    boolean beside = RichText.width(text, Theme.text(12.5)) < free;
+    int top = y;
+    if (beside) y += px(4);
+    text(text, 12.5, false, Theme.TEXT);
+    if (beside) y = top;
+    else gap(4);
+    buttons(beside ? (int) ((inner() - wide - 3) * 1000 / px(1000)) : 0, buttons);
+    gap(2);
+  }
+
   /** Zwischenüberschrift mit feiner Linie dahinter. */
   void heading(String text) {
     gap(6);
