@@ -585,13 +585,20 @@ final class Progress {
 
   /**
    * Fehlt dieser Bonus sicher? Meldet das Spiel ihn von sich aus, reicht es, dass nichts kam. Sonst muss der
-   * Spieler es gesagt haben, oder er war noch nie in dem Gebiet. Was vor dem Anfang des Logs lag, kann er immer haben.
+   * Spieler es gesagt haben, oder er war noch nie dort. Was vor dem Anfang des Logs lag, kann er immer haben.
    */
   boolean isMissing(Guide.Step step) {
     var place = guide.placeOf(step);
     var find = guide.findOf(step);
     boolean told = step.get("frage").isEmpty() || find != null && !find.get("fertig").isEmpty() && !isDone(find);
-    return !isDone(step) && (missing.contains(step.key()) || !isBeforeLog(place) && (told || !wasVisited(place.id())));
+    return !isDone(step) && (missing.contains(step.key()) || !isBeforeLog(place) && (told || !wasWhere(step)));
+  }
+
+  /** War man dort, wo es diesen Bonus gibt? Eine Prüfung steht in der Stadt, gemacht wird sie woanders. */
+  private boolean wasWhere(Guide.Step bonus) {
+    var place = guide.placeOf(bonus);
+    boolean elsewhere = place.isTown() && !bonus.get("ort").isEmpty();
+    return !elsewhere && wasVisited(place.id()) || guide.areas().ids(bonus.get("ort")).stream().anyMatch(this::wasVisited);
   }
 
   /** War der Charakter in diesem Abschnitt vielleicht schon, bevor sein Log beginnt? */

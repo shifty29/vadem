@@ -42,7 +42,8 @@ public final class App {
   private final GuideWindow guideWindow;
   private final MapWindow mapWindow;
   private String newVersion = "";
-  private boolean hidden;
+  /** Das Spiel ist nicht im Vordergrund, und der Spieler will Vadem nur dort sehen. */
+  private boolean away;
   private boolean guideOn = true;
   private String shownZone = "";
   private int ticks;
@@ -107,7 +108,7 @@ public final class App {
       if (storage.wasAskedToQuit()) quit();
       boolean changed = storage.wasAskedToShow();
       if (changed) {
-        hidden = false;
+        away = false;
         guideOn = true;
       }
       changed |= session.tick();
@@ -131,20 +132,21 @@ public final class App {
       guideWindow.enterZone(guideOn);
     }
     guideWindow.render();
-    guideWindow.window().show(guideOn && !hidden);
+    // Wer seinen Charakter einliest, arbeitet in Path of Building. Die Anleitung dazu bleibt dabei stehen.
+    guideWindow.window().show(guideOn && (!away || guideWindow.isImporting()));
     mapWindow.render();
-    mapWindow.show(!hidden && settings.isAgreed() && !session.isReading() && settings.isMapOn());
+    mapWindow.show(!away && settings.isAgreed() && !session.isReading() && settings.isMapOn());
   }
 
   void showAgain() {
-    hidden = false;
+    away = false;
     guideOn = true;
     refresh();
   }
 
   /** Nach dem Spiel richten sich Fenster und Tasten. */
-  private void onFocus(boolean inFront) {
-    hidden = !inFront && settings.isOnlyInGame();
+  void onFocus(boolean inFront) {
+    away = !inFront && settings.isOnlyInGame();
     keys.setActive(inFront);
   }
 

@@ -13,7 +13,7 @@ wp: nein
   fertig: gebiet G3_town
 - KANN | Rootdredge töten
   tun: Nebenboss, etwa auf halber Strecke.
-  lohn: Skill Gem
+  lohn: Skill Gem (Level 9)
 - KANN | Orok Campfire
   tun: Korb öffnen.
   weg: Hütten mit großen grünen Blättern, links oder rechts vom Eingang zur Stadt.
@@ -116,10 +116,12 @@ weiter: G3_6_1
 level: 38
 von: G3_5
 - LOHNT | Zweite Aufstiegsprüfung: Trial of Chaos
+  ort: The Trial of Chaos
   tun: Leg den Schlüssel von Xyclucian (Chimeral Inscribed Ultimatum) in das Temple Offering und schaff vier Runden.
   punkt: Vorher | Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.
   punkt: Vor jeder Runde | Du wählst eine von drei Erschwernissen, und sie sammeln sich an. Nimm, was deinem Charakter am wenigsten schadet.
-  punkt: Nur ein Leben | Stirbst du, ist der Lauf vorbei. „Honour“ wie in Akt 2 gibt es hier nicht.
+  punkt: Nur ein Leben | Stirbst du, ist der Lauf vorbei. Der Schlüssel aus der Quest kommt zurück, du kannst es beliebig oft versuchen. „Honour“ wie in Akt 2 gibt es hier nicht.
+  ende: Nach der vierten Runde bekommst du die Punkte. Sind beide verteilt, hakt sich das selbst ab.
   lohn: +2 Punkte in der Aufstiegsklasse
   bonus: ja
   frage: Hast du die Trial of Chaos in Akt 3 geschafft?
@@ -248,7 +250,7 @@ von: G3_8
   tun: Hammer of Kamasa nehmen und Oswald in der Stadt geben.
   weg: Hebel ziehen, dem Gold folgen, zweiter Hebel, dann mit dem Aufzug runter.
   boss: Feuer. Du hast etwa vier Minuten, dann läuft die Arena mit Gold voll.
-  lohn: Skill Gem, danach Forgemaster's Bench
+  lohn: Skill Gem (Level 10), danach Forgemaster's Bench
 
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_9

@@ -157,7 +157,7 @@ von: G4_2_1
   fertig: Do not... believe his lies...
 - LOHNT | Freya befreien, Omniphobia töten
   tun: Mit den Verisium Spikes von Dannig die Totems anklicken, Boss töten, dann in der Stadt mit Tujen reden.
-  lohn: Skill Gem, danach +2 Punkte im Passivbaum
+  lohn: Skill Gem (Level 13), danach +2 Punkte im Passivbaum
   quest: Dark Mists
   tipp: Hier ist ein Wegpunkt, nach dem Besuch bei Dannig bist du sofort zurück.
   fertig: in G4_town You have received 2 Passive Skill Points
@@ -178,7 +178,7 @@ reise: Schiff in Kingsmarch, Makoru
   lohn: Torn Map Piece, eins von vier
 - KANN | Beast Pen
   tun: Mimok the Enslaved töten.
-  lohn: Support Gem
+  lohn: Support Gem (Level 4)
 - KANN | The Blind Beast
   tun: Boss töten, die Rune bei Dannig eintauschen.
   weg: Primal Arena.
@@ -223,7 +223,7 @@ reise: Schiff in Kingsmarch, Makoru
 - KANN | Truhe hinter dem Wasserfall
   karte: Shrouded Falls
   tun: Hinter den Wasserfall gehen und Truhe öffnen.
-  lohn: Spirit Gem
+  lohn: Spirit Gem (Level 12)
 
 == G4_4_2 | Halls of the Dead
 level: 47

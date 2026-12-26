@@ -22,6 +22,7 @@
 #     check: Kälte, Feuer       Endboss: diese Resistenzen zählen vorher
 #     mit: Titel                gilt als erledigt, sobald dieser andere Schritt erledigt ist
 #     fund: Titel               der Schritt, in dem man holt, was man hier abgibt. Der Bonus zählt erst mit der Abgabe.
+#     ort: Name                 der Schritt spielt in einem Gebiet ohne eigenen Abschnitt. Steht man dort, ist er dran.
 #     dabei: Frage              so heißt die Abgabe, solange der Fund noch nicht abgehakt ist. Im selben Gebiet erscheint sie erst danach.
 #     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist
 #     vorschnell: ja            der Satz unter „fertig“ fällt manchmal schon im Kampf: Spricht der Boss danach weiter, lebt er noch
@@ -88,13 +89,13 @@ weiter: G1_4
   tun: Boss töten, Belohnung bei Renly in der Stadt holen.
   weg: Die Höhle liegt links oder rechts vom Start, direkt neben dem Wegpunkt.
   boss: Ein Wurm, der unter dir auftaucht. Lauf los, sobald sein Kopf grün wird.
-  lohn: Skill Gem, Support Gem
+  lohn: Skill Gem (Level 2), Support Gem (Level 1)
   quest: Treacherous Ground
   fertig: gebiet G1_3
 - KANN | Truhe im Mysterious Campsite
   tun: Truhe öffnen.
   weg: Auf der anderen Seite als Mud Burrow, neben einem Checkpoint.
-  lohn: Skill Gem
+  lohn: Skill Gem (Level 1)
 
 == G1_3 | Mud Burrow
 level: 3
@@ -104,7 +105,7 @@ wp: nein
   tun: Boss töten, danach zurück nach Clearfell. Belohnung bei Renly.
   weg: Einfach tiefer in die Höhle. Sie ist eine Sackgasse.
   boss: Taucht unter dir auf. Lauf los, sobald sein Kopf grün wird. Nach dem roten Blitz der Giftsalve ausweichen.
-  lohn: Skill Gem, Support Gem
+  lohn: Skill Gem (Level 2), Support Gem (Level 1)
   quest: Treacherous Ground
 
 == G1_4 | The Grelwood
@@ -144,7 +145,7 @@ weiter: G1_5
   tun: Nur machen, wenn du dich sicher fühlst.
   weg: Meist in derselben Ecke wie der Eingang zu The Red Vale.
   boss: Sein Sprung kann dich sofort töten. Ranken schnell zerstören.
-  lohn: Skill Gem
+  lohn: Skill Gem (Level 2)
 
 == G1_5 | The Red Vale
 level: 5
@@ -222,7 +223,7 @@ zaehlt: Una: Good. Now the others!
   tun: Nur mitnehmen, wenn du vorbeikommst.
   weg: Folge den Pilzen statt den Särgen.
   boss: Er wirft Felsen und springt auf explodierende Pilze. Schaden unterbricht seine Ranken.
-  lohn: Support Gem
+  lohn: Support Gem (Level 1)
 
 == G1_7 | Cemetery of the Eternals
 level: 7
@@ -318,7 +319,7 @@ seite: ja
 - KANN | Haunted Treasure
   karte: Schatz
   tun: Truhe öffnen, der Ritter lässt den Gem fallen.
-  lohn: Support Gem
+  lohn: Support Gem (Level 1)
 
 == G1_town | Clearfell Encampment
 wenn: Together... at last...
@@ -361,7 +362,7 @@ von: G1_7
   fertig: gebiet G1_12
 - KANN | Dryadic Ritual
   tun: Nur mitnehmen, wenn du vorbeikommst.
-  lohn: Support Gem
+  lohn: Support Gem (Level 1)
 
 == G1_12 | Freythorn
 level: 11
@@ -432,7 +433,7 @@ weiter: G1_13_2
   fertig: in G1_town You have received 2 Passive Skill Points
 - KANN | Crop Circle
   tun: Seltene Hunde im Kreis im Kornfeld töten.
-  lohn: Skill Gem
+  lohn: Skill Gem (Level 4)
 
 == G1_town | Clearfell Encampment
 wenn: gebiet G1_13_1
@@ -501,14 +502,14 @@ weiter: G1_15
   tipp: Eine Richtung ist schnell eine Sackgasse. Dann einfach umdrehen.
 - LOHNT | Vom Wegpunkt kurz in die Stadt
   tun: Leitis gibt dir einen Skill Gem. Gib auch Laute und Werkzeug ab.
-  lohn: Skill Gem
+  lohn: Skill Gem (Level 5)
 - LOHNT | Vor dem Schloss: Ausrüstung prüfen
   tun: Ab Level 10 gibt es bessere Flaschen, ab Level 11 bessere Brustrüstung beim Händler.
   warum: Der Endboss ist deutlich härter als alles bisher. Level 14 ist ein guter Wert.
 - KANN | The Gallows
   tun: Am Seil des Gehängten ziehen.
   weg: Galgen neben einem Checkpoint.
-  lohn: Support Gem
+  lohn: Support Gem (Level 1)
 
 == G1_15 | Ogham Manor
 level: 15

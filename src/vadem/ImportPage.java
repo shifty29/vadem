@@ -56,7 +56,7 @@ final class ImportPage {
     board.part("2", "Klick auf „Authorize with Path of Exile“, melde dich im Browser an und such dann deinen Charakter aus.");
     board.part("3", "Klick auf „Passive Tree and Jewels“, danach auf „Items and Skills“.");
     board.part("4", "Klick weiter unten auf „Generate“ und dann auf „Copy“.");
-    board.part("5", "Klick hier auf „Einfügen“.");
+    board.part("5", "Klick hier auf „Einfügen“. Diese Seite bleibt offen, während du in Path of Building bist.");
     board.gap(9);
     board.buttons(12, List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter),
         new Board.Button("Path of Building laden", Board.Look.SECOND, () -> app.opener().page(App.PATH_OF_BUILDING))));

@@ -20,6 +20,8 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `GameLog`, `LogTail`, `Entry` | Logdatei finden, neue Zeilen lesen, Chat verwerfen |
 | `Roster`, `Hero`, `Progress` | Charaktere auseinanderhalten, Stand aus den Meldungen ableiten |
 | `Guide`, `Route` | Anleitung einlesen, nächsten Schritt bestimmen |
+| `Travel` | der Weg in ein anderes Gebiet: der Satz unter „Hin“ und der goldene Ring aus derselben Regel |
+| `Areas`, `Terms` | Gebiete ohne eigene Schritte, Begriffe von A bis Z |
 | `Atlas` | die Karten im Endgame: Name, Boss, Stufe, Besonderheiten |
 | `Maps`, `MapWindow` | Kartenskizzen und Kartenfenster |
 | `Board`, `RichText`, `Names`, `Icons`, `Theme` | Zeichnen, Farben, Symbole |

@@ -43,7 +43,7 @@ wp: nein
 - KANN | Ursea im Waisenhaus
   tun: Boss töten.
   boss: Zuerst die explodierenden Kinder, dann weg von ihrem Scherenschlag.
-  lohn: Support Gem
+  lohn: Support Gem (Level 4)
 
 == G5_3_1 | The Cisterns
 level: 55
@@ -222,7 +222,7 @@ weiter: G5_13
 - KANN | Rafe im Makeshift Prison
   tun: Mit ihm reden. In The Cisterns ist dann beim Wegpunkt ein versteckter Wandschalter.
   tipp: Die Quellen sind sich nicht einig. Tut der Schalter nichts, schau erst in Blighted Crypt und Den of Pleasure nach Hinweisen.
-  lohn: Spirit Gem
+  lohn: Spirit Gem (Level 13)
 
 == G5_13 | Cradle of the Nine
 level: 59

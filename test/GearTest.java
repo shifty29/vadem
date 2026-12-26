@@ -157,6 +157,11 @@ public class GearTest {
         var own = rig.app.own();
         rig.app.showItem(HAMMER);
         rig.has(false, "statt");
+        rig.has(true, "Dafür brauchst du beide Hände. Trägst du dort gerade etwas anderes, zum Beispiel einen Schild, fällt es weg. Vadem kennt deine zweite Hand noch nicht.");
+        rig.app.showItem(BOW);
+        rig.has(true, "In die zweite Hand passt daneben nur ein Quiver.");
+        rig.app.showItem(CLUB);
+        rig.has(false, "zweite Hand");
         own.wear(GearCheck.Place.WEAPON, new Item(CLUB));
         rig.app.showItem(HAMMER);
         rig.has(true, "Was du mit der zweiten Hand verlierst, zum Beispiel mit einem Schild, ist noch offen");
@@ -166,6 +171,12 @@ public class GearTest {
         rig.has(true, "Braucht Level 11 und 60 Stärke (Str)");
         rig.has(false, "Waffenart");
         Checks.check(own.worn(GearCheck.Place.OFFHAND) != null, "Ansehen ändert nichts");
+        own.wear(GearCheck.Place.RING, new Item(RING));
+        rig.app.showItem("Item Class: Rings\nRarity: Rare\nSapphire Ring\n--------\nItem Level: 24\n--------\n+23% to Cold Resistance (implicit)\n--------\nUnidentified\n");
+        rig.has(true, "noch nicht identifiziert");
+        rig.has(false, "Schlechter als");
+        rig.has(false, "Trage ich");
+        rig.app.showItem(HAMMER);
         rig.click("Trage ich");
         Checks.check(own.worn(GearCheck.Place.OFFHAND) == null, "Nach „Trage ich“ ist der Schild weg");
         rig.app.showItem(SHIELD);

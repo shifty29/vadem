@@ -60,12 +60,14 @@ final class ItemPage {
     var result = app.gearCheck().check(item, base, level(), usable);
     var places = GearCheck.places(base);
     // Kostet es etwas in der anderen Hand, ist ein grüner Haken zu viel versprochen.
-    var verdict = result.verdict() == GearCheck.Verdict.GOOD && places.size() == 1 && app.own().displaced(places.getFirst(), item) != null ? GearCheck.Verdict.CHECK : result.verdict();
+    boolean costs = places.size() == 1 && (app.own().displaced(places.getFirst(), item) != null || mayCostHand(item, places.getFirst()));
+    var verdict = result.verdict() == GearCheck.Verdict.GOOD && costs ? GearCheck.Verdict.CHECK : result.verdict();
     board.card(new Board.Card(base.place(), item.name(), result.summary(), "", HeroTab.sign(verdict), HeroTab.color(verdict)), true, null);
     if (other) otherKind(base);
     if (places.size() == 1) otherHand(item, places.getFirst());
     for (var finding : result.findings()) board.fact(finding.icon(), finding.text(), finding.verdict() == GearCheck.Verdict.BAD ? Theme.WARN : Theme.TEXT);
     needs(item);
+    if (item.isUnidentified()) return;
     for (var place : places) compare(item, place, places.size() > 1, usable);
     if (window.isAsking()) return;
     board.gap(5);
@@ -143,6 +145,21 @@ final class ItemPage {
     var lost = app.own().displaced(place, item);
     if (lost != null) loss(lost);
     else if (place == GearCheck.Place.WEAPON && now != null && !now.text().equals(item.text())) hands(now, item);
+    else if (now == null && mayCostHand(item, place))
+      board.fact("pruefen", (isBow(item) ? "In die zweite Hand passt daneben nur ein Quiver." : "Dafür brauchst du beide Hände.") + " Trägst du dort gerade etwas anderes, zum Beispiel einen Schild, fällt es weg. Vadem kennt deine zweite Hand noch nicht.", Theme.WARN);
+  }
+
+  /** Passt neben dieser Waffe nicht mehr, was vorher in der zweiten Hand stecken konnte, und weiß Vadem nicht, was das ist? */
+  private boolean mayCostHand(Item item, GearCheck.Place place) {
+    var own = app.own();
+    var now = own.worn(place);
+    if (place != GearCheck.Place.WEAPON || own.worn(GearCheck.Place.OFFHAND) != null || own.isBare(GearCheck.Place.OFFHAND)) return false;
+    return now == null ? !own.leavesHandFree(item) || isBow(item) : own.leavesHandFree(now) && (!own.leavesHandFree(item) || isBow(now) != isBow(item));
+  }
+
+  private boolean isBow(Item item) {
+    var base = app.gearCheck().bases().of(item);
+    return base != null && base.kind().equals("Bow");
   }
 
   /** Was aus der anderen Hand wegfällt, mit Namen und Werten. */
@@ -155,15 +172,12 @@ final class ItemPage {
 
   /** Vadem weiß nicht, was in der zweiten Hand steckt: Dann bleibt dieser Verlust offen und steht auch so da. */
   private void hands(Item now, Item next) {
-    var own = app.own();
-    var bases = app.gearCheck().bases();
-    if (bases.of(now) == null) return;
-    boolean before = own.leavesHandFree(now);
-    boolean after = own.leavesHandFree(next);
-    boolean open = own.worn(GearCheck.Place.OFFHAND) == null && !own.isBare(GearCheck.Place.OFFHAND);
-    boolean bow = bases.of(now).kind().equals("Bow");
-    boolean bowNext = bases.of(next).kind().equals("Bow");
-    if (before && open && (!after || bow != bowNext))
+    if (app.gearCheck().bases().of(now) == null) return;
+    boolean before = app.own().leavesHandFree(now);
+    boolean after = app.own().leavesHandFree(next);
+    boolean bow = isBow(now);
+    boolean bowNext = isBow(next);
+    if (mayCostHand(next, GearCheck.Place.WEAPON))
       board.fact("pruefen", (bow ? "Was du mit dem Quiver verlierst, " : (after ? "" : "Dafür brauchst du beide Hände. ") + "Was du mit der zweiten Hand verlierst, zum Beispiel mit einem Schild, ") + "ist noch offen. Zeig Vadem auch dieses Teil.", Theme.WARN);
     else if (!before && after) board.fact("zweithand", bowNext ? "In die zweite Hand passt dann ein Quiver." : "Danach hast du eine Hand frei, zum Beispiel für einen Schild.", Theme.TEXT);
   }

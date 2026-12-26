@@ -186,6 +186,11 @@ final class GuideWindow {
     return openRow.equals(key);
   }
 
+  /** Ist die Seite offen, auf der man seinen Charakter einliest? */
+  boolean isImporting() {
+    return tab == Tab.HERO && page.equals(IMPORT) && !collapsed;
+  }
+
   /** Schlägt der Spieler gerade etwas nach, statt zu lesen, was jetzt dran ist? */
   boolean isLookup() {
     return tab == Tab.LOOKUP;

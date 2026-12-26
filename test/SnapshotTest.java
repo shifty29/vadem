@@ -25,6 +25,7 @@ public class SnapshotTest {
         words(folder);
         nameless(folder);
         skills(folder);
+        beside(folder);
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -232,6 +233,24 @@ public class SnapshotTest {
     String chosen = rig.app.own().weapon();
     rig.app.own().wear(GearCheck.Place.WEAPON, Snapshot.read(code(), bases()).gear().get(GearCheck.Place.WEAPON));
     same("Crossbow", rig.app.own().weapon(), "Eine neue Waffe zählt mehr als die alte Wahl " + chosen);
+  }
+
+  /** Wer in Path of Building klickt, hat das Spiel nicht mehr vorn. Die Anleitung dazu muss trotzdem stehen bleiben. */
+  private static void beside(Path folder) throws Exception {
+    var rig = new Rig(folder.resolve("daneben"), folder.resolve("daneben.txt"), true);
+    rig.app.allowUpdates(false);
+    var window = rig.app.guideWindow().window();
+    rig.zone("G1_2", 2, 5);
+    rig.app.onFocus(false);
+    rig.app.refresh();
+    Checks.check(!window.isVisible(), "Sonst blendet sich Vadem neben anderen Programmen aus");
+    rig.app.onFocus(true);
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, GuideWindow.IMPORT);
+    rig.app.onFocus(false);
+    rig.app.refresh();
+    Checks.check(window.isVisible(), "Beim Einlesen bleibt die Anleitung stehen");
+    rig.app.guideWindow().show(GuideWindow.Tab.NOW, "");
+    Checks.check(!window.isVisible(), "Danach gilt wieder das Übliche");
   }
 
   /** Mit eingelesenen Skills sagt der Tipp genau, was fehlt. */

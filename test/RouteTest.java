@@ -30,6 +30,7 @@ public class RouteTest {
       part("The Rust King und Zicoatl", RouteTest::between);
       part("Der Boss spricht nach seinem Siegsatz weiter", RouteTest::speaksOn);
       part("Wege", RouteTest::ways);
+      part("Text und Ring", RouteTest::rings);
     });
     System.out.println(FAILED.isEmpty() ? "Alles stimmt" : "FEHLER in: " + String.join(", ", FAILED));
     System.exit(FAILED.isEmpty() ? 0 : 1);
@@ -408,6 +409,54 @@ public class RouteTest {
     player.enter("G2_4_3");
     rig.line("Azarian, the Forsaken Son: My King nears!");
     Checks.check(rig.app.progress().isDone(azarian), "Bei einem späteren Besuch zu hören, ändert nichts mehr");
+  }
+
+  /**
+   * Der Satz unter „Hin“ und der goldene Ring meinen dieselbe Stelle, von jedem gezeichneten Gebiet in jedes andere, vor
+   * dem ersten Besuch und nach der ganzen Kampagne.
+   */
+  private static void rings() throws Exception {
+    for (boolean toured : new boolean[] {false, true}) {
+      var player = new Player(false);
+      if (toured) player.playUntil("G_Endgame_Town");
+      var app = player.rig.app;
+      var route = app.route();
+      int compared = 0;
+      for (var from : app.guide().sections()) {
+        if (from.act() < 1 || from.act() > 6 || app.maps().of(from.id()).isEmpty()) continue;
+        player.enter(from.id());
+        var sketch = app.maps().of(from.id()).getFirst();
+        for (var target : app.guide().sections()) {
+          if (target.act() < 1 || target.act() > 6 || target.id().equals(from.id())) continue;
+          String text = route.travel(target);
+          String way = from.name() + " nach " + target.name() + ": " + text;
+          for (var place : route.wayTo(target.steps().getFirst(), sketch)) {
+            compared++;
+            if (place.type().equals("wegpunkt")) Checks.check0(text.startsWith("Wegpunkt") || !text.startsWith("Von hier") && !text.startsWith("Portal") && !text.contains(from.name()), "Ring am Wegpunkt, " + way);
+            else Checks.check0(text.contains(place.name().replaceFirst("^The ", "")), "Ring auf " + place.name() + ", " + way);
+          }
+        }
+        if (!toured) break;
+      }
+      System.out.println("ok  Text und goldener Ring gleich, " + (toured ? "nach der Kampagne" : "am Anfang") + ": " + compared);
+    }
+    var sailor = new Player(false);
+    sailor.playUntil("G4_town");
+    sailor.enter("G4_town");
+    ring(sailor, "G4_3_1", "Makoru");
+    var caravan = new Player(false);
+    caravan.playUntil("G2_town");
+    caravan.enter("G2_town");
+    ring(caravan, "G2_10_1", "Desert Map");
+    caravan.enter("G2_1");
+    ring(caravan, "G2_town", "");
+  }
+
+  /** Worauf der goldene Ring zeigt, wenn es in dieses Gebiet geht. */
+  private static void ring(Player player, String target, String wanted) {
+    var app = player.rig.app;
+    var step = app.guide().section(target).steps().getFirst();
+    same(wanted.isEmpty() ? List.of() : List.of(wanted), app.route().wayTo(step, app.maps().of(app.progress().zone).getFirst()).stream().map(Maps.Place::name).toList(), app.route().travel(step.section()) + " Ring");
   }
 
   private static void ways() throws Exception {

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Der Reiter „Charakter“: was ihn stärker macht, dazu eigene Seiten für Passivbaum, Skills, Ausrüstung, Boni und Build. */
 final class HeroTab {
@@ -211,7 +212,7 @@ final class HeroTab {
     if (!changes.isEmpty()) {
       board.gap(9);
       board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
-      sources(changes);
+      gemSources(changes.stream().filter(c -> !c.isGone()).flatMap(c -> Stream.concat(c.isNew() ? Stream.of(c.id()) : Stream.empty(), c.more().stream())).toList());
     }
     comingSkills(build);
   }
@@ -239,7 +240,8 @@ final class HeroTab {
     if (!gaps.isEmpty()) {
       board.gap(9);
       board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
-      gemSources();
+      gemSources(gaps.stream().flatMap(g -> planned.stream().filter(s -> app.gems().name(s.id()).equals(g.skill())).flatMap(s ->
+          Stream.concat(g.isNew() ? Stream.of(s.id()) : Stream.empty(), s.supports().stream().map(Build.Entry::id).filter(id -> g.more().contains(app.gems().name(id)))))).toList());
     }
     comingSkills(build);
   }
@@ -282,17 +284,14 @@ final class HeroTab {
     return out.isEmpty() ? "Ohne Support Gems." : String.join(" ", out);
   }
 
-  /** Offene Schritte in der Nähe, die sicher ein Gem geben. */
-  private void sources(List<Build.Change> changes) {
-    if (!changes.stream().allMatch(Build.Change::isGone)) gemSources();
-  }
-
-  private void gemSources() {
+  /** Offene Schritte in der Nähe, die sicher eins der gesuchten Gems geben: die richtige Sorte und hoch genug. */
+  private void gemSources(List<String> wanted) {
+    if (wanted.isEmpty()) return;
     var route = app.route();
     var found = app.guide().sections().stream().filter(s -> s.act() == route.act() && app.progress().wasVisited(s.id())).flatMap(s -> s.steps().stream())
-        .filter(s -> !s.isStory() && s.get("lohn").contains("Gem") && app.progress().isOpen(s)).distinct().limit(MOST_SOURCES).toList();
+        .filter(s -> !s.isStory() && app.progress().isOpen(s) && wanted.stream().anyMatch(id -> s.givesGem(app.gems().type(id), app.gems().tier(id)))).distinct().limit(MOST_SOURCES).toList();
     board.heading("Woher bekommst du Gems?");
-    board.text("Uncut Gems lassen alle Gegner fallen. Je höher das Gebiet, desto höher ihr Level." + (found.isEmpty() ? "" : " Sicher gibt es welche hier:"), 13, false, Theme.TEXT);
+    board.text("Uncut Gems lassen alle Gegner fallen. Je höher das Gebiet, desto höher ihr Level." + (found.isEmpty() ? "" : " Sicher gibt es ein passendes hier:"), 13, false, Theme.TEXT);
     board.gap(5);
     steps.rows(found, true);
   }

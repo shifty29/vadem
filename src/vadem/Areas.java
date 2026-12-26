@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,6 +27,11 @@ final class Areas {
   /** Leer, wenn das Gebiet nicht dabei ist. */
   String name(String id) {
     return areas.containsKey(id) ? areas.get(id).name() : "";
+  }
+
+  /** Alle Gebiete mit diesem Namen, zum Beispiel jeder Raum einer Prüfung. */
+  List<String> ids(String name) {
+    return areas.entrySet().stream().filter(e -> e.getValue().name().equals(name)).map(Map.Entry::getKey).toList();
   }
 
   /** Was man dort wissen muss, meistens leer. */

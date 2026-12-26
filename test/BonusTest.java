@@ -21,6 +21,8 @@ public class BonusTest {
         late();
         skipped();
         trial();
+        inside();
+        ascent();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -45,9 +47,9 @@ public class BonusTest {
   }
 
   private static void go(Rig rig, String zone) throws Exception {
-    var section = rig.app.guide().sections().stream().filter(s -> s.id().equals(zone)).findFirst().orElseThrow();
+    var section = rig.app.guide().section(zone);
     rig.pass(90);
-    rig.zone(zone, Math.max(1, section.level()), section.isTown() ? 1 : 100 + zone.hashCode() % 90);
+    rig.zone(zone, section == null ? 22 : Math.max(1, section.level()), section != null && section.isTown() ? 1 : 100 + zone.hashCode() % 90);
   }
 
   private static List<String> missed(Rig rig) {
@@ -203,6 +205,52 @@ public class BonusTest {
     go(rig, "G1_13_2");
     go(rig, "G2_town");
     same("Renly das Werkzeug geben", rig.app.route().openQuestion().title(), "Wer noch einmal beim Fundort war, wird wieder gefragt");
+  }
+
+  /** Wer in einer Aufstiegsprüfung steht, braucht die Regeln dort und nicht den nächsten Schritt der Hauptquest. */
+  private static void inside() throws Exception {
+    System.out.println("-- In der Aufstiegsprüfung");
+    var rig = rig("G1_1", "G1_town", "G2_1", "G2_town", "G2_10_2", "G2_town", "G2_2", "G2_3", "G2_town");
+    String quest = rig.app.route().next().title();
+    rig.has(true, "Aufstiegsprüfung: Trial of the Sekhemas Aufstiegsklasse und 2 Punkte");
+    for (String zone : List.of("G2_13", "Sanctum_1_Foyer_1", "Sanctum_1")) {
+      go(rig, zone);
+      same("Aufstiegsprüfung: Trial of the Sekhemas", rig.app.route().next().title(), "In " + zone + " ist sie dran");
+    }
+    rig.has(true, "Treffer kosten Honour");
+    rig.has(true, "Sie gibt dir den Schlüssel wieder, so oft du willst.");
+    rig.has(false, "Hin ");
+    Shots.save(Shots.shot(rig.app, false), "in-der-pruefung");
+    rig.click("klein");
+    same("Aufstiegsprüfung: Trial of the Sekhemas", rig.texts().getFirst(), "Klein steht dasselbe");
+    rig.click("gross");
+    rig.line("Successfully allocated passive skill id: AscendancyRanger1Start, name: Deadeye");
+    same(quest, rig.app.route().next().title(), "Mit gewählter Klasse geht es wieder mit der Hauptquest weiter");
+
+    var chaos = rig("G1_1", "G3_3", "G3_5", "G3_10_Airlock", "G3_10");
+    same("Zweite Aufstiegsprüfung: Trial of Chaos", chaos.app.route().next().title(), "In der zweiten Prüfung ebenso");
+    chaos.has(true, "du kannst es beliebig oft versuchen");
+    chaos.has(false, "Habe ich");
+  }
+
+  /** Eine ausgelassene Aufstiegsklasse ist der größte Mangel und steht deshalb vor den anderen Boni. */
+  private static void ascent() throws Exception {
+    System.out.println("-- Ohne Aufstiegsklasse");
+    var rig = rig("G1_1", "G1_town", "G2_1", "G2_town", "G2_10_2", "G2_town", "G2_2", "G2_3", "G2_town", "G2_5_1", "G2_town");
+    Checks.check(tips(rig).stream().noneMatch(t -> t.contains("Aufstiegsklasse")), "In Akt 2 ist noch Zeit");
+    for (String zone : List.of("G3_town", "G3_3", "G3_5", "G3_6_1", "G3_town")) go(rig, zone);
+    var tips = tips(rig).stream().filter(t -> !t.contains("Passivbaum verteilen")).toList();
+    same("Aufstiegsklasse holen", tips.getFirst(), "Ab Akt 3 steht sie oben");
+    go(rig, "G2_town");
+    go(rig, "G2_13");
+    go(rig, "G3_town");
+    Checks.check(!tips(rig).contains("Aufstiegsklasse holen") && rig.app.route().unclearBonuses().stream().anyMatch(s -> s.title().equals("Aufstiegsprüfung: Trial of the Sekhemas")), "Wer dort war, wird gefragt statt erinnert");
+    rig.line("Successfully allocated passive skill id: AscendancyRanger1Start, name: Deadeye");
+    Checks.check(rig.app.route().unclearBonuses().stream().noneMatch(s -> s.title().startsWith("Aufstiegsprüfung")), "Mit der Klasse ist auch das geklärt");
+  }
+
+  private static List<String> tips(Rig rig) {
+    return rig.app.advice().tips().stream().map(Advice.Tip::title).toList();
   }
 
   private static void trial() throws Exception {

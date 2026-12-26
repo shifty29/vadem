@@ -39,6 +39,7 @@ wenn: stufe 1
   lohn: Schneller höhere Waystones
   fertig: gebiet Map_HildaCampsite
 - LOHNT | Dritte Aufstiegsprüfung machen
+  ort: Trial of the Sekhemas
   tun: Nimm eine Djinn Barya ab Level 60 mit drei Stockwerken und mach damit Trial of the Sekhemas.
   weg: Wegpunkt „Trial of the Sekhemas“ in Akt 2. Den Schlüssel lassen Gegner fallen, oder du kaufst ihn.
   tipp: Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.
@@ -186,6 +187,7 @@ von: MapUberBoss_Monolith
 == Atlas | Atlas: ab Stufe 10
 wenn: stufe 10
 - LOHNT | Vierte Aufstiegsprüfung machen
+  ort: Trial of the Sekhemas
   tun: Nimm eine Djinn Barya ab Level 75 mit vier Stockwerken und besieg am Ende Zarokh, the Temporal.
   weg: Wegpunkt „Trial of the Sekhemas“ in Akt 2. Den Schlüssel lassen Gegner in Karten ab Stufe 11 fallen.
   tipp: Die meisten schaffen das um Level 85.

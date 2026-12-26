@@ -377,9 +377,11 @@ final class Advice {
   private void bonuses(List<Tip> out, List<String> elements) {
     for (var step : app.route().missedBonuses()) {
       String gain = step.get("lohn");
-      if (!gain.startsWith("+") || elements.stream().anyMatch(e -> bonus(step, e) > 0)) continue;
+      boolean ascent = gain.contains("Aufstiegsklasse");
+      if (!gain.startsWith("+") && !ascent || elements.stream().anyMatch(e -> bonus(step, e) > 0)) continue;
       var todo = app.route().todo(step);
-      out.add(new Tip(Topic.BONUS, "questgegenstand", gain + " nachholen", todo.title() + ", " + todo.section().name(), "Den Bonus behältst du für immer.", List.of(), gain.contains("Passivbaum") || gain.contains("Aufstiegsklasse") ? 70 : 48, false, todo));
+      out.add(new Tip(Topic.BONUS, "questgegenstand", gain.startsWith("+") ? gain + " nachholen" : "Aufstiegsklasse holen", todo.title() + ", " + todo.section().name(),
+          ascent ? "Das macht mehr aus als jeder andere Bonus der Kampagne." : "Den Bonus behältst du für immer.", List.of(), ascent ? 94 : gain.contains("Passivbaum") ? 70 : 48, false, todo));
     }
   }
 

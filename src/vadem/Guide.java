@@ -18,6 +18,8 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
   static final String ENDGAME = "ENDGAME";
   private static final List<String> PAGES = List.of(HELP, MANUAL, ENDGAME);
   private static final Pattern ZONES = Pattern.compile("gebiet ([\\w,]+)");
+  /** Ein Uncut Gem als Belohnung, zum Beispiel „Skill Gem (Level 5)“. */
+  private static final Pattern GEM = Pattern.compile("(Skill|Support|Spirit) Gem(?: \\(Level (\\d+)\\))?");
 
   enum Kind { STORY, LOHNT, KANN, LIGA }
 
@@ -113,6 +115,11 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
         out.add(new Cue(List.of(parts[0].split(";\\s*")), parts[1], parts[2]));
       }
       return out;
+    }
+
+    /** Gibt der Schritt sicher ein Uncut Gem dieser Sorte, das hoch genug ist? Steht kein Level dabei, zählt es als das kleinste. */
+    boolean givesGem(String type, int level) {
+      return GEM.matcher(get("lohn")).results().anyMatch(m -> m.group(1).equals(type) && (m.group(2) == null ? 1 : Integer.parseInt(m.group(2))) >= level);
     }
 
     /** Die Symbole im Ring des Passivbaums, die zu diesem Bonus gehören, aus dem Feld „ring“. */
@@ -240,6 +247,11 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     for (var section : sections) if (key.startsWith(section.id() + "/"))
       for (var step : section.steps()) if (key.equals(section.id() + "/" + step.get("hiess"))) return step.key();
     return key;
+  }
+
+  /** Der erste Abschnitt dieses Gebiets, null wenn die Anleitung es nicht kennt. */
+  Section section(String id) {
+    return sections.stream().filter(s -> s.id().equals(id)).findFirst().orElse(null);
   }
 
   String nameOf(String id) {

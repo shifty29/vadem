@@ -15,7 +15,7 @@ wp: nein
 - STORY | Mit Zarka reden, dann in die Karawane
   karte: The Ardura Caravan
   tun: Portal nehmen oder zurücklaufen. Zarka steht am Eingang.
-  lohn: Skill Gem
+  lohn: Skill Gem (Level 5)
   quest: Earning Passage
   fertig: gebiet G2_town
 - KANN | Lager mit Support Gem
@@ -90,7 +90,7 @@ weiter: G2_3
   tipp: Zu schwer? Lass sie aus. In Deshar bekommst du einfacher einen besseren Schlüssel.
 - KANN | Bell Chest
   tun: Truhe in einer Sackgasse öffnen.
-  lohn: Skill Gem
+  lohn: Skill Gem (Level 6)
 
 == G2_3 | The Halani Gates
 level: 20
@@ -115,19 +115,25 @@ wenn: gebiet G2_3
 weiter: G2_5_1
 - STORY | Zarka und Asala ansprechen
   tun: Asala schaltet drei Ziele frei. Reise zuerst zu den Mastodon Badlands.
-  lohn: Skill Gem
+  lohn: Skill Gem (Level 7)
   quest: The Trail of Corruption
   warum: Die drei Wege gehen in jeder Reihenfolge. Jeder geschaffte macht die Gegner in den anderen stärker: erst Level 21, dann 24, zuletzt bis 26. Mastodon vor Keth bringt dir in Keth bessere Gems. Die Titanen kommen zuletzt, weil du dort die Relikte aus den beiden anderen Gebieten brauchst.
 - LOHNT | Aufstiegsprüfung: Trial of the Sekhemas
-  tun: Mit dem Schlüssel auf der Desert Map hinreisen, Etage 1 schaffen, am Altar die Aufstiegsklasse wählen.
-  boss: Treffer kosten „Honour“. Ist sie weg, ist der Lauf vorbei. Vorsichtig spielen. Boss: Rattlecage.
+  ort: Trial of the Sekhemas
+  tun: Schaff Etage 1 und wähl am Altar deine Aufstiegsklasse.
+  weg: Mit dem Schlüssel aus Traitor's Passage auf der Desert Map vorn am Wagen hinreisen.
+  punkt: So geht es los | Leg Balbala's Barya im Vorraum in den Relic Altar. Scheiterst du, sprich dort mit Balbala: Sie gibt dir den Schlüssel wieder, so oft du willst.
+  punkt: Honour | Treffer kosten Honour, und Flaschen füllen sie nicht auf. Ist sie weg, ist der Lauf vorbei, auch wenn du noch Leben hast.
+  punkt: Den nächsten Raum wählen | Meide Räume mit lila Rahmen, die machen den Rest des Laufs schwerer. Plan unterwegs einen Schrein ein, der Honour auffüllt.
+  boss: Rattlecage steht am Ende der Etage. Spiel vorsichtig, jeder Treffer kostet Honour.
+  ende: Du hast eine Klasse gewählt. Sobald du ihren ersten Punkt verteilst, hakt sich das selbst ab.
   lohn: Aufstiegsklasse und 2 Punkte
   bonus: ja
   frage: Hast du die Trial of the Sekhemas geschafft und deine Aufstiegsklasse gewählt?
   nachsehen: Drück im Spiel P. Hast du dort Punkte für eine Aufstiegsklasse, war es geschafft. Vadem merkt es auch selbst, sobald du den ersten davon verteilst.
   fertig: #Aufstiegsklasse
   quest: Ascent to Power
-  tipp: Etwa Level 22 reicht, mit 28 wird es leichter. Fernkämpfer tun sich hier leichter als Nahkämpfer. Du kannst es auch später machen.
+  tipp: Etwa Level 22 reicht, mit 28 wird es leichter. Fernkämpfer tun sich hier leichter als Nahkämpfer. Du kannst es auch später machen. Den Schlüssel lässt Balbala in Traitor's Passage fallen, einen für Level 28 die Watchful Twins in Deshar.
   wenn: gebiet G2_2
 
 == G2_5_1 | Mastodon Badlands
@@ -147,7 +153,7 @@ weiter: G2_5_2
   fertig: gebiet Abyss_Intro
 - KANN | Shrine of Bones
   tun: Figur neben einem Checkpoint anklicken.
-  lohn: Support Gem
+  lohn: Support Gem (Level 2)
 
 == G2_5_2 | The Bone Pits
 level: 22
@@ -174,7 +180,7 @@ gruppe: Horn
 - STORY | Stoßzähne zu Zarka
   hiess: Stoßzähne zu Zarka, dann nach Keth
   tun: Belohnung nehmen, dann auf der Desert Map zum nächsten Ziel.
-  lohn: Support Gem
+  lohn: Support Gem (Level 2)
   quest: A Theft of Ivory
 
 == G2_4_1 | Keth
@@ -220,7 +226,7 @@ weiter: G2_4_3
   hiess: Golden Tomb
   tun: Sarkophag öffnen.
   weg: Neben einem Checkpoint.
-  lohn: Spirit Gem
+  lohn: Spirit Gem (Level 7)
 
 == G2_4_3 | Buried Shrines
 level: 23
@@ -252,7 +258,7 @@ gruppe: Horn
 - KANN | Bewachter Sarkophag
   karte: Sarkophag
   tun: Öffnen und Gegner töten.
-  lohn: Support Gem
+  lohn: Support Gem (Level 2)
 
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_4_3
@@ -260,7 +266,7 @@ gruppe: Horn
 - STORY | Essence of Water zu Zarka
   hiess: Essence of Water zu Zarka, dann ins Valley of the Titans
   tun: Belohnung nehmen, dann auf der Desert Map zum nächsten Ziel.
-  lohn: Support Gem
+  lohn: Support Gem (Level 2)
   quest: The City of Seven Waters
 
 == G2_6 | Valley of the Titans
@@ -304,7 +310,7 @@ gruppe: Horn
 - STORY | Flame Ruby zu Zarka
   hiess: Flame Ruby zu Zarka, Horn nehmen
   tun: Hat sie auch Stoßzähne und Essence of Water, baut sie dir aus allen dreien das Horn of the Vastiri.
-  lohn: Support Gem
+  lohn: Support Gem (Level 2)
   quest: The Trail of Corruption
 
 == G2_town | The Ardura Caravan
@@ -361,7 +367,7 @@ weiter: G2_9_2
   quest: The Trail of Corruption
 - KANN | Hushed Urn
   tun: Vasen anklicken, vier seltene Gegner töten.
-  lohn: Support Gem
+  lohn: viel Beute und ein Uncut Gem
 
 == G2_9_2 | The Spires of Deshar
 level: 30

@@ -146,11 +146,28 @@ record Route(Guide guide, Progress progress) {
 
   /** Der eine Schritt, der als Nächstes dran ist, oder null nach dem Ende der Kampagne. */
   Guide.Step next() {
+    var trial = trial();
+    if (trial != null) return trial;
     var here = here(true);
     if (!here.isEmpty()) return here.getFirst();
     var elsewhere = elsewhere();
     if (isEndgame()) return elsewhere.isEmpty() ? null : elsewhere.getFirst();
     return ahead(elsewhere);
+  }
+
+  /** Spielt dieser Schritt da, wo man gerade steht? */
+  boolean isHere(Guide.Step step) {
+    return isHere(step.section()) || isTrialHere(step);
+  }
+
+  private boolean isTrialHere(Guide.Step step) {
+    return !step.get("ort").isEmpty() && step.get("ort").equals(placeName());
+  }
+
+  /** Eine offene Prüfung, in der man gerade steht, oder null. Nach der Kampagne sind erst die Prüfungen von dort dran. */
+  private Guide.Step trial() {
+    return guide.sections().stream().flatMap(s -> s.steps().stream()).filter(s -> isTrialHere(s) && !progress.isDone(s) && (isEndgame() || s.section().act() < Atlas.ACT))
+        .min(Comparator.comparing(s -> isEndgame() && s.section().act() < Atlas.ACT)).orElse(null);
   }
 
   /**
@@ -253,8 +270,9 @@ record Route(Guide guide, Progress progress) {
     return bonuses().stream().filter(bonus -> {
       var step = todo(bonus);
       var place = guide.placeOf(bonus);
-      if (progress.isDone(bonus) || place.id().equals(progress.zone) || bonus.section().id().equals(progress.zone) && progress.isVisible(bonus)) return false;
-      if (guide.findOf(bonus) == null) return !place.isTown() && progress.isVisible(bonus) && wasThere(place);
+      if (progress.isDone(bonus) || place.id().equals(progress.zone) || isHere(bonus) && progress.isVisible(bonus)) return false;
+      // Eine Prüfung steht in der Stadt des Akts, aber niemand muss sie dort gleich machen. Übrig ist sie erst danach.
+      if (guide.findOf(bonus) == null) return (place.isTown() ? !bonus.get("ort").isEmpty() && place.act() < act() : wasThere(place)) && progress.isVisible(bonus);
       return wasThere(place) && (bonus.section().isTown() || !step.equals(bonus) && bonus.get("frage").isEmpty() || wasThere(bonus.section()));
     });
   }
@@ -315,29 +333,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Wie man in das Gebiet kommt, je nachdem was schon besucht wurde. */
   String travel(Guide.Section target) {
-    if (!target.get("hin").isEmpty()) return target.get("hin");
-    boolean known = progress.wasVisited(target.id()) || target.isTown() && target.index() < progress.reached();
-    if (known && target.isTown()) return "Portal in die Stadt, nach " + target.name() + ".";
-    String from = target.get("von");
-    if (known && !target.get("wp").equals("nein"))
-      return "Wegpunkt „" + target.name() + "“ auf der Weltkarte anklicken." + (from.isEmpty() ? "" : isOnFoot(target) ? " Fehlt er dir, dann zu Fuß über " + guide.nameOf(from) + "." : " Fehlt er dir: " + way(target));
-    return way(target);
-  }
-
-  /** Der Weg ohne eigenen Wegpunkt: zu Fuß aus dem Gebiet davor, mit Karte oder Schiff, oder jemand bringt einen hin. */
-  private String way(Guide.Section target) {
-    String name = target.name();
-    String from = target.get("von");
-    if (!target.get("erstmals").isEmpty()) return target.get("erstmals");
-    if (!target.get("reise").isEmpty()) return target.get("reise") + ", Ziel " + name + ".";
-    if (from.isEmpty()) return "Nach " + name + ".";
-    if (from.equals(progress.zone)) return "Von hier zu Fuß nach " + name + ".";
-    boolean hasWaypoint = guide.sections().stream().noneMatch(s -> s.id().equals(from) && s.get("wp").equals("nein"));
-    return hasWaypoint ? "Wegpunkt „" + guide.nameOf(from) + "“, von dort zu Fuß nach " + name + "." : "Zu Fuß über " + guide.nameOf(from) + " nach " + name + ".";
-  }
-
-  private static boolean isOnFoot(Guide.Section target) {
-    return target.get("erstmals").isEmpty() && target.get("reise").isEmpty();
+    return new Travel(guide, progress).to(target).text();
   }
 
   /** Orte auf der Kartenskizze, um die es in diesem Schritt geht. Nennt der Schritt keinen, bleibt es leer, denn ein geratenes Ziel schickt weg. */
@@ -354,14 +350,14 @@ record Route(Guide guide, Progress progress) {
     return Set.of();
   }
 
-  /** Geht es woanders weiter: der Ausgang dorthin, sonst der Wegpunkt. */
+  /** Geht es woanders weiter: der Ort, an dem der Weg dorthin beginnt, so wie er unter „Hin“ steht. */
   Set<Maps.Place> wayTo(Guide.Step step, Maps.Sketch sketch) {
     if (step == null) return Set.of();
-    for (String name : List.of(step.section().name(), guide.nameOf(step.section().get("von")))) {
-      var found = named(name, sketch);
+    for (String start : new Travel(guide, progress).to(step.section()).starts()) {
+      var found = start.equals(Travel.WAYPOINT) ? sketch.places().stream().filter(p -> p.type().equals(start)).collect(Collectors.toSet()) : named(start, sketch);
       if (!found.isEmpty()) return found;
     }
-    return sketch.places().stream().filter(p -> p.type().equals("wegpunkt")).collect(Collectors.toSet());
+    return Set.of();
   }
 
   /** Auf der Skizze schon erledigt: jeder Schritt zu diesem Ort ist abgehakt. */

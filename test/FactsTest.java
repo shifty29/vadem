@@ -23,6 +23,7 @@ public class FactsTest {
     resistances(guide, tiers);
     merchants(guide, tiers);
     numbers(guide);
+    gems(guide);
     System.out.println("Alles stimmt");
   }
 
@@ -128,6 +129,15 @@ public class FactsTest {
 
   private static boolean termSays(List<Terms.Term> terms, String name, int act) {
     return terms.stream().filter(t -> t.name().equals(name)).anyMatch(t -> t.text().contains("Akt " + act));
+  }
+
+  /** Eine Quelle zählt nur, wenn Sorte und Level reichen. Ein Gem mit Level 4 hilft niemandem, der Level 5 braucht. */
+  private static void gems(Guide guide) {
+    var steps = guide.sections().stream().flatMap(s -> s.steps().stream()).toList();
+    var leitis = steps.stream().filter(s -> s.title().equals("Vom Wegpunkt kurz in die Stadt")).findFirst().orElseThrow();
+    Checks.check(leitis.givesGem("Skill", 5) && !leitis.givesGem("Skill", 6) && !leitis.givesGem("Support", 1), "Skill Gem (Level 5) reicht bis Level 5 und nur für Skills");
+    long bare = steps.stream().filter(s -> s.get("lohn").matches(".*(Skill|Support|Spirit) Gem(?! \\(Level).*")).filter(s -> s.section().act() < Atlas.ACT).count();
+    Checks.check(bare <= 2, "Quellen ohne Angabe des Levels: " + bare);
   }
 
   private static void numbers(Guide guide) {

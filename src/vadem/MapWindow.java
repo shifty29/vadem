@@ -151,7 +151,7 @@ final class MapWindow {
     private void sketch(Graphics2D g, Maps.Sketch sketch) {
       var route = app.route();
       var next = app.guideWindow().focus();
-      boolean here = next != null && next.section().id().equals(zone());
+      boolean here = next != null && route.isHere(next);
       var targets = here ? route.targets(next, sketch) : route.wayTo(next, sketch);
       for (int[] path : sketch.paths()) {
         var a = spot(sketch.places().get(path[0]));

@@ -68,7 +68,7 @@ final class StepView {
   }
 
   private boolean isElsewhere(Guide.Step step) {
-    return step.section().isPlace() && !step.section().isAnyMap() && (app.progress().isInHideout() || !step.section().id().equals(app.progress().zone));
+    return step.section().isPlace() && !step.section().isAnyMap() && !app.route().isHere(step);
   }
 
   void body(Guide.Step step, Runnable before) {
