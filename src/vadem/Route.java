@@ -268,6 +268,16 @@ record Route(Guide guide, Progress progress) {
     return guide.sections().stream().filter(s -> s.act() == act()).flatMap(s -> s.steps().stream()).filter(s -> !s.get("check").isEmpty() && progress.isOpen(s)).findFirst().orElse(null);
   }
 
+  /** Liegt dieses Gebiet noch vor dem Spieler? */
+  boolean isAhead(Guide.Section section) {
+    return section.isPlace() && !progress.zone.isEmpty() && section.index() > progress.reached() && !progress.wasVisited(section.id());
+  }
+
+  /** Ist dieser Schritt noch gar nicht dran? */
+  boolean isAhead(Guide.Step step) {
+    return isAhead(step.section()) || step.section().isPlace() && !progress.zone.isEmpty() && !progress.isVisible(step) && !progress.isDone(step);
+  }
+
   String townName() {
     return guide.nameOf(isEndgame() ? Atlas.TOWN : "G" + act() + "_town");
   }
@@ -356,7 +366,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Auf der Skizze schon erledigt: jeder Schritt zu diesem Ort ist abgehakt. */
   boolean isDone(Maps.Place place, Maps.Sketch sketch) {
-    if (Set.of("eingang", "start", "wegpunkt", "checkpoint").contains(place.type())) return false;
+    if (Set.of("eingang", "treppe", "start", "wegpunkt", "checkpoint").contains(place.type())) return false;
     var steps = sectionsHere().filter(progress::isVisible).flatMap(s -> s.steps().stream()).filter(s -> targets(s, sketch).contains(place)).toList();
     return !steps.isEmpty() && steps.stream().allMatch(progress::isDone);
   }

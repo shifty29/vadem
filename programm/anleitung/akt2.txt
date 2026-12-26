@@ -70,6 +70,7 @@ weiter: G2_2
 - STORY | Risu und Asala ansprechen
   tun: Dann auf der Desert Map nach Traitor's Passage reisen.
   quest: The Trail of Corruption
+  tipp: Nur The Halani Gates auf der Karte? Dann fahr kurz hin und rede am Tor mit Asala. Es ist zu, das gehört so. Danach hier noch einmal Risu und Asala ansprechen.
 
 == G2_2 | Traitor's Passage
 level: 19

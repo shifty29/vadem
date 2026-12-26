@@ -1,0 +1,94 @@
+# Begriffe von A bis Z: Begriff, mehrere Namen mit ; | Erklärung | Seite im Handbuch, in der Hilfe oder unter „Nach der Kampagne“ (darf fehlen)
+# Währung und andere Gegenstände stehen in gegenstaende.txt und kommen von selbst dazu.
+# Quellen: PoE2-Wiki, conquestcapped.com (Stand 1.0), mobalytics.gg. Texte sind eigene Worte.
+
+# Werte und Regeln
+Accuracy; Treffsicherheit | Wie oft deine Angriffe treffen. Sie kommt von Geschick (Dexterity) und von Zeilen auf der Ausrüstung.
+Attack; Angriff | Ein Skill, der mit dem Schaden deiner Waffe rechnet. | Wann bringt mehr Waffenschaden nichts?
+Area Level; Gebietslevel | Sagt, wie stark Gegner und Beute in einem Gebiet sind. | Gebietslevel und dein Level
+Armour; Rüstung | Macht körperliche Treffer kleiner, viele kleine besser als einen großen. | Rüstung, Ausweichen und Energieschild
+Ascendancy; Aufstiegsklasse | Die Spezialisierung deiner Klasse. Du wählst sie nach der ersten Aufstiegsprüfung. Jede Prüfung bringt zwei Punkte dafür.
+Attribute | Stärke (Strength), Geschick (Dexterity) und Intelligenz (Intelligence). Waffen, Rüstung und Gems brauchen davon eine bestimmte Menge. Deine Werte zeigt Taste C.
+Block | Hält einen ganzen Treffer auf, vor allem mit Schild. | Rüstung, Ausweichen und Energieschild
+Bleeding; Blutung | Körperlicher Schaden über Zeit. Er geht am Energieschild vorbei auf dein Leben.
+Build | Ein Plan, welche Skills, Punkte und Teile zusammenpassen. | Wann darf ich vom Build abweichen?
+Deflection; Ablenken | Ein abgelenkter Treffer macht 40 % weniger Schaden. | Rüstung, Ausweichen und Energieschild
+Dodge Roll; Rolle | Mit der Leertaste rollst du aus dem Weg. Das ist die sicherste Antwort auf rot aufleuchtende Angriffe.
+Energy Shield; Energieschild | Ein zweiter Balken vor deinem Leben, der sich von selbst wieder füllt. | Rüstung, Ausweichen und Energieschild
+Evasion; Ausweichen | Die Chance, dass ein Treffer ganz danebengeht. | Rüstung, Ausweichen und Energieschild
+Experience; Erfahrung | Bekommst du für getötete Gegner. Am meisten, wenn dein Level zum Gebiet passt. | Gebietslevel und dein Level
+Freeze; Einfrieren | Nach harten Kältetreffern kannst du dich kurz nicht bewegen. Manche Charms lösen dann von selbst aus. | Flaschen, Charms und Sterben
+Honour | Dein Vorrat in der Trial of the Sekhemas. Treffer kosten Honour. Ist sie weg, ist der Lauf vorbei.
+Ignite; Brennen | Feuerschaden über Zeit nach einem Feuertreffer.
+Item Level | Steht auf dem kopierten Gegenstand. Je höher, desto stärkere Zeilen sind darauf möglich.
+Life; Leben | Fällt es auf null, stirbst du. Leben gehört auf jedes Teil.
+Mana | Verbrauchen fast alle Skills. Es füllt sich langsam von selbst, schneller mit der Mana Flask. | Flaschen, Charms und Sterben
+Modifier; Zeile | Eine Eigenschaft auf einem Teil, zum Beispiel „+30 to maximum Life“. Blaue Teile haben bis zu zwei, gelbe bis zu sechs.
+Normal (weiß); Magic (blau); Rare (gelb); Unique (orange) | Die Farbe sagt, wie viele Zeilen ein Teil hat, nicht wie gut es ist. Uniques haben feste Zeilen, die es nur dort gibt. | Was hebe ich auf?
+Poison; Gift | Chaos-Schaden über Zeit. Er geht am Energieschild vorbei auf dein Leben.
+Quality; Qualität | Macht ein Teil um ein paar Prozent besser. Sie kommt von Währung wie Whetstone und Scrap.
+Requirements; Anforderungen | Level und Attribute, die ein Teil von dir verlangt. Ohne sie kannst du es nicht anziehen.
+Resistance; Resistenz | So viel Prozent weniger Schaden nimmst du von Feuer, Kälte, Blitz oder Chaos. | Resistenzen
+Shock; Schock | Solange er anhält, nimmst du mehr Schaden. Er kommt von Blitztreffern.
+Spell; Zauber | Ein Skill mit eigenem Schaden. Der Schaden der Waffe zählt dafür nicht. | Wann bringt mehr Waffenschaden nichts?
+Spirit | Dein Vorrat für Skills, die dauerhaft laufen. Er wird belegt, nicht verbraucht. | Skills, Support Gems und Spirit
+Stun; Betäubung | Ein harter Treffer unterbricht dich, du stehst kurz still.
+Unidentified; Unidentifiziert | Die Zeilen auf dem Teil sind noch verdeckt. Der Hooded One in der Stadt zeigt sie dir umsonst.
+
+# Skills und Passivbaum
+Gem; Skill Gem | Ein Stein mit einem Skill darin. | Skills, Support Gems und Spirit
+Jewel | Kommt in einen freien Platz im Passivbaum und bringt eigene Zeilen mit.
+Keystone | Ein großer Knoten im Passivbaum. Er ändert etwas Grundlegendes, oft mit einem Nachteil.
+Minion; Begleiter | Kämpft für dich. Wie stark er ist, hängt vom Level seines Gems ab. | Wann bringt mehr Waffenschaden nichts?
+Passive Tree; Passivbaum | Hier verteilst du deine Skillpunkte, im Spiel mit Taste P. | Skillpunkte verteilen
+Respec; Punkte zurücknehmen | Der Hooded One in der Stadt nimmt verteilte Skillpunkte gegen Gold zurück. | Skillpunkte verteilen
+Support Gem | Kommt in einen Skill hinein und verändert ihn. | Skills, Support Gems und Spirit
+Weapon Set; Waffen-Set | Du kannst zwei Sets Waffen tragen und zwischen ihnen wechseln. | Waffen-Sets und ihre Punkte
+Weapon Set Passive Skill Points | Damit nimmst du für jedes Waffen-Set eine andere Stelle im Passivbaum. Es sind keine zusätzlichen Punkte. | Waffen-Sets und ihre Punkte
+
+# Ausrüstung und Werkbänke
+Charm | Steckt am Gürtel und löst von selbst aus, zum Beispiel wenn du eingefroren wirst. | Flaschen, Charms und Sterben
+Disenchant; Zerlegen | Beim Händler für Flaschen und Schmuck machst du aus Ausrüstung etwas Währung. | Zu wem muss ich in der Stadt?
+Flask; Flasche | Füllt Leben oder Mana auf und lädt sich durch getötete Gegner wieder auf. | Flaschen, Charms und Sterben
+Forgemaster's Bench | Macht aus drei gleichen Gegenständen einen neuen. | Wozu sind die Werkbänke da?
+Gold | Sammelst du von selbst ein. Damit bezahlst du Händler und nimmst Skillpunkte zurück.
+Salvage Bench | Zerlegt Sachen mit Runen-Plätzen oder Qualität in Material. | Wozu sind die Werkbänke da?
+Socket; Runen-Platz | Ein Platz in Waffe oder Rüstung für eine Rune oder einen Soul Core.
+Verisium Anvil | Eine Werkbank für das Endgame. Du schaltest sie in Akt 4 frei. | Wozu sind die Werkbänke da?
+
+# Orte
+Checkpoint | Hier wachst du nach dem Tod wieder auf. | Wegpunkt oder Checkpoint?
+Hideout | Dein eigener Ort. Dort steht nach der Kampagne das Map Device.
+Trial of Chaos | Die Aufstiegsprüfung in Akt 3. Zum Starten brauchst du ein Inscribed Ultimatum.
+Trial of the Sekhemas | Die Aufstiegsprüfung in Akt 2. Zum Starten brauchst du einen Djinn Barya.
+Waypoint; Wegpunkt | Damit reist du über die Weltkarte (Taste U). | Wegpunkt oder Checkpoint?
+
+# Nach der Kampagne
+Atlas | Die Weltkarte nach der Kampagne. Jede Karte darauf öffnest du mit einem Waystone. | Waystones: Stufe, Zeilen und Versuche
+Map; Karte | Ein Gebiet nach der Kampagne, das du mit einem Waystone öffnest. | Waystones: Stufe, Zeilen und Versuche
+Map Device | Hier legst du den Waystone hinein und wählst auf dem Atlas eine Karte. | Waystones: Stufe, Zeilen und Versuche
+Powerful Boss | Ein stärkerer Boss in manchen Karten. Nur er lässt Waystones einer höheren Stufe fallen. | Höhere Waystones bekommen
+
+# Personen in der Stadt
+Alva | Akt 3: Glücksspiel. Du siehst erst nach dem Kauf, was es ist. | Zu wem muss ich in der Stadt?
+Asala | Führt die Karawane in Akt 2. In Akt 6 verkauft sie dir etwas, sobald du sie befreit hast. | Zu wem muss ich in der Stadt?
+Cedrus | Akt 5: Waffen und Rüstung. | Zu wem muss ich in der Stadt?
+Dannig | Akt 4: Waffen und Rüstung. | Zu wem muss ich in der Stadt?
+Doryani | In Akt 6 und nach der Kampagne wichtig: Er verkauft Waystones und gibt dir Quests. | Zu wem muss ich in der Stadt?
+Elwynian | Akt 5: Flaschen, Charms und Schmuck. | Zu wem muss ich in der Stadt?
+Finn | Akt 1: Glücksspiel. Du siehst erst nach dem Kauf, was es ist. | Zu wem muss ich in der Stadt?
+Hooded One | Identifiziert dein ganzes Inventar umsonst und nimmt Skillpunkte gegen Gold zurück. | Zu wem muss ich in der Stadt?
+Makoru | Fährt dich in Akt 4 mit dem Schiff zu den Inseln.
+Oswald | Akt 3: Waffen und Rüstung. | Zu wem muss ich in der Stadt?
+Renly | Akt 1: Waffen und Rüstung. | Zu wem muss ich in der Stadt?
+Risu | Akt 2: Glücksspiel. Du siehst erst nach dem Kauf, was es ist. | Zu wem muss ich in der Stadt?
+Rog | Akt 4: Flaschen, Charms und Schmuck. | Zu wem muss ich in der Stadt?
+Servi | Akt 3: Flaschen, Charms und Schmuck. | Zu wem muss ich in der Stadt?
+Shambrin | Akt 2: Waffen und Rüstung. | Zu wem muss ich in der Stadt?
+Tavakai | In Akt 6 verkauft er Waffen und Rüstung, sobald du ihn befreit hast. | Zu wem muss ich in der Stadt?
+Tujen | Akt 4: Glücksspiel. Du siehst erst nach dem Kauf, was es ist. | Zu wem muss ich in der Stadt?
+Una | Akt 1: Flaschen, Charms und Schmuck. | Zu wem muss ich in der Stadt?
+Varric | Gehört zur Liga. Seine Schlachten bringen Beute, für die Story brauchst du sie nicht.
+Zarka | Akt 2: Flaschen, Charms und Schmuck. | Zu wem muss ich in der Stadt?
+Zelina | Nach der Kampagne: Waffen und Rüstung.
+Zolin | Nach der Kampagne: Flaschen, Charms und Schmuck.

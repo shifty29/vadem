@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
-record Guide(List<Section> sections, List<String> signals, List<Step> callers, List<String> bosses, Map<Step, Step> finds, Atlas atlas) {
+record Guide(List<Section> sections, List<String> signals, List<Step> callers, List<String> bosses, Map<Step, Step> finds, Areas areas, Atlas atlas) {
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
@@ -218,7 +218,13 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
   }
 
   String nameOf(String id) {
-    return sections.stream().filter(s -> s.id().equals(id)).map(Section::name).findFirst().orElseGet(() -> Atlas.isMap(id) ? atlas.chart(id).name() : id);
+    String other = areas.name(id);
+    return sections.stream().filter(s -> s.id().equals(id)).map(Section::name).findFirst().orElseGet(() -> !other.isEmpty() ? other : Atlas.isMap(id) ? atlas.chart(id).name() : id);
+  }
+
+  /** Alle Seiten, die zu keinem Gebiet gehören: Handbuch, Hilfe und alles nach der Kampagne. */
+  List<Step> allPages() {
+    return Stream.of(MANUAL, HELP, ENDGAME).flatMap(id -> pages(id).stream()).toList();
   }
 
   static List<Path> files(Path folder) throws IOException {
@@ -259,7 +265,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       }
     }
     return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).filter(s -> !s.get("ansage").isEmpty()).toList(), bosses(folder.resolveSibling("daten").resolve("namen.txt"), sections),
-        finds(sections), new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")));
+        finds(sections), new Areas(folder.resolveSibling("daten").resolve("gebiete.txt")), new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")));
   }
 
   /** Zu jeder Abgabe der Schritt mit dem Fund, aus dem Feld „fund“. */

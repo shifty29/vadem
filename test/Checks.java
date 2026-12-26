@@ -40,6 +40,21 @@ public final class Checks {
       if (parts.length < 2 || parts.length > 4 || parts[1].isBlank() || !charts.add(parts[0]) || !Atlas.isMap(parts[0]) && !parts[0].startsWith("EndgameDoodad")) bad.add("atlas.txt " + l);
       if (parts.length == 4) for (String sign : parts[3].split(", ")) if (!Set.of("turm", "einmal", "fest").contains(sign)) bad.add("atlas.txt Zeichen " + l);
     }
+    var areas = new HashSet<String>();
+    for (String l : Files.readAllLines(Path.of("programm/daten/gebiete.txt"))) if (!l.isBlank() && !l.startsWith("#")) {
+      String[] parts = l.split(" \\| ", -1);
+      if (parts.length < 2 || parts.length > 3 || parts[1].isBlank() || !areas.add(parts[0]) || ids.contains(parts[0]) || charts.contains(parts[0])) bad.add("gebiete.txt " + l);
+      if (!g.nameOf(parts[0]).equals(parts[1])) bad.add("Name " + l);
+    }
+    var pages = g.allPages().stream().map(Guide.Step::title).toList();
+    var known = new HashSet<String>();
+    for (var term : new Terms(Path.of("programm/daten/begriffe.txt"), new Bases(Path.of("programm/daten/basen.txt"), Path.of("programm/daten/gegenstaende.txt"))).all())
+      if (!known.add(term.name()) || !term.text().endsWith(".") || !term.page().isEmpty() && !pages.contains(term.page())) bad.add("Begriff " + term.name());
+    for (var place : GearCheck.Place.values()) if (!Advice.pageFor(place.icon).isEmpty() && !pages.contains(Advice.pageFor(place.icon))) bad.add("Seite zu " + place);
+    for (var topic : Advice.Topic.values()) {
+      String page = new Advice.Tip(topic, "helm", "", "", "", List.of(), 0, false, null).page();
+      if (!page.isEmpty() && !pages.contains(page)) bad.add("Seite zu " + topic);
+    }
     for (var s : g.sections()) if (Atlas.isMap(s.id()) && (!charts.contains(s.id()) || s.get("hin").isEmpty())) bad.add(s.id() + " fehlt in atlas.txt oder ohne hin");
     var keys = new HashMap<String, String>();
     for (var s : g.sections()) {
@@ -56,7 +71,7 @@ public final class Checks {
         for (var f : x.fields().values()) if (f.contains("—") || f.contains("–")) bad.add("Strich " + x.key());
         for (var sig : (x.get("fertig") + " || " + x.get("wenn") + " || " + s.get("wenn") + " || " + s.get("zaehlt")).split("\\|\\||&&|->"))
           if (sig.contains("gebiet ")) for (var id : sig.strip().replaceFirst("^.*gebiet ", "").split(","))
-            if (!ids.contains(id) && !Set.of("G4_13", "G3_10_Airlock", "Abyss_Intro", "hideout").contains(id) && !charts.contains(id)) bad.add(x.key() + " Gebiet " + id);
+            if (!ids.contains(id) && !areas.contains(id) && !id.equals("hideout") && !charts.contains(id)) bad.add(x.key() + " Gebiet " + id);
       }
     }
     check(bad.isEmpty(), steps + " Schritte in " + g.sections().size() + " Abschnitten geprüft " + bad);

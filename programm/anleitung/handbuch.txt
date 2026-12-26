@@ -1,4 +1,5 @@
-# Der Bereich "Handbuch". Fakten: PoE2-Wiki (CC BY-NC-SA 3.0) und Guides zu 1.0, in eigenen Worten.
+# Der Bereich "Handbuch". Fakten: PoE2-Wiki (CC BY-NC-SA 3.0) und Guides zu 1.0, in eigenen Worten. Rüstung und Waffen-Sets nach
+# conquestcapped.com (Stand 13.12.2026), Erfahrung nach mobalytics.gg.
 
 == HANDBUCH | Handbuch
 - LOHNT | Zu wem muss ich in der Stadt?
@@ -46,3 +47,37 @@
   punkt: Salvage Bench | Ab Akt 1, wenn du Renly die Smithing Tools bringst. Zerlegt Sachen mit Runen-Plätzen oder Qualität in Material.
   punkt: Forgemaster's Bench | Ab Akt 3 über The Molten Vault. Macht aus drei gleichen Gegenständen einen neuen, später auch aus drei Waystones einen höheren.
   punkt: Verisium Anvil | Ab Akt 4 über die Quest The Runeseeker. Brauchst du erst im Endgame.
+- LOHNT | Gebietslevel und dein Level
+  tun: Das Gebietslevel sagt, wie stark Gegner und Beute dort sind. Beides steht oben in diesem Fenster nebeneinander.
+  punkt: Passt | Bis zu drei Level Unterschied, nach oben oder unten. Dann bekommst du immer die volle Erfahrung.
+  punkt: Du bist zu niedrig | Fehlt dir mehr, halten die Gegner viel aus und treffen hart. Lauf ein Gebiet davor noch einmal durch.
+  punkt: Du bist zu hoch | Je weiter ein Gebiet unter dir liegt, desto weniger Erfahrung bringt es. Geh dort nur auf dem direkten Weg durch.
+  punkt: Bosse | Sind zwei Level stärker als ihr Gebiet.
+- LOHNT | Rüstung, Ausweichen und Energieschild
+  tun: Das sind drei verschiedene Arten von Schutz. Am besten wirkt es, wenn deine Teile bei einer oder zwei davon bleiben.
+  punkt: Rüstung (Armour) | Macht körperliche Treffer kleiner. Gegen viele kleine hilft sie gut, gegen einen großen wenig. Feuer, Kälte und Blitz hält sie nicht auf. Passt zu Stärke.
+  punkt: Ausweichen (Evasion) | Ein Teil der Treffer geht ganz daneben. Angriffe, bei denen ein Boss rot aufleuchtet, treffen trotzdem. Passt zu Geschick.
+  punkt: Energieschild (Energy Shield) | Ein zweiter Balken vor deinem Leben. Er füllt sich von selbst, sobald du vier Sekunden nichts abbekommst. Gift und Blutung gehen daran vorbei, Chaos-Schaden kostet doppelt so viel davon. Passt zu Intelligenz.
+  punkt: Ablenken (Deflection) | Ein abgelenkter Treffer macht 40 % weniger Schaden. Das hilft auch gegen rot aufleuchtende Angriffe.
+  punkt: Blocken (Block) | Hält einen ganzen Treffer auf, vor allem mit Schild. Gegen rot aufleuchtende Angriffe hilft es nicht.
+  tipp: Leben und Resistenzen gehören bei allen dazu. Ohne sie nützt auch viel Rüstung wenig.
+- LOHNT | Waffen-Sets und ihre Punkte
+  tun: Du kannst zwei Sets Waffen tragen und mit Taste X wechseln. Für den Anfang reicht eins.
+  punkt: Die Punkte dafür | Manche Bücher, das erste lässt The Crowbell fallen, melden zusätzlich „Weapon Set Passive Skill Points“. Das sind keine weiteren Punkte: Jeder davon wird mit einem normalen Skillpunkt bezahlt.
+  punkt: Was sie bringen | Für den einen Punkt nimmst du zwei Stellen im Passivbaum: eine für Set 1, eine für Set 2. Es gilt immer nur die vom Set in deiner Hand.
+  punkt: Verteilen | Taste P, dann oben rechts zwischen allgemein, Set 1 und Set 2 umschalten. Keystones und Plätze für Jewels gehen damit nicht.
+  punkt: Wechseln | Im Skillfenster legst du fest, mit welchem Set ein Skill läuft. Dann wechselt das Spiel von selbst.
+  tipp: Spielst du nur mit einer Waffe? Dann verteil einfach normale Punkte. Dir entgeht nichts.
+- LOHNT | Wann bringt mehr Waffenschaden nichts?
+  tun: Halt im Skillfenster die Maus auf deinen Hauptskill. Dort steht „Attack“ (Angriff) oder „Spell“ (Zauber).
+  punkt: Angriffe | Rechnen mit dem Schaden deiner Waffe. Mehr Schaden pro Sekunde macht sie direkt stärker.
+  punkt: Zauber | Bringen ihren eigenen Schaden mit, der Schaden auf der Waffe zählt nicht. Es zählen „+ Level aller Skills“ und mehr Zauberschaden (Spell Damage).
+  punkt: Begleiter | Ihr Schaden kommt vom Level ihres Gems und von Zeilen mit „Minions“.
+  punkt: Falsche Waffenart | Viele Angriffe gehen nur mit ihrer eigenen Waffe. Eine starke Keule hilft nicht, wenn deine Skills einen Bogen brauchen.
+  punkt: Was du dafür verlierst | Kostet dich die neue Waffe den Schild oder eine Resistenz, kann sie trotzdem die schlechtere Wahl sein.
+- LOHNT | Wann darf ich vom Build abweichen?
+  tun: Ein Build zeigt, wie dein Charakter auf diesem Level gedacht ist. Unterwegs darf vieles anders sein.
+  punkt: In Ordnung | Ein anderes Teil mit mehr Leben oder Resistenzen. Ein anderes Support Gem, solange dir das richtige fehlt. Punkte in anderer Reihenfolge, wenn sie auf dem Weg liegen.
+  punkt: Besser nicht | Ein anderer Hauptskill, eine andere Waffenart, eine andere Aufstiegsklasse und andere Keystones, das sind die großen Knoten im Passivbaum. Darauf ist alles Übrige abgestimmt.
+  punkt: Wenn du oft stirbst | Überleben geht vor Schaden. Nimm dann ruhig das Teil mit Leben und Resistenz, auch wenn der Build etwas anderes vorsieht.
+  punkt: Zurück zum Build | Der Hooded One nimmt verteilte Punkte gegen Gold zurück.

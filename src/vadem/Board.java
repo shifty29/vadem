@@ -80,13 +80,17 @@ final class Board extends JComponent {
     fixedHeight = y;
   }
 
-  /** Schließt den Aufbau ab und liefert die Fenstergröße. */
-  Dimension end(int maxHeight, boolean keepScroll) {
+  /** Wie weit der Text gerade verschoben ist. */
+  int scroll() {
+    return scroll;
+  }
+
+  /** Schließt den Aufbau ab und liefert die Fenstergröße. from ist die Lesestelle, an der es weitergeht. */
+  Dimension end(int maxHeight, int from) {
     if (fixedHeight < 0) fixedHeight = y;
     fullHeight = y + px(12);
     var size = new Dimension(width, Math.min(fullHeight, maxHeight));
-    if (!keepScroll) scroll = 0;
-    scroll = Math.clamp(scroll, 0, fullHeight - size.height);
+    scroll = Math.clamp(from, 0, fullHeight - size.height);
     setPreferredSize(size);
     setSize(size);
     repaint();
@@ -251,14 +255,26 @@ final class Board extends JComponent {
 
   /** Verweise nebeneinander, erkennbar am kleinen Pfeil dahinter. Ist kein Platz mehr, geht es darunter weiter. */
   void links(int indent, List<Choice> links) {
-    int left = px(PAD + indent);
-    int end = width - left;
+    flow(px(PAD + indent), width - px(PAD + indent), links, true);
+  }
+
+  /** Ein Buchstabe und daneben alles, was damit anfängt, zum Anklicken. */
+  void index(String letter, List<Choice> names) {
+    int x = px(PAD);
+    gap(5);
+    int top = y;
+    var head = RichText.plain(letter, Theme.bold(13), Theme.GOLD, px(20));
+    add(letter, new Rectangle(x, y, px(18), head.height()), (g, hot) -> head.paint(g, x, top + px(2), outline()), null, null);
+    flow(x + px(24), width - px(PAD), names, false);
+  }
+
+  private void flow(int left, int end, List<Choice> links, boolean arrow) {
     int x = left;
     int h = 0;
     for (var link : links) {
-      var plain = RichText.plain(link.name(), Theme.text(12.5), Theme.SOFT, end - left - px(16));
-      var bright = RichText.plain(link.name(), Theme.text(12.5), Theme.TEXT, end - left - px(16));
-      int w = (int) plain.widest() + px(18);
+      var plain = RichText.plain(link.name(), Theme.text(12.5), arrow ? Theme.SOFT : Theme.TEXT, end - left - px(16));
+      var bright = RichText.plain(link.name(), Theme.text(12.5), arrow ? Theme.TEXT : Theme.GOLD, end - left - px(16));
+      int w = (int) plain.widest() + px(arrow ? 18 : 2);
       if (x > left && x + w > end) {
         x = left;
         y += h;
@@ -269,7 +285,7 @@ final class Board extends JComponent {
       int bottom = y + h;
       add(link.name(), new Rectangle(x, y, w, h), (g, hot) -> {
         (hot ? bright : plain).paint(g, from, top + px(2), outline());
-        Icons.control(g, "rechts", from + plain.widest() + px(9), bottom - px(10), px(9), hot ? Theme.TEXT : Theme.GOLD);
+        if (arrow) Icons.control(g, "rechts", from + plain.widest() + px(9), bottom - px(10), px(9), hot ? Theme.TEXT : Theme.GOLD);
       }, link.click(), null);
       x += w + px(14);
     }
@@ -412,7 +428,12 @@ final class Board extends JComponent {
     y += size;
   }
 
-  record Choice(String name, boolean on, Runnable click) {}
+  /** Etwas zum Auswählen. Mit news bekommt es einen Punkt: Dort hat sich etwas geändert. */
+  record Choice(String name, boolean on, boolean news, Runnable click) {
+    Choice(String name, boolean on, Runnable click) {
+      this(name, on, false, click);
+    }
+  }
 
   /** Reiter als Pillen über die ganze Breite. */
   void tabs(List<Choice> tabs) {
@@ -429,13 +450,16 @@ final class Board extends JComponent {
     for (var tab : tabs) {
       double w = RichText.width(tab.name(), Theme.bold(12.5)) + spare;
       double from = left;
-      add(tab.name(), new Rectangle((int) left, y, (int) w, h), (g, hot) -> {
+      add(tab.name() + (tab.news() ? " neu" : ""), new Rectangle((int) left, y, (int) w, h), (g, hot) -> {
         if (tab.on()) {
           g.setColor(Theme.GOLD);
           g.fill(new RoundRectangle2D.Double(from + px(2), top + px(2), w - px(4), h - px(4), h, h));
         }
         var label = RichText.plain(tab.name(), Theme.bold(12.5), tab.on() ? Theme.BACK : hot ? Theme.TEXT : Theme.SOFT, width);
         label.paint(g, (float) (from + (w - label.widest()) / 2), top + (h - label.height()) / 2f, tab.on() ? 0 : outline());
+        if (!tab.news()) return;
+        g.setColor(Theme.GOLD);
+        g.fill(new java.awt.geom.Ellipse2D.Double(from + (w + label.widest()) / 2 + px(3), top + px(7), px(6), px(6)));
       }, tab.click(), null);
       left += w;
     }

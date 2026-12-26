@@ -31,6 +31,7 @@ public final class App {
   private final Tiers tiers;
   private final Gems gems;
   private final GearCheck gearCheck;
+  private final Terms terms;
   private final Names names;
   private final Maps maps;
   private final Session session;
@@ -59,6 +60,7 @@ public final class App {
     tiers = new Tiers(data.resolve("stufen.txt"));
     gems = new Gems(data.resolve("gemmen.txt"));
     gearCheck = new GearCheck(new Bases(data.resolve("basen.txt"), data.resolve("gegenstaende.txt")), tiers);
+    terms = new Terms(data.resolve("begriffe.txt"), gearCheck.bases());
     maps = new Maps(data.resolve("karten.txt"));
     names = new Names(data.resolve("namen.txt"), guide);
     session = new Session(guide, storage, settings, messages, logFile, this::onFocus, this::refresh);
@@ -126,7 +128,7 @@ public final class App {
     String zone = progress().zone;
     if (!zone.equals(shownZone)) {
       shownZone = zone;
-      guideWindow.enterZone();
+      guideWindow.enterZone(guideOn);
     }
     guideWindow.render();
     guideWindow.window().show(guideOn && !hidden);
@@ -336,6 +338,10 @@ public final class App {
 
   GearCheck gearCheck() {
     return gearCheck;
+  }
+
+  Terms terms() {
+    return terms;
   }
 
   Names names() {

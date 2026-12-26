@@ -46,7 +46,7 @@ final class ImportPage {
     if (app.importer().canUndo()) {
       board.notice("Zuletzt auf Level " + app.own().takenAt() + " eingelesen. War es der falsche Code? Dann stellt Vadem den Stand davor wieder her. Was du oder das Spiel seitdem geändert haben, bleibt.", Theme.TEXT,
           List.of(new Board.Button("Letztes Einlesen zurücknehmen", Board.Look.SECOND, () -> {
-            window.show(GuideWindow.Tab.HERO, "");
+            window.leave(GuideWindow.Tab.HERO, "");
             app.importer().undo();
           })));
       board.gap(4);
@@ -86,7 +86,7 @@ final class ImportPage {
     board.gap(9);
     board.buttons(12, List.of(new Board.Button("Für " + (hero.name().isEmpty() ? "deinen Charakter" : hero.name()) + " übernehmen", Board.Look.MAIN, () -> {
       offer = null;
-      window.show(GuideWindow.Tab.HERO, "");
+      window.leave(GuideWindow.Tab.HERO, "");
       app.importer().take(plan);
     }), new Board.Button("Verwerfen", Board.Look.QUIET, window.then(() -> offer = null))));
     board.gap(6);

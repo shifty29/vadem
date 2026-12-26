@@ -351,6 +351,7 @@ von: G1_7
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   lohn: +2 Punkte im Passivbaum
   bonus: ja
+  tipp: Im Chat steht auch etwas von zwei „Weapon Set Passive Skill Points“. Das sind keine weiteren Punkte. Was es damit auf sich hat, steht im Handbuch unter „Waffen-Sets und ihre Punkte“.
   fertig: hier You have received 2 Passive Skill Points
 - LOHNT | Eingang zu Freythorn finden
   tun: Mach das kleine Ritual hier im Gebiet. Danach fliegen Heuschrecken los und zeigen dir den Weg.

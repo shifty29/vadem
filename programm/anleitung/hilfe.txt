@@ -17,9 +17,10 @@
   weg: Ein Checkpoint ist nur der Ort, an dem du nach dem Tod wieder aufwachst. Er schaltet sich im Vorbeilaufen ein und füllt dabei deine Flaschen.
   tipp: Klick auf der Karte im Spiel auf einen Checkpoint oder Wegpunkt im selben Gebiet, dann springst du zwischen ihnen hin und her.
 - LOHNT | Wie ist Vadem aufgebaut?
-  punkt: Jetzt | Der nächste Schritt, wie du hinkommst und was sich in diesem Gebiet noch lohnt.
+  punkt: Jetzt | Der nächste Schritt, wie du hinkommst und was sich in diesem Gebiet noch lohnt. Ein Punkt am Reiter heißt: Du bist inzwischen in einem anderen Gebiet.
   punkt: Charakter | Was dich stärker macht und woher du es bekommst. Darunter Passivbaum, Skills, Ausrüstung und Boni. Die Zahl am Reiter sagt, wie viele Tipps gerade offen sind.
-  punkt: Nachschlagen | Alle Gebiete, das Handbuch und diese Hilfe.
+  punkt: Nachschlagen | Begriffe von A bis Z, alle Gebiete, das Handbuch und diese Hilfe.
+  tipp: Was du aufgeschlagen hast, bleibt offen, auch wenn ein neues Gebiet lädt. Mit „Zurück“ kommst du an dieselbe Stelle.
 - LOHNT | Was brauche ich für die Story, was nicht?
   tun: Unter „Als Nächstes“ steht immer die Hauptquest. Ohne sie geht es nicht weiter.
   weg: „Lohnt sich hier“ gibt etwas Dauerhaftes oder spart dir später Weg. „Kann warten“ ist nur nette Beute oder gehört zur Saison mit Varric.
@@ -35,7 +36,7 @@
 - LOHNT | Ich sterbe ständig
   tun: Nach dem zweiten Tod an derselben Stelle zeigt Vadem unter „Jetzt“, was dir am meisten hilft und woher du es bekommst.
   weg: Dein Level sollte höchstens drei unter dem Gebietslevel liegen. Beides steht oben in diesem Fenster.
-  punkt: Ansagen | Count Geonor und Jamanra kündigen viele Angriffe mit einem Satz an. Stirbst du kurz danach, sagt dir Vadem beim Boss, welcher Angriff es war und was dagegen hilft.
+  punkt: Ansagen | Manche Bosse, zum Beispiel The Executioner, Count Geonor und Jamanra, kündigen viele Angriffe mit einem Satz an. Stirbst du kurz danach, sagt dir Vadem beim Boss, welcher Angriff es war und was dagegen hilft.
   tipp: Schwere freiwillige Bosse darfst du auslassen und später holen.
 - LOHNT | Woher kommen die Tipps unter „Charakter“?
   tun: Vadem vergleicht dein Level, freie Punkte, deine Skills, deine Ausrüstung, die Resistenz für den Endboss und offene Boni. Das Wichtigste steht oben.
@@ -50,4 +51,5 @@
 - LOHNT | Wie lese ich die Karte?
   tun: Sie zeigt ungefähr, wo etwas liegt. Dein Gebiet kann gedreht oder gespiegelt sein. Such zuerst deinen Eingang.
   weg: Der goldene Ring markiert das Ziel des Schritts, der gerade dran ist. Klappst du einen anderen Schritt in diesem Gebiet auf, zeigt er dessen Ziel. Ein grüner Stern ist ein dauerhafter Bonus.
+  punkt: Zeichen | Was sie bedeuten, zeigt dir ganz unten unter „Jetzt“ der Verweis „Was bedeuten die Zeichen?“.
   tipp: Passt die Karte gar nicht, blätter zur nächsten Fassung. In den Einstellungen setzt du über „Karte bearbeiten“ eigene Zeichen.

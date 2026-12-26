@@ -26,10 +26,13 @@ import javax.swing.JComponent;
 final class MapWindow {
   record Sign(String type, String meaning) {}
 
-  static final List<Sign> SIGNS = List.of(new Sign("eingang", "Ein- oder Ausgang"), new Sign("start", "Hier kommst du an"),
+  static final List<Sign> SIGNS = List.of(new Sign("eingang", "Ein- oder Ausgang"), new Sign("treppe", "Treppe zum nächsten Stockwerk"), new Sign("start", "Hier kommst du an"),
       new Sign("wegpunkt", "Wegpunkt"), new Sign("checkpoint", "Checkpoint"), new Sign("boss", "Boss"), new Sign("boss+", "Boss mit dauerhaftem Bonus"),
       new Sign("bonus", "Dauerhafter Bonus"), new Sign("gegner", "Starker Gegner"), new Sign("person", "Person"), new Sign("quest", "Questding"), new Sign("beute", "Truhe oder Beute"),
       new Sign("altar", "Altar, zum Beispiel Ritual"), new Sign("spalte", "Abyss"), new Sign("punkt", "Sonstiger Ort"));
+  /** Was die Karte um die Zeichen herum zeichnet. */
+  static final List<Sign> MARKS = List.of(new Sign("ziel", "Goldener Ring: das Ziel des Schritts, der gerade dran ist"), new Sign("fertig", "Grüner Haken: hier ist alles erledigt"),
+      new Sign("linie", "Gestrichelte Linie: So hängen die Orte ungefähr zusammen. Der genaue Weg sieht jedes Mal anders aus."), new Sign("eigen", "Weißer Ring: ein Zeichen, das du selbst gesetzt hast"));
   private static final List<String> OWN = List.of("eingang", "boss", "quest", "beute", "punkt");
   static final int SMALLEST = 220;
   private static final int MARGIN = 26;
@@ -253,7 +256,7 @@ final class MapWindow {
     var spans = app.names().find(place.name());
     if (!spans.isEmpty()) return spans.getFirst().color();
     return switch (place.type()) {
-      case "eingang" -> Theme.ZONE;
+      case "eingang", "treppe" -> Theme.ZONE;
       case "gegner" -> Theme.BOSS;
       case "wegpunkt" -> Theme.WAYPOINT;
       case "quest", "bonus" -> Theme.QUEST;

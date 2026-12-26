@@ -148,6 +148,7 @@ public class AdviceTest {
     same(weights.stream().sorted(java.util.Comparator.reverseOrder()).toList(), weights, "Reihenfolge der Tipps");
     for (var tip : app.advice().tips()) Checks.check0(!tip.where().isEmpty() && !tip.why().isEmpty(), "Tipp ohne Ort oder Grund: " + tip.title());
     rig.zone("G1_town", 15, 1);
+    rig.click("Jetzt");
     rig.has(true, "Hier einkaufen");
     Shots.save(Shots.shot(app, false), "einkaufen");
     rig.click("Schon eingekauft");

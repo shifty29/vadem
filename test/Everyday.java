@@ -142,6 +142,8 @@ public class Everyday {
             rig.click("‹ Zurück");
             rig.has(true, "Aggorat");
             rig.zone("G5_2", 54, 9);
+            rig.has(true, "Aggorat");
+            rig.click("Jetzt");
             rig.has(true, "Keine Karte für dieses Gebiet");
             ok(!map.window().isVisible(), "Ohne Skizze kein Kartenfenster");
             rig.click("Keine Karte für dieses Gebiet");

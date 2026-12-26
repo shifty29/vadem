@@ -250,6 +250,8 @@ public class GearTest {
         rig.click("‹ Zurück");
         app.own().wear(GearCheck.Place.WEAPON, new Item(OLD_CROSSBOW));
         rig.zone("G1_town", 15, 1);
+        rig.has(true, "Ausrüstung");
+        rig.click("Jetzt");
         rig.click("Crossbow ersetzen");
         rig.has(true, "Deine macht 20 Schaden pro Sekunde.");
         var again = new Rig(folder.resolve("daten2"), log, true);

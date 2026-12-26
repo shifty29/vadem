@@ -37,6 +37,38 @@ final class Icons {
         g.setColor(DARK);
         g.fill(new Ellipse2D.Double(1.5, 0.5, 2.6, 2.6));
       }
+      case "treppe" -> {
+        var stairs = new Path2D.Double();
+        stairs.moveTo(-8, 8);
+        for (int i = 0; i < 4; i++) {
+          stairs.lineTo(-8 + 4 * i, 5 - 4 * i);
+          stairs.lineTo(-4 + 4 * i, 5 - 4 * i);
+        }
+        stairs.lineTo(8, 8);
+        stairs.closePath();
+        shape(g, stairs, Theme.GOLD);
+      }
+      case "ziel" -> {
+        g.setColor(Theme.alpha(Theme.GOLD, 0.25));
+        g.fill(new Ellipse2D.Double(-8, -8, 16, 16));
+        g.setColor(Theme.GOLD);
+        g.setStroke(new BasicStroke(2.2f));
+        g.draw(new Ellipse2D.Double(-8, -8, 16, 16));
+      }
+      case "eigen" -> {
+        g.setColor(Color.WHITE);
+        g.setStroke(new BasicStroke(1.6f));
+        g.draw(new Ellipse2D.Double(-8, -8, 16, 16));
+      }
+      case "fertig" -> {
+        place(g, "punkt", 0, 0, 20);
+        control(g, "haken", 0, 0, 16, Theme.GOOD);
+      }
+      case "linie" -> {
+        g.setColor(Theme.GOLD);
+        g.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] {5, 5}, 0));
+        g.draw(new java.awt.geom.Line2D.Double(-9, 0, 9, 0));
+      }
       case "start" -> {
         shape(g, new Ellipse2D.Double(-6, -6, 12, 12), Color.WHITE);
         g.setColor(DARK);

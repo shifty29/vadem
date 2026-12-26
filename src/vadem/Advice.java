@@ -19,7 +19,29 @@ final class Advice {
    * Ein Tipp. where sagt kurz, wohin man dafür geht, ways zählt alle Möglichkeiten auf. Beim Händler zu haben ist
    * er, wenn buy gesetzt ist. step ist der Schritt der Anleitung dazu oder null.
    */
-  record Tip(Topic topic, String icon, String title, String where, String why, List<String> ways, int weight, boolean buy, Guide.Step step) {}
+  record Tip(Topic topic, String icon, String title, String where, String why, List<String> ways, int weight, boolean buy, Guide.Step step) {
+    /** Die Seite im Handbuch mit dem Hintergrund, oder leer. */
+    String page() {
+      return switch (topic) {
+        case LEVEL -> "Gebietslevel und dein Level";
+        case SKILLS -> "Wann darf ich vom Build abweichen?";
+        case BOSS -> "Resistenzen";
+        case GEAR -> pageFor(icon);
+        default -> "";
+      };
+    }
+  }
+
+  /** Die Seite im Handbuch zu einem Platz der Ausrüstung oder einer Resistenz. Bei Stiefeln geht es ums Lauftempo, dazu gibt es keine. */
+  static String pageFor(String icon) {
+    return switch (icon) {
+      case "waffe" -> "Wann bringt mehr Waffenschaden nichts?";
+      case "life-flask", "mana-flask", "charm" -> "Flaschen, Charms und Sterben";
+      case "helm", "brust", "handschuhe", "zweithand" -> "Rüstung, Ausweichen und Energieschild";
+      case "stiefel" -> "";
+      default -> "Resistenzen";
+    };
+  }
 
   /** Bis dahin sind leere Plätze normal. */
   private static final int FIRST_GEAR = 6;

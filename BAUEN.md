@@ -40,7 +40,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 
 ## Anleitung ändern
 
-Die Texte liegen in `programm/anleitung`. Wie eine Datei aufgebaut ist, steht oben in `akt1.txt`, was im Endgame dazukommt, in `endgame.txt`. Namen und Bosse der Karten stehen in `programm/daten/atlas.txt`. `./test.sh Checks` meldet Tippfehler in Feldern, unbekannte Gebiete und Karten, die nicht passen.
+Die Texte liegen in `programm/anleitung`. Wie eine Datei aufgebaut ist, steht oben in `akt1.txt`, was im Endgame dazukommt, in `endgame.txt`. Namen und Bosse der Karten stehen in `programm/daten/atlas.txt`, Namen von Gebieten ohne eigene Schritte in `gebiete.txt`, das Verzeichnis „Begriffe von A bis Z“ in `begriffe.txt` und `gegenstaende.txt`. `./test.sh Checks` meldet Tippfehler in Feldern, unbekannte Gebiete und Karten, die nicht passen.
 
 ## Prüfen
 
@@ -62,6 +62,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh RosterTest     # mehrere Charaktere, unbekannte Namen, Vorschau und Zurücknehmen beim Einlesen (Ordner bilder muss da sein)
 ./test.sh BonusTest      # dauerhafte Boni: gefunden, abgegeben, vergessen, Log mitten in der Kampagne (Ordner bilder muss da sein)
 ./test.sh RetryTest      # der zweite Versuch am selben Boss: Ansagen, Resistenz, „bereit“ (Ordner bilder muss da sein)
+./test.sh BackTest       # nachlesen und zurück an dieselbe Stelle, Begriffe von A bis Z, Gebietsnamen, Vorschau, Legende (Ordner bilder muss da sein)
 ./test.sh Campaign test/route.txt
 test/alltag.sh
 ./test.sh Shots          # Bilder aller Ansichten im Ordner bilder

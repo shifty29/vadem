@@ -1,0 +1,122 @@
+# Gebiete, zu denen die Anleitung keine eigenen Schritte hat: Kennung aus dem Log | Name | Hinweis, der dort oben steht
+#   Manche heißen wie ein Gebiet der Anleitung (G2_3a, G4_8a): Dort war man dann schon einmal vor der eigentlichen Aufgabe.
+#   Deshalb zählt ein Besuch hier nie als Besuch im Gebiet der Anleitung, sonst wäre der Weg dorthin übersprungen.
+# Quelle: Spieldaten 1.0 aus Path of Building (WorldAreas.lua). Hinweise nach dem PoE2-Wiki und Qutm, in eigenen Worten.
+G1_10 | Root Hollow
+G2_3a | The Halani Gates | Das Tor ist beim ersten Besuch zu, das gehört so. Rede hier mit Asala, dann in der Stadt mit Risu und Asala.
+G2_3s | The Halani Gates
+G2_8a | Deshar
+G2_11 | The Dreadnought's Wake
+G2_13 | Trial of the Sekhemas
+G3_10 | The Trial of Chaos
+G3_15 | Library of Kamasa
+G4_8a | Arastas | Hier geht es beim ersten Besuch noch nicht weiter. Zurück in die Stadt und mit dem Hooded One reden.
+G4_9_ | Isle of Decay
+G4_11_1a | Ngakanu
+G4_13 | Plunder's Point
+G4_14 | Brinerot Cove
+Abyss_Boss1 | Lightless Void
+Abyss_Boss2 | Dark Domain
+Abyss_Depths1 | Abyssal Depths
+Abyss_Depths2 | Abyssal Depths
+Abyss_Depths3 | Abyssal Depths
+Abyss_Hub | The Well of Souls
+Abyss_Intro | Lightless Passage
+Abyss_Pinnacle | The Well of Souls
+BreachDomain_01 | Twisted Domain
+ChayulaLeague | Monastery of the Keepers
+ChayulaLeague_Tower | Hive Fortress
+ChayulaLeague_TowerBoss | Hive Colony
+Conquerors_Caravan | Bandit Caravan
+Conquerors_Carver | Azak Village
+Conquerors_Castle_Ezomyte | Rathmire Castle
+Conquerors_Castle_EzomytePvP | Ezomyte Castle
+Conquerors_Castle_Karui | Morukoa Castle
+Conquerors_Castle_KaruiPvP | Karui Castle
+Conquerors_Castle_Maraketh | Lazarin Castle
+Conquerors_Castle_MarakethPvP | Maraketh Castle
+Conquerors_Castle_Unclaimed | The Last Bastion
+Conquerors_Castle_Vampire | Frozen Lake
+Conquerors_Castle_Vampire_Arena | The Sanguar Sanctuary
+Conquerors_Docks | Twilight Watchtower
+Conquerors_EstateSiege | Garrisoned Estate
+Conquerors_FaridunGates | Fortified Gate
+Conquerors_FaridunQimah | Arid Reservoir
+Conquerors_ForestCamp | Forest Outpost
+Conquerors_GoblinCamp | Kinfolk Bestiary
+Conquerors_Karui_Defence | Embattled Tribe
+Conquerors_Karui_Offence | Raider Village
+Conquerors_Lighthouse | Twilight Watchtower
+Conquerors_Lighthouse2 | Twilight Watchtower
+Conquerors_LostMen_Ritual | Lost Men Ritual Site
+Conquerors_NobleCemetery | Crimson Cemetery
+Conquerors_Picts_Ritual | Menacing Ritual Site
+Conquerors_Picts_Village | Foreboding Village
+Conquerors_Picts_Village2 | Foreboding Village
+Conquerors_Prison | Ogham Prison
+Conquerors_QuarryCamp | Enslavement Quarry
+Conquerors_SerpentClan | Serpent Clan Stronghold
+Conquerors_Temples | Heretical Temple
+Conquerors_Village_Defence | Threatened Village
+Conquerors_Village_Offense | Corrupted Hamlet
+Conquerors_WaterTemple | Sacred Temple
+Conquerors_Ziggurat | Imperilled Encampment
+Delirium_Act1Town | Simulacrum of Delusion
+Delirium_Act1Town_Quest | Simulacrum of Delusion
+Delirium_Act2Reveal | Garukhan's Tomb
+Delirium_Act3Town | Sunken Pyramid
+Delirium_HungerBoss | Loathsome Mire
+ExpeditionLeagueBoss | Kalguuran Tomb
+ExpeditionLogBook_Atoll | Barren Atoll
+ExpeditionLogBook_Basin | Stagnant Basin
+ExpeditionLogBook_Digsite | Exhumed Ruins
+ExpeditionLogBook_Gully | Sloughed Gully
+ExpeditionLogBook_Heath | Moor of Fallen Skies
+ExpeditionLogBook_Peninsula | Craggy Peninsula
+ExpeditionLogBook_Prairie | Grazed Prairie
+ExpeditionLogBook_Reef | Bleached Shoals
+ExpeditionLogBook_Tropical | Lush Isle
+ExpeditionLogBook_Tundra | Frigid Bluffs
+ExpeditionLogBook_Wastes | Scorched Cay
+ExpeditionSubArea_BlackKnightBoss | Tomb of the Fallen Knight
+ExpeditionSubArea_Catacomb | Derelict Catacombs
+ExpeditionSubArea_Cavern | Smuggler's Den
+ExpeditionSubArea_Fissure | Stale Crevice
+ExpeditionSubArea_Kalguur | Runic Catacombs
+ExpeditionSubArea_Kalguur_Act1 | Lost Catacombs
+ExpeditionSubArea_Kalguur_Act2 | Skull of the Titan
+ExpeditionSubArea_Kalguur_Act3 | Mystic Refuge
+ExpeditionSubArea_Kalguur_Act4 | Deserted Post
+ExpeditionSubArea_Laboratory | Decayed Laboratory
+ExpeditionSubArea_Lair | Rancid Nest
+ExpeditionSubArea_MedvedBoss | Sprawling Jungle
+ExpeditionSubArea_OlrothBoss | Obscure Island
+ExpeditionSubArea_Pond | Famed Pond
+ExpeditionSubArea_Precursor | Ancient Cache
+ExpeditionSubArea_Sanctuary | Tranquil Chamber
+ExpeditionSubArea_Siren | Hidden Aquifer
+ExpeditionSubArea_UhtredBoss | Secluded Temple
+ExpeditionSubArea_Vein | Gilded Deposit
+ExpeditionSubArea_Volcano | Sulphur Mines
+ExpeditionSubArea_VoranaBoss | Mournful Cliffside
+IncursionHub | Vaal Ruins
+IncursionTemple | Atziri's Temple
+IncursionTemplePresent | Lost Temple
+PrecursorVault | Precursor Vault
+RitualLeagueBoss | Crux of Nothingness
+Sanctum_1 | Trial of the Sekhemas
+Sanctum_1_Foyer_1 | Trial of the Sekhemas
+Sanctum_1_Foyer_2 | Trial of the Sekhemas
+Sanctum_1_Foyer_3 | Trial of the Sekhemas
+Sanctum_2 | Trial of the Sekhemas
+Sanctum_2_Foyer_1 | Trial of the Sekhemas
+Sanctum_2_Foyer_2 | Trial of the Sekhemas
+Sanctum_2_Foyer_3 | Trial of the Sekhemas
+Sanctum_3 | Trial of the Sekhemas
+Sanctum_3_Foyer_1 | Trial of the Sekhemas
+Sanctum_3_Foyer_2 | Trial of the Sekhemas
+Sanctum_3_Foyer_3 | Trial of the Sekhemas
+Sanctum_4 | Trial of the Sekhemas
+Sanctum_4_Foyer_1 | Trial of the Sekhemas
+Sanctum_4_Foyer_2 | Trial of the Sekhemas
+Sanctum_4_Foyer_3 | Trial of the Sekhemas

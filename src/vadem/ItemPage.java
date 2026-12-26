@@ -25,6 +25,11 @@ final class ItemPage {
     more = false;
   }
 
+  /** Was zuletzt kopiert wurde, damit man den Vergleich noch einmal ansehen kann. Gespeichert wird es nicht. Leer, wenn es kein Gegenstand war. */
+  String last() {
+    return Item.isForeign(copied) ? "" : copied;
+  }
+
   void build() {
     board.gap(5);
     if (copied.isEmpty()) {
@@ -63,11 +68,13 @@ final class ItemPage {
     needs(item);
     for (var place : places) compare(item, place, places.size() > 1, usable);
     if (window.isAsking()) return;
-    board.gap(9);
+    board.gap(5);
+    if (!places.isEmpty()) window.more(Advice.pageFor(places.getFirst().icon), 12);
+    board.gap(6);
     var buttons = new ArrayList<Board.Button>();
     for (var place : places)
       buttons.add(new Board.Button(places.size() == 1 ? "Trage ich" : "Trage ich, " + place.title.toLowerCase().replace("ring ", ""), Board.Look.MAIN, () -> window.forHero(() -> {
-        window.show(GuideWindow.Tab.HERO, "teile");
+        window.leave(GuideWindow.Tab.HERO, "teile");
         app.own().wear(place, item);
       })));
     if (!buttons.isEmpty()) board.buttons(12, buttons);

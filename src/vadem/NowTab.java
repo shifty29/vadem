@@ -5,9 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 
 /** Der Reiter „Jetzt“: der nächste Schritt immer zuoberst, darunter Hilfe, der Rest des Gebiets und Freiwilliges. */
@@ -18,8 +16,6 @@ final class NowTab {
   private final Board board;
   private final GuideWindow window;
   private final StepView steps;
-  /** Welche der zugeklappten Listen gerade offen sind. */
-  private final Set<String> unfolded = new HashSet<>();
   /** Der Spieler weiß es nicht mehr: Die Anleitung zum Nachsehen steht dabei. */
   private boolean unsure;
   /** Bis zum nächsten Programmstart nicht mehr fragen. Die offenen Boni stehen weiter unter „Charakter“. */
@@ -32,10 +28,6 @@ final class NowTab {
     this.steps = steps;
   }
 
-  void reset() {
-    unfolded.clear();
-  }
-
   void build() {
     if (app.progress().zone.isEmpty()) {
       waiting();
@@ -43,6 +35,8 @@ final class NowTab {
     }
     news();
     lastPlayed();
+    String hint = app.guide().areas().hint(app.progress().zone);
+    if (!hint.isEmpty()) ask(hint);
     var route = app.route();
     var story = route.here(true);
     var next = route.next();
@@ -319,10 +313,8 @@ final class NowTab {
 
   /** Eine Zeile für alles, was gerade nicht dran ist. Ein Klick zeigt es darunter. */
   private void fold(String name, int count, Runnable body) {
-    boolean open = unfolded.contains(name);
-    board.link(name + ": " + count + (open ? " ausblenden" : " anzeigen"), 0, window.then(() -> {
-      if (!unfolded.remove(name)) unfolded.add(name);
-    }));
+    boolean open = window.isUnfolded(name);
+    board.link(name + ": " + count + (open ? " ausblenden" : " anzeigen"), 0, window.unfold(name));
     if (!open) return;
     board.gap(4);
     body.run();
@@ -357,8 +349,13 @@ final class NowTab {
     int count = app.maps().of(progress.zone).size();
     if (count == 0 && !Atlas.isMap(progress.zone) && progress.markersOf(progress.zone).isEmpty() && !app.mapWindow().isEditing())
       board.link("Keine Karte für dieses Gebiet. Eigene anlegen", 0, window.then(() -> app.mapWindow().setEditing(true)));
-    if (count < 2) return;
+    if (count == 0) return;
     int now = Math.min(progress.mapChoice(progress.zone), count - 1);
-    board.link("Karte passt nicht? Nächste zeigen (" + (now + 1) + " von " + count + ")", 0, window.then(() -> app.remember("karte " + progress.zone + " " + (now + 1) % count)));
+    String note = app.maps().of(progress.zone).get(now).note();
+    if (!note.isEmpty()) board.text("Zur Karte: " + note, 12.5, false, Theme.SOFT);
+    var links = new ArrayList<Board.Choice>();
+    if (count > 1) links.add(new Board.Choice("Karte passt nicht? Nächste zeigen (" + (now + 1) + " von " + count + ")", false, window.then(() -> app.remember("karte " + progress.zone + " " + (now + 1) % count))));
+    links.add(new Board.Choice("Was bedeuten die Zeichen?", false, () -> window.show(GuideWindow.Tab.LOOKUP, "zeichen")));
+    board.links(0, links);
   }
 }

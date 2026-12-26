@@ -52,5 +52,7 @@ jobs:
         run: ./test.sh BonusTest
       - name: Der zweite Versuch am selben Boss
         run: ./test.sh RetryTest
+      - name: Nachlesen und zurück an dieselbe Stelle
+        run: ./test.sh BackTest
       - name: Ganze Kampagne
         run: ./test.sh Campaign test/route.txt

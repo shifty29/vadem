@@ -96,6 +96,7 @@ public class BonusTest {
     order(rig, "Fehlt noch", "+2 Punkte im Passivbaum Una die Laute geben, Clearfell Encampment", "Hast du", "+2 Punkte im Passivbaum The Crowbell töten, Hunting Grounds");
     rig.has(true, "Alle lassen sich nachholen, auch aus früheren Akten");
     go(rig, "G1_town");
+    rig.click("Jetzt");
     rig.has(true, "Una die Laute geben");
     rig.has(false, "Noch abzugeben");
     rig.line(": You have received 2 Passive Skill Points.");

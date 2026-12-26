@@ -21,6 +21,7 @@ final class LookupTab {
     String[] parts = page.split(" ");
     switch (parts[0]) {
       case "" -> {
+        link("begriffe", "Begriffe von A bis Z", "Such dir ein Wort heraus: Währung, Händler, Werte");
         link("gebiete", "Alle Gebiete", "Jeder Schritt von Akt 1 bis 6");
         link("handbuch", "Handbuch", "Händler, Währung, Skills, Resistenzen");
         link("endgame", "Nach der Kampagne", "Hauptquest, Waystones, Mechaniken");
@@ -35,9 +36,12 @@ final class LookupTab {
       case "quest" -> quest();
       case "hilfe" -> {
         pages("Hilfe", Guide.HELP);
-        board.heading("Zeichen auf der Karte");
-        for (var sign : MapWindow.SIGNS) board.legend(sign.type(), sign.meaning());
+        signs();
       }
+      case "zeichen" -> signs();
+      case "begriffe" -> terms();
+      case "begriff" -> term(app.terms().all().get(Integer.parseInt(parts[1])));
+      case "seite" -> single(app.guide().allPages().get(Integer.parseInt(parts[1])));
       case "meldungen" -> reports();
       default -> about();
     }
@@ -50,6 +54,13 @@ final class LookupTab {
       case "akt" -> "gebiete";
       case "gebiet" -> "akt " + app.guide().sections().get(Integer.parseInt(parts[1])).act();
       case "quest" -> "endgame";
+      case "zeichen" -> "hilfe";
+      case "begriff" -> "begriffe";
+      case "seite" -> switch (app.guide().allPages().get(Integer.parseInt(parts[1])).section().id()) {
+        case Guide.HELP -> "hilfe";
+        case Guide.ENDGAME -> "endgame";
+        default -> "handbuch";
+      };
       case "meldungen" -> "ueber";
       default -> "";
     };
@@ -58,6 +69,50 @@ final class LookupTab {
   private void link(String target, String title, String sub) {
     board.card(new Board.Card("", title, sub, "", "", Theme.GOLD), false, () -> window.show(GuideWindow.Tab.LOOKUP, target));
     board.gap(5);
+  }
+
+  /** Wo die Seite mit diesem Titel steht. */
+  static String pageOf(Guide guide, String title) {
+    return "seite " + guide.allPages().stream().map(Guide.Step::title).toList().indexOf(title);
+  }
+
+  /** Eine Seite für sich, wenn ein Verweis genau zu ihr führt. */
+  private void single(Guide.Step step) {
+    board.gap(5);
+    board.card(new Board.Card("", step.title(), "", "", "", Theme.kind(step.kind())), true, null);
+    steps.body(step, () -> { });
+    board.endPanel();
+  }
+
+  private void signs() {
+    board.heading("Zeichen auf der Karte");
+    for (var sign : MapWindow.SIGNS) board.legend(sign.type(), sign.meaning());
+    for (var sign : MapWindow.MARKS) board.legend(sign.type(), sign.meaning());
+  }
+
+  // ---------- Begriffe ----------
+
+  private void terms() {
+    board.heading("Begriffe von A bis Z");
+    var all = app.terms().all();
+    for (String letter : app.terms().letters())
+      board.index(letter, all.stream().filter(t -> t.letter().equals(letter)).map(t -> new Board.Choice(t.name(), false, () -> window.show(GuideWindow.Tab.LOOKUP, "begriff " + all.indexOf(t)))).toList());
+  }
+
+  private void term(Terms.Term term) {
+    var thing = term.thing();
+    board.gap(5);
+    board.card(new Board.Card(thing == null ? "" : thing.icon(), term.name(), "", "", "", Theme.GOLD), true, null);
+    board.part("", term.text());
+    if (thing != null) {
+      board.part("Benutzen", app.route().isEndgame() && !thing.maps().isEmpty() ? thing.maps() : thing.now());
+      board.part("Nicht", thing.never());
+    }
+    if (!term.page().isEmpty()) {
+      board.gap(5);
+      window.more(term.page(), 12);
+    }
+    board.endPanel();
   }
 
   private void pages(String title, String id) {
@@ -124,6 +179,7 @@ final class LookupTab {
 
   private void zone(Guide.Section section) {
     board.heading(section.name());
+    if (app.route().isAhead(section)) board.text(section.act() == app.route().act() ? "Vorschau, hier warst du noch nicht." : "Vorschau, du bist in Akt " + app.route().act() + ".", 12.5, true, Theme.GOLD);
     if (section.level() > 0) {
       board.text("Gebiet " + section.levelText() + (section.get("steigt").equals("ja") ? ". Es wird schwerer, je mehr der anderen Wege du hier schon geschafft hast." : ""), 12.5, false, Theme.SOFT);
       board.gap(5);

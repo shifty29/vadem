@@ -25,9 +25,18 @@ final class StepView {
     this.window = window;
   }
 
-  void reset() {
-    details = "";
+  /** Bei welchem Schritt „Mehr dazu“ offen ist, leer wenn bei keinem. */
+  String details() {
+    return details;
+  }
+
+  void open(String details) {
+    this.details = details;
     reporting = "";
+  }
+
+  void reset() {
+    open("");
   }
 
   /**
@@ -146,7 +155,10 @@ final class StepView {
     boolean done = app.progress().isDone(step);
     var buttons = new ArrayList<Board.Button>();
     boolean unclear = app.route().unclearBonuses().contains(step);
-    buttons.add(new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : "Erledigt", done ? Board.Look.SECOND : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key())));
+    // Beim Nachschlagen in einem späteren Gebiet hakt sonst ein Fehlgriff etwas ab, das noch kommt.
+    boolean preview = window.isLookup() && app.route().isAhead(step);
+    var tick = new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : "Erledigt", done ? Board.Look.SECOND : preview ? Board.Look.QUIET : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key()));
+    if (!preview) buttons.add(tick);
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
     boolean more = Stream.of("tipp", "warum", "quest", "ende", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || brief && !step.get("boss").isEmpty() || !app.progress().lastWords(step).isEmpty();
     if (more && step.section().isPlace()) buttons.add(new Board.Button(details.equals(step.key()) ? "Weniger" : "Mehr dazu", Board.Look.SECOND, () -> {
@@ -161,6 +173,7 @@ final class StepView {
         app.refresh();
       }
     }));
+    if (preview) buttons.add(tick);
     board.buttons(12, buttons);
   }
 

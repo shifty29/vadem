@@ -2,7 +2,9 @@ package vadem;
 
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Das Hauptfenster: Kopfzeile, drei Reiter und was gerade aufgeklappt ist. Den Inhalt bauen die Reiter selbst. */
@@ -12,10 +14,19 @@ final class GuideWindow {
   private static final Point START = new Point(8, 8);
   static final String AFFILIATION = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
   /** Die Seite zum kopierten Gegenstand. Sie gehört zum Reiter „Charakter“. */
-  private static final String ITEM = "gegenstand";
+  static final String ITEM = "gegenstand";
   static final String IMPORT = "einlesen";
+  /** So weit führt „Zurück“ höchstens. */
+  private static final int MOST_VIEWS = 30;
 
   enum Tab { NOW, HERO, LOOKUP }
+
+  /** Was zu sehen ist, mit allem Aufgeklappten und der Lesestelle. Der Weg zurück besteht aus solchen Ansichten. */
+  private record View(Tab tab, String page, String openRow, String details, Set<String> unfolded, int scroll) {
+    View(Tab tab, String page) {
+      this(tab, page, "", "", Set.of(), 0);
+    }
+  }
 
   private final App app;
   private final Board board;
@@ -31,7 +42,19 @@ final class GuideWindow {
   private String page = "";
   /** Der Schlüssel der einen offenen Karte, leer wenn alle zu sind. */
   private String openRow = "";
+  /** Welche der zugeklappten Listen gerade offen sind. */
+  private final Set<String> unfolded = new HashSet<>();
+  /** Wohin „Zurück“ führt, die letzte Ansicht am Ende. */
+  private final List<View> past = new ArrayList<>();
+  /** So sah „Jetzt“ aus, als der Spieler es verließ. */
+  private View now = new View(Tab.NOW, "");
+  /** Seit „Jetzt“ zuletzt zu sehen war, ging es in ein anderes Gebiet. */
+  private boolean news;
   private String shown = "";
+  /** Die Lesestelle, an der die nächste Seite beginnt, oder -1, wenn sich daran nichts ändert. */
+  private int start = -1;
+  /** Die Lesestelle der Seite, über der gerade die Einstellungen liegen oder die verkleinert ist. */
+  private int beneath;
   private boolean settings;
   private boolean showHeroes;
   /** Was wartet, bis der Spieler gesagt hat, mit wem er spielt, sonst null. */
@@ -66,31 +89,85 @@ final class GuideWindow {
 
   // ---------- Was gerade zu sehen ist ----------
 
-  /** Neues Gebiet: wieder zeigen, was jetzt dran ist. */
-  void enterZone() {
-    tab = Tab.NOW;
-    page = "";
-    settings = false;
-    reset();
-  }
-
-  private void reset() {
-    openRow = "";
+  /**
+   * Neues Gebiet. „Jetzt“ zeigt sofort, was dort dran ist. Liest der Spieler gerade etwas anderes, bleibt das offen, und
+   * ein Punkt am Reiter meldet die Änderung. Ist das Fenster verkleinert oder weggeklickt, liest er nicht.
+   */
+  void enterZone(boolean on) {
+    now = fresh(tab == Tab.NOW ? view() : now);
+    if (on && !collapsed && tab != Tab.NOW) {
+      past.replaceAll(this::fresh);
+      news = true;
+      return;
+    }
+    past.clear();
+    set(now);
+    beneath = 0;
+    if (settings) start = -1;
     showHeroes = false;
     waiting = null;
-    steps.reset();
-    nowTab.reset();
-    heroTab.reset();
   }
 
-  void show(Tab tab, String page) {
+  /** Nach einem Gebietswechsel bleibt in „Jetzt“ nur offen, was dorthin gehört. In der Stadt ist man oft nur kurz, dort geht nichts verloren. */
+  private View fresh(View view) {
+    if (view.tab() != Tab.NOW) return view;
+    boolean stays = !view.openRow().isEmpty() && (app.route().isInTown() || view.openRow().startsWith(app.progress().zone + "/"));
+    return stays ? new View(Tab.NOW, "", view.openRow(), view.details().equals(view.openRow()) ? view.details() : "", view.unfolded(), 0) : new View(Tab.NOW, "");
+  }
+
+  private View view() {
+    return new View(tab, page, openRow, steps.details(), Set.copyOf(unfolded), settings || collapsed ? beneath : board.scroll());
+  }
+
+  private void set(View view) {
+    tab = view.tab();
+    page = view.page();
+    openRow = view.openRow();
+    steps.open(view.details());
+    unfolded.clear();
+    unfolded.addAll(view.unfolded());
+    start = view.scroll();
+  }
+
+  private void open(View view) {
     settings = false;
     collapsed = false;
-    this.tab = tab;
-    this.page = page;
+    showHeroes = false;
+    waiting = null;
     app.messages().hint("");
-    reset();
+    set(view);
     app.refresh();
+  }
+
+  /** Blättert weiter. „Zurück“ führt wieder an die Stelle, an der man gerade ist. Zum Anfang eines Reiters führt der Reiter selbst. */
+  void show(Tab tab, String page) {
+    boolean same = this.tab == tab && this.page.equals(page);
+    if (!same && !(page.isEmpty() && this.page.isEmpty())) {
+      past.add(view());
+      if (past.size() > MOST_VIEWS) past.removeFirst();
+    }
+    leave(tab, page);
+  }
+
+  /** Zeigt eine Seite aus Handbuch, Hilfe oder „Nach der Kampagne“ für sich allein. */
+  void explain(String title) {
+    show(Tab.LOOKUP, LookupTab.pageOf(app.guide(), title));
+  }
+
+  /** Ein kleiner Verweis auf die Seite, die mehr dazu sagt. */
+  void more(String title, int indent) {
+    if (!title.isEmpty()) board.link(title, indent, () -> explain(title));
+  }
+
+  /** Blättert weiter, wenn die jetzige Seite erledigt ist und niemand mehr zu ihr zurückwill. */
+  void leave(Tab tab, String page) {
+    boolean same = this.tab == tab && this.page.equals(page);
+    if (this.tab == Tab.NOW) now = view();
+    open(tab == Tab.NOW && !same ? now : new View(tab, page));
+  }
+
+  private void back() {
+    open(past.isEmpty() ? new View(tab, parent()) : past.removeLast());
   }
 
   /** Ein Code aus Path of Building, leer wenn in der Zwischenablage keiner lag. */
@@ -109,6 +186,11 @@ final class GuideWindow {
     return openRow.equals(key);
   }
 
+  /** Schlägt der Spieler gerade etwas nach, statt zu lesen, was jetzt dran ist? */
+  boolean isLookup() {
+    return tab == Tab.LOOKUP;
+  }
+
   /** Klappt eine Karte auf und damit jede andere zu, oder sie selbst wieder zu. */
   void toggle(String key) {
     openRow = isOpen(key) ? "" : key;
@@ -117,6 +199,22 @@ final class GuideWindow {
 
   void close() {
     openRow = "";
+  }
+
+  boolean isUnfolded(String list) {
+    return unfolded.contains(list);
+  }
+
+  /** Klappt eine Liste auf oder wieder zu. */
+  Runnable unfold(String list) {
+    return then(() -> {
+      if (!unfolded.remove(list)) unfolded.add(list);
+    });
+  }
+
+  /** Der zuletzt kopierte Gegenstand, leer wenn es keinen gibt. */
+  String lastItem() {
+    return itemPage.last();
   }
 
   /** Führt etwas aus und zeichnet danach neu. */
@@ -152,9 +250,20 @@ final class GuideWindow {
         settingsPage.build();
       } else content();
     }
-    String now = settings + "/" + tab + "/" + page + "/" + app.progress().zone;
-    window.fit(board.end((int) (window.screenHeight() * SCREEN_SHARE), now.equals(shown)));
-    shown = now;
+    String what = settings + "/" + tab + "/" + page + (tab == Tab.NOW ? "/" + app.progress().zone : "");
+    window.fit(board.end((int) (window.screenHeight() * SCREEN_SHARE), start >= 0 ? start : what.equals(shown) ? board.scroll() : 0));
+    shown = what;
+    start = -1;
+  }
+
+  /** Legt die Einstellungen über die Seite oder verkleinert das Fenster. Danach geht es an derselben Stelle weiter. */
+  private Runnable cover(Runnable change) {
+    return then(() -> {
+      boolean covered = settings || collapsed;
+      if (!covered) beneath = board.scroll();
+      change.run();
+      if (covered && !settings && !collapsed) start = beneath;
+    });
   }
 
   private void header() {
@@ -164,11 +273,11 @@ final class GuideWindow {
     if (collapsed && step != null) title = step.title();
     board.header(title, collapsed ? Theme.bold(13.5) : Theme.title(20), collapsed ? Theme.TEXT : Theme.GOLD, List.of(
         new Board.Control("karte", app.settings().isMapOn(), app::toggleMap),
-        new Board.Control("regler", settings, then(() -> {
+        new Board.Control("regler", settings, cover(() -> {
           settings = !settings;
           collapsed = false;
         })),
-        new Board.Control(collapsed ? "gross" : "klein", false, then(() -> collapsed = !collapsed)),
+        new Board.Control(collapsed ? "gross" : "klein", false, cover(() -> collapsed = !collapsed)),
         new Board.Control("zu", false, App::quit)));
   }
 
@@ -247,9 +356,12 @@ final class GuideWindow {
   }
 
   private void content() {
+    if (tab == Tab.NOW) news = false;
     long tips = app.advice().tips().stream().filter(t -> t.topic() != Advice.Topic.SHOW).count();
-    board.tabs(List.of(tab("Jetzt", Tab.NOW), tab("Charakter" + (tips > 0 ? " " + tips : ""), Tab.HERO), tab("Nachschlagen", Tab.LOOKUP)));
+    board.tabs(List.of(new Board.Choice("Jetzt", tab == Tab.NOW, news, () -> show(Tab.NOW, "")), tab("Charakter" + (tips > 0 ? " " + tips : ""), Tab.HERO), tab("Nachschlagen", Tab.LOOKUP)));
     board.gap(6);
+    // Der Rückweg rollt nicht mit, sonst müsste man auf langen Seiten erst wieder nach oben.
+    if (!page.isEmpty() || !past.isEmpty() && !past.getLast().page().isEmpty()) board.back(this::back);
     board.startScrolling();
     if (!app.messages().problem().isEmpty()) {
       board.notice(app.messages().problem(), Theme.WARN, List.of());
@@ -270,7 +382,6 @@ final class GuideWindow {
           page.equals("build") ? List.of() : List.of(new Board.Button("Build wechseln", Board.Look.SECOND, () -> show(Tab.HERO, "build"))));
       board.gap(4);
     }
-    if (!page.isEmpty()) board.back(() -> show(tab, parent()));
     switch (tab) {
       case NOW -> nowTab.build();
       case HERO -> {
@@ -317,6 +428,8 @@ final class GuideWindow {
       steps.body(tip.step(), () -> { });
       return;
     }
+    board.gap(4);
+    more(tip.page(), 12);
     String target = switch (tip.topic()) {
       case TREE -> "baum";
       case SKILLS -> "skills";

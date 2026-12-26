@@ -43,6 +43,7 @@ demo.stadt: Zurück in die Stadt reisen
 demo.wald: Wieder in den Wald gehen
 demo.anfang: Noch einmal von vorn
 zeichen.eingang: Ein- oder Ausgang
+zeichen.treppe: Treppe zum nächsten Stockwerk
 zeichen.start: Hier kommst du an
 zeichen.wegpunkt: Wegpunkt
 zeichen.checkpoint: Checkpoint

@@ -13,14 +13,14 @@ final class HeroTab {
   private static final int MOST_SOURCES = 3;
   /** So viele Level hält Ausrüstung in der Kampagne ungefähr. Danach fragt Vadem nach neuen Teilen. */
   private static final int GEAR_LASTS = 6;
+  private static final String ALL_TIPS = "Alle Tipps";
+  private static final String LATER = "Spätere Boni";
 
   private final App app;
   private final Belongings own;
   private final Board board;
   private final GuideWindow window;
   private final StepView steps;
-  private boolean allTips;
-  private boolean allBonuses;
 
   HeroTab(App app, Board board, GuideWindow window, StepView steps) {
     this.app = app;
@@ -30,14 +30,13 @@ final class HeroTab {
     this.steps = steps;
   }
 
-  void reset() {
-    allTips = false;
-    allBonuses = false;
-  }
-
   void build(String page) {
     switch (page) {
-      case "baum" -> treePage();
+      case "baum" -> {
+        treePage();
+        board.gap(6);
+        window.more("Waffen-Sets und ihre Punkte", 0);
+      }
       case "skills" -> skillsPage();
       case "teile" -> gearPage();
       case "boni" -> bonusPage();
@@ -62,14 +61,14 @@ final class HeroTab {
       window.tips(boss);
     }
     // Die Tipps zum Boss zählen mit, sonst wird die Seite gerade dann lang, wenn es eilig ist.
-    int most = allTips ? rest.size() : Math.min(rest.size(), MOST_TIPS - boss.size());
+    int most = window.isUnfolded(ALL_TIPS) ? rest.size() : Math.min(rest.size(), MOST_TIPS - boss.size());
     if (!rest.isEmpty() || boss.isEmpty()) board.heading("Bringt am meisten");
     if (rest.isEmpty() && boss.isEmpty()) {
       board.text("Gerade passt alles. Nach dem nächsten Levelaufstieg lohnt es sich, wieder hier hineinzusehen.", 13, false, Theme.TEXT);
       board.gap(5);
     }
     window.tips(rest.subList(0, most));
-    if (most < rest.size()) board.link((rest.size() - most) + " weitere anzeigen", 0, window.then(() -> allTips = true));
+    if (most < rest.size()) board.link((rest.size() - most) + " weitere anzeigen", 0, window.unfold(ALL_TIPS));
     board.gap(2);
     board.heading(show.isEmpty() ? "Ausrüstung aktuell halten" : "Ausrüstung vervollständigen");
     window.tips(show);
@@ -162,6 +161,7 @@ final class HeroTab {
     if (!extra.isEmpty()) {
       board.gap(6);
       board.text("Nicht aus deinem Build: " + String.join(", ", extra) + ". Der Hooded One in der Stadt nimmt solche Punkte gegen Gold zurück.", 12.5, false, Theme.SOFT);
+      window.more("Wann darf ich vom Build abweichen?", 0);
     }
     var others = paths.stream().filter(p -> p != path).limit(MOST_GOALS).toList();
     if (others.isEmpty()) return;
@@ -234,6 +234,7 @@ final class HeroTab {
     if (!extra.isEmpty()) {
       board.gap(7);
       board.text("Nicht aus deinem Build: " + String.join(", ", extra) + ".", 12.5, false, Theme.SOFT);
+      window.more("Wann darf ich vom Build abweichen?", 0);
     }
     if (!gaps.isEmpty()) {
       board.gap(9);
@@ -308,6 +309,10 @@ final class HeroTab {
       if (app.keys().isRefused()) board.text("Windows gibt eine deiner Tasten nicht frei. Wähl in den Einstellungen eine andere.", 12.5, false, Theme.WARN);
       board.link("Oder alles auf einmal einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
     }
+    if (app.settings().mayReadItems() && !window.lastItem().isEmpty()) {
+      board.gap(5);
+      link(GuideWindow.ITEM, "Zuletzt gezeigt", new Item(window.lastItem()).name());
+    }
     var worn = List.of(GearCheck.Place.values()).stream().filter(p -> own.worn(p) != null && app.gearCheck().bases().of(own.worn(p)) != null).toList();
     if (!worn.isEmpty()) board.heading("Das trägst du");
     for (var place : worn) wornCard(place);
@@ -344,7 +349,7 @@ final class HeroTab {
   private void gearQuestion() {
     board.text("Vadem kann dir sagen, ob deine Ausrüstung noch zu deinem Level passt, was besser wäre und woher du es bekommst.", 13, false, Theme.TEXT);
     board.part("Ablauf", "Du kopierst einen Gegenstand im Spiel mit Strg+C, " + app.keys().press("gegenstand") + ". Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage.");
-    board.part("Merkt", "sich nur Teile, bei denen du auf „Trage ich“ klickst, und nur auf deinem PC. Alles andere wird sofort vergessen.");
+    board.part("Merkt", "sich nur Teile, bei denen du auf „Trage ich“ klickst, und nur auf deinem PC. Das zuletzt kopierte Teil kannst du noch einmal ansehen, bis du ein anderes kopierst oder Vadem beendest.");
     board.gap(8);
     board.buttons(0, List.of(new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowItems(true))));
   }
@@ -472,8 +477,9 @@ final class HeroTab {
     }
     var later = app.route().bonuses().stream().filter(s -> !due.contains(s)).toList();
     if (later.isEmpty()) return;
-    board.link("Spätere Gebiete: " + later.size() + (allBonuses ? " ausblenden" : " anzeigen"), 0, window.then(() -> allBonuses = !allBonuses));
-    if (!allBonuses) return;
+    boolean unfolded = window.isUnfolded(LATER);
+    board.link("Spätere Gebiete: " + later.size() + (unfolded ? " ausblenden" : " anzeigen"), 0, window.unfold(LATER));
+    if (!unfolded) return;
     board.gap(4);
     bonusRows(later);
   }
