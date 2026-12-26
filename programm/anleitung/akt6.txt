@@ -119,7 +119,8 @@ von: G6_6_1
 weiter: G_Endgame_Town
 - STORY | The Beast töten
   tun: Der letzte Boss der Kampagne. Danach The Beast's Loot öffnen und mit Doryani reden.
-  weg: Auf der Karte heißt der Ort Bringer of the End. Davor versperrt noch einmal eine Loose Membrane den Weg.
+  weg: Es geht dreimal eine Treppe nach unten. Danach öffnest du die Loose Membrane, dahinter wartet The Beast. Auf der Karte heißt der Ort Bringer of the End.
+  punkt: Noch keine Treppe gefunden? | Dann bist du noch auf derselben Ebene. Der Boss kommt erst nach der dritten. Der Wegpunkt ist gleich am Eingang.
   boss: Drei Formen, immer in Bewegung bleiben. Form 1 macht normalen Schaden, ab Form 2 kommen Feuer, Kälte und Blitz dazu. Resistenzen vorher auf 75 %.
   punkt: Es zieht dich an (Form 1) | Lauf dagegen an, bis es aufhört. Kleine Gegner und Blutkugeln schnell töten.
   punkt: Es brüllt (Form 2) | Geh weg, gleich danach schlägt es zu.

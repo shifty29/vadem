@@ -375,8 +375,8 @@ public class BonusTest {
     var rig = rig("G1_1", "G3_3", "G3_5");
     rig.has(true, "The Temple of Chaos: Wegpunkt holen Zugang zur Trial of Chaos");
     go(rig, "G3_10_Airlock");
-    rig.has(true, "Zweite Aufstiegsprüfung: Trial of Chaos +2 Punkte in der Aufstiegsklasse");
-    rig.click("Zweite Aufstiegsprüfung: Trial of Chaos");
+    rig.has(true, "Als Nächstes\nZweite Aufstiegsprüfung: Trial of Chaos");
+    rig.has(true, "Gibt +2 Punkte in der Aufstiegsklasse");
     rig.has(true, "Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.");
     Shots.save(Shots.shot(rig.app, false), "trial-of-chaos");
     var trial = step(rig, "Zweite Aufstiegsprüfung: Trial of Chaos");

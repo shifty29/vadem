@@ -271,7 +271,7 @@ weiter: G1_11
   fertig: Together... at last...
 - STORY | Weiter in die Hunting Grounds
   karte: Memorial Gate
-  tun: Dort sofort den Wegpunkt holen, dann mit Portal in die Stadt zu Una.
+  tun: Hast du den Ring von Lachlann (Count Lachlann's Ring) aufgehoben? Una braucht ihn. In den Hunting Grounds sofort den Wegpunkt holen, dann mit Portal in die Stadt zu ihr.
   weg: Der Ausgang liegt hinter dem Tor.
   quest: The Trail of Corruption
   wenn: Together... at last...
@@ -413,7 +413,7 @@ von: G1_11
   frage: Hast du den Gembloom Skull vom King in the Mists im Inventar mit rechts angeklickt?
   ring: 46213 Gembloom Skull
   warum: Spirit brauchst du für Skills, die dauerhaft laufen, zum Beispiel Auren oder Begleiter.
-  fertig: has received +30 to [Spirit|Spirit] || FRGemSkull
+  fertig: hier has received +30 to [Spirit|Spirit] || in G1_town has received +30 to [Spirit|Spirit] || FRGemSkull
 
 == G1_town | Clearfell Encampment
 wenn: geschafft The King in the Mists töten

@@ -57,7 +57,7 @@ final class NowTab {
     var side = route.side();
     if (side != null) {
       board.heading("Als Nächstes");
-      steps.focus(side, () -> { });
+      steps.focus(side, () -> board.part("Gibt", side.get("lohn")));
       if (next != null) mainWay(next);
     } else if (next == null) finished(route);
     else {

@@ -101,6 +101,8 @@ level: 56
 von: G5_5
 - LOHNT | Thrax töten, Veronica mitnehmen
   tun: Figur aufheben, in der Stadt Cedrus geben, Buch mit rechts anklicken.
+  weg: Such den Eingang zur Arena. Auf der Karte heißt sie Dais of Valour.
+  punkt: Zurück zur Story | Danach per Portal zu Cedrus in The Hideaway. Von dort reist du auf der Weltkarte (Taste U) zum Wegpunkt Plaza of Patrons.
   boss: Rote Angriffe wegrollen. Später brennt seine Kugel, Feuer-Resistenz hilft.
   lohn: danach +2 Punkte im Passivbaum
   quest: Dear Veronica
@@ -115,9 +117,10 @@ wenn: gebiet G5_6
   fund: Thrax töten, Veronica mitnehmen
   dabei: Hast du die Figur Veronica dabei?
   tun: Figur geben, Buch nehmen, Buch mit rechts anklicken.
+  punkt: Akt 5 ist vorbei und Cedrus ist nicht da? | Dann gib die Figur Elwynian.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   lohn: +2 Punkte im Passivbaum
-  herkunft: Cedrus, für Veronica | Sprich Cedrus in The Hideaway an. Will er die Figur Veronica noch haben, fehlt dir sein Buch.
+  herkunft: Cedrus, für Veronica | Sprich Cedrus in The Hideaway an. Will er die Figur Veronica noch haben, fehlt dir sein Buch. Ist er nach Akt 5 nicht da, frag Elwynian.
   bonus: ja
   quest: Dear Veronica
   fertig: in G5_town You have received 2 Passive Skill Points
@@ -142,8 +145,8 @@ von: G5_7
 weiter: G5_9
 - STORY | Ausgang zu Gardens of Cecilia finden
   tun: Zuerst den Wegpunkt holen.
-  weg: Meist in der Nähe der Treppe voller Baumwurzeln. Die Treppe selbst führt in die Blighted Crypt.
-  punkt: Gebietslevel 58 statt 56? | Dann bist du in der Blighted Crypt. Sie gibt +40 Spirit, für die Story musst du aber wieder die Treppe hoch.
+  weg: Such die Treppe, die von Baumwurzeln überwachsen ist. Sie liegt bei einem Checkpoint. Dort in der Nähe geht es auch zu Gardens of Cecilia.
+  punkt: Du bist die Treppe hinuntergegangen? | Dann bist du in der Blighted Crypt, das Gebietslevel ist dort 58 statt 56. Das ist der Nebenweg für +40 Spirit. Für die Story geht es dieselbe Treppe wieder hoch, oder auf der Weltkarte zum Wegpunkt The Hallowed Tombs.
 - LOHNT | Blighted Crypt finden
   tun: Nebengebiet für +40 Spirit.
   weg: Treppe, die von Wurzeln überwachsen ist, neben einem Checkpoint.
@@ -203,7 +206,7 @@ von: G5_10
   punkt: Zurück zur Story | Auf der Weltkarte (Taste U) den Wegpunkt von Fallen Estates anklicken, oder den von The Undercroft, wenn du dort schon warst.
   boss: Feuer. Klone ignorieren. Folgt dir der Scheinwerfer, bleib in Bewegung, der Schlag landet dort, wo er stehen bleibt.
   lohn: +2 Punkte im Passivbaum
-  herkunft: Armando | Sprich Cedrus in The Hideaway an. Will er die Figur Veronica noch haben, war das Buch nicht von ihm.
+  herkunft: Armando | Sprich Cedrus in The Hideaway an. Will er die Figur Veronica noch haben, war das Buch nicht von ihm. Ist er nach Akt 5 nicht da, frag Elwynian.
   bonus: ja
   quest: Pleasure and Pain
   fertig: hier You have received 2 Passive Skill Points

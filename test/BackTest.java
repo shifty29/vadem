@@ -344,8 +344,7 @@ public class BackTest {
     late.click("Geheimer Eingang zum Den of Pleasure");
     late.has(true, "Keine Platte da?");
     go(late, "G5_4");
-    late.has(true, "Armando, the Showman töten");
-    late.click("Armando, the Showman töten");
+    late.has(true, "Als Nächstes\nArmando, the Showman töten");
     late.has(true, "Zurück zur Story");
     go(late, "G5_12");
     late.has(false, "Geheimer Eingang zum Den of Pleasure");

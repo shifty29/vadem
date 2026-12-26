@@ -44,8 +44,8 @@ public final class Gegenproben {
   interface Probe { Befund run() throws Exception; }
 
   private static final EnumMap<Stand, Integer> SUMME = new EnumMap<>(Stand.class);
-  /** E24: Zu Akt 5 und 6 gibt es keine Quelle für Kartenskizzen. E37: Die Sätze aus Qutm sind im Spiel noch nicht bestätigt. */
-  private static final Set<String> BEKANNT_OFFEN = Set.of("E24", "E37");
+  /** E24: Zu Akt 5 und 6 gibt es keine Quelle für Kartenskizzen. */
+  private static final Set<String> BEKANNT_OFFEN = Set.of("E24");
   private static final Set<String> OFFENE = new TreeSet<>();
   private static String nur = "";
 
@@ -510,12 +510,24 @@ public final class Gegenproben {
       var tipps = s.app.advice().tips().stream().filter(t -> t.title().contains("nachholen")).map(t -> t.title() + ": " + t.where()).toList();
       return je(!tipps.isEmpty(), tipps.isEmpty(), tipps);
     });
-    probe("E37", "Sätze, mit denen Qutm Siege und Prüfungen erkennt, kennt auch Vadems Anleitung.", () -> {
-      var s = new Spiel();
-      var fremd = new ArrayList<String>();
-      for (String satz : new String[] {"Jamanra, the Abomination: Die... foolish <i>{Sekhema}!", "Benedictus, First Herald of Utopia: Hyaaahhh!", "Tawhoa: The cycle of life continues. The lone traveller journeys on.",
-          "Tasalio: The sea holds many secrets for those who seek.", "Ngamahu: The warrior emerges from the caldera, born anew."}) if (!s.app.guide().asks(satz)) fremd.add(satz);
-      return je(!fremd.isEmpty(), fremd.isEmpty(), fremd.isEmpty() ? "alle bekannt" : "unbekannt: " + fremd);
+    probe("E37", "Der Endsatz jeder Prüfung in Akt 4 wirkt, aber nur von Hinekora und nur in den Halls of the Dead. Ein Todessatz von Jamanra hakt nichts ab.", () -> {
+      var falsch = new ArrayList<String>();
+      for (String[] paar : new String[][] {{"Tawhoa", "The cycle of life continues. The lone traveller journeys on."}, {"Tasalio", "The sea holds many secrets for those who seek."}, {"Ngamahu", "The warrior emerges from the caldera, born anew."}}) {
+        var s = bis("G4_4_1", 47);
+        s.gebiet("G4_4_2", 47, 900);
+        var schritt = s.app.guide().sections().stream().flatMap(a -> a.steps().stream()).filter(x -> x.title().startsWith(paar[0] + "'s Test")).findFirst().orElseThrow();
+        s.zeile(paar[0] + ": " + paar[1]);
+        if (s.app.progress().isHalfway(schritt)) falsch.add(paar[0] + " selbst zählt als Sprecher");
+        s.zeile("Hinekora: " + paar[1]);
+        if (!s.app.progress().isHalfway(schritt)) falsch.add("Hinekoras Satz zu " + paar[0] + " bewirkt nichts");
+        if (s.app.progress().isDone(schritt)) falsch.add(paar[0] + ": Tattoo gilt als gewählt");
+      }
+      var s = bis("G2_12", 30);
+      s.gebiet("G2_12", 30, 900);
+      var vorher = s.dran();
+      s.zeile("Jamanra, the Abomination: Die... foolish <i>{Sekhema}!");
+      if (!s.dran().equals(vorher)) falsch.add("Jamanra gilt nach einem Satz als besiegt");
+      return je(!falsch.isEmpty(), falsch.isEmpty(), falsch.isEmpty() ? "alle drei wirken, Jamanra bleibt eine Frage" : falsch);
     });
     probe("E37-b", "Spricht ein Boss nach dem Satz weiter, der als Sieg gilt, lebt er noch.", () -> {
       var s = bis("G2_4_3", 23);

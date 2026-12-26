@@ -29,6 +29,8 @@ public class SignalTest {
         heart();
         side();
         tangle();
+        skull();
+        report();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -133,7 +135,7 @@ public class SignalTest {
     go(rig, "G_Endgame_Town");
     rig.app.refresh();
     rig.click("klein");
-    rig.has(true, "Hast du den Boss der Karte besiegt?");
+    rig.has(true, "Steht rechts in der Questliste jetzt „Speak to Doryani“?");
     Shots.save0(rig.app, "klein-frage-karte");
     rig.click("Ja");
     Checks.check(done(rig, "Die erste Karte schaffen"), "Die erste Karte ist geschafft");
@@ -284,6 +286,28 @@ public class SignalTest {
     // Ohne Unas Sätze reicht der Besuch, sobald The Red Vale davor lag.
     rig = rig("G1_town", "G1_2", "G1_4", "G1_5", "G1_town", "G1_4", "G1_6");
     Checks.check(rig.app.progress().isVisible(step(rig, "Una rufen, damit sie die Wurzeln wegräumt")), "Ohne die Sätze zählt der Besuch nach The Red Vale");
+  }
+
+  /** Derselbe Bonus kommt in Akt 3 noch einmal. Der Schädel aus Freythorn gilt damit nicht als benutzt. */
+  private static void skull() throws Exception {
+    System.out.println("-- Gembloom Skull");
+    var rig = rig("G1_town", "G1_12", "G2_town", "G3_town", "G3_7");
+    rig.line(": Alba has received +30 to [Spirit|Spirit].");
+    Checks.check(!done(rig, "Gembloom Skull benutzen") && done(rig, "Ignagduk, the Bog Witch töten"), "+30 Spirit im Azak Bog gehört zu Ignagduk");
+    rig = rig("G1_town", "G1_12");
+    rig.line(": Alba has received +30 to [Spirit|Spirit].");
+    Checks.check(done(rig, "Gembloom Skull benutzen"), "In Freythorn ist es der Schädel");
+  }
+
+  /** Was man weitergibt, wenn etwas nicht stimmt, nennt die Figur nicht beim Namen. */
+  private static void report() throws Exception {
+    System.out.println("-- Stimmt nicht?");
+    var rig = rig("G1_town", "G1_2");
+    rig.line(": Alba has received +10% to [Resistances|Cold Resistance].");
+    rig.click("Stimmt nicht?");
+    rig.click("Text ist unklar");
+    String text = Files.readString(rig.data.resolve("stimmt-nicht.txt"));
+    Checks.check(!text.contains("Alba") && text.contains("Figur Level 4") && text.contains("Cold Resistance"), text.strip());
   }
 
   private static void heart() throws Exception {

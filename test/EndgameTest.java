@@ -82,7 +82,7 @@ public class EndgameTest {
     home();
     rig.has(true, "Hideout");
     ok(next().equals("Die erste Karte schaffen"), "Zurück im Hideout: Ob der Boss tot ist, weiß Vadem nicht");
-    rig.has(true, "Hast du den Boss der Karte besiegt?");
+    rig.has(true, "Steht rechts in der Questliste jetzt „Speak to Doryani“?");
     ok(rig.app.route().isInTown(), "Das Hideout zählt wie die Stadt");
     rig.zone("MapBluff", 65, seed);
     ok(rig.app.progress().mapsOpened() == 1, "Durch das Portal zurück ist keine neue Karte");
@@ -91,7 +91,7 @@ public class EndgameTest {
     ok(next().equals("Mit Doryani und Farrow reden"), "Bestätigt: mit beiden reden");
     map("MapKarst", 1);
     ok(next().equals("Precursor Tower schaffen") && rig.app.progress().mapsOpened() == 2, "Zweite Karte: weiter mit dem Turm");
-    rig.has(false, "Hast du den Boss der Karte besiegt?");
+    rig.has(false, "Steht rechts in der Questliste jetzt „Speak to Doryani“?");
     rig.has(true, "Hauptquest");
     rig.has(true, "Lohnt sich nebenbei");
     rig.has(true, "Spiel dich mit ein paar Karten");
@@ -279,7 +279,7 @@ public class EndgameTest {
     System.out.println("-- Die erste Karte: Besuch, Tod, Rückzug, Sieg");
     String first = "Die erste Karte schaffen";
     String talk = "Mit Doryani und Farrow reden";
-    String question = "Hast du den Boss der Karte besiegt?";
+    String question = "Steht rechts in der Questliste jetzt „Speak to Doryani“?";
     for (boolean died : new boolean[] {true, false}) {
       for (String answer : List.of("Ja", "Noch nicht", "Unsicher", "Neustart")) {
         rig = arrived();
@@ -318,7 +318,7 @@ public class EndgameTest {
           }
           case "Unsicher" -> {
             rig.click("Unsicher");
-            rig.has(true, "So siehst du nach: Schau rechts auf die Questliste. „Complete the Map“ heißt noch nicht.");
+            rig.has(true, "So siehst du nach: „Speak to Doryani“ heißt geschafft, „Complete the Map“ heißt noch nicht, auch wenn der Boss tot ist.");
             if (died) Shots.save(Shots.shot(rig.app, false), "endgame-unsicher");
             rig.click("Später");
             rig.has(false, question);

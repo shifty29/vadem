@@ -63,6 +63,8 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh RouteTest      # nach Niederlagen, bei freier Reihenfolge und nach Siegen stimmt der nächste Schritt
 ./test.sh RosterTest     # mehrere Charaktere, unbekannte Namen, Vorschau und Zurücknehmen beim Einlesen (Ordner bilder muss da sein)
 ./test.sh BonusTest      # dauerhafte Boni: gefunden, abgegeben, vergessen, Log mitten in der Kampagne (Ordner bilder muss da sein)
+./test.sh BookTest       # Bücher mit Punkten: am Fundort, mitgenommen, mehrdeutig, unbekannt, Neustart, ältere Fassung (Ordner bilder muss da sein)
+./test.sh SignalTest     # Schlusssätze nur vom richtigen Sprecher am richtigen Ort, Fragen im kleinen Fenster, Nebengebiete (Ordner bilder muss da sein)
 ./test.sh RetryTest      # der zweite Versuch am selben Boss: Ansagen, Resistenz, „bereit“ (Ordner bilder muss da sein)
 ./test.sh BackTest       # nachlesen und zurück an dieselbe Stelle, Begriffe von A bis Z, Gebietsnamen, Vorschau, Legende (Ordner bilder muss da sein)
 ./test.sh LogTest        # Chat bleibt draußen, gekürztes Log, Sprache, falsche Datei (Ordner bilder muss da sein)

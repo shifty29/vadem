@@ -15,7 +15,7 @@ import java.util.*;
 public class ReplayTest {
   private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
   private static final String TOWER = "Hast du im Precursor Tower den Beacon aktiviert?";
-  private static final String BOSS = "Hast du den Boss der Karte besiegt?";
+  private static final String BOSS = "Steht rechts in der Questliste jetzt „Speak to Doryani“?";
 
   private record Line(int second, String text) {}
 

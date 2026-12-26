@@ -300,14 +300,14 @@ final class Session {
     roster.dismiss();
   }
 
-  /** Schreibt auf, was an einem Schritt nicht stimmt, und was dabei gerade los war. */
+  /** Schreibt auf, was an einem Schritt nicht stimmt, und was dabei gerade los war. Der Name der Figur steht nicht darin, denn wer die Datei weitergibt, denkt daran nicht. */
   void report(Guide.Step step, String reason) {
     var hero = hero();
     var progress = hero.progress();
     try {
       storage.report(String.join(" | ", LocalDateTime.now().format(Hero.TIME), reason, step.key(),
-          "Charakter " + hero.name() + " Level " + hero.level(), "Gebiet " + progress.zone + " Level " + progress.zoneLevel,
-          "Karte " + (progress.mapChoice(progress.zone) + 1), "zuletzt: " + progress.recent(8)));
+          "Figur Level " + hero.level(), "Gebiet " + progress.zone + " Level " + progress.zoneLevel,
+          "Karte " + (progress.mapChoice(progress.zone) + 1), "zuletzt: " + (hero.name().isEmpty() ? progress.recent(8) : progress.recent(8).replace(hero.name(), "Figur"))));
       remember("gemeldet " + step.key());
     } catch (IOException e) {
       messages.notSaved(e);

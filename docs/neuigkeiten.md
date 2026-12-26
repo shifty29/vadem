@@ -1,8 +1,21 @@
 Vadem behauptet jetzt nur noch, was es weiß, und hilft dir in Akt 5, Akt 6 und in den ersten Karten besser weiter.
 
+**Bücher mit Punkten**
+
+- **Welches Buch war das?** Liest du ein Buch erst in der Stadt, fragt Vadem einmal, woher es war, statt das falsche abzuhaken. Weißt du es nicht mehr, steht unter „Dauerhafte Boni“, woran du es im Spiel erkennst
+- Hat eine ältere Version vielleicht das falsche Buch abgehakt, fragt Vadem auch danach
+
+**Siege und Fragen**
+
+- **Die drei Träume in Akt 6** hakt Vadem jetzt selbst ab, dazu den King in the Mists bei jedem seiner Schlusssätze
+- **Die drei Tests in Akt 4** stehen einzeln da. Nach zwei geschafften steht da, welcher noch fehlt
+- **Auch das kleine Fenster fragt**, wenn der nächste Schritt an deiner Antwort hängt
+- **Im Nebengebiet mit Bonus** steht der Bonus oben und der Hauptweg in einer Zeile darunter
+- **Nach der ersten Karte** fragt Vadem nach dem, was zählt: Steht rechts „Speak to Doryani“?
+
 **Mehrere Charaktere**
 
-- **Jeder Charakter behält seinen Build und seine Ausrüstung.** Zwei Builds mit demselben Dateinamen überschreiben sich nicht mehr. Lädst du eine neuere Fassung, fragt Vadem, ob sie die alte ersetzen soll
+- **Jeder Charakter behält seinen Build und seine Ausrüstung.** Zwei Builds mit demselben Dateinamen überschreiben sich nicht mehr. Lädst du eine neuere Fassung, fragt Vadem, ob sie die alte ersetzen soll. Spielt noch jemand anderes danach, behält er sie
 - **Neuer Charakter, noch ohne Levelaufstieg?** Was du bis dahin zeigst, zieht zu ihm um, auch wenn du Vadem zwischendurch neu startest
 
 **Einlesen aus Path of Building**
@@ -37,6 +50,7 @@ Vadem behauptet jetzt nur noch, was es weiß, und hilft dir in Akt 5, Akt 6 und 
 
 **Sicherer**
 
+- Meldest du mit „Stimmt nicht?“ einen Fehler, steht der Name deines Charakters nicht mehr in der Datei
 - Ist ein Teil von Vadems Verlauf beschädigt, bleibt alles andere erhalten, und Vadem sagt es dir
 - Wird die Logdatei ausgetauscht oder ist eine Zeile unvollständig, zählt nichts Falsches
 - Was ein Mitspieler bekommt oder in den Chat schreibt, ändert bei dir nichts

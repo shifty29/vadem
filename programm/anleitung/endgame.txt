@@ -35,8 +35,8 @@ wenn: stufe 1
   quest: Legacy of the Precursors
   ende: In der Questliste steht „Speak to Doryani“ statt „Complete the Map“. Auf dem Atlas sind die Karten daneben offen.
   fertig: gebiet MapUniqueInitialTower
-  frage: Hast du den Boss der Karte besiegt?
-  nachsehen: Schau rechts auf die Questliste. „Complete the Map“ heißt noch nicht. „Speak to Doryani“ heißt geschafft. Oder öffne den Atlas: Nach dem Sieg sind die Karten daneben offen.
+  frage: Steht rechts in der Questliste jetzt „Speak to Doryani“?
+  nachsehen: „Speak to Doryani“ heißt geschafft, „Complete the Map“ heißt noch nicht, auch wenn der Boss tot ist. Siehst du die Questliste nicht, öffne den Atlas: Sind die Karten neben deiner offen, zählt sie.
 - LOHNT | Hilda's Campsite besuchen
   tun: Jag mit Hilda ihr erstes Great Beast. Nimm als Belohnung „Mighty Prey“.
   weg: Auf dem Atlas knapp südwestlich vom Start.
