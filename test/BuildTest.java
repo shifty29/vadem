@@ -144,27 +144,27 @@ public class BuildTest {
     rig.zone("G1_1", 1, 11);
     rig.line(": Talvi (Ranger) is now level 13");
     rig.zone("G1_13_2", 13, 5);
-    rig.line("The Executioner: Be crushed!");
+    rig.line("The Executioner: Ashes and dust!");
     rig.has(false, "Kurz vor deinem Tod");
     rig.line(": Talvi has been slain.");
     show(rig);
-    rig.has(true, "Kurz vor deinem Tod war „Be crushed!“ zu hören.");
-    rig.line("Viperfan: Be crushed! lol");
+    rig.has(true, "Kurz vor deinem Tod war „Ashes and dust!“ zu hören.");
+    rig.line("Viperfan: Ashes and dust! lol");
     rig.line(": Talvi has been slain.");
     show(rig);
-    rig.has(true, "Schon 2-mal war kurz vor deinem Tod „Be crushed!“ zu hören.");
-    rig.line("The Executioner: <i>{Rith}!");
+    rig.has(true, "Schon 2-mal war kurz vor deinem Tod „Ashes and dust!“ zu hören.");
+    rig.line("The Executioner: <i>{Ashen} oath!");
     rig.line(": Brakk has been slain.");
     show(rig);
-    rig.has(false, "Rith");
+    rig.has(false, "Ashen oath");
     rig.line(": Talvi has been slain.");
     show(rig);
-    rig.has(true, "Kurz vor deinem Tod war „Rith!“ zu hören.");
+    rig.has(true, "Kurz vor deinem Tod war „Ashen oath!“ zu hören.");
     var saved = Files.readString(data.resolve("verlauf.txt"));
-    Checks.check(saved.contains("The Executioner: Be crushed!") && !saved.contains("Viperfan"), "Gemerkt werden nur Sätze von Bossen, kein Chat");
+    Checks.check(saved.contains("The Executioner: Ashes and dust!") && !saved.contains("Viperfan"), "Gemerkt werden nur Sätze von Bossen, kein Chat");
     var again = new Rig(copy(data), Files.createTempDirectory("log").resolve("leer.txt"), true);
     show(again);
-    again.has(true, "Kurz vor deinem Tod war „Rith!“ zu hören.");
+    again.has(true, "Kurz vor deinem Tod war „Ashen oath!“ zu hören.");
   }
 
   private static void show(Rig rig) {

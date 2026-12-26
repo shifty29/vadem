@@ -100,18 +100,24 @@ final class StepView {
   /** Was der Boss macht und was kurz vor dem letzten Tod zu hören war. */
   private void boss(Guide.Step step) {
     board.part("Boss", step.get("boss"));
-    var cue = app.progress().lastCue(step);
-    if (cue != null) board.part("Zuletzt", "Kurz vor deinem Tod rief er „" + cue.spoken(app.progress().wordsBeforeDeath()) + "“. Das ist: " + cue.name() + ". " + cue.advice());
-    else unknownWords(app.progress().saidBeforeDeaths(step));
+    lastDeath(step);
   }
 
-  /** Zu diesem Boss kennt die Anleitung keine Ansagen. Dann sagt Vadem, was vor den eigenen Toden zu hören war. */
-  private void unknownWords(List<String> words) {
-    if (words.isEmpty()) return;
-    String last = words.getLast();
-    long often = words.stream().filter(last::equals).count();
-    board.part("Zuletzt", often > 1 ? "Schon " + often + "-mal war kurz vor deinem Tod „" + last + "“ zu hören. Hörst du das wieder, hör auf anzugreifen und weich aus."
-        : "Kurz vor deinem Tod war „" + last + "“ zu hören. Vielleicht kündigt das einen Angriff an. Achte beim nächsten Versuch darauf, was danach kommt.");
+  /**
+   * Was vor dem letzten Tod zu hören war und was dagegen hilft. Kam zweimal derselbe Angriff, steht das zuerst da. Zu
+   * manchen Sätzen kennt die Anleitung keine Bedeutung, dann behauptet Vadem auch keine.
+   */
+  void lastDeath(Guide.Step step) {
+    var progress = app.progress();
+    String last = progress.lastWords(step);
+    if (last.isEmpty()) return;
+    var cue = progress.lastCue(step);
+    var again = progress.sameAgain(step);
+    int often = progress.timesHeard(step);
+    if (!again.isEmpty()) board.part("Zuletzt", "Vor deinen letzten beiden Toden kam derselbe Angriff: " + cue.name() + ", angekündigt mit „" + String.join("“ und „", again) + "“. " + cue.advice());
+    else if (cue != null) board.part("Zuletzt", "Kurz vor deinem Tod rief er „" + cue.spoken(last) + "“. Das ist: " + cue.name() + ". " + cue.advice());
+    else if (often > 1) board.part("Zuletzt", "Schon " + often + "-mal war kurz vor deinem Tod „" + last + "“ zu hören. Hörst du das wieder, hör auf anzugreifen und weich aus.");
+    else board.part("Zuletzt", "Kurz vor deinem Tod war „" + last + "“ zu hören. Vielleicht kündigt das einen Angriff an. Achte beim nächsten Versuch darauf, was danach kommt.");
   }
 
   /** Was unter „Mehr dazu“ steht. */
@@ -120,6 +126,7 @@ final class StepView {
     board.part("Tipp", step.get("tipp"));
     board.part("Warum", step.get("warum"));
     board.part("Quest", step.get("quest"));
+    if (!app.progress().lastWords(step).isEmpty()) board.part("Tod", "Welcher Treffer dich getötet hat, meldet das Spiel nicht. Vadem kennt nur den letzten Satz davor.");
     if (step.cues().isEmpty()) return;
     board.part("Ansagen", "Er kündigt viele Angriffe mit einem Satz an. Das bedeuten sie:");
     for (var cue : step.cues()) board.point("„" + String.join("“, „", cue.lines().stream().limit(MOST_LINES).toList()) + "“", Character.toUpperCase(cue.name().charAt(0)) + cue.name().substring(1) + ". " + cue.advice());
@@ -141,7 +148,7 @@ final class StepView {
     boolean unclear = app.route().unclearBonuses().contains(step);
     buttons.add(new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : "Erledigt", done ? Board.Look.SECOND : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key())));
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
-    boolean more = Stream.of("tipp", "warum", "quest", "ende", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || brief && !step.get("boss").isEmpty();
+    boolean more = Stream.of("tipp", "warum", "quest", "ende", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || brief && !step.get("boss").isEmpty() || !app.progress().lastWords(step).isEmpty();
     if (more && step.section().isPlace()) buttons.add(new Board.Button(details.equals(step.key()) ? "Weniger" : "Mehr dazu", Board.Look.SECOND, () -> {
       details = details.equals(step.key()) ? "" : step.key();
       app.refresh();

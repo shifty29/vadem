@@ -208,7 +208,11 @@ record Route(Guide guide, Progress progress) {
   /** Ein Bonus, zu dem das Spiel nichts meldet und zu dem noch niemand gefragt wurde, oder null. */
   Guide.Step openQuestion() {
     var waiting = toDeliver();
-    return unclearBonuses().stream().filter(s -> !s.get("frage").isEmpty() && !waiting.contains(s) && !progress.isBeforeLog(guide.placeOf(s))).findFirst().orElse(null);
+    var open = unclearBonuses().stream().filter(s -> !s.get("frage").isEmpty() && !waiting.contains(s) && !progress.isBeforeLog(guide.placeOf(s))).toList();
+    // Was gegen den Endboss des Akts hilft, ist zuerst dran.
+    var boss = boss();
+    var elements = boss == null ? List.<String>of() : List.of(boss.get("check").split(", "));
+    return open.stream().filter(s -> elements.stream().anyMatch(e -> s.get("lohn").contains(e + "-Resistenz"))).findFirst().or(() -> open.stream().findFirst()).orElse(null);
   }
 
   /** Boni aus der Zeit, bevor das Log dieses Charakters beginnt. Danach fragt Vadem nur einmal für alle zusammen. */

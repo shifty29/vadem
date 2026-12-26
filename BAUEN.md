@@ -61,6 +61,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh RouteTest      # nach Niederlagen, bei freier Reihenfolge und nach Siegen stimmt der nächste Schritt
 ./test.sh RosterTest     # mehrere Charaktere, unbekannte Namen, Vorschau und Zurücknehmen beim Einlesen (Ordner bilder muss da sein)
 ./test.sh BonusTest      # dauerhafte Boni: gefunden, abgegeben, vergessen, Log mitten in der Kampagne (Ordner bilder muss da sein)
+./test.sh RetryTest      # der zweite Versuch am selben Boss: Ansagen, Resistenz, „bereit“ (Ordner bilder muss da sein)
 ./test.sh Campaign test/route.txt
 test/alltag.sh
 ./test.sh Shots          # Bilder aller Ansichten im Ordner bilder

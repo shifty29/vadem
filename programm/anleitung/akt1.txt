@@ -31,7 +31,8 @@
 #     zaehler: Text             zeigt, wie oft das Signal schon kam
 #
 # Quellen: domistae/poe2-leveling (MIT), Qutm (Apache-2.0), mobalytics.gg, conquestcapped.com,
-# definitivguide.com, game8.co, poe2wiki.net. Texte sind eigene Worte. Die Signale stammen aus der Client.txt.
+# definitivguide.com, game8.co, poe2wiki.net, allthings.how. Welcher Satz zu welchem Angriff gehört: game8.co, poe2wiki.net,
+# sportskeeda.com und die Namen der Tonspuren auf poe2db.tw. Texte sind eigene Worte. Die Signale stammen aus der Client.txt.
 
 == G1_1 | The Riverbank
 level: 1
@@ -378,6 +379,11 @@ von: G1_11
   tun: Flaschen auffüllen, dann den großen Altar anklicken.
   weg: Der große Altar, von dem der Rauch kam. Oft gegenüber vom Eingang.
   boss: Rotes Zeichen an dir: stehen bleiben. Lila Zeichen: weiterlaufen. Sonst hält er dich fest. Sein Totem sofort zerstören.
+  ansage: Oblivion awaits; An dire ed; Sprout!; Grow! | Stoß mit dem Stab | Er holt aus und rammt den Stab in den Boden. Geh vorher weg von ihm, der Schaden kommt rund um ihn.
+  ansage: Thorngrip; Lonnsaigh | Ranken im Fächer nach vorn | Geh zur Seite aus dem Fächer, nicht rückwärts.
+  ansage: Keep running | lila Zeichen an dir | Bleib in Bewegung, bis es weg ist. Sonst hält er dich fest.
+  ansage: Traveler's bane | rotes Zeichen an dir | Bleib stehen, bis es weg ist. Angreifen darfst du weiter.
+  ansage: Rith!; Slaogarn | Zeichen an dir | Achte auf die Farbe. Bei Lila weiterlaufen, bei Rot stehen bleiben, bis es weg ist.
   ende: Er sagt „We will meet again...“ und lässt einen Schädel fallen.
   lohn: Gembloom Skull für +30 Spirit
   quest: Ominous Altars
@@ -448,6 +454,11 @@ weiter: G1_14
   tun: Der Henker, der dich am Anfang hängen wollte.
   weg: Immer im Norden. Halte dich vom Eingang an die rechte Wand und lauf nach oben.
   boss: Leuchtet seine Axt rot, kommt eine Explosion. Aus den Schlägen herausrollen, Soldaten sofort töten.
+  ansage: The Guillotine | Fallbeil von oben | Es fällt dorthin, wo du gerade stehst. Lauf sofort weiter und heb dir eine Rolle dafür auf. Der Treffer kann dich töten.
+  ansage: Face your death; Justice will be served; Nowhere to run; Your time is up | aufgeladener Schlag, vor ihm bricht der Boden auf | Geh zur Seite oder an ihm vorbei nach hinten.
+  ansage: Be crushed; Minced meat | Schlag auf den Boden | Geh weit weg von der Stelle, auf die er schlägt. Leuchtet seine Axt rot, kommt danach eine Explosion.
+  ansage: Your head is mine; Cut asunder; Severed in half | Hieb mit der Axt | Geh sofort aus der Reichweite der Axt, am besten hinter ihn. Leuchtet sie rot, kommt danach eine Explosion.
+  ansage: Kill the criminal; GET DOWN HERE; Take their head; You cowards | Soldaten kommen dazu | Töte sie zuerst, sonst kreisen sie dich ein.
   quest: The Trail of Corruption
 - STORY | Hebel ziehen und Leitis befreien
   karte: The Executioner
@@ -511,8 +522,8 @@ weiter: G2_1
 - STORY | Count Geonor töten
   tun: Im dritten Stockwerk mit dem Aufzug nach unten. Vorher Flaschen auffüllen.
   boss: Bei halbem Leben heilt er sich ganz und kommt als Wolf wieder. Dann hüllt er dich in Nebel und sagt ein Gedicht auf: Nach jedem Satz springt er heraus, genau dann zur Seite rollen.
-  ansage: Requiem on high; Solstice of pain | Strahlen von oben | Geh zwischen den hellen Flecken hindurch und bleib in Bewegung. Nicht rollen, sonst landest du im nächsten Strahl.
-  ansage: Agnar the runed; Agnar the impaler; As night falls; As swift as death; And imbued by the moon; Cursed or gifted; Branded and afflicted; Your veins soon chilled; The air grows colder; The Eternal impure; With bloodlust empowered; Our Ezomyr endured; But soon all were devoured; In unending war; Death waited at the door; Then hour by hour; Your pulse quickens | der Nebel | Nach jedem Satz springt er heraus. Warte den Satz ab und roll dann zur Seite. Bleib in der freien Mitte.
+  ansage: Requiem on high; Solstice of pain | Strahlen von oben | Geh zwischen den hellen Flecken hindurch und bleib in Bewegung. Nicht rollen, sonst landest du im nächsten Strahl. Es kommen mehrere Salven kurz nacheinander.
+  ansage: Agnar the runed; Agnar the impaler; As night falls; As swift as death; And imbued by the moon; Cursed or gifted; Branded and afflicted; Your veins soon chilled; The air grows colder; The Eternal impure; With bloodlust empowered; Our Ezomyr endured; But soon all were devoured; In unending war; Death waited at the door; Then hour by hour; Your pulse quickens; You are hunted; Fang, tooth and claw; Tortured under the moon; The pack suffered; howled now in tune; No tales were told; None new, none old; endless hunger; Grew ever stronger | der Nebel | Nach jedem Satz springt er heraus. Warte den Satz ab und roll dann zur Seite. Bleib in der freien Mitte.
   ansage: I smell your blood; I will take out your heart | Eisspitzen | Auf dem Boden erscheinen Kreise aus Frost. Geh sofort heraus, gleich danach schießen dort Eisspitzen hoch.
   ansage: Desolation; Freezing gale; Chilling frost | Eisatem | Lauf an seine Seite, nicht rückwärts. Der Boden vor ihm macht dich danach langsam.
   ansage: No escape; You will falter; First dawn's frost | zwei Eiswände | Roll durch eine der Wände, bevor er dazwischen zuschlägt.

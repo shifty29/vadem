@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
-record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<String> bosses, Map<Step, Step> finds, Atlas atlas) {
+record Guide(List<Section> sections, List<String> signals, List<Step> callers, List<String> bosses, Map<Step, Step> finds, Atlas atlas) {
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
@@ -186,9 +186,15 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
     return sections.stream().anyMatch(s -> s.id().equals(zone) && (s.isTown() || s.steps().stream().anyMatch(x -> x.isStory() && !x.get("mit").isEmpty())));
   }
 
-  /** Kündigt ein Boss mit diesem Satz einen Angriff an? */
+  /** Kündigt ein Boss mit diesem Satz einen Angriff an? Es zählen nur seine eigenen Ansagen. */
   boolean isCue(String text) {
-    return cues.stream().anyMatch(c -> c.isIn(text));
+    String boss = speaker(text);
+    return !boss.isEmpty() && callers.stream().anyMatch(s -> s.isAbout(boss) && s.cues().stream().anyMatch(c -> c.isIn(text)));
+  }
+
+  /** Gegen wen es in diesem Schritt geht, sonst sein Titel. */
+  String boss(Step step) {
+    return bosses.stream().filter(step::isAbout).findFirst().orElse(step.title());
   }
 
   /** Welcher Boss diese Zeile sagt, mit dem kurzen Namen aus der Anleitung, sonst leer. Im Log steht oft noch ein Beiname dahinter. */
@@ -252,7 +258,7 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
         }
       }
     }
-    return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).toList(), bosses(folder.resolveSibling("daten").resolve("namen.txt"), sections),
+    return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).filter(s -> !s.get("ansage").isEmpty()).toList(), bosses(folder.resolveSibling("daten").resolve("namen.txt"), sections),
         finds(sections), new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")));
   }
 
@@ -283,7 +289,7 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
     return out.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).toList();
   }
 
-  /** Alle Sätze des Spiels, nach denen die Anleitung fragt. */
+  /** Alle Sätze des Spiels, nach denen die Anleitung fragt. Was ein Boss ruft, kommt über seinen Namen dazu. */
   private static List<String> signals(List<Section> sections) {
     var fields = new ArrayList<String>();
     for (var section : sections) {
@@ -291,8 +297,7 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
       fields.add(section.get("zaehlt"));
       for (var step : section.steps()) fields.addAll(List.of(step.get("wenn"), step.get("fertig"), step.get("zaehler")));
     }
-    var cues = sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).flatMap(c -> c.lines().stream());
-    return Stream.concat(cues, fields.stream().flatMap(Guide::spoken)).distinct().toList();
+    return fields.stream().flatMap(Guide::spoken).distinct().toList();
   }
 
   /** Die Sätze des Spiels in einem Signal, ohne betretene Gebiete und Stufen von Karten. */

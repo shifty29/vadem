@@ -55,6 +55,7 @@ final class NowTab {
       board.heading(route.isInOrdinaryMap() ? "Hauptquest" : "Als Nächstes");
       steps.focus(next, () -> readiness(next));
     }
+    beaten(route, next);
     var buys = route.isInTown() && !app.hero().isListClosed() ? app.advice().shopping().stream().limit(MOST_TIPS).toList() : List.<Advice.Tip>of();
     if (!buys.isEmpty()) shopping(buys);
     stuck(route, buys);
@@ -102,6 +103,15 @@ final class NowTab {
     board.text(route.isEndgame() ? "Ab jetzt suchst du dir aus, was du spielst. Das gibt es alles:" : "So geht es danach weiter:", 13, false, Theme.TEXT);
     board.gap(6);
     steps.rows(app.guide().pages(Guide.ENDGAME).stream().filter(s -> !app.progress().isDone(s)).toList(), false);
+  }
+
+  /** Kurz vor dem letzten Tod hier sprach ein anderer Boss als der im großen Schritt, meist ein freiwilliger. Was dagegen hilft, steht gleich da. */
+  private void beaten(Route route, Guide.Step next) {
+    Stream.concat(route.here(true).stream(), route.here(false).stream()).filter(s -> !s.equals(next) && !app.progress().lastWords(s).isEmpty() && !window.isOpen(s.key())).findFirst().ifPresent(s -> {
+      board.heading(app.guide().boss(s));
+      steps.lastDeath(s);
+      board.gap(5);
+    });
   }
 
   // ---------- Endgame ----------
@@ -222,16 +232,22 @@ final class NowTab {
 
   /** Vor einem Endboss: fehlt noch etwas? Die Tipps selbst stehen unter „Charakter“. */
   private void readiness(Guide.Step step) {
-    if (step.get("check").isEmpty() || app.route().stuck() != null) return;
     var advice = app.advice();
+    boolean stuck = app.route().stuck() != null;
+    if (step.get("check").isEmpty() || stuck && advice.knowsResistances()) return;
     int count = advice.beforeBoss().size();
+    var elements = List.of(step.get("check").split(", "));
     board.gap(7);
     if (!advice.knowsResistances()) {
-      var elements = List.of(step.get("check").split(", "));
       String icon = Stream.of(GearCheck.ELEMENTS).filter(e -> e[1].equals(elements.getFirst())).map(e -> e[2]).findFirst().orElse("pruefen");
       board.fact(icon, "Deine Resistenz gegen " + together(elements) + " kennt Vadem noch nicht. Sieh vorher im Spiel mit Taste C nach. Gut sind " + (elements.size() > 1 ? "je " : "") + advice.wantedResistance() + " %.", Theme.TEXT);
-    } else if (count == 0) board.fact("gut", "Soweit Vadem deinen Charakter kennt, bist du bereit für diesen Kampf.", Theme.TEXT);
-    if (count == 0) return;
+    } else if (count == 0) {
+      var open = advice.unknownForFight();
+      if (open.isEmpty()) board.fact("gut", "Soweit Vadem deinen Charakter kennt, bist du bereit für diesen Kampf.", Theme.TEXT);
+      else board.fact("pruefen", "Deine " + (elements.size() == 1 ? elements.getFirst() + "-Resistenz reicht" : "Resistenzen gegen " + together(elements) + " reichen") + ". " + together(open) + " kennt Vadem noch nicht.", Theme.TEXT);
+    }
+    // Nach mehreren Toden stehen dieselben Tipps gleich darunter.
+    if (count == 0 || stuck) return;
     if (!advice.knowsResistances()) board.gap(3);
     board.link(count == 1 ? "1 Tipp macht diesen Kampf leichter" : count + " Tipps machen diesen Kampf leichter", 12, () -> window.show(GuideWindow.Tab.HERO, ""));
   }

@@ -165,7 +165,9 @@ public class BonusTest {
     go(rig, "G3_6_2");
     go(rig, "G3_7");
     go(rig, "G3_town");
-    same("Zweite Aufstiegsprüfung: Trial of Chaos", rig.app.route().openQuestion().title(), "Die nächste Frage gilt etwas, das er gesehen hat");
+    same("Blackjaw, the Remnant töten", rig.app.route().openQuestion().title(), "Zuerst die Frage zur Resistenz gegen den nächsten Endboss");
+    rig.click("Ja");
+    same("Zweite Aufstiegsprüfung: Trial of Chaos", rig.app.route().openQuestion().title(), "Danach die übrigen, auch sie nur zu Gebieten, die er gesehen hat");
   }
 
   private static void skipped() throws Exception {

@@ -38,6 +38,9 @@ final class Progress {
 
   private record Event(String zone, String text) {}
 
+  /** Ein eigener Tod: wo, und welcher Satz eines Bosses höchstens zehn Sekunden davor fiel, sonst leer. */
+  private record Death(String zone, String words) {}
+
   /** Der letzte Satz eines Bosses: bei welchem Besuch und an welcher Stelle im Verlauf. */
   private record Speech(int visit, int at) {}
 
@@ -92,15 +95,13 @@ final class Progress {
   private int visit;
   /** Zeitpunkt der Meldung, die gerade verarbeitet wird. */
   private String now = "";
+  /** Der letzte Satz, mit dem ein Boss einen Angriff ankündigt, und der letzte, zu dem die Anleitung nichts weiß. */
   private String lastWords = "";
   private String lastWordsTime = "";
-  /** Was zuletzt zu hören war, bevor der Spieler starb. Leer, wenn es länger her war. */
-  private String wordsBeforeDeath = "";
-  /** Der letzte Satz eines Bosses, zu dem die Anleitung nichts weiß. */
   private String said = "";
   private String saidTime = "";
-  /** Je Gebiet und Boss, was kurz vor einem Tod zu hören war, in der Reihenfolge der Tode. */
-  private final Map<String, List<String>> fatal = new HashMap<>();
+  /** Jeder eigene Tod, der jüngste am Ende. */
+  private final List<Death> ends = new ArrayList<>();
 
   Progress(Guide guide) {
     this.guide = guide;
@@ -169,8 +170,7 @@ final class Progress {
         isDown = true;
         deathsInMap++;
         deaths.merge(spot(zone), 1, Integer::sum);
-        wordsBeforeDeath = isEcho(lastWords, lastWordsTime) ? lastWords : "";
-        if (wordsBeforeDeath.isEmpty() && isEcho(said, saidTime)) fatal.computeIfAbsent(zone + "/" + guide.speaker(said), k -> new ArrayList<>()).add(sentence(said));
+        ends.add(new Death(zone, isEcho(lastWords, lastWordsTime) ? lastWords : isEcho(said, saidTime) ? said : ""));
       }
       return;
     }
@@ -234,18 +234,41 @@ final class Progress {
     return text.substring(text.indexOf(": ") + 2).replaceAll("<[^<>]*>\\{([^{}]*)}", "$1").strip();
   }
 
-  String wordsBeforeDeath() {
-    return wordsBeforeDeath;
+  /** Der Satz dieses Bosses vor einem Tod. Leer, wenn der Tod woanders war, niemand sprach oder ein anderer. */
+  private String wordsOf(Guide.Step step, Death death) {
+    return death.zone().equals(step.section().id()) && step.isAbout(guide.speaker(death.words())) ? death.words() : "";
   }
 
-  /** Was dieser Boss vor den Toden hier zuletzt gesagt hat, der jüngste Tod am Ende. Nur Sätze, zu denen die Anleitung nichts weiß. */
-  List<String> saidBeforeDeaths(Guide.Step step) {
-    return fatal.entrySet().stream().filter(e -> e.getKey().startsWith(step.section().id() + "/") && step.isAbout(e.getKey().substring(step.section().id().length() + 1))).flatMap(e -> e.getValue().stream()).toList();
+  /** Der Satz dieses Bosses vor dem letzten Tod, mit back = 1 vor dem davor. Es zählen alle Tode, auch die anderswo. */
+  private String wordsBefore(Guide.Step step, int back) {
+    return ends.size() <= back ? "" : wordsOf(step, ends.get(ends.size() - 1 - back));
   }
 
-  /** Die Ansage dieses Bosses kurz vor dem letzten Tod, oder null. */
+  private static Guide.Cue cueIn(Guide.Step step, String words) {
+    return step.cues().stream().filter(c -> c.isIn(words)).findFirst().orElse(null);
+  }
+
+  /** Was dieser Boss kurz vor dem letzten Tod sagte, leer, wenn es nichts gab. */
+  String lastWords(Guide.Step step) {
+    String words = wordsBefore(step, 0);
+    return words.isEmpty() ? "" : sentence(words);
+  }
+
+  /** So oft fiel dieser Satz schon kurz vor einem Tod hier. */
+  int timesHeard(Guide.Step step) {
+    return (int) ends.stream().map(d -> wordsOf(step, d)).filter(w -> !w.isEmpty() && sentence(w).equals(lastWords(step))).count();
+  }
+
+  /** Der Angriff, den dieser Boss kurz vor dem letzten Tod angekündigt hat, oder null. */
   Guide.Cue lastCue(Guide.Step step) {
-    return wordsBeforeDeath.isEmpty() || !deathZone.equals(step.section().id()) ? null : step.cues().stream().filter(c -> c.isIn(wordsBeforeDeath)).findFirst().orElse(null);
+    return cueIn(step, wordsBefore(step, 0));
+  }
+
+  /** Kam vor den letzten beiden Toden derselbe Angriff? Dann die Sätze, mit denen er angekündigt wurde, sonst nichts. Es zählt der Angriff, nicht der Wortlaut. */
+  List<String> sameAgain(Guide.Step step) {
+    var cue = lastCue(step);
+    if (cue == null || !cue.equals(cueIn(step, wordsBefore(step, 1)))) return List.of();
+    return Stream.of(wordsBefore(step, 1), wordsBefore(step, 0)).map(cue::spoken).distinct().toList();
   }
 
   /** Das Spiel meldet die Wahl der Aufstiegsklasse nicht. Sie zeigt sich am neuen Namen der Klasse oder am ersten Punkt darin. */
@@ -306,6 +329,11 @@ final class Progress {
   /** So oft ist man in der Karte gestorben, die gerade offen ist oder zuletzt offen war. */
   int deathsInMap() {
     return deathsInMap;
+  }
+
+  /** Der höchste Akt, in dem man bisher war, mindestens der erste. */
+  int highestAct() {
+    return Math.max(1, maxAct);
   }
 
   /** Der Akt, in dem man gerade ist. An Orten ohne eigenen Akt gilt der, bis zu dem man gekommen ist. */

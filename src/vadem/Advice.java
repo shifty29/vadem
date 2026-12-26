@@ -303,6 +303,19 @@ final class Advice {
     return knownPieces() >= MOST_PIECES;
   }
 
+  /** Was zu einem Kampf dazugehört und Vadem noch nicht gesehen hat. Ohne das kann es niemanden für bereit erklären. */
+  List<String> unknownForFight() {
+    var out = new ArrayList<String>();
+    if (own.worn(GearCheck.Place.WEAPON) == null && !own.isBare(GearCheck.Place.WEAPON)) out.add("Waffe");
+    if (Stream.of(GearCheck.Place.LIFE_FLASK, GearCheck.Place.MANA_FLASK).anyMatch(p -> own.worn(p) == null && !own.isBare(p))) out.add("Flaschen");
+    return out;
+  }
+
+  /** Beruhen die Resistenzen auf wenigstens einem Teil, das welche geben kann? */
+  boolean hasAnyPiece() {
+    return knownPieces() > 0;
+  }
+
   /** So viel Prozent sollten es vor dem Endboss dieses Akts sein. */
   int wantedResistance() {
     return act.wanted();
@@ -316,7 +329,7 @@ final class Advice {
   int resistance(String[] element) {
     int gear = OTHERS.stream().map(own::worn).filter(i -> i != null).mapToInt(i -> i.resistance(element[0])).sum();
     int bonuses = app.route().bonuses().stream().filter(app.progress()::isDone).mapToInt(s -> bonus(s, element[1])).sum();
-    return gear + fromTree(element[0]) + bonuses - LOSS_PER_ACT * (Math.max(1, app.route().act()) - 1);
+    return gear + fromTree(element[0]) + bonuses - LOSS_PER_ACT * (app.progress().highestAct() - 1);
   }
 
   private int fromTree(String element) {

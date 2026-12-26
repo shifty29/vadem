@@ -370,6 +370,10 @@ final class HeroTab {
 
   private void resistances() {
     board.heading("Deine Resistenzen");
+    if (!app.advice().hasAnyPiece()) {
+      board.text("Noch unbekannt. Im Spiel zeigt Taste C den Wert. Hier steht er, sobald Vadem Rüstung oder Schmuck kennt.", 13, false, Theme.TEXT);
+      return;
+    }
     var values = new ArrayList<Board.Value>();
     for (String[] element : GearCheck.ELEMENTS) if (!element[1].equals("Chaos")) values.add(new Board.Value(element[2], "etwa " + app.advice().resistance(element) + " %", element[1], Theme.TEXT));
     board.values(values);
