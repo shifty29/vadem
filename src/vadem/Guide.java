@@ -156,6 +156,16 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
         .reduce((a, b) -> b).stream()).toList();
   }
 
+  /** Steht unter „wenn“ auch ein Satz des Bosses, gilt der Kampf als gewonnen, solange man darin nicht gestorben ist. */
+  static boolean trusts(Section section) {
+    return spoken(section.get("wenn")).findAny().isPresent();
+  }
+
+  /** Reicht für das, was nach diesem Kampf kommt, schon ein Satz des Bosses? */
+  boolean isTrusted(Step fight) {
+    return sections.stream().anyMatch(s -> trusts(s) && before(s).contains(fight));
+  }
+
   /** Hier fragt Vadem, wie ein Kampf ausging: in der Stadt und in Gebieten, von denen mehrere Kämpfe abgehen. */
   boolean asksIn(String zone) {
     return sections.stream().anyMatch(s -> s.id().equals(zone) && (s.isTown() || s.steps().stream().anyMatch(x -> x.isStory() && !x.get("mit").isEmpty())));
@@ -255,9 +265,13 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
       for (var step : section.steps()) fields.addAll(List.of(step.get("wenn"), step.get("fertig"), step.get("zaehler")));
     }
     var cues = sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).flatMap(c -> c.lines().stream());
-    return Stream.concat(cues, fields.stream().flatMap(f -> Stream.of(f.split("\\|\\||&&|->"))))
-        .map(s -> s.strip().replaceFirst("^(?:hier |in \\S+ )", "").replaceFirst("^\\d+x ", ""))
-        .filter(s -> !s.isEmpty() && !s.startsWith("gebiet ") && !s.startsWith("stufe ")).distinct().toList();
+    return Stream.concat(cues, fields.stream().flatMap(Guide::spoken)).distinct().toList();
+  }
+
+  /** Die Sätze des Spiels in einem Signal, ohne betretene Gebiete und Stufen von Karten. */
+  private static Stream<String> spoken(String signals) {
+    return Stream.of(signals.split("\\|\\||&&|->")).map(s -> s.strip().replaceFirst("^(?:hier |in \\S+ )", "").replaceFirst("^\\d+x ", ""))
+        .filter(s -> !s.isEmpty() && !s.startsWith("gebiet ") && !s.startsWith("stufe "));
   }
 
   private static String[] split(String text, String where) throws IOException {

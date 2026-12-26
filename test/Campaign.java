@@ -16,6 +16,7 @@ public class Campaign {
           line = line.strip();
           if (line.isEmpty()) continue;
           boolean zone = line.matches("G\\w+");
+          rig.pass(90);
           if (line.startsWith("!")) rig.click(line.substring(1));
           else if (zone) rig.zone(line, Math.min(64, ++level / 2 + 1), 1);
           else rig.line(line);

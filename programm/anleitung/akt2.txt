@@ -237,6 +237,7 @@ gruppe: Horn
   ende: Er sagt „She didn't... want me...“
   quest: The City of Seven Waters
   fertig: She didn't... want me...
+  vorschnell: ja
 - STORY | Göttin anzünden, Essence of Water nehmen
   karte: Wassergöttin
   tun: Everburning Cinders nehmen, die Göttin damit anzünden, Essenz aufheben, Portal in die Stadt.

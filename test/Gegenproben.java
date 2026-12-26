@@ -24,7 +24,8 @@ import java.util.zip.DeflaterOutputStream;
  * Braucht JDK 25 (JAVA_HOME oder JDK) und unter Linux xvfb, genau wie die Projekttests. Dauer etwa 30 Sekunden.
  * Nur eine Gruppe: ./test.sh Gegenproben E04
  *
- * Alle Figuren, Logs und Gegenstände sind erfunden. Es wird kein Spiel, kein Bildschirm und keine Zwischenablage gelesen.
+ * Alle Figuren, Logs und Gegenstände sind erfunden.
+ * Es wird kein Spiel, kein Bildschirm und keine Zwischenablage gelesen.
  *
  * OFFEN    Der beschriebene Fehler ist zu sehen.
  * BEHOBEN  Das gewünschte Ergebnis ist zu sehen.
@@ -305,6 +306,16 @@ public final class Gegenproben {
       String klein = s.texte().getFirst();
       return je(klein.contains("Hooded One im Schrein"), klein.contains("Jamanra"), klein);
     });
+    probe("E01-frage", "Nach einem Kampf, dessen Sieg das Spiel nicht meldet, fragt Vadem in der Stadt einmal danach.", () -> {
+      var s = bis("G2_12", 30);
+      s.gebiet("G2_12", 31, 900);
+      s.warte(600);
+      s.zeile("Jamanra, the Abomination: Ten thousand spears!");
+      s.warte(120);
+      s.gebiet("G2_town", 30, 1);
+      var fragen = fragenNach(s, "G2_12");
+      return je(fragen.isEmpty(), !fragen.isEmpty(), fragen.isEmpty() ? "keine Frage, groß steht „" + s.dran() + "“" : fragen);
+    });
     probe("E02-a", "Nach der ersten von drei Inseln führt Vadem zur nächsten Insel.", () -> {
       var s = inseln();
       return je(s.dran().contains("drei Waffenteilen"), s.app.route().next() != null && !s.dranIn().equals("G4_town"), s.dran());
@@ -422,6 +433,23 @@ public final class Gegenproben {
     return s;
   }
 
+  /** Geonor in der zweiten Hälfte des Kampfs, als Wolf. */
+  private static Spiel wolf() throws Exception {
+    var s = geonor();
+    s.zeile("Count Geonor: No noose this time. I'll remove your head myself!");
+    return s;
+  }
+
+  /** Satz, Tod kurz danach und Wiederbeleben. Das Spiel lädt dabei dasselbe Gebiet mit derselben Nummer noch einmal. */
+  private static void stirb(Spiel s, String satz, String gebiet, int level) throws Exception {
+    s.warte(30);
+    s.zeile(satz);
+    s.warte(4);
+    s.zeile(": Talvi has been slain.");
+    s.warte(6);
+    s.gebiet(gebiet, level, 900);
+  }
+
   private static Spiel geonor() throws Exception {
     var s = bis("G1_15", 15);
     s.gebiet("G1_15", 15, 900);
@@ -458,6 +486,14 @@ public final class Gegenproben {
       boolean gilt = s.app.progress().isDone(schritt) && s.app.route().missedBonuses().stream().noneMatch(b -> b.get("quest").equals(schritt.get("quest")) || b.title().equals(schritt.title()));
       return je(gilt, !gilt, "abgehakt, nie abgegeben, schon im nächsten Akt. Gilt als geholt: " + gilt + ", steht unter der Überschrift „Hast du“: " + (hast >= 0 && da > hast));
     });
+    probe("E33-Abgabe", "Solange die Laute nicht gefunden ist, steht in der Stadt nicht „Una die Laute geben“ als lohnender Schritt.", () -> {
+      var s = bis("G1_13_1", 12);
+      s.gebiet("G1_13_1", 12, 900);
+      s.gebiet("G1_town", 15, 1);
+      voraussetzung(s.app.progress().isOpen(s.schritt("G1_13_1", "Una's Lute holen"::equals)), "Laute nicht gefunden");
+      boolean da = s.steht("Una die Laute geben");
+      return je(da, !da, "steht da: " + da + ", zugleich offen: Una's Lute holen (Ogham Farmlands)");
+    });
     probe("E08", "Beginnt das Log erst in Akt 3, behauptet Vadem nichts über Boni aus Akt 1 und 2.", () -> {
       var s = new Spiel();
       s.login();
@@ -473,6 +509,17 @@ public final class Gegenproben {
       for (String satz : new String[] {"Jamanra, the Abomination: Die... foolish <i>{Sekhema}!", "Benedictus, First Herald of Utopia: Hyaaahhh!", "Tawhoa: The cycle of life continues. The lone traveller journeys on.",
           "Tasalio: The sea holds many secrets for those who seek.", "Ngamahu: The warrior emerges from the caldera, born anew."}) if (!s.app.guide().asks(satz)) fremd.add(satz);
       return je(!fremd.isEmpty(), fremd.isEmpty(), fremd.isEmpty() ? "alle bekannt" : "unbekannt: " + fremd);
+    });
+    probe("E37-b", "Spricht ein Boss nach dem Satz weiter, der als Sieg gilt, lebt er noch.", () -> {
+      var s = bis("G2_4_3", 23);
+      s.gebiet("G2_4_3", 23, 900);
+      s.zeile("Azarian, the Forsaken Son: You left a child to die. He holds a new loyalty now.");
+      s.warte(3);
+      s.zeile("Azarian, the Forsaken Son: She didn't... want me...");
+      s.warte(100);
+      s.zeile("Azarian, the Forsaken Son: My King nears!");
+      boolean gilt = s.app.progress().isDone(s.schritt("G2_4_3", "Azarian töten"::equals));
+      return je(gilt, !gilt, "Azarian spricht noch und gilt als besiegt: " + gilt + ", groß steht „" + s.dran() + "“");
     });
     probe("E15", "Meldet das Spiel den Sieg, gilt das auch nach einem früheren „Wieder öffnen“.", () -> {
       var s = geonor();
@@ -666,6 +713,28 @@ public final class Gegenproben {
   // ---------- Kampf ----------
 
   private static void kampf() {
+    probe("E38-a", "Vadem erkennt jeden Satz, den Geonor im Nebel sagt, auch die aus dem dritten Gedicht.", () -> {
+      var s = new Spiel();
+      var fremd = new ArrayList<String>();
+      for (String vers : new String[] {"The air grows colder...", "Your pulse quickens...", "You are hunted...", "Tortured under the moon...", "No tales were told..."}) if (!s.app.guide().isCue("Geonor, the Putrid Wolf: " + vers)) fremd.add(vers);
+      return je(!fremd.isEmpty(), fremd.isEmpty(), fremd.isEmpty() ? "alle bekannt" : "unbekannt: " + fremd);
+    });
+    probe("E38-b", "Auch zu The King in the Mists und The Executioner gibt es Ansagen mit Bedeutung und Rat.", () -> {
+      var s = new Spiel();
+      var bosse = s.app.guide().sections().stream().filter(a -> a.act() >= 1 && a.act() <= 6).flatMap(a -> a.steps().stream()).filter(b -> !b.get("boss").isEmpty()).toList();
+      long mit = bosse.stream().filter(b -> !b.cues().isEmpty()).count();
+      var ohne = bosse.stream().filter(b -> b.cues().isEmpty()).map(Guide.Step::title).filter(List.of("The King in the Mists töten", "The Executioner töten")::contains).toList();
+      return je(!ohne.isEmpty(), ohne.isEmpty(), mit + " von " + bosse.size() + " Schritten mit Boss-Hinweis haben Ansagen, ohne: " + ohne);
+    });
+    probe("E39", "Nach einem Tod bei einem freiwilligen Boss steht die Erklärung da, ohne dass man etwas aufklappt.", () -> {
+      var s = bis("G1_12", 12);
+      s.gebiet("G1_12", 11, 900);
+      stirb(s, "The King in the Mists: Oblivion awaits!", "G1_12", 11);
+      boolean gleich = s.steht("Oblivion awaits");
+      if (!gleich) s.klick("The King in the Mists töten");
+      voraussetzung(s.steht("Oblivion awaits"), "Erklärung überhaupt vorhanden");
+      return je(!gleich, gleich, "ohne Klick zu sehen: " + gleich + ", nach dem Aufklappen: " + s.texte().stream().filter(t -> t.contains("Oblivion awaits")).toList());
+    });
     probe("E14", "„Bereit“ steht nur da, wenn Waffe und Flaschen bekannt sind.", () -> {
       var s = new Spiel();
       s.gebiet("G1_1", 1, 5);
@@ -697,6 +766,28 @@ public final class Gegenproben {
       var s = zweiTode();
       boolean da = passt(s.alles(), "Resistenz gegen Blitz|Blitz-Resistenz");
       return je(!da, da, s.texte().stream().filter(t -> t.contains("Resistenz") || t.contains("Das hilft")).toList());
+    });
+    probe("E27-c", "Zweimal derselbe Angriff, angekündigt mit zwei verschiedenen Sätzen: Das steht so da.", () -> {
+      var s = wolf();
+      stirb(s, "Geonor, the Putrid Wolf: Requiem on high.", "G1_15", 15);
+      stirb(s, "Geonor, the Putrid Wolf: Solstice of pain.", "G1_15", 15);
+      var zuletzt = s.texte().stream().filter(t -> t.contains("Strahlen von oben") || t.contains("Solstice of pain")).toList();
+      voraussetzung(!zuletzt.isEmpty(), "Ansage wird nach dem Tod gezeigt");
+      boolean sagt = zuletzt.stream().anyMatch(t -> passt(t, "beiden|zweimal|2-mal|wieder|jedes Mal|schon|derselbe"));
+      return je(!sagt, sagt, zuletzt);
+    });
+    probe("E27-d", "Nach einem Tod ohne Ansage gilt nicht der Satz vom Tod davor als „kurz vor deinem Tod“.", () -> {
+      var s = bis("G1_13_2", 13);
+      s.gebiet("G1_13_2", 13, 900);
+      stirb(s, "The Executioner: Your time is up!", "G1_13_2", 13);
+      voraussetzung(s.steht("Your time is up"), "Satz nach dem ersten Tod gezeigt");
+      s.warte(120);
+      s.zeile(": Talvi has been slain.");
+      s.warte(6);
+      s.gebiet("G1_13_2", 13, 900);
+      var alt = s.texte().stream().filter(t -> t.contains("Your time is up")).toList();
+      boolean falsch = alt.stream().anyMatch(t -> t.contains("Kurz vor deinem Tod"));
+      return je(falsch, !falsch, "zweiter Tod, davor zwei Minuten kein Satz: " + alt);
     });
   }
 
@@ -858,6 +949,81 @@ public final class Gegenproben {
   }
 
   // ---------- Was heute funktioniert und bleiben muss ----------
+
+  /**
+   * Ein erfundener Weg durch Akt 1, so umständlich, wie Spieler wirklich gehen: Umwege, Tode, Rückwege und eine zweite Figur.
+   * Zeilen mit + sind Ereignisse, die anderen Zeilen sind Gebiet, Level, Kennzahl und der Schritt, der dort groß stehen soll.
+   */
+  private static final String WEG_AKT_1 = """
+      + login
+      G1_1 1 411 | The Bloated Miller töten
+      + level 2
+      + Mortimer: Well done! Please come inside.
+      G1_town 15 1 | Mit Renly reden, dann nach Clearfell
+      G1_2 2 418 | Ausgang zu The Grelwood finden
+      G1_3 3 425 | Ausgang zu The Grelwood finden
+      + level 3
+      + : Talvi has been slain.
+      G1_3 3 425 | Ausgang zu The Grelwood finden
+      G1_2 2 418 | Ausgang zu The Grelwood finden
+      + level 4
+      G1_town 15 1 | Ausgang zu The Grelwood finden
+      G1_2 2 418 | Ausgang zu The Grelwood finden
+      G1_4 4 432 | Eingang zu The Red Vale finden
+      G1_5 5 439 | Drei Obelisks of Rust erledigen
+      + level 5
+      + The Rust King: Interloper!
+      + : Talvi has been slain.
+      G1_5 5 439 | The Rust King töten, dann in die Stadt
+      + The Rust King: Interloper!
+      G1_town 15 1 | Runen zu Renly bringen
+      G1_4 4 432 | Drei Siegel am Tree of Souls zerstören
+      + Una: Good. Now the others!
+      + level 6
+      G1_6 6 446 | Una rufen, damit sie die Wurzeln wegräumt
+      + Una: The old magicks still thrive! The way is open. Please, hurry.
+      G1_7 7 453 | Wegpunkt holen und mit Lachlann reden
+      G1_9 9 460 | Asinia finden
+      + level 8
+      G1_7 7 453 | Gruft 1: Mausoleum of the Praetor
+      G1_town 15 1 | Gruft 1: Mausoleum of the Praetor
+      G1_7 7 453 | Gruft 1: Mausoleum of the Praetor
+      G1_8 8 467 | Draven finden
+      + level 9
+      G1_7 7 453 | Memorial Gate öffnen
+      + Lachlann the Lost: At last! It's open! Praise the First Ones!
+      + Lachlann of Endless Lament: Together... at last...
+      G1_town 15 1 | Una den Ring von Lachlann geben
+      G1_7 7 453 | Weiter in die Hunting Grounds
+      G1_11 10 474 | Ausgang zu Ogham Farmlands finden
+      G1_12 11 481 | Ausgang zu Ogham Farmlands finden
+      + level 11
+      + The King in the Mists: We will meet again...
+      G1_11 10 474 | Ausgang zu Ogham Farmlands finden
+      + : You have received 2 Passive Skill Points.
+      G1_13_1 12 488 | Eingang zu Ogham Village finden
+      + level 12
+      G1_13_2 13 495 | The Executioner töten
+      G1_town 15 1 | Una den Ring von Lachlann geben
+      G1_13_2 13 495 | The Executioner töten
+      + level 13
+      + : Talvi has been slain.
+      G1_13_2 13 495 | The Executioner töten
+      G1_14 14 502 | Eingang zu Ogham Manor finden
+      + login
+      G1_1 1 509 | The Bloated Miller töten
+      + login
+      G1_14 14 502 | Eingang zu Ogham Manor finden
+      G1_15 15 516 | Durch zwei Stockwerke nach unten
+      + level 14
+      + Count Geonor: You can rest when you're dead. Keep digging!
+      + : Talvi has been slain.
+      G1_15 15 516 | Count Geonor töten
+      G1_town 15 1 | Count Geonor töten
+      G1_13_1 12 523 | Count Geonor töten
+      G1_town 15 1 | Count Geonor töten
+      G1_15 15 516 | Count Geonor töten
+      """;
 
   private static void schutz() {
     for (String[] g : BOSSGEBIETE) probe("S01-" + g[0], "Ist der Kampf abgehakt, kommt in der Stadt der Schritt danach.", () -> {
@@ -1051,15 +1217,16 @@ public final class Gegenproben {
     });
     probe("S24", "Nach dem gemeldeten Sieg sind Ansage und „Das hilft“ weg.", () -> {
       var s = geonor();
+      String angriff = s.schritt("G1_15", "Count Geonor töten"::equals).cues().stream().filter(c -> c.isIn("Easy prey!")).findFirst().orElseThrow().name();
       for (int i = 0; i < 2; i++) {
         s.zeile("Count Geonor: Easy prey!");
         s.zeile(": Talvi has been slain.");
         s.warte(60);
       }
-      voraussetzung(s.steht("Das hilft") && s.steht("Kurz vor deinem Tod"), "vorher ist die Hilfe da, zu sehen ist " + s.texte());
+      voraussetzung(s.steht("Das hilft") && s.steht(angriff), "vorher ist die Hilfe da, zu sehen ist " + s.texte());
       s.zeile("The Hooded One: Allow me to clear your mind.");
       s.gebiet("G1_town", 15, 1);
-      return schutz(!s.steht("Das hilft") && !s.steht("Kurz vor deinem Tod"), "groß: „" + s.dran() + "“");
+      return schutz(!s.steht("Das hilft") && !s.steht(angriff), "groß: „" + s.dran() + "“");
     });
     probe("S25", "Nach zwei verschiedenen Ansagen erklärt Vadem die letzte und behauptet keine Wiederholung.", () -> {
       var s = bis("G2_12", 30);
@@ -1071,6 +1238,73 @@ public final class Gegenproben {
       s.zeile(": Talvi has been slain.");
       var zuletzt = s.texte().stream().filter(t -> t.startsWith("Zuletzt")).toList();
       return schutz(zuletzt.size() == 1 && !zuletzt.getFirst().contains("Ten thousand spears") && !passt(zuletzt.getFirst(), "beiden|zweimal|2-mal"), zuletzt);
+    });
+    probe("S28", "Nach dem Wiederbeleben steht der Rat zum letzten Tod noch da, und eine geöffnete Erklärung bleibt offen.", () -> {
+      var s = wolf();
+      s.zeile("Geonor, the Putrid Wolf: Requiem on high.");
+      s.warte(4);
+      s.zeile(": Talvi has been slain.");
+      s.klick("Mehr dazu");
+      voraussetzung(s.steht("Er kündigt viele Angriffe"), "Erklärung offen");
+      s.warte(6);
+      s.gebiet("G1_15", 15, 900);
+      boolean rat = s.steht("Strahlen von oben"), offen = s.steht("Er kündigt viele Angriffe");
+      return schutz(rat && offen, "Rat da: " + rat + ", Erklärung noch offen: " + offen);
+    });
+    probe("S29", "Zeilen, wie sie im echten Log stehen: Punkte, Gembloom Skull, neue Figur und Rückkehr zur alten.", () -> {
+      var s = new Spiel();
+      s.login();
+      s.gebiet("G1_1", 1, 5);
+      s.level("Talvi", "Ranger", 2);
+      for (String g : new String[] {"G1_town", "G1_2", "G1_4", "G1_6", "G1_7", "G1_11"}) s.gebiet(g, 10, g.endsWith("_town") ? 1 : 100 + g.hashCode() % 50);
+      s.zeile(": You have received 2 Passive Skill Points.");
+      s.zeile(": You have received 2 Weapon Set Passive Skill Points.");
+      s.gebiet("G1_12", 11, 7);
+      s.zeile("The King in the Mists: We will meet again...");
+      s.gebiet("G1_town", 15, 1);
+      s.zeile("Achivement stored: FRGemSkull1");
+      s.level("Talvi", "Ranger", 14);
+      for (int i = 1; i <= 10; i++) s.zeile("Successfully allocated passive skill id: strength" + i + ", name: Attribute");
+      s.gebiet("G1_15", 15, 2617);
+      s.login();
+      s.gebiet("G1_1", 1, 31);
+      s.zeile(": Neuling has been slain.");
+      s.login();
+      s.gebiet("G1_15", 15, 2617);
+      var p = s.app.progress();
+      boolean crowbell = p.isDone(s.schritt("G1_11", t -> t.contains("Crowbell"))), skull = p.isDone(s.schritt("G1_12", t -> t.contains("Gembloom Skull")));
+      return schutz(crowbell && skull && p.freePoints() == 5 && s.app.hero().name().equals("Talvi") && p.deaths() == 0,
+          "Crowbell " + crowbell + ", Gembloom Skull " + skull + ", freie Punkte " + p.freePoints() + ", Figur " + s.app.hero().name() + ", Tode " + p.deaths());
+    });
+    probe("S30", "Azarian wirklich besiegt, dann spricht die Göttin: Alle Schritte in Buried Shrines sind fertig.", () -> {
+      var s = bis("G2_4_3", 23);
+      s.gebiet("G2_4_3", 23, 900);
+      s.zeile("Azarian, the Forsaken Son: You left a child to die. He holds a new loyalty now.");
+      s.warte(50);
+      s.zeile("Azarian, the Forsaken Son: She didn't... want me...");
+      s.warte(30);
+      s.zeile("The Water Goddess: At last... death... Thank you...");
+      var offen = s.app.guide().sections().stream().filter(a -> a.id().equals("G2_4_3")).flatMap(a -> a.steps().stream()).filter(b -> b.isStory() && s.app.progress().isOpen(b)).map(Guide.Step::title).toList();
+      return schutz(offen.isEmpty(), "offen: " + offen);
+    });
+    probe("S31", "Ein Weg durch Akt 1 mit Umwegen, Toden und einer zweiten Figur: An jeder Station steht groß der Schritt, der als Nächstes kommt.", () -> {
+      var s = new Spiel();
+      var falsch = new ArrayList<String>();
+      int stationen = 0;
+      for (String z : WEG_AKT_1.lines().toList()) {
+        s.warte(40);
+        if (z.equals("+ login")) s.login();
+        else if (z.startsWith("+ level ")) s.level("Talvi", "Ranger", Integer.parseInt(z.substring(8)));
+        else if (z.startsWith("+ ")) s.zeile(z.substring(2));
+        else {
+          String[] teile = z.split(" [|] ");
+          String[] ort = teile[0].split(" ");
+          s.gebiet(ort[0], Integer.parseInt(ort[1]), Integer.parseInt(ort[2]));
+          stationen++;
+          if (!s.dran().equals(teile[1])) falsch.add(ort[0] + " zeigt „" + s.dran() + "“ statt „" + teile[1] + "“");
+        }
+      }
+      return schutz(falsch.isEmpty() && stationen == 40, falsch.isEmpty() ? stationen + " Stationen, alle richtig" : falsch);
     });
     probe("S26", "In der Stadt fragt Vadem nie nach einem Kampf, dessen Gebiet noch nicht betreten wurde.", () -> {
       var falsch = new ArrayList<String>();
@@ -1094,6 +1328,25 @@ public final class Gegenproben {
         falsch.addAll(fragenNach(s, g[0]));
       }
       return schutz(falsch.isEmpty(), falsch.isEmpty() ? "keine Frage danach, " + BOSSGEBIETE.length + " Gebiete geprüft" : falsch);
+    });
+    probe("S32", "Meldet das Spiel den Sieg von selbst, wie bei Geonor, fragt Vadem nicht auch noch danach.", () -> {
+      var s = wolf();
+      s.warte(300);
+      s.zeile(": Talvi has been slain.");
+      s.gebiet("G1_town", 15, 1);
+      var fragen = fragenNach(s, "G1_15");
+      return schutz(fragen.isEmpty() && s.dran().startsWith("Count Geonor"), fragen.isEmpty() ? "keine Frage, groß steht „" + s.dran() + "“" : fragen);
+    });
+    probe("S33", "Wer nur kurz in ein Bossgebiet hineinsieht, ohne Kampf, wird in der Stadt nicht nach dem Sieg gefragt.", () -> {
+      var falsch = new ArrayList<String>();
+      for (String[] g : BOSSGEBIETE) {
+        var s = bis(g[0], 30);
+        s.gebiet(g[0], 40, 900);
+        s.warte(28);
+        s.gebiet(g[1], 40, 1);
+        falsch.addAll(fragenNach(s, g[0]));
+      }
+      return schutz(falsch.isEmpty(), falsch.isEmpty() ? "keine Frage, " + BOSSGEBIETE.length + " Gebiete geprüft" : falsch);
     });
     probe("S19", "Alle drei Inseln besucht und die Bosse abgehakt: Dann geht es mit drei Waffenteilen zum Hooded One.", () -> {
       var s = bis("G4_3_1", 46);

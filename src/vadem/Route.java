@@ -23,12 +23,14 @@ record Route(Guide guide, Progress progress) {
 
   /**
    * Ein Kampf aus einem Gebiet, aus dem man gerade kommt und dessen Ausgang das Spiel nicht meldet, oder null. Danach
-   * fragt Vadem, statt einen Sieg anzunehmen. Sind es mehrere, kommt der aus dem zuletzt besuchten Gebiet zuerst.
+   * fragt Vadem, statt einen Sieg anzunehmen. Wer nur kurz hineingesehen hat, wird nicht gefragt. Sind es mehrere,
+   * kommt der aus dem zuletzt besuchten Gebiet zuerst.
    */
   Guide.Step unsure() {
     if (isEndgame() || !guide.asksIn(progress.zone)) return null;
     return guide.sections().stream().filter(s -> s.act() < Atlas.ACT && !s.id().equals(progress.zone) && progress.wasIn(s)).flatMap(s -> s.steps().stream())
         .filter(s -> s.isStory() && !s.get("frage").isEmpty() && progress.isOpen(s) && !progress.isDenied(s) && wasReached(s))
+        .filter(s -> guide.isTrusted(s) ? progress.hasLost(s.section().id()) : progress.hasFought(s.section().id()))
         .max(Comparator.comparingInt(s -> progress.lastVisit(s.section().id()))).orElse(null);
   }
 

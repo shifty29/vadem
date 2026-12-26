@@ -11,6 +11,8 @@ final class Rig {
   private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
   final App app;
   final Path log;
+  /** So viele Sekunden geht die Uhr im Spiel vor. Damit vergeht im Test Zeit, ohne dass jemand wartet. */
+  private long ahead;
 
   /** Schreibt das Beispiel-Log so um, dass sein letzter Eintrag zu diesem Zeitpunkt passiert ist. */
   static void sample(Path target, LocalDateTime end) throws Exception {
@@ -27,8 +29,12 @@ final class Rig {
     app.refresh();
   }
 
+  void pass(int seconds) {
+    ahead += seconds;
+  }
+
   void line(String text) throws Exception {
-    Files.writeString(log, LocalDateTime.now().format(TIME) + " 1 abc [INFO Client 1] " + text + "\r\n", StandardOpenOption.APPEND);
+    Files.writeString(log, LocalDateTime.now().plusSeconds(ahead).format(TIME) + " 1 abc [INFO Client 1] " + text + "\r\n", StandardOpenOption.APPEND);
     app.tick();
   }
 

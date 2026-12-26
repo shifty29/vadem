@@ -28,6 +28,7 @@ public class RouteTest {
       part("Gemeldeter Sieg: noch im Gebiet zurück in die Stadt", RouteTest::told);
       part("Wieder öffnen", RouteTest::reopened);
       part("The Rust King und Zicoatl", RouteTest::between);
+      part("Der Boss spricht nach seinem Siegsatz weiter", RouteTest::speaksOn);
       part("Wege", RouteTest::ways);
     });
     System.out.println(FAILED.isEmpty() ? "Alles stimmt" : "FEHLER in: " + String.join(", ", FAILED));
@@ -79,8 +80,14 @@ public class RouteTest {
       rig.line(": Talvi (Ranger) is now level 2");
     }
 
+    /** Geht in ein anderes Gebiet, nachdem hier genug Zeit für einen Kampf war. */
     void enter(String id) throws Exception {
       if (rig.app.progress().zone.equals(id)) return;
+      rig.pass(120);
+      go(id);
+    }
+
+    void go(String id) throws Exception {
       var section = rig.app.guide().sections().stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow();
       rig.zone(id, Math.max(1, section.level()), section.isTown() ? 1 : seed++);
     }
@@ -260,7 +267,14 @@ public class RouteTest {
     player.enter("G1_town");
     rig.has(false, "Ist Jamanra besiegt?");
     player.enter("G2_12");
-    player.enter("G2_town");
+    rig.pass(28);
+    player.go("G2_town");
+    rig.has(false, "Ist Jamanra besiegt?");
+    same("Jamanra, the Abomination töten", rig.app.route().next().title(), "Nur kurz hineingesehen");
+    player.enter("G2_12");
+    rig.pass(28);
+    rig.line("Jamanra, the Abomination: Ten thousand spears!");
+    player.go("G2_town");
     rig.has(true, "Ist Jamanra besiegt?");
     rig.click("Ja, weiter");
     rig.has(false, "Ist Jamanra besiegt?");
@@ -340,15 +354,22 @@ public class RouteTest {
     var rig = player.rig;
     player.enter("G1_5");
     rig.line("The Rust King: Interloper!");
+    player.enter("G1_town");
+    same("Runen zu Renly bringen", player.next().title(), "Nach dem Kampf ohne Niederlage in der Stadt");
+    rig.has(false, "Ist The Rust King besiegt?");
+    rig.has(true, "The Rust King töten, dann in die Stadt");
+    player.enter("G1_5");
+    rig.line("The Rust King: Interloper!");
     rig.line(": Talvi has been slain.");
+    rig.line("The Rust King: For the clan!");
     player.enter("G1_town");
     same("The Rust King töten, dann in die Stadt", player.next().title(), "Nach der Niederlage in der Stadt");
     rig.click("Noch nicht");
     player.enter("G1_4");
     same("The Rust King töten, dann in die Stadt", player.next().title(), "Auf dem Rückweg durch The Grelwood");
     player.enter("G1_5");
+    rig.line("The Rust King: Interloper!");
     player.enter("G1_town");
-    rig.click("Ja, weiter");
     same("Runen zu Renly bringen", player.next().title(), "Nach dem Sieg");
     player.enter("G1_4");
     same("Drei Siegel am Tree of Souls zerstören", player.next().title(), "Danach in The Grelwood");
@@ -368,6 +389,25 @@ public class RouteTest {
     second.enter("G3_6_2");
     second.enter("G3_3");
     same("Large Soul Core in den Steinaltar setzen", second.next().title(), "Gleich nach dem Kampf per Wegpunkt zurück");
+  }
+
+  private static void speaksOn() throws Exception {
+    var player = new Player(false);
+    player.playUntil("G2_4_3");
+    player.enter("G2_4_3");
+    var rig = player.rig;
+    var azarian = rig.app.guide().sections().stream().filter(s -> s.id().equals("G2_4_3")).flatMap(s -> s.steps().stream()).filter(s -> s.title().equals("Azarian töten")).findFirst().orElseThrow();
+    rig.line("Azarian, the Forsaken Son: You left a child to die. He holds a new loyalty now.");
+    rig.line("Azarian, the Forsaken Son: She didn't... want me...");
+    Checks.check(rig.app.progress().isDone(azarian), "Der Satz am Ende gilt als Sieg");
+    rig.line("Azarian, the Forsaken Son: My King nears!");
+    Checks.check(rig.app.progress().isOpen(azarian), "Spricht er danach weiter, ist der Kampf wieder offen");
+    rig.line("Azarian, the Forsaken Son: She didn't... want me...");
+    Checks.check(rig.app.progress().isDone(azarian), "Der Satz kommt noch einmal, und er schweigt");
+    player.enter("G2_town");
+    player.enter("G2_4_3");
+    rig.line("Azarian, the Forsaken Son: My King nears!");
+    Checks.check(rig.app.progress().isDone(azarian), "Bei einem späteren Besuch zu hören, ändert nichts mehr");
   }
 
   private static void ways() throws Exception {

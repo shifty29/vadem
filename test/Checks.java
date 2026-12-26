@@ -28,7 +28,7 @@ public final class Checks {
 
   public static void main(String[] a) throws Exception {
     var g = Guide.load(Path.of("programm/anleitung"));
-    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "karte", "punkt", "frage", "nachsehen", "hiess", "ring", "ansage", "mit");
+    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "vorschnell", "karte", "punkt", "frage", "nachsehen", "hiess", "ring", "ansage", "mit");
     var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "erstmals", "hin", "level", "steigt", "waystone");
     var ids = new HashSet<String>();
     g.sections().forEach(s -> ids.add(s.id()));

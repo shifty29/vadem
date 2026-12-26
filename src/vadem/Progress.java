@@ -30,8 +30,13 @@ final class Progress {
 
   /** So viele Sekunden nach einer Ansage gilt ein Tod noch als Folge davon. */
   private static final int ECHO = 10;
+  /** Wer kürzer in einem Gebiet war und von dort keinen Kampf mitbringt, hat nur hineingesehen. In Sekunden. */
+  private static final int SHORT_VISIT = 60;
 
   private record Event(String zone, String text) {}
+
+  /** Der letzte Satz eines Bosses: bei welchem Besuch und an welcher Stelle im Verlauf. */
+  private record Speech(int visit, int at) {}
 
   /** Eine eigene Markierung auf der Karte, Lage von 0 bis 1000. */
   record Marker(String type, int x, int y) {}
@@ -65,6 +70,17 @@ final class Progress {
   /** Tode je Stelle. Eine Stelle ist ein Gebiet und der Schritt der Story, der dort gerade offen ist. */
   private final Map<String, Integer> deaths = new HashMap<>();
   private String deathZone = "";
+  /** Gebiete, in denen es beim letzten Besuch einen Kampf gegeben haben kann: Ein Boss sprach, man starb oder blieb länger als eine Minute. */
+  private final Set<String> fought = new HashSet<>();
+  /** Gebiete, in denen der letzte Kampf mit dem eigenen Tod endete. */
+  private final Set<String> lost = new HashSet<>();
+  /** Gerade gestorben und noch nicht wieder aufgestanden. Was ein Boss jetzt noch ruft, gehört zum verlorenen Kampf. */
+  private boolean isDown;
+  /** Je Gebiet und Boss, wann er zuletzt sprach. */
+  private final Map<String, Speech> speeches = new HashMap<>();
+  /** Wann und an welcher Stelle im Verlauf man in das jetzige Gebiet kam. Nach einem Tod dort aufzuwachen zählt nicht als neuer Besuch. */
+  private String enteredAt = "";
+  private int visit;
   /** Zeitpunkt der Meldung, die gerade verarbeitet wird. */
   private String now = "";
   private String lastWords = "";
@@ -106,6 +122,8 @@ final class Progress {
         return;
       }
       if (events.isEmpty() && id.equals(FIRST_ZONE)) fromStart = true;
+      if (!id.equals(zone)) leave(id);
+      isDown = false;
       zone = id;
       inHideout = false;
       lastWords = "";
@@ -130,6 +148,9 @@ final class Progress {
     if (slain.find()) {
       if (slain.group(1).equals(ownName)) {
         deathZone = zone;
+        fought.add(zone);
+        lost.add(zone);
+        isDown = true;
         deathsInMap++;
         deaths.merge(spot(zone), 1, Integer::sum);
         wordsBeforeDeath = isEcho(lastWords, lastWordsTime) ? lastWords : "";
@@ -144,12 +165,19 @@ final class Progress {
     }
     var points = POINTS.matcher(text);
     if (points.find()) questPoints += Integer.parseInt(points.group(1));
+    String boss = guide.speaker(text);
+    if (!boss.isEmpty()) {
+      fought.add(zone);
+      if (!isDown) lost.remove(zone);
+      speeches.put(zone + "/" + boss, new Speech(visit, events.size()));
+      doneCache.clear();
+    }
     if (guide.isCue(text)) {
       lastWords = text;
       lastWordsTime = now;
       return;
     }
-    if (!guide.speaker(text).isEmpty()) {
+    if (!boss.isEmpty()) {
       said = text;
       saidTime = now;
       if (!guide.asks(text)) return;
@@ -159,7 +187,30 @@ final class Progress {
   }
 
   private boolean isEcho(String words, String time) {
-    return !words.isEmpty() && Duration.between(Hero.time(time), Hero.time(now)).toSeconds() <= ECHO;
+    return !words.isEmpty() && secondsSince(time) <= ECHO;
+  }
+
+  private long secondsSince(String time) {
+    return Duration.between(Hero.time(time), Hero.time(now)).toSeconds();
+  }
+
+  /** Es geht in ein anderes Gebiet. Dort beginnt ein neuer Besuch. */
+  private void leave(String next) {
+    if (!enteredAt.isEmpty() && secondsSince(enteredAt) > SHORT_VISIT) fought.add(zone);
+    fought.remove(next);
+    lost.remove(next);
+    enteredAt = now;
+    visit = events.size();
+  }
+
+  /** Kann es beim letzten Besuch in diesem Gebiet einen Kampf gegeben haben? */
+  boolean hasFought(String id) {
+    return fought.contains(id);
+  }
+
+  /** Endete der letzte Kampf in diesem Gebiet mit dem eigenen Tod? */
+  boolean hasLost(String id) {
+    return lost.contains(id);
   }
 
   /** Nur das Gesprochene, ohne den Namen davor und ohne die Schriftbefehle des Spiels wie {@code <i>{Text}}. */
@@ -314,7 +365,7 @@ final class Progress {
   private boolean isDoneByLog(Guide.Step step) {
     var section = step.section();
     String signals = step.get("fertig");
-    if (!signals.isEmpty() && matches(section.id(), signals)) return true;
+    if (!signals.isEmpty() && isReported(step, signals)) return true;
     if (step.isStory()) {
       if (step.get("bleibt").equals("ja")) return false;
       if (isPassed(section) || section.steps().stream().dropWhile(s -> !s.equals(step)).skip(1).anyMatch(this::isTold)) return true;
@@ -328,7 +379,16 @@ final class Progress {
   /** Hat das Spiel diesen Pflichtschritt mit einem Satz gemeldet? Dann ist auch geschafft, was im selben Gebiet davor kommt. */
   private boolean isTold(Guide.Step step) {
     String signals = step.get("fertig");
-    return step.isStory() && !signals.isEmpty() && !signals.contains("gebiet ") && matches(step.section().id(), signals);
+    return step.isStory() && !signals.isEmpty() && !signals.contains("gebiet ") && isReported(step, signals);
+  }
+
+  /** Kam die Meldung? Manche Bosse sagen ihren letzten Satz schon im Kampf. Spricht so einer beim selben Besuch weiter, lebt er noch. */
+  private boolean isReported(Guide.Step step, String signals) {
+    String here = step.section().id();
+    int end = end(here, signals);
+    if (end < 0 || !step.get("vorschnell").equals("ja")) return end >= 0;
+    return speeches.entrySet().stream().filter(e -> e.getKey().startsWith(here + "/")).filter(e -> end > e.getValue().visit() && step.isAbout(e.getKey().substring(here.length() + 1)))
+        .allMatch(e -> end(here, signals, e.getValue().at()) >= 0);
   }
 
   /** War man in diesem Abschnitt, seit er sichtbar ist? */
@@ -394,10 +454,11 @@ final class Progress {
 
   /**
    * Fehlt vor diesem Abschnitt noch ein Kampf? Im Gebiet des Bosses gewesen zu sein ist kein Sieg. Wo Vadem danach
-   * fragt, gilt der Kampf bis zur Antwort als offen, überall sonst nur, wenn der Spieler „Noch nicht“ gesagt hat.
+   * fragt, gilt der Kampf bis zur Antwort als offen, überall sonst nur, wenn der Spieler „Noch nicht“ gesagt hat. Hat
+   * der Boss gesprochen und reicht das der Anleitung, gilt er nur nach einem Tod dort als offen.
    */
   private boolean waits(Guide.Section section) {
-    return guide.before(section).stream().anyMatch(s -> !isDone(s) && (guide.asksIn(section.id()) || isDenied(s)));
+    return guide.before(section).stream().anyMatch(s -> !isDone(s) && (isDenied(s) || (Guide.trusts(section) ? hasLost(s.section().id()) : guide.asksIn(section.id()))));
   }
 
   boolean isOpen(Guide.Step step) {

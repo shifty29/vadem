@@ -6,6 +6,7 @@
 #     von: Gebiet davor    weiter: nächstes Hauptgebiet    wp: nein = kein Wegpunkt
 #     wenn: Abschnitt erst zeigen, wenn das im Log stand. Steht dort ein Gebiet, wartet ein Abschnitt in der Stadt
 #           außerdem, bis der letzte Pflichtschritt aus diesem Gebiet geschafft ist. Betreten allein ist kein Sieg.
+#           Steht daneben auch ein Satz des Bosses, wartet er nur, wenn man dort zuletzt gestorben ist.
 #     zaehlt: Betreten gilt erst danach als Fortschritt     seite: ja = gilt nie als Fortschritt
 #     gruppe: Gebiete, deren Reihenfolge egal ist, samt den Abgaben in der Stadt dazwischen
 #     reise: womit man hinkommt, wenn nicht zu Fuß          erstmals: der Weg beim ersten Mal, als ganzer Satz
@@ -21,6 +22,7 @@
 #     check: Kälte, Feuer       Endboss: diese Resistenzen zählen vorher
 #     mit: Titel                gilt als erledigt, sobald dieser andere Schritt erledigt ist
 #     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist
+#     vorschnell: ja            der Satz unter „fertig“ fällt manchmal schon im Kampf: Spricht der Boss danach weiter, lebt er noch
 #     karte: Name, Name         Orte oder Zeichen auf der Kartenskizze, falls sie sich nicht aus dem Titel ergeben
 #     wenn / fertig:            Signale aus dem Log, mit || als "oder" und -> als "danach"
 #       gebiet G1_5   |   Text   |   2x Text   |   hier Text   |   in G1_town Text

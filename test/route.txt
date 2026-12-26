@@ -8,7 +8,6 @@ G1_4
 G1_5
 The Rust King: Interloper!
 G1_town
-!Ja, weiter
 G1_4
 Una: Good. Now the others!
 G1_6
