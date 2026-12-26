@@ -75,6 +75,7 @@ weiter: G6_6_1
   weg: Church of the Fractured, ganz am Ende.
   boss: Achte auf die Portale, ihre Schwerter kommen auch dort heraus. Aus der markierten Linie am Boden herausrollen.
   lohn: +2 Punkte im Passivbaum
+  bonus: ja
   fertig: hier You have received 2 Passive Skill Points
 - STORY | Weiter zum Domain of the Beast
   tun: Durch die kaputte Kirchenwand.
@@ -108,5 +109,6 @@ erstmals: Auf der Weltkarte (Taste U) The Ziggurat Refuge anklicken.
 - STORY | Mit Doryani reden und Buch benutzen
   tun: Ansprechen, ihm die Treppe runter folgen, nochmal ansprechen. Buch mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum
+  bonus: ja
   warum: Die letzten zwei Punkte übersieht man leicht. Danach ist die Kampagne geschafft und das Endgame beginnt.
   fertig: hier You have received 2 Passive Skill Points || stufe 1

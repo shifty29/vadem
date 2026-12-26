@@ -63,20 +63,21 @@ wp: nein
 - LOHNT | Schlangengift holen (Corpse-snake Venom)
   tun: Leiche anklicken, Gift nehmen, Portal in die Stadt, Servi geben.
   weg: Folge den menschlichen Gegnern bis zum Raum „Den of the Serpent Priestess“.
+  lohn: danach ein dauerhafter Bonus nach Wahl
+  quest: The Slithering Dead
+
+== G3_town | Ziggurat Encampment
+wenn: gebiet G3_4
+- LOHNT | Gift zu Servi: Bonus wählen
+  fund: Schlangengift holen (Corpse-snake Venom)
+  dabei: Hast du das Schlangengift dabei?
+  tun: Eins von drei: 25 % Stun Threshold (schwerer zu betäuben), 30 % Elemental Ailment Threshold (schwerer zu verbrennen, schocken, einfrieren) oder 25 % Mana-Regeneration.
   lohn: dauerhafter Bonus nach Wahl
   bonus: ja
   frage: Hast du Servi das Schlangengift gebracht?
   ring: 52660 Venom Draught
   quest: The Slithering Dead
-
-== G3_town | Ziggurat Encampment
-wenn: gebiet G3_4 -> gebiet G3_town
-- LOHNT | Gift zu Servi: Bonus wählen
-  tun: Eins von drei: 25 % Stun Threshold (schwerer zu betäuben), 30 % Elemental Ailment Threshold (schwerer zu verbrennen, schocken, einfrieren) oder 25 % Mana-Regeneration.
-  lohn: dauerhafter Bonus
-  quest: The Slithering Dead
   tipp: Ändern kannst du die Wahl später im Passivbaum (Taste P). Geht dir oft das Mana aus, nimm die Mana-Regeneration. Sonst Stun Threshold, dann wirst du seltener betäubt.
-  fertig: gebiet G3_6_1
 
 == G3_2_1 | Infested Barrens
 level: 35
@@ -102,14 +103,29 @@ weiter: G3_6_1
   boss: Drei Köpfe: Mitte Feuer, links Blitz, rechts Eis. Hinter Säulen verstecken. Landet er auf einer Plattform, zerschlag sie, dann ist er betäubt.
   quest: Legacy of the Vaal
 - LOHNT | The Temple of Chaos: Wegpunkt holen
-  tun: Hier kannst du die Aufstiegsprüfung machen, wenn du die in Akt 2 ausgelassen hast.
+  tun: Dort machst du die zweite Aufstiegsprüfung. Mit dem Wegpunkt kommst du jederzeit zurück.
   weg: Immer am oberen Rand der Karte.
-  lohn: Trial of Chaos
+  lohn: Zugang zur Trial of Chaos
   fertig: gebiet G3_10_Airlock
 - KANN | Ravaged Camp
   karte: Lager
   tun: Truhen öffnen.
   lohn: seltene Rüstung
+
+== G3_10_Airlock | The Temple of Chaos
+level: 38
+von: G3_5
+- LOHNT | Zweite Aufstiegsprüfung: Trial of Chaos
+  tun: Leg den Schlüssel von Xyclucian (Chimeral Inscribed Ultimatum) in das Temple Offering und schaff vier Runden.
+  punkt: Vorher | Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.
+  punkt: Vor jeder Runde | Du wählst eine von drei Erschwernissen, und sie sammeln sich an. Nimm, was deinem Charakter am wenigsten schadet.
+  punkt: Nur ein Leben | Stirbst du, ist der Lauf vorbei. „Honour“ wie in Akt 2 gibt es hier nicht.
+  lohn: +2 Punkte in der Aufstiegsklasse
+  bonus: ja
+  frage: Hast du die Trial of Chaos in Akt 3 geschafft?
+  nachsehen: Drück im Spiel P und sieh bei deiner Aufstiegsklasse nach. Hast du dort vier Punkte, verteilt oder frei, war es geschafft. Vadem merkt es auch selbst, sobald du den vierten davon verteilst.
+  fertig: #Aufstiegspunkte 4
+  tipp: Ab etwa Level 33 geht es gut. Du kannst es auch später machen. Hast du die Prüfung in Akt 2 ausgelassen, wählst du hier deine Aufstiegsklasse.
 
 == G3_6_1 | Jiquani's Machinarium
 level: 37
@@ -232,7 +248,15 @@ von: G3_8
   tun: Hammer of Kamasa nehmen und Oswald in der Stadt geben.
   weg: Hebel ziehen, dem Gold folgen, zweiter Hebel, dann mit dem Aufzug runter.
   boss: Feuer. Du hast etwa vier Minuten, dann läuft die Arena mit Gold voll.
-  lohn: Forgemaster's Bench, Skill Gem
+  lohn: Skill Gem, danach Forgemaster's Bench
+
+== G3_town | Ziggurat Encampment
+wenn: gebiet G3_9
+- LOHNT | Oswald den Hammer geben
+  fund: Mektul, the Forgemaster töten
+  dabei: Hast du den Hammer of Kamasa dabei?
+  tun: Hammer of Kamasa abgeben. Danach steht bei ihm die Forgemaster's Bench.
+  lohn: Forgemaster's Bench
   bonus: ja
   frage: Hast du Mektul besiegt und Oswald den Hammer gebracht?
   nachsehen: Geh zu Oswald im Ziggurat Encampment. Steht bei ihm die Forgemaster's Bench, hast du es erledigt.

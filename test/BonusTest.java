@@ -1,0 +1,228 @@
+package vadem;
+
+import java.awt.EventQueue;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Dauerhafte Boni: Ein Fund ist noch keine Abgabe, eine Lücke im Log ist kein fehlender Bonus, und erinnert wird, bis er wirklich da ist. */
+public class BonusTest {
+  private static Path folder;
+  private static int rigs;
+
+  public static void main(String[] args) throws Exception {
+    Thread.setDefaultUncaughtExceptionHandler((t, e) -> { e.printStackTrace(); System.exit(1); });
+    Files.createDirectories(Shots.OUT);
+    folder = Files.createTempDirectory("boni");
+    EventQueue.invokeAndWait(() -> {
+      try {
+        lute();
+        pairs();
+        late();
+        skipped();
+        trial();
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
+    System.out.println("Alles stimmt");
+    System.exit(0);
+  }
+
+  private static void same(Object wanted, Object found, String what) {
+    Checks.check(wanted.equals(found), what + ": " + found);
+  }
+
+  private static Rig rig(String... zones) throws Exception {
+    String name = "rig" + ++rigs;
+    var rig = new Rig(folder.resolve(name), folder.resolve(name + ".txt"), true);
+    rig.app.allowUpdates(false);
+    for (String zone : zones) {
+      go(rig, zone);
+      if (zone.equals("G1_1")) rig.rise("Talvi", "Ranger", 2, 5);
+    }
+    return rig;
+  }
+
+  private static void go(Rig rig, String zone) throws Exception {
+    var section = rig.app.guide().sections().stream().filter(s -> s.id().equals(zone)).findFirst().orElseThrow();
+    rig.pass(90);
+    rig.zone(zone, Math.max(1, section.level()), section.isTown() ? 1 : 100 + zone.hashCode() % 90);
+  }
+
+  private static List<String> missed(Rig rig) {
+    return rig.app.route().missedBonuses().stream().map(s -> rig.app.route().todo(s).title()).toList();
+  }
+
+  private static Guide.Step step(Rig rig, String title) {
+    return rig.app.guide().sections().stream().flatMap(s -> s.steps().stream()).filter(s -> s.title().equals(title)).findFirst().orElseThrow();
+  }
+
+  /** Vom Haus in den Ogham Farmlands bis zum Buch, mit dem Umweg über Akt 2. */
+  private static void lute() throws Exception {
+    System.out.println("-- Una's Lute: gefunden, vergessen, abgegeben");
+    var rig = rig("G1_1", "G1_town", "G1_2");
+    rig.line(": Talvi has received +10% to [Resistances|Cold Resistance].");
+    go(rig, "G1_11");
+    rig.line(": You have received 2 Passive Skill Points.");
+    go(rig, "G1_13_1");
+    rig.has(true, "Una's Lute holen\ndanach +2 Punkte im Passivbaum".replace("\n", " "));
+    go(rig, "G1_town");
+    rig.has(true, "Hast du die Laute dabei?");
+    rig.click("Hast du die Laute dabei?");
+    rig.has(true, "Sonst Una's Lute holen, Ogham Farmlands.");
+    Shots.save(Shots.shot(rig.app, false), "laute-frage");
+    go(rig, "G1_13_1");
+    rig.click("Una's Lute holen");
+    rig.clickBelow("Una's Lute holen", "Erledigt");
+    same(List.of("The King in the Mists töten"), missed(rig), "Gefunden und noch im selben Gebiet drängt niemand, nur Freythorn ist ausgelassen");
+    go(rig, "G1_town");
+    rig.has(true, "Una die Laute geben");
+    rig.has(false, "Hast du die Laute dabei?");
+    for (String zone : List.of("G1_12", "G1_13_2", "G1_14", "G1_15")) go(rig, zone);
+    Checks.check(missed(rig).contains("The King in the Mists töten"), "Ein ausgelassener Boss mit eigener Siegmeldung fehlt sicher, ohne Frage: " + missed(rig));
+    rig.app.remember("haken " + step(rig, "The King in the Mists töten").key());
+    Checks.check(!missed(rig).contains("Gembloom Skull benutzen") && rig.app.route().unclearBonuses().contains(step(rig, "Gembloom Skull benutzen")), "Danach ist offen, ob der Skull benutzt ist");
+    rig.line("The Hooded One: Allow me to clear your mind.");
+    go(rig, "G2_1");
+    go(rig, "G2_town");
+    Checks.check(missed(rig).contains("Una die Laute geben"), "In Akt 2 noch offen: " + missed(rig));
+    rig.has(true, "Noch abzugeben");
+    rig.has(true, "Una die Laute geben Clearfell Encampment");
+    Shots.save(Shots.shot(rig.app, false), "laute-erinnerung");
+    rig.click("Charakter");
+    rig.has(true, "+2 Punkte im Passivbaum nachholen Una die Laute geben, Clearfell Encampment");
+    rig.click("Dauerhafte Boni");
+    order(rig, "Fehlt noch", "+2 Punkte im Passivbaum Una die Laute geben, Clearfell Encampment", "Hast du", "+2 Punkte im Passivbaum The Crowbell töten, Hunting Grounds");
+    rig.has(true, "Alle lassen sich nachholen, auch aus früheren Akten");
+    go(rig, "G1_town");
+    rig.has(true, "Una die Laute geben");
+    rig.has(false, "Noch abzugeben");
+    rig.line(": You have received 2 Passive Skill Points.");
+    rig.has(false, "Una die Laute geben");
+    go(rig, "G2_town");
+    Checks.check(!missed(rig).contains("Una die Laute geben"), "Danach fehlt er nicht mehr");
+    rig.click("Charakter");
+    rig.click("Dauerhafte Boni");
+    order(rig, "Hast du", "+2 Punkte im Passivbaum Una die Laute geben, Clearfell Encampment");
+    Shots.save(Shots.shot(rig.app, false), "laute-danach");
+  }
+
+  private static void order(Rig rig, String... wanted) {
+    int at = -1;
+    for (String text : wanted) {
+      int found = rig.texts().subList(at + 1, rig.texts().size()).indexOf(text);
+      Checks.check(found >= 0, "Danach steht da: " + text + (found < 0 ? " fehlt in " + rig.texts() : ""));
+      at += found + 1;
+    }
+  }
+
+  /** Für jedes Paar: Der Fund allein ist kein Bonus, die Abgabe schließt beides ab. */
+  private static void pairs() throws Exception {
+    System.out.println("-- Jeder Fund mit seiner Abgabe");
+    var guide = rig().app.guide();
+    for (var pair : guide.finds().entrySet()) {
+      var delivery = pair.getKey();
+      var find = pair.getValue();
+      var rig = rig("G1_1", "G1_town", find.section().id());
+      var app = rig.app;
+      Checks.check0(app.route().titleOf(delivery).equals(delivery.get("dabei")), "Vor dem Fund: " + app.route().titleOf(delivery));
+      app.remember("haken " + find.key());
+      Checks.check0(!app.progress().isDone(delivery) && app.route().titleOf(delivery).equals(delivery.title()), "Der Fund zählt schon als Bonus: " + delivery.key());
+      if (!delivery.section().id().equals(rig.app.progress().zone)) go(rig, delivery.section().id());
+      Checks.check0(app.route().here(false).contains(delivery), "Bei der Abgabe steht sie nicht da: " + delivery.key());
+      go(rig, "G1_2");
+      Checks.check0(!app.progress().isDone(delivery), "Einmal dort gewesen reicht nicht: " + delivery.key());
+      app.remember("haken " + delivery.key());
+      Checks.check0(app.progress().isDone(delivery) && app.progress().isDone(find), "Abgegeben: " + delivery.key());
+      var straight = rig("G1_1", "G1_town", find.section().id());
+      straight.app.remember("haken " + delivery.key());
+      Checks.check0(straight.app.progress().isDone(find), "Wer abgibt, hatte es auch: " + find.key());
+    }
+    System.out.println("ok  " + guide.finds().size() + " Paare aus Fund und Abgabe");
+  }
+
+  private static void late() throws Exception {
+    System.out.println("-- Das Log beginnt in Akt 3");
+    var rig = rig("G3_town", "G3_2_1");
+    rig.line(": Talvi (Deadeye) is now level 36");
+    go(rig, "G3_town");
+    same(List.of(), missed(rig), "Nichts gilt als fehlend");
+    int before = rig.app.route().earlierBonuses().size();
+    Checks.check(before > 10, "Aber alles davor als offen: " + before);
+    rig.has(true, "Hast du bis dahin alle dauerhaften Boni geholt? Es geht um " + before);
+    Shots.save(Shots.shot(rig.app, false), "boni-frueher");
+    rig.click("Einzeln durchgehen");
+    rig.has(true, "Vadem kennt deinen Charakter erst, seit er weiter war.");
+    rig.click("Jetzt");
+    rig.click("Ja, alle");
+    same(0, rig.app.route().earlierBonuses().size(), "Nach einer Antwort noch offen");
+    rig.has(false, "Kurze Frage");
+    // Was danach kommt, kennt Vadem genau.
+    go(rig, "G3_5");
+    go(rig, "G3_10_Airlock");
+    go(rig, "G3_6_1");
+    go(rig, "G3_6_2");
+    go(rig, "G3_7");
+    go(rig, "G3_town");
+    same("Zweite Aufstiegsprüfung: Trial of Chaos", rig.app.route().openQuestion().title(), "Die nächste Frage gilt etwas, das er gesehen hat");
+  }
+
+  private static void skipped() throws Exception {
+    System.out.println("-- Von Anfang an dabei und etwas ausgelassen");
+    var rig = rig("G1_1", "G1_town", "G1_2", "G1_4", "G1_11", "G1_13_1", "G1_13_2", "G1_town");
+    Checks.check(missed(rig).contains("The Crowbell töten"), "The Crowbell fehlt sicher: " + missed(rig));
+    rig.has(true, "Hast du den Wolfskopf von Beira");
+    rig.has(false, "Vadem kennt deinen Charakter erst");
+    rig.has(true, "Hast du Renlys Werkzeug dabei?");
+    rig.click("Weiß ich nicht");
+    rig.has(true, "Head of the Winter Wolf");
+    rig.click("Nein");
+    Checks.check(missed(rig).contains("Beira töten und ihren Kopf benutzen"), "Nach „Nein“ steht es bei den Tipps");
+    // Meldet das Spiel den Bonus, kommt die Frage nicht noch einmal.
+    go(rig, "G1_2");
+    rig.line(": Talvi has received +10% to [Resistances|Cold Resistance].");
+    go(rig, "G1_town");
+    rig.has(false, "Wolfskopf");
+    // Die Abgabe bei Renly meldet das Spiel nicht. Gefragt wird erst, wenn man weiter ist.
+    go(rig, "G1_14");
+    go(rig, "G1_15");
+    rig.line("The Hooded One: Allow me to clear your mind.");
+    go(rig, "G2_1");
+    go(rig, "G2_town");
+    var asked = rig.app.route().openQuestion();
+    same("Renly das Werkzeug geben", asked.title(), "In Akt 2 fragt Vadem danach");
+    rig.click("Nein");
+    Checks.check(missed(rig).contains("Smithing Tools für Renly holen"), "Nach „Nein“ geht es beim Fundort los: " + missed(rig));
+    go(rig, "G1_town");
+    go(rig, "G2_town");
+    Checks.check(missed(rig).contains("Smithing Tools für Renly holen"), "Ein Besuch in der Stadt ändert daran nichts");
+    go(rig, "G1_13_2");
+    go(rig, "G2_town");
+    same("Renly das Werkzeug geben", rig.app.route().openQuestion().title(), "Wer noch einmal beim Fundort war, wird wieder gefragt");
+  }
+
+  private static void trial() throws Exception {
+    System.out.println("-- Zweite Aufstiegsprüfung");
+    var rig = rig("G1_1", "G3_3", "G3_5");
+    rig.has(true, "The Temple of Chaos: Wegpunkt holen Zugang zur Trial of Chaos");
+    go(rig, "G3_10_Airlock");
+    rig.has(true, "Zweite Aufstiegsprüfung: Trial of Chaos +2 Punkte in der Aufstiegsklasse");
+    rig.click("Zweite Aufstiegsprüfung: Trial of Chaos");
+    rig.has(true, "Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.");
+    Shots.save(Shots.shot(rig.app, false), "trial-of-chaos");
+    var trial = step(rig, "Zweite Aufstiegsprüfung: Trial of Chaos");
+    for (String id : List.of("AscendancyRanger1Start", "AscendancyRanger1Small1", "AscendancyRanger1Notable1", "AscendancyRanger1Notable1Option")) rig.line("Successfully allocated passive skill id: " + id + ", name: X");
+    Checks.check(rig.app.progress().isOpen(trial), "Zwei Punkte aus Akt 2 beweisen nichts, auch wenn einer davon eine Auswahl mitbringt");
+    rig.line("Successfully allocated passive skill id: AscendancyRanger1Small2, name: X");
+    Checks.check(rig.app.progress().isDone(trial), "Ein vierter Punkt kommt erst aus der zweiten Prüfung");
+    rig.line("Successfully unallocated passive skill id: AscendancyRanger1Small2, name: X");
+    Checks.check(rig.app.progress().isDone(trial), "Zurückgenommen bleibt sie geschafft");
+
+    var later = rig("G1_1", "G3_3", "G3_5", "G3_6_1", "G3_6_2", "G3_7", "G4_town");
+    Checks.check(missed(later).contains(trial.title()), "Wer nie dort war, wird daran erinnert");
+    later.click("Charakter");
+    later.app.guideWindow().show(GuideWindow.Tab.HERO, "boni");
+    later.has(true, "+2 Punkte in der Aufstiegsklasse Zweite Aufstiegsprüfung: Trial of Chaos, The Temple of Chaos");
+  }
+}

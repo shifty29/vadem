@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
-record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<String> bosses, Atlas atlas) {
+record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<String> bosses, Map<Step, Step> finds, Atlas atlas) {
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
@@ -156,6 +156,21 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
         .reduce((a, b) -> b).stream()).toList();
   }
 
+  /** Der Schritt, in dem man holt, was man hier abgibt, oder null. */
+  Step findOf(Step delivery) {
+    return finds.get(delivery);
+  }
+
+  /** Wo man einen Bonus holt. Bei einer Abgabe ist das der Ort des Fundstücks. */
+  Section placeOf(Step bonus) {
+    return finds.getOrDefault(bonus, bonus).section();
+  }
+
+  /** Wo man abgibt, was man in diesem Schritt holt, oder null. */
+  Step deliveryOf(Step find) {
+    return finds.entrySet().stream().filter(e -> e.getValue().equals(find)).map(Map.Entry::getKey).findFirst().orElse(null);
+  }
+
   /** Steht unter „wenn“ auch ein Satz des Bosses, gilt der Kampf als gewonnen, solange man darin nicht gestorben ist. */
   static boolean trusts(Section section) {
     return spoken(section.get("wenn")).findAny().isPresent();
@@ -238,7 +253,19 @@ record Guide(List<Section> sections, List<String> signals, List<Cue> cues, List<
       }
     }
     return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).flatMap(s -> s.cues().stream()).toList(), bosses(folder.resolveSibling("daten").resolve("namen.txt"), sections),
-        new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")));
+        finds(sections), new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")));
+  }
+
+  /** Zu jeder Abgabe der Schritt mit dem Fund, aus dem Feld „fund“. */
+  private static Map<Step, Step> finds(List<Section> sections) throws IOException {
+    var out = new LinkedHashMap<Step, Step>();
+    for (var section : sections) for (var step : section.steps()) {
+      String title = step.get("fund");
+      if (title.isEmpty()) continue;
+      out.put(step, sections.stream().filter(s -> s.index() <= section.index() && s.act() == section.act()).flatMap(s -> s.steps().stream()).filter(s -> s.title().equals(title)).findFirst()
+          .orElseThrow(() -> new IOException("Zu „" + step.key() + "“ fehlt der Fund: " + title)));
+    }
+    return out;
   }
 
   /** Die kurzen Namen aller, gegen die man in einem Schritt kämpft, lange zuerst. Manche sind sonst eine Person der Story, bei ihnen muss es ausdrücklich dastehen. */

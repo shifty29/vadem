@@ -28,7 +28,7 @@ public final class Checks {
 
   public static void main(String[] a) throws Exception {
     var g = Guide.load(Path.of("programm/anleitung"));
-    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "vorschnell", "karte", "punkt", "frage", "nachsehen", "hiess", "ring", "ansage", "mit");
+    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "vorschnell", "karte", "punkt", "frage", "nachsehen", "hiess", "ring", "ansage", "mit", "fund", "dabei");
     var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "erstmals", "hin", "level", "steigt", "waystone");
     var ids = new HashSet<String>();
     g.sections().forEach(s -> ids.add(s.id()));
@@ -52,6 +52,7 @@ public final class Checks {
         for (var k : x.fields().keySet()) if (!fields.contains(k)) bad.add(x.key() + " Feld " + k);
         if (x.get("tun").isEmpty() && x.get("punkt").isEmpty()) bad.add(x.key() + " ohne tun");
         if (keys.put(x.key(), "") != null) bad.add("doppelt " + x.key());
+        if (x.get("fund").isEmpty() ? !x.get("dabei").isEmpty() : !x.isBonus() || !x.get("dabei").endsWith("?") || g.findOf(x).isBonus()) bad.add("Abgabe " + x.key());
         for (var f : x.fields().values()) if (f.contains("—") || f.contains("–")) bad.add("Strich " + x.key());
         for (var sig : (x.get("fertig") + " || " + x.get("wenn") + " || " + s.get("wenn") + " || " + s.get("zaehlt")).split("\\|\\||&&|->"))
           if (sig.contains("gebiet ")) for (var id : sig.strip().replaceFirst("^.*gebiet ", "").split(","))

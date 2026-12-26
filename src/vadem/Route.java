@@ -207,7 +207,29 @@ record Route(Guide guide, Progress progress) {
 
   /** Ein Bonus, zu dem das Spiel nichts meldet und zu dem noch niemand gefragt wurde, oder null. */
   Guide.Step openQuestion() {
-    return unclearBonuses().stream().findFirst().orElse(null);
+    var waiting = toDeliver();
+    return unclearBonuses().stream().filter(s -> !s.get("frage").isEmpty() && !waiting.contains(s) && !progress.isBeforeLog(guide.placeOf(s))).findFirst().orElse(null);
+  }
+
+  /** Boni aus der Zeit, bevor das Log dieses Charakters beginnt. Danach fragt Vadem nur einmal für alle zusammen. */
+  List<Guide.Step> earlierBonuses() {
+    return unclearBonuses().stream().filter(s -> progress.isBeforeLog(guide.placeOf(s))).toList();
+  }
+
+  /** Womit es bei diesem Bonus weitergeht: Fehlt das Fundstück noch, dort, sonst mit der Abgabe. */
+  Guide.Step todo(Guide.Step bonus) {
+    var find = guide.findOf(bonus);
+    return find != null && !progress.isDone(find) ? find : bonus;
+  }
+
+  /** Unter welchem Namen ein Schritt dasteht. Solange der Fund nicht abgehakt ist, fragt die Abgabe erst, ob man ihn dabeihat. */
+  String titleOf(Guide.Step step) {
+    return todo(step).equals(step) ? step.title() : step.get("dabei");
+  }
+
+  /** Was man gefunden und noch zu niemandem gebracht hat, obwohl man längst woanders ist. */
+  List<Guide.Step> toDeliver() {
+    return passedBonuses().filter(s -> !guide.placeOf(s).equals(s.section()) && todo(s).equals(s)).toList();
   }
 
   /** Wo man im Spiel nachsieht, ob man einen Bonus schon hat. */
@@ -222,12 +244,19 @@ record Route(Guide guide, Progress progress) {
     return passedBonuses().filter(s -> !progress.isMissing(s)).toList();
   }
 
+  /** Was man gerade vor sich hat, steht schon unter „Lohnt sich hier“ und zählt nicht. */
   private Stream<Guide.Step> passedBonuses() {
-    return bonuses().stream().filter(step -> {
-      var section = step.section();
-      if (section.id().equals(progress.zone) || section.isTown() || !progress.isOpen(step)) return false;
-      return progress.isPassed(section) || progress.wasVisited(section.id());
+    return bonuses().stream().filter(bonus -> {
+      var step = todo(bonus);
+      var place = guide.placeOf(bonus);
+      if (progress.isDone(bonus) || place.id().equals(progress.zone) || bonus.section().id().equals(progress.zone) && progress.isVisible(bonus)) return false;
+      if (guide.findOf(bonus) == null) return !place.isTown() && progress.isVisible(bonus) && wasThere(place);
+      return wasThere(place) && (bonus.section().isTown() || !step.equals(bonus) && bonus.get("frage").isEmpty() || wasThere(bonus.section()));
     });
+  }
+
+  private boolean wasThere(Guide.Section section) {
+    return progress.isPassed(section) || progress.wasVisited(section.id());
   }
 
   /** Der Endboss des Akts, solange er lebt, sonst null. */

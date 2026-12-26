@@ -326,8 +326,7 @@ weiter: G2_9_1
 - LOHNT | Final Letter finden
   tun: Bei der Leiche (Fallen Dekhara) den Brief nehmen, in der Stadt Shambrin geben.
   weg: Schau am Fuß jedes Turms nach.
-  lohn: +2 Punkte im Passivbaum
-  bonus: ja
+  lohn: danach +2 Punkte im Passivbaum
   quest: Tradition's Toll
   fertig: in G2_town You have received 2 Passive Skill Points
 - LOHNT | The Watchful Twins töten
@@ -338,6 +337,18 @@ weiter: G2_9_1
 - KANN | The Unremembered
   tun: Skelett neben einem Checkpoint anklicken.
   lohn: Artificer's Orb
+
+== G2_town | The Ardura Caravan
+wenn: gebiet G2_8
+- LOHNT | Shambrin den Final Letter geben
+  fund: Final Letter finden
+  dabei: Hast du den Final Letter dabei?
+  hiess: Final Letter dabei? Zu Shambrin
+  tun: Brief geben, Buch mit rechts anklicken.
+  lohn: +2 Punkte im Passivbaum
+  bonus: ja
+  quest: Tradition's Toll
+  fertig: in G2_town You have received 2 Passive Skill Points
 
 == G2_9_1 | Path of Mourning
 level: 29
@@ -378,12 +389,6 @@ weiter: G2_12
 - STORY | Mit Asala reden, dann zum Dreadnought
   tun: Desert Map, goldenes Zeichen.
   quest: The Trail of Corruption
-- LOHNT | Shambrin den Final Letter geben
-  hiess: Final Letter dabei? Zu Shambrin
-  tun: Brief geben, Buch mit rechts anklicken.
-  lohn: +2 Punkte im Passivbaum
-  quest: Tradition's Toll
-  fertig: in G2_town You have received 2 Passive Skill Points
 - LOHNT | Vor dem Endboss: Blitz-Resistenz und Level
   mit: Jamanra, the Abomination töten
   tun: Level 28 oder mehr ist gut. Beim Händler nach Stiefeln mit Lauftempo und besseren Flaschen schauen.

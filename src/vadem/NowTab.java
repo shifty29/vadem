@@ -73,6 +73,11 @@ final class NowTab {
       unticked(left);
     }
     optional(route.here(false));
+    var waiting = isResting(route) ? route.toDeliver() : List.<Guide.Step>of();
+    if (!waiting.isEmpty()) {
+      board.heading("Noch abzugeben");
+      steps.rows(waiting, true);
+    }
     beside(route);
     if (next != null && rest.isEmpty()) afterwards(route, story, next);
     footer(route, left);
@@ -162,10 +167,25 @@ final class NowTab {
    * man im Spiel nachsieht. Das bleibt dann bei allen weiteren Fragen stehen, denn der Blick lohnt sich für alle auf einmal.
    */
   private boolean isAsking() {
-    return !askLater && app.route().openQuestion() != null;
+    return !askLater && (app.route().openQuestion() != null || !app.route().earlierBonuses().isEmpty());
+  }
+
+  /** Beginnt das Log mitten in der Kampagne, fragt Vadem nur einmal nach allem, was davor lag. */
+  private void earlier(List<Guide.Step> bonuses) {
+    String first = "„" + app.route().todo(bonuses.getFirst()).title() + "“";
+    ask("Vadem kennt deinen Charakter erst, seit er weiter war. Hast du bis dahin alle dauerhaften Boni geholt? Es geht um " + (bonuses.size() == 1 ? first : bonuses.size() + ", zum Beispiel " + first) + ".",
+        new Board.Button("Ja, alle", Board.Look.MAIN, window.then(() -> bonuses.forEach(s -> app.remember("haken " + s.key())))),
+        new Board.Button("Einzeln durchgehen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "boni")),
+        new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true)));
+    board.link("Oder den Charakter einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
   }
 
   private void question() {
+    var earlier = app.route().earlierBonuses();
+    if (!earlier.isEmpty()) {
+      earlier(earlier);
+      return;
+    }
     var step = app.route().openQuestion();
     String gain = step.get("lohn");
     ask(step.get("frage") + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + Route.lookUp(step) : ""),

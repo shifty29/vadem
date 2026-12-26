@@ -53,12 +53,8 @@ gruppe: Inseln
   tun: Shark Fin nehmen und später Kaimana geben. Sie steht in Ngakanu, nach Akt 4 am Hafen in Kingsmarch.
   weg: Shark Pit.
   boss: Er hinterlässt Becken mit Piranhas und wirft Wirbel aus Haien.
-  lohn: dauerhafter Bonus nach Wahl
-  bonus: ja
-  frage: Hast du den Great White One besiegt und Kaimana die Shark Fin gebracht?
-  ring: 61963 Karui Lesson
+  lohn: später ein dauerhafter Bonus nach Wahl
   quest: Tribal Medicine
-  tipp: Kaom's Lesson gibt 30 % mehr Rüstung, Ausweichen und Energieschild. Rakiata's Lesson ist für besondere Builds. Ändern kannst du die Wahl später im Passivbaum.
 - LOHNT | Kartenstück beim Petrified Pirate
   tun: Anklicken und mitnehmen.
   weg: An der Küste.
@@ -161,8 +157,7 @@ von: G4_2_1
   fertig: Do not... believe his lies...
 - LOHNT | Freya befreien, Omniphobia töten
   tun: Mit den Verisium Spikes von Dannig die Totems anklicken, Boss töten, dann in der Stadt mit Tujen reden.
-  lohn: +2 Punkte im Passivbaum, Skill Gem
-  bonus: ja
+  lohn: Skill Gem, danach +2 Punkte im Passivbaum
   quest: Dark Mists
   tipp: Hier ist ein Wegpunkt, nach dem Besuch bei Dannig bist du sofort zurück.
   fertig: in G4_town You have received 2 Passive Skill Points
@@ -262,15 +257,18 @@ von: G4_4_2
   fertig: hier You have received 2 Passive Skill Points
 
 == G4_town | Kingsmarch
-wenn: gebiet G4_2_2 -> gebiet G4_town
+wenn: gebiet G4_2_2
 - LOHNT | Verisium zu Dannig
   tun: Er macht Verisium Spikes daraus. Damit zurück nach Journey's End.
   quest: Dark Mists
   fertig: Heh heh... thank you kindly || in G4_town You have received 2 Passive Skill Points
 - LOHNT | Nach Omniphobia mit Tujen reden
+  fund: Freya befreien, Omniphobia töten
+  dabei: Ist Omniphobia besiegt?
   hiess: Omniphobia besiegt? Mit Tujen reden
   tun: Buch nehmen und mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum
+  bonus: ja
   quest: Dark Mists
   fertig: in G4_town You have received 2 Passive Skill Points
 
@@ -338,9 +336,15 @@ reise: Schiff in Kingsmarch, Rhodri
   weg: Am Zaun am Rand entlang.
   quest: The Search
 - LOHNT | Shark Fin zu Kaimana
+  fund: Great White One töten
+  dabei: Hast du die Shark Fin dabei?
   tun: Sie steht hier. Nach dem Endboss findest du sie am Hafen in Kingsmarch.
   lohn: dauerhafter Bonus nach Wahl
+  bonus: ja
+  frage: Hast du den Great White One besiegt und Kaimana die Shark Fin gebracht?
+  ring: 61963 Karui Lesson
   quest: Tribal Medicine
+  tipp: Kaom's Lesson gibt 30 % mehr Rüstung, Ausweichen und Energieschild. Rakiata's Lesson ist für besondere Builds. Ändern kannst du die Wahl später im Passivbaum.
 
 == G4_11_2 | Heart of the Tribe
 level: 53

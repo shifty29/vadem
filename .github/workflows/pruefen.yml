@@ -48,5 +48,7 @@ jobs:
         run: ./test.sh RouteTest
       - name: Mehrere Charaktere, Vorschau und Zurücknehmen beim Einlesen
         run: ./test.sh RosterTest
+      - name: Dauerhafte Boni, Fund und Abgabe
+        run: ./test.sh BonusTest
       - name: Ganze Kampagne
         run: ./test.sh Campaign test/route.txt

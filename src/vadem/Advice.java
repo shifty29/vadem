@@ -284,7 +284,7 @@ final class Advice {
   private List<String> ways(String[] element) {
     var out = new ArrayList<String>();
     var source = app.tiers().element(element[0]);
-    for (var step : app.route().missedBonuses()) if (bonus(step, element[1]) > 0) out.add(step.section().name() + ": " + step.title() + ", gibt +" + bonus(step, element[1]) + " % für immer.");
+    for (var step : app.route().missedBonuses()) if (bonus(step, element[1]) > 0) out.add(app.route().todo(step).section().name() + ": " + app.route().todo(step).title() + ", gibt +" + bonus(step, element[1]) + " % für immer.");
     boolean room = RINGS.stream().map(own::worn).anyMatch(r -> r == null || r.resistance(element[0]) < 15);
     if (source != null && room && level() >= source.level()) out.add(app.route().isInTown() ? 0 : out.size(), act.mage() + at() + ": " + source.ring() + ", hat immer " + source.percent() + " %.");
     if (source != null) for (var place : OTHERS) {
@@ -338,7 +338,8 @@ final class Advice {
     for (var step : app.route().missedBonuses()) {
       String gain = step.get("lohn");
       if (!gain.startsWith("+") || elements.stream().anyMatch(e -> bonus(step, e) > 0)) continue;
-      out.add(new Tip(Topic.BONUS, "questgegenstand", gain + " nachholen", step.title() + ", " + step.section().name(), "Den Bonus behältst du für immer.", List.of(), gain.contains("Passivbaum") ? 70 : 48, false, step));
+      var todo = app.route().todo(step);
+      out.add(new Tip(Topic.BONUS, "questgegenstand", gain + " nachholen", todo.title() + ", " + todo.section().name(), "Den Bonus behältst du für immer.", List.of(), gain.contains("Passivbaum") || gain.contains("Aufstiegsklasse") ? 70 : 48, false, todo));
     }
   }
 

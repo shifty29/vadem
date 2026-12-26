@@ -53,22 +53,32 @@ weiter: G5_5
   tun: Alle Roach Nests am Waterwheel kaputt machen.
   weg: Wasserrad in der Mitte, mit Checkpoint.
   ende: Das Rad dreht sich wieder. Elwynian gibt dir dafür einen Trank.
+  lohn: danach +5 % Leben
+  quest: Restoring the Supply
+- STORY | The Vermin Lord töten
+  tun: Danach die Leiter hoch.
+  weg: Ganz am anderen Ende, direkt vor dem Ausgang.
+  boss: Er trifft fast nur nach vorn. Kämpf von der Seite, seinen Rollschlag wegrollen.
+
+== G5_town | The Hideaway
+wenn: gebiet G5_3_1
+- LOHNT | Trank von Elwynian trinken
+  fund: Nester am Wasserrad zerstören
+  dabei: Dreht sich das Wasserrad wieder?
+  tun: Mit Elwynian reden und das Mysterious Vial mit rechts anklicken.
   lohn: +5 % Leben
   bonus: ja
   frage: Hast du die Nester am Wasserrad zerstört und den Trank von Elwynian getrunken?
   ring: 48343 Mysterious Vial
   quest: Restoring the Supply
   fertig: increased maximum Life
-- STORY | The Vermin Lord töten
-  tun: Danach die Leiter hoch.
-  weg: Ganz am anderen Ende, direkt vor dem Ausgang.
-  boss: Er trifft fast nur nach vorn. Kämpf von der Seite, seinen Rollschlag wegrollen.
 
 == G5_5 | Plaza of Patrons
 level: 55
 von: G5_3_1
 weiter: G5_7
 - LOHNT | Kurz in die Stadt: Trank von Elwynian
+  mit: Trank von Elwynian trinken
   tun: Wegpunkt holen, Portal, Mysterious Vial trinken.
   lohn: +5 % Leben
   quest: Restoring the Supply
@@ -89,13 +99,24 @@ von: G5_5
 - LOHNT | Thrax töten, Veronica mitnehmen
   tun: Figur aufheben, in der Stadt Cedrus geben, Buch mit rechts anklicken.
   boss: Rote Angriffe wegrollen. Später brennt seine Kugel, Feuer-Resistenz hilft.
-  lohn: +2 Punkte im Passivbaum
-  bonus: ja
+  lohn: danach +2 Punkte im Passivbaum
   quest: Dear Veronica
   fertig: in G5_town You have received 2 Passive Skill Points
 - KANN | Cassius, the Wounded
   tun: Der Mann an der Wand, nimm seine Ausrüstung.
   lohn: ein ganzer Satz Ausrüstung
+
+== G5_town | The Hideaway
+wenn: gebiet G5_6
+- LOHNT | Cedrus die Figur Veronica geben
+  fund: Thrax töten, Veronica mitnehmen
+  dabei: Hast du die Figur Veronica dabei?
+  tun: Figur geben, Buch nehmen, Buch mit rechts anklicken.
+  ende: „You have received 2 Passive Skill Points“ steht im Chat.
+  lohn: +2 Punkte im Passivbaum
+  bonus: ja
+  quest: Dear Veronica
+  fertig: in G5_town You have received 2 Passive Skill Points
 
 == G5_7 | Eternal Pantheon
 level: 56

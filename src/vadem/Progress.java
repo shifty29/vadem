@@ -18,6 +18,8 @@ final class Progress {
   static final Pattern AREA = Pattern.compile("^Generating level (\\d+) area \"([^\"]+)\" with seed (\\d+)");
   /** Eigenes Zeichen im Verlauf der Meldungen, so steht es auch in der Anleitung. */
   private static final String ASCENDED = "#Aufstiegsklasse";
+  /** Ebenso, dahinter die Zahl: So viele Punkte der Aufstiegsklasse waren schon einmal verteilt. */
+  private static final String ASCENDANCY = "#Aufstiegspunkte ";
   /** Ebenso, dahinter die Stufe: Eine neue Karte wurde geöffnet. */
   private static final String OPENED = "#Karte ";
   /** So steht das eigene Hideout im Verlauf und in der Anleitung, egal welches es ist. */
@@ -58,6 +60,9 @@ final class Progress {
   private final Set<String> missing = new HashSet<>();
   private boolean fromStart;
   private int questPoints;
+  private int ascendancyPoints;
+  /** Der Abschnitt, in dem man zuerst unterwegs war. Beginnt das Log mitten in der Kampagne, war man bis dorthin schon überall. */
+  private int logStart = Integer.MAX_VALUE;
   /** Punkte, die schon verteilt waren, ohne dass Vadem es gesehen hat. */
   private int pointsBefore;
   private boolean pointsUnclear;
@@ -132,7 +137,8 @@ final class Progress {
       inHideout = false;
       lastWords = "";
       said = "";
-      missing.removeIf(key -> key.startsWith(id + "/"));
+      missing.removeIf(key -> placeOf(key).startsWith(id + "/"));
+      if (logStart == Integer.MAX_VALUE && !isInTown()) logStart = guide.sections().stream().filter(s -> s.id().equals(id)).mapToInt(Guide.Section::index).max().orElse(logStart);
       if (!isInTown() && !id.equals(deathZone)) deathZone = "";
       zoneLevel = Integer.parseInt(area.group(1));
       if (Atlas.isMap(id) && opened.add(id + " " + area.group(3))) open(id);
@@ -146,6 +152,12 @@ final class Progress {
       if (passive.group(1).equals("allocated")) passives.add(passive.group(2));
       else passives.remove(passive.group(2));
       if (passive.group(2).startsWith("Ascendancy")) ascend();
+      int points = (int) passives.stream().filter(id -> id.startsWith("Ascendancy") && !id.endsWith("Start")).count();
+      if (points > ascendancyPoints) {
+        ascendancyPoints = points;
+        events.add(new Event(zone, ASCENDANCY + points));
+        doneCache.clear();
+      }
       return;
     }
     var slain = SLAIN.matcher(text);
@@ -354,6 +366,8 @@ final class Progress {
   boolean isDone(Guide.Step step) {
     if (reopened.containsKey(step.key())) return isDoneAgain(step, reopened.get(step.key()));
     if (ticked.containsKey(step.key())) return true;
+    var delivery = guide.deliveryOf(step);
+    if (delivery != null && isDone(delivery)) return true;
     String with = step.get("mit");
     if (!with.isEmpty() && guide.sections().stream().flatMap(s -> s.steps().stream()).anyMatch(s -> s.title().equals(with) && isDone(s))) return true;
     return doneCache.computeIfAbsent(step, this::isDoneByLog);
@@ -381,7 +395,7 @@ final class Progress {
       return signals.isEmpty() && !section.get("weiter").isEmpty() && !section.get("weiter").endsWith("_town")
           && wasIn(section.get("weiter"), section);
     }
-    return signals.isEmpty() && section.isTown() && visitedAndLeft(step);
+    return signals.isEmpty() && section.isTown() && !step.isBonus() && visitedAndLeft(step);
   }
 
   /** Hat das Spiel diesen Schritt mit einem Satz gemeldet? Bei einem Pflichtschritt ist dann auch geschafft, was im selben Gebiet davor kommt. */
@@ -457,6 +471,8 @@ final class Progress {
   }
 
   boolean isVisible(Guide.Step step) {
+    var find = guide.findOf(step);
+    if (find != null && find.section().equals(step.section()) && !isDone(find)) return false;
     return isVisible(step.section()) && (step.get("wenn").isEmpty() || matches(step.section().id(), step.get("wenn"))) && !(step.isStory() && waits(step.section()));
   }
 
@@ -532,10 +548,23 @@ final class Progress {
 
   /**
    * Fehlt dieser Bonus sicher? Meldet das Spiel ihn von sich aus, reicht es, dass nichts kam. Sonst muss der
-   * Spieler es gesagt haben, oder er war noch nie in dem Gebiet.
+   * Spieler es gesagt haben, oder er war noch nie in dem Gebiet. Was vor dem Anfang des Logs lag, kann er immer haben.
    */
   boolean isMissing(Guide.Step step) {
-    return isOpen(step) && (step.get("frage").isEmpty() || missing.contains(step.key()) || fromStart && !wasVisited(step.section().id()));
+    var place = guide.placeOf(step);
+    var find = guide.findOf(step);
+    boolean told = step.get("frage").isEmpty() || find != null && !find.get("fertig").isEmpty() && !isDone(find);
+    return !isDone(step) && (missing.contains(step.key()) || !isBeforeLog(place) && (told || !wasVisited(place.id())));
+  }
+
+  /** War der Charakter in diesem Abschnitt vielleicht schon, bevor sein Log beginnt? */
+  boolean isBeforeLog(Guide.Section section) {
+    return !fromStart && section.index() <= logStart;
+  }
+
+  /** Bei einer Abgabe zählt das Gebiet, in dem man das Fundstück holt. Die Stadt betritt man auch ohne es ständig. */
+  private String placeOf(String key) {
+    return guide.finds().entrySet().stream().filter(e -> e.getKey().key().equals(key)).map(e -> e.getValue().key()).findFirst().orElse(key);
   }
 
   boolean isReported(Guide.Step step) {

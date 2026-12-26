@@ -46,7 +46,7 @@ final class StepView {
     for (var step : steps) {
       boolean open = window.isOpen(step.key());
       String sub = !step.section().isPlace() ? "" : withZone && !step.place().isEmpty() ? step.place() : step.get("lohn");
-      board.card(new Board.Card("", step.title(), sub, "", "", Theme.kind(step.kind())), open, () -> {
+      board.card(new Board.Card("", app.route().titleOf(step), sub, "", "", Theme.kind(step.kind())), open, () -> {
         reset();
         window.toggle(step.key());
       });
@@ -72,6 +72,8 @@ final class StepView {
     boolean page = List.of(Guide.HELP, Guide.MANUAL).contains(section.id());
     if (isElsewhere(step)) board.part("Hin", app.route().travel(section));
     board.part("", step.get("tun"));
+    var find = app.route().todo(step);
+    if (!find.equals(step)) board.part("Sonst", find.title() + ", " + find.section().name() + ".");
     board.part(page ? "" : "Weg", step.get("weg"));
     for (String line : step.get("punkt").split("\n")) if (!line.isEmpty()) {
       String[] parts = line.split("\\|", 2);

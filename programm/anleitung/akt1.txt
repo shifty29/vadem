@@ -21,6 +21,8 @@
 #     hiess: Titel              früherer Titel, damit gespeicherte Haken nach dem Umbenennen erhalten bleiben
 #     check: Kälte, Feuer       Endboss: diese Resistenzen zählen vorher
 #     mit: Titel                gilt als erledigt, sobald dieser andere Schritt erledigt ist
+#     fund: Titel               der Schritt, in dem man holt, was man hier abgibt. Der Bonus zählt erst mit der Abgabe.
+#     dabei: Frage              so heißt die Abgabe, solange der Fund noch nicht abgehakt ist. Im selben Gebiet erscheint sie erst danach.
 #     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist
 #     vorschnell: ja            der Satz unter „fertig“ fällt manchmal schon im Kampf: Spricht der Boss danach weiter, lebt er noch
 #     karte: Name, Name         Orte oder Zeichen auf der Kartenskizze, falls sie sich nicht aus dem Titel ergeben
@@ -378,11 +380,12 @@ von: G1_11
   boss: Rotes Zeichen an dir: stehen bleiben. Lila Zeichen: weiterlaufen. Sonst hält er dich fest. Sein Totem sofort zerstören.
   ende: Er sagt „We will meet again...“ und lässt einen Schädel fallen.
   lohn: Gembloom Skull für +30 Spirit
-  mit: Gembloom Skull benutzen
   quest: Ominous Altars
   tipp: Angreifen darfst du auch bei Rot, nur nicht laufen. Stirbst du oft, komm ein Level später wieder.
   fertig: hier We will meet again
 - LOHNT | Gembloom Skull benutzen
+  fund: The King in the Mists töten
+  dabei: Hast du den Gembloom Skull?
   tun: Schädel im Inventar mit rechts anklicken. Erst dann bekommst du den Bonus.
   ende: Dein Spirit ist 30 höher. Du siehst ihn im Charakterfenster (Taste C).
   lohn: +30 Spirit
@@ -390,7 +393,6 @@ von: G1_11
   frage: Hast du den Gembloom Skull vom King in the Mists im Inventar mit rechts angeklickt?
   ring: 46213 Gembloom Skull
   warum: Spirit brauchst du für Skills, die dauerhaft laufen, zum Beispiel Auren oder Begleiter.
-  wenn: hier We will meet again
   fertig: has received +30 to [Spirit|Spirit] || FRGemSkull
 
 == G1_town | Clearfell Encampment
@@ -418,8 +420,7 @@ weiter: G1_13_2
   tun: Ins Haus gehen und „Una's Lute Box“ öffnen. Die Laute dann Una in der Stadt geben.
   weg: Großes rundes Haus mit einem Checkpoint vor der Tür, meist in der Mitte. Der Weg vom Eingang führt hin.
   ende: Auf der Karte steht „Una's Home“, wenn du da bist. Die Laute liegt danach im Inventar.
-  lohn: +2 Punkte im Passivbaum
-  bonus: ja
+  lohn: danach +2 Punkte im Passivbaum
   quest: The Lost Lute
   fertig: in G1_town You have received 2 Passive Skill Points
 - KANN | Crop Circle
@@ -427,12 +428,15 @@ weiter: G1_13_2
   lohn: Skill Gem
 
 == G1_town | Clearfell Encampment
-wenn: gebiet G1_13_1 -> gebiet G1_town
+wenn: gebiet G1_13_1
 - LOHNT | Una die Laute geben
+  fund: Una's Lute holen
+  dabei: Hast du die Laute dabei?
   hiess: Laute dabei? Zu Una
   tun: Laute geben, Buch nehmen, Buch mit rechts anklicken.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   lohn: +2 Punkte im Passivbaum
+  bonus: ja
   quest: The Lost Lute
   fertig: in G1_town You have received 2 Passive Skill Points
 
@@ -458,6 +462,15 @@ weiter: G1_14
 - LOHNT | Smithing Tools für Renly holen
   tun: Werkzeug nehmen und in der Stadt Renly geben. Im selben Haus steht die Blacksmith's Chest.
   weg: Folge der gepflasterten Straße, sie führt direkt zur Schmiede (Haus mit Checkpoint).
+  lohn: danach Salvage Bench, Rune, Artificer's Orb
+  quest: Finding the Forge
+
+== G1_town | Clearfell Encampment
+wenn: gebiet G1_13_2
+- LOHNT | Renly das Werkzeug geben
+  fund: Smithing Tools für Renly holen
+  dabei: Hast du Renlys Werkzeug dabei?
+  tun: Smithing Tools abgeben. Danach steht bei ihm die Salvage Bench.
   lohn: Salvage Bench, Rune, Artificer's Orb
   bonus: ja
   frage: Hast du Renly sein Werkzeug (Smithing Tools) gebracht?

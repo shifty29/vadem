@@ -429,7 +429,7 @@ final class HeroTab {
   /** Boni aus Gebieten, die schon dran waren, und alle geholten. */
   private List<Guide.Step> due() {
     var progress = app.progress();
-    return app.route().bonuses().stream().filter(s -> progress.isDone(s) || progress.wasVisited(s.section().id()) || s.section().index() <= progress.reached()).toList();
+    return app.route().bonuses().stream().filter(s -> progress.isDone(s) || progress.wasVisited(app.guide().placeOf(s).id()) || app.guide().placeOf(s).index() <= progress.reached()).toList();
   }
 
   private void bonusPage() {
@@ -442,6 +442,10 @@ final class HeroTab {
     board.bar(got.size(), due.size());
     if (!unclear.isEmpty()) {
       board.heading("Hast du die schon?");
+      if (!app.route().earlierBonuses().isEmpty()) {
+        board.text("Vadem kennt deinen Charakter erst, seit er weiter war. Was davor war, steht nicht im Log.", 12.5, false, Theme.SOFT);
+        board.gap(3);
+      }
       board.text("Das Spiel meldet Vadem diese Boni nicht. So siehst du nach: " + Route.LOOK_UP + "Halte die Maus darauf, dann steht da der Name.", 12.5, false, Theme.SOFT);
       board.link("Oder den Charakter einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
       board.gap(5);
@@ -454,7 +458,7 @@ final class HeroTab {
     }
     if (!open.isEmpty()) {
       board.heading("Fehlt noch");
-      board.text("Doch schon geholt? Aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);
+      board.text("Alle lassen sich nachholen, auch aus früheren Akten: per Wegpunkt auf der Weltkarte (Taste U). Doch schon geholt? Aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);
       board.gap(5);
       bonusRows(open);
     }
@@ -471,12 +475,14 @@ final class HeroTab {
   }
 
   private void bonusRows(List<Guide.Step> list) {
+    var unclear = app.route().unclearBonuses();
     for (var step : list) {
       boolean open = window.isOpen(step.key());
       boolean done = app.progress().isDone(step);
-      board.card(new Board.Card("", step.get("lohn").isEmpty() ? step.title() : step.get("lohn"), step.title() + ", " + step.section().name(), "", done ? "gut" : "", done ? Theme.SOFT : Theme.GOOD), open, () -> window.toggle(step.key()));
+      var todo = unclear.contains(step) ? step : app.route().todo(step);
+      board.card(new Board.Card("", step.get("lohn").isEmpty() ? step.title() : step.get("lohn"), todo.title() + ", " + todo.section().name(), "", done ? "gut" : "", done ? Theme.SOFT : Theme.GOOD), open, () -> window.toggle(step.key()));
       if (open) {
-        steps.body(step, () -> { });
+        steps.body(todo, () -> { });
         board.endPanel();
       }
       board.gap(5);
