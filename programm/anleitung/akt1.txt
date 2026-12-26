@@ -31,7 +31,7 @@
 #     zaehler: Text             zeigt, wie oft das Signal schon kam
 #
 # Quellen: domistae/poe2-leveling (MIT), Qutm (Apache-2.0), mobalytics.gg, conquestcapped.com,
-# definitivguide.com, game8.co, poe2wiki.net, allthings.how. Welcher Satz zu welchem Angriff gehört: game8.co, poe2wiki.net,
+# definitivguide.com, game8.co, poe2wiki.net, allthings.how, raiddex.com. Welcher Satz zu welchem Angriff gehört: game8.co, poe2wiki.net,
 # sportskeeda.com und die Namen der Tonspuren auf poe2db.tw. Texte sind eigene Worte. Die Signale stammen aus der Client.txt.
 
 == G1_1 | The Riverbank

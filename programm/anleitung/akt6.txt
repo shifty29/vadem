@@ -15,13 +15,18 @@ level: 61
 von: G6_town
 - STORY | Asala's Dream machen
   tun: Eingang finden und hinein.
-  weg: Alle Träume gehen von hier ab. Die Reihenfolge ist egal.
+  weg: Meist am Ende des langen Wegs nach Westen. Die Reihenfolge der drei Träume ist egal.
+  ende: Asala ist besiegt und ihr Kokon offen.
   mit: Asala töten, Kokon öffnen
 - STORY | Doryani's Dream machen
   tun: Eingang finden und hinein.
+  weg: Meist vom Wegpunkt aus nach Norden.
+  ende: Doryani ist besiegt und sein Kokon offen.
   mit: Doryani töten, Kokon öffnen
 - STORY | Tavakai's Dream machen
   tun: Eingang finden und hinein. Gilt als der schwerste der drei.
+  weg: Meist ganz im Osten.
+  ende: Tavakai ist besiegt und sein Kokon offen.
   mit: Tavakai töten, Kokon öffnen
 
 == G6_2 | Asala's Dream
@@ -65,6 +70,7 @@ weiter: G6_5
 - STORY | Nach allen drei Träumen: Oriana's Dream
   tun: Mit dem Hooded One reden, dann hinein.
   weg: Direkt neben dem Wegpunkt.
+  ende: Sobald du in Oriana's Dream bist. Das hakt sich selbst ab.
 
 == G6_5 | Oriana's Dream
 level: 63
@@ -78,14 +84,17 @@ weiter: G6_6_1
   bonus: ja
   fertig: hier You have received 2 Passive Skill Points
 - STORY | Weiter zum Domain of the Beast
-  tun: Durch die kaputte Kirchenwand.
+  tun: Erst das Buch von Oriana benutzen, dann weitergehen.
+  weg: Durch die kaputte Wand der Kirche, dahinter über eine Brücke aus Knochen.
 
 == G6_6_1 | Domain of the Beast
 level: 64
 von: G6_5
 weiter: G6_6_2
 - STORY | Bis zum Nexus of Nightmare
-  tun: Am Ende die Loose Membrane öffnen.
+  tun: Durchlaufen und am Ende die Loose Membrane öffnen.
+  weg: Am anderen Ende des Gebiets, eine rot leuchtende Öffnung in der Höhlenwand.
+  ende: Sobald du in Nexus of Nightmare bist. Das hakt sich selbst ab.
   tipp: Seltene Gegner hier haben extrem viel Leben. Lauf vorbei.
 
 == G6_6_2 | Nexus of Nightmare
@@ -94,6 +103,7 @@ von: G6_6_1
 weiter: G_Endgame_Town
 - STORY | The Beast töten
   tun: Der letzte Boss der Kampagne. Danach The Beast's Loot öffnen und mit Doryani reden.
+  weg: Auf der Karte heißt der Ort Bringer of the End. Davor versperrt noch einmal eine Loose Membrane den Weg.
   boss: Drei Formen, immer in Bewegung bleiben. Form 1 macht normalen Schaden, ab Form 2 kommen Feuer, Kälte und Blitz dazu. Resistenzen vorher auf 75 %.
   punkt: Es zieht dich an (Form 1) | Lauf dagegen an, bis es aufhört. Kleine Gegner und Blutkugeln schnell töten.
   punkt: Es brüllt (Form 2) | Geh weg, gleich danach schlägt es zu.

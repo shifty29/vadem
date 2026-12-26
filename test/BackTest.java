@@ -4,6 +4,7 @@ import java.awt.EventQueue;
 import java.awt.event.MouseWheelEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Nachlesen und zurück: Was offen ist, bleibt offen, „Zurück“ führt an dieselbe Stelle, und jeder Begriff ist mit zwei Klicks da. */
@@ -28,6 +29,7 @@ public class BackTest {
         areas();
         ahead();
         legend();
+        more();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -273,6 +275,26 @@ public class BackTest {
     rig.app.guideWindow().show(GuideWindow.Tab.LOOKUP, "akt 1");
     rig.click("Hunting Grounds");
     rig.has(false, "Vorschau");
+  }
+
+  /** Wer „Mehr dazu“ anklickt, bekommt auch mehr zu lesen, bei jedem Schritt der Kampagne und des Endgames. */
+  private static void more() throws Exception {
+    System.out.println("-- Hinter jedem „Mehr dazu“ steht etwas");
+    var rig = rig(12, "G1_town");
+    var window = rig.app.guideWindow();
+    var empty = new ArrayList<String>();
+    int opened = 0;
+    for (var section : rig.app.guide().sections()) if (section.isPlace()) for (var step : section.steps()) {
+      window.show(GuideWindow.Tab.LOOKUP, "gebiet " + section.index());
+      if (!window.isOpen(step.key())) window.toggle(step.key());
+      var before = window.board().texts();
+      if (!before.contains("Mehr dazu")) continue;
+      rig.click("Mehr dazu");
+      opened++;
+      if (window.board().texts().size() <= before.size()) empty.add(step.key());
+      rig.click("Weniger");
+    }
+    Checks.check(opened > 100 && empty.isEmpty(), opened + " Schritte mit „Mehr dazu“" + (empty.isEmpty() ? "" : ", leer: " + empty));
   }
 
   private static void legend() throws Exception {

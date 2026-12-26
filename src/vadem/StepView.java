@@ -160,7 +160,9 @@ final class StepView {
     var tick = new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : "Erledigt", done ? Board.Look.SECOND : preview ? Board.Look.QUIET : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key()));
     if (!preview) buttons.add(tick);
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
-    boolean more = Stream.of("tipp", "warum", "quest", "ende", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || brief && !step.get("boss").isEmpty() || !app.progress().lastWords(step).isEmpty();
+    // Woran man das Ende erkennt, steht nur dann erst unter „Mehr dazu“, wenn Vadem es selbst merkt.
+    boolean more = Stream.of("tipp", "warum", "quest", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || !step.get("ende").isEmpty() && !step.get("fertig").isEmpty()
+        || brief && !step.get("boss").isEmpty() || !app.progress().lastWords(step).isEmpty();
     if (more && step.section().isPlace()) buttons.add(new Board.Button(details.equals(step.key()) ? "Weniger" : "Mehr dazu", Board.Look.SECOND, () -> {
       details = details.equals(step.key()) ? "" : step.key();
       app.refresh();

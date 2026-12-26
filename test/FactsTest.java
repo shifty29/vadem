@@ -18,6 +18,7 @@ public class FactsTest {
     var tiers = new Tiers(Path.of("programm/daten/stufen.txt"));
     areas(guide);
     ways(guide);
+    hints(guide);
     signals(guide);
     resistances(guide, tiers);
     merchants(guide, tiers);
@@ -63,6 +64,18 @@ public class FactsTest {
       if (next.stream().allMatch(s -> !s.isTown() && !s.get("von").equals(section.id()) && !s.get("von").endsWith("_town"))) bad.add(section.id() + " und " + section.get("weiter") + " passen nicht zusammen");
     }
     none(bad, compared + " Ausgänge führen in das Gebiet, das im Schritt steht");
+  }
+
+  /** Wer nicht weiß, wohin, findet die Karte oder einen Satz dazu. Zu Akt 5 und 6 gibt es keine Skizzen, dort muss der Satz da sein. */
+  private static void hints(Guide guide) throws Exception {
+    var maps = new Maps(Path.of("programm/daten/karten.txt"));
+    var bad = new ArrayList<String>();
+    int compared = 0;
+    for (var section : guide.sections()) if (section.act() >= 1 && section.act() < Atlas.ACT && section.isPlace() && !section.isTown()) for (var step : section.steps()) if (step.isStory()) {
+      compared++;
+      if (maps.of(section.id()).isEmpty() && step.get("weg").isEmpty()) bad.add(step.key());
+    }
+    none(bad, compared + " Pflichtschritte: überall Skizze oder Weghinweis");
   }
 
   /** Dieselbe Meldung kommt bei vielen Quests. Ohne das Gebiet dazu würde eine den Bonus einer anderen abhaken. */

@@ -136,6 +136,7 @@ von: G5_7
 weiter: G5_9
 - STORY | Ausgang zu Gardens of Cecilia finden
   tun: Zuerst den Wegpunkt holen.
+  weg: Meist in der Nähe der Treppe voller Baumwurzeln. Die Treppe selbst führt in die Blighted Crypt.
 - LOHNT | Blighted Crypt finden
   tun: Nebengebiet für +40 Spirit.
   weg: Treppe, die von Wurzeln überwachsen ist, neben einem Checkpoint.
@@ -174,6 +175,8 @@ von: G5_9
 weiter: G5_11
 - STORY | Zum versiegelten Tor
   tun: Cedrus und Elwynian rufen, sie öffnen das Estate of the High Templar.
+  weg: Kurz vor dem Tor steht der Nebenboss Ayon, Gemling Commander.
+  ende: Sobald du in Estate of the High Templar bist. Das hakt sich selbst ab.
 - LOHNT | Den of Pleasure finden
   tun: Valora's Diary auf der Kommode lesen, dann zeigt die Karte den Eingang.
   lohn: dort +2 Punkte
@@ -199,9 +202,11 @@ weiter: G5_12
 - STORY | Vier Büsten sammeln
   tun: Voll, Maxarius, Speratus und Gallio mitnehmen.
   weg: Zwei auf jedem Stockwerk, auf der Minikarte markiert.
+  ende: Du hast alle vier Büsten.
   tipp: Maxarius lässt sich nicht nehmen? Gebiet verlassen und neu betreten.
 - STORY | Büsten aufstellen, Siro töten
   tun: Im Speisesaal (Dining Hall) neben dem Kamin auf die Sockel stellen.
+  weg: Im Erdgeschoss, nicht weit vom Wegpunkt. Auf der Karte ist der Raum als Bossraum markiert.
   boss: Nach seinem Kriegsschrei wird der nächste Angriff größer, also Abstand. Raus aus den Blutlachen.
 - KANN | Exhibit of Wealth
   tun: Glaskasten so lange anklicken, bis er zerbricht.
@@ -213,6 +218,7 @@ von: G5_11
 weiter: G5_13
 - STORY | Ausgang zu Cradle of the Nine finden
   tun: Durch die Keller.
+  weg: Stehst du vor den vielen Truhen von Smuggler's Stash, bist du am falschen Ende. Der Ausgang liegt gegenüber.
 - KANN | Rafe im Makeshift Prison
   tun: Mit ihm reden. In The Cisterns ist dann beim Wegpunkt ein versteckter Wandschalter.
   tipp: Die Quellen sind sich nicht einig. Tut der Schalter nichts, schau erst in Blighted Crypt und Den of Pleasure nach Hinweisen.
@@ -245,6 +251,7 @@ von: G5_14
 weiter: G5_16
 - STORY | Magnus töten, Hebel ziehen
   tun: Erst die Rede am Sea Gate ansehen. Der Hebel öffnet das Tor.
+  weg: Auf der Minikarte heißt der Ort Gatehouse. Es ist eine runde Plattform oben an einer Treppe.
   boss: Kälte. Runter vom leuchtenden Boden, aus seinem Wirbel herausrollen.
 - KANN | Drei Glocken
   tun: Alle drei anklicken.
