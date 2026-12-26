@@ -29,7 +29,11 @@ public class ReplayTest {
     load();
     EventQueue.invokeAndWait(() -> {
       try {
-        for (String id : CASES.keySet()) sameEverywhere(id);
+        large();
+        for (String id : CASES.keySet()) {
+          sameEverywhere(id);
+          for (var window : java.awt.Window.getWindows()) window.dispose();
+        }
         campaign();
         acts();
         atlas();
@@ -38,7 +42,6 @@ public class ReplayTest {
         focus();
         tail();
         replaced();
-        large();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }

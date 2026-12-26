@@ -1,6 +1,6 @@
 # Hält sich Vadem an die Regeln von GGG?
 
-Stand: 26.12.2026, Version 1.10.0. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
+Stand: 26.12.2026, Version 1.11.0. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
 
 GGG erlaubt Programme, die getrennt vom Spiel laufen, sieht sie aber nicht gern. Wörtlich steht dort: „While not encouraged, these are permitted.“ Eine Garantie gibt GGG keinem Programm, und die Regeln können sich ändern. Diese Prüfung zeigt, dass Vadem alles meidet, was dort heute verboten ist.
 
@@ -35,7 +35,7 @@ Bei allen anderen Bossen weiß die Anleitung nicht, was ein Satz bedeutet. Dann 
 
 ## Chat und andere Spieler
 
-In der Logdatei stehen auch Chat und Namen anderer Spieler. Gemerkt werden davon nur zwei Arten von Zeilen: Sätze eines Bosses, solange man in dem Gebiet ist, in dem man gegen ihn kämpft, und Sätze der Story, an denen Vadem einen Fortschritt erkennt. Kennt die Anleitung den Sprecher nicht, bleibt nur dieser eine Satz, ohne Namen und ohne alles Übrige. Namen anderer Spieler, die aufsteigen oder sterben, werden nicht gespeichert, und was ältere Versionen davon gemerkt haben, nimmt Vadem beim Start heraus (Tests `BuildTest` und `LogTest`).
+In der Logdatei stehen auch Chat und Namen anderer Spieler. Gemerkt werden davon nur zwei Arten von Zeilen: Sätze eines Bosses, solange man in dem Gebiet ist, in dem man gegen ihn kämpft, und Sätze der Story, an denen Vadem einen Fortschritt erkennt. Kennt die Anleitung den Sprecher nicht, bleibt nur dieser eine Satz, ohne Namen und ohne alles Übrige. Namen anderer Spieler, die aufsteigen oder sterben, werden nicht gespeichert, und was ältere Versionen davon gemerkt haben, nimmt Vadem beim Start heraus (Tests `BuildTest` und `LogTest`). Bekommt ein Mitspieler einen Bonus, zählt der nicht. Ob das Spiel gerade vorn ist, erkennt Vadem nur an der technischen Zeile des Spiels, nie an einem Gespräch mit demselben Text (Test `ReplayTest`).
 
 ## Schreibzugriffe
 

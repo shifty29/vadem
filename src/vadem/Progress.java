@@ -27,10 +27,10 @@ final class Progress {
   private static final Set<String> CLASSES = Set.of("Warrior", "Marauder", "Ranger", "Huntress", "Witch", "Sorceress", "Mercenary", "Duelist", "Monk", "Shadow", "Druid", "Templar");
   static final Pattern LEVEL = Pattern.compile("^: (\\S+) \\(([^)]+)\\) is now level (\\d{1,3})\\b");
   /** Ein Levelaufstieg in irgendeiner Sprache: Name, Klasse in Klammern und am Ende die Zahl. */
-  private static final Pattern ANY_LEVEL = Pattern.compile("^: \\S+ \\([^)]+\\) .*\\d+$");
+  private static final Pattern ANY_LEVEL = Pattern.compile("^: \\S+? ?[(（][^)）]+[)）].*\\d+\\D{0,12}$");
   private static final Pattern PASSIVE = Pattern.compile("^Successfully (allocated|\\S*(?:unallocated|deallocated|refunded)) passive skill id: ([^,]+)");
   /** Diesen Satz nennt das Spiel mit Namen, also vielleicht auch für Mitspieler in der Gruppe. */
-  private static final Pattern RECEIVED = Pattern.compile("^: (\\S+) has received ");
+  static final Pattern RECEIVED = Pattern.compile("^: (\\S+) has received ");
   static final Pattern POINTS = Pattern.compile("^: You have received (\\d{1,3}) Passive Skill Points?");
   static final Pattern SLAIN = Pattern.compile("^: (\\S+) has been slain");
   private static final Pattern COUNT = Pattern.compile("^(\\d+)x (.+)$");

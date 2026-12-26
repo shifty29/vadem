@@ -166,6 +166,18 @@ public class LogTest {
     german.has(false, "Läuft das Spiel auf Deutsch?");
     german.line(": Talvi (Jägerin) ist jetzt Stufe 38");
     german.has(true, "Läuft das Spiel auf Deutsch?");
+    // So klingt es in anderen Sprachen. Erfundene Namen, der Satzbau stammt aus offenen Projekten für Path of Exile 1.
+    for (String line : List.of(": Talvi (Jägerin) hat Stufe 36 erreicht.", ": Talvi (Chasseuse) a atteint le niveau 36", ": Talvi (Cazadora) es ahora nivel 36", ": Talvi (Caçadora) chegou no nível 36", ": Talvi (Охотница) достигает 36 уровня", ": Talvi（ハントレス）は現在レベル36です")) {
+      var other = rig();
+      other.zone("G3_town", 33, 1);
+      other.line(line);
+      other.has(true, "Läuft das Spiel auf Deutsch?");
+      Checks.check(other.app.hero().level() == 0, "Kein Level aus einer Sprache, die Vadem nicht liest");
+    }
+    var plain = rig();
+    plain.zone("G3_town", 33, 1);
+    for (String line : List.of(": Talvi (Huntress) is now level 36", ": Mira has joined the area.", ": Talvi has been slain.", ": 3 Death Crystals remaining")) plain.line(line);
+    plain.has(false, "Läuft das Spiel auf Deutsch?");
     var zones = List.of("G3_1", "G3_3", "G3_2_1", "G3_5", "G3_6_1", "G3_6_2", "G3_7");
     var silent = rig();
     for (int i = 0; i < 5; i++) silent.zone(zones.get(i), 35, 10 + i);

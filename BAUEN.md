@@ -70,7 +70,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh FactsTest      # Namen, Level, Ausgänge, Bosse, Händler und Zahlen gegen Spieldaten und Programm
 ./test.sh PaintTest      # Werte, Stern und goldener Ring sind auch wirklich gezeichnet
 ./test.sh Campaign test/route.txt   # jede Station der Kampagne gegen test/route-erwartet.txt, mit "neu" dahinter wird die Erwartung neu geschrieben
-./test.sh Gegenproben    # 122 Proben aus der Prüfung von außen
+./test.sh Gegenproben    # die Proben aus der Prüfung von außen
 test/alltag.sh
 ./test.sh Shots          # Bilder aller Ansichten im Ordner bilder
 ```

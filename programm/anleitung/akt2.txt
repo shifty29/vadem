@@ -426,7 +426,8 @@ reise: Desert Map vorn am Wagen
   weg: Schnurgerade nach vorn.
   boss: Beim großen Sturm ist nur die Stelle direkt hinter Asalas Schild sicher. Teilen Portale die Arena, bleib im größten Stück. Flaschen für den Schluss sparen.
   ansage: Vastiri... vengeance | der große Sturm | Lauf sofort hinter Asalas Schild und bleib dort, bis er vorbei ist.
-  ansage: Ten thousand spears | Splitter, die Blitze anziehen | Geh von den Splittern am Boden weg und bleib weg, bis die Blitze vorbei sind.
+  ansage: Forge of hate; Take our hate; Our gift to you | ein harter Hieb mit dem Schwert von oben | Halt Abstand und lauf im Kreis um ihn. Roll dich erst kurz vor dem Einschlag weg, er zielt sehr spät.
+  ansage: Ten thousand spears; We will blot out the sun | Splitter, die Blitze anziehen | Geh von den Splittern am Boden weg und bleib weg, bis die Blitze vorbei sind.
   ansage: You will be forgotten | eine Reihe Blitzkugeln | Sie sind langsam. Geh außen herum oder durch eine Lücke.
   ansage: Winds! To me | Wirbelstürme | Sie machen dich langsam. Halt Abstand.
   check: Blitz

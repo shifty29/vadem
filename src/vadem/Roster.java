@@ -146,6 +146,9 @@ final class Roster {
     if (up.find()) return level(entry, up.group(1), up.group(2), Integer.parseInt(up.group(3)));
     var slain = Progress.SLAIN.matcher(text);
     if (slain.find()) return slain(entry, slain.group(1));
+    // Den Bonus, den ein Mitspieler bekommt, schreibt das Spiel mit dessen Namen dazu.
+    var received = Progress.RECEIVED.matcher(text);
+    if (received.find() && (strangers.contains(received.group(1)) || denied.contains(received.group(1)))) return false;
     if (!Progress.isRelevant(text, guide, current.progress().zone) || isPlayer(text)) return false;
     var area = Progress.AREA.matcher(text);
     if (area.find() && waiting) start(entry.time(), area.group(2), area.group(3));

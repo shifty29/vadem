@@ -10,6 +10,7 @@
   punkt: Hooded One | Identifiziert dein ganzes Inventar und nimmt Skillpunkte gegen Gold zurück.
   punkt: Akt 6 | Asala, Doryani und Tavakai verkaufen erst, wenn du sie befreit hast.
 - LOHNT | Was hebe ich auf?
+  worte: liegen lassen verkaufen zerlegen wegwerfen Inventar voll Beute
   punkt: Immer | Währung, ungeschliffene Gems (Uncut Gems), Uniques. Gold sammelst du von selbst ein.
   punkt: Meistens | Gelbe (seltene) Sachen für Plätze, an denen du etwas Besseres brauchst.
   punkt: Zum Zerlegen | Sachen mit Runen-Plätzen (Sockets) oder Qualität, sobald du die Salvage Bench hast.
@@ -33,6 +34,22 @@
   punkt: Spirit | Dein Vorrat für Skills, die dauerhaft laufen. Er wird belegt, nicht verbraucht. Die Kampagne gibt dir insgesamt 100.
   punkt: Uncut Spirit Gem | Gibt so einen dauerhaften Skill. Danach musst du ihn noch einschalten.
   tipp: Ein Gem ist grau? Dann fehlt dir Level, Stärke, Geschick oder Intelligenz.
+- LOHNT | Mein Skill geht nicht mehr. Warum?
+  tun: Halt im Skillfenster die Maus auf den Skill. Was dir fehlt, steht dort in Rot.
+  worte: Skill grau nicht verwendbar gesperrt funktioniert nicht Gem rot
+  punkt: Stärke, Geschick, Intelligenz | Die Werte kamen vielleicht von einem Teil, das du gerade abgelegt hast. Zieh es wieder an, oder nimm im Passivbaum einen Punkt mit dem Attribut, das fehlt.
+  punkt: Neue Waffe | Viele Angriffe gehen nur mit ihrer eigenen Waffenart. Mit der alten Waffe geht der Skill wieder.
+  punkt: Zwei Waffen-Sets | Ein Skill kann an ein Set gebunden sein. Wechsle mit Taste X und probier es noch einmal.
+  punkt: Dauerhafter Skill aus | Er braucht freies Spirit. Hast du ein Teil mit Spirit abgelegt, reicht es vielleicht nicht mehr. Schalte einen anderen aus oder zieh das Teil wieder an.
+  punkt: Ganz verschwunden | Manche Skills stecken in einem Gegenstand („Grants Skill“). Legst du ihn ab, ist der Skill weg, und mit ihm die Support Gems darin.
+  tipp: Behalt das alte Teil, bis du das neue einmal im Kampf ausprobiert hast.
+- LOHNT | Was kann ich später noch ändern?
+  tun: Fast alles aus der Kampagne. Nimm, was dir jetzt hilft.
+  worte: dauerhaft endgültig umentscheiden Wahl rückgängig Tattoo Venom Draught Relikt Respec
+  punkt: Skillpunkte | Der Hooded One nimmt sie gegen Gold zurück.
+  punkt: Boni mit Auswahl | Seit 1.0 kannst du sie im Passivbaum umstellen, zum Beispiel den Venom Draught aus Akt 3 oder die Tattoos aus Akt 4. Öffne ihn dafür beim Hooded One. Ältere Anleitungen im Netz nennen diese Wahl noch endgültig.
+  punkt: Relic Altar und Goddess of Justice | Dort wählst du an derselben Stelle einfach neu.
+  punkt: Nicht rückgängig | Ein Vaal Orb auf einem Teil, zerlegte und verkaufte Sachen, benutzte Währung.
 - LOHNT | Flaschen, Charms und Sterben
   punkt: Flaschen | Füllen sich durch getötete Gegner, am Brunnen in der Stadt und wenn du an einem Checkpoint vorbeiläufst.
   punkt: Charms | Lösen von selbst aus, zum Beispiel wenn du eingefroren wirst.

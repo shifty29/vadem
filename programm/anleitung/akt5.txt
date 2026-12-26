@@ -39,7 +39,8 @@ weiter: G5_3_1
 wp: nein
 - STORY | Abstieg zu The Cisterns finden
   tun: Hier gibt es keinen Wegpunkt. Lauf in einem Zug durch.
-  weg: Leiter oder Treppe nach unten, kurz hinter dem Waisenhaus (The Orphanage) am Rand.
+  weg: Am Rand entlang bis zum Waisenhaus (The Orphanage). Kurz dahinter geht neben einem Checkpoint eine Leiter nach unten.
+  punkt: Nur ein kleiner Keller? | Das ist eins von drei Thieves' Hollows. Auch dort steht die Leiter neben einem Checkpoint. Wieder hoch und weiter am Rand entlang.
 - KANN | Ursea im Waisenhaus
   tun: Boss töten.
   boss: Zuerst die explodierenden Kinder, dann weg von ihrem Scherenschlag.
@@ -57,7 +58,7 @@ weiter: G5_5
   quest: Restoring the Supply
 - STORY | The Vermin Lord töten
   tun: Danach die Leiter hoch.
-  weg: Ganz am anderen Ende, direkt vor dem Ausgang.
+  weg: Ganz am anderen Ende, direkt vor dem Ausgang. Vom Wasserrad in der Mitte aus weg vom Eingang.
   boss: Er trifft fast nur nach vorn. Kämpf von der Seite, seinen Rollschlag wegrollen.
   frage: Ist The Vermin Lord besiegt?
 
@@ -93,6 +94,7 @@ weiter: G5_7
 - STORY | Ausgang zum Eternal Pantheon finden
   tun: Neben dem Brunnen Reverent Fountain.
   weg: Folge den Statuen, der andere Abzweig führt zur Arena.
+  punkt: Du stehst vor einem Tor, an dem du Cedrus rufen kannst? | Das ist The Grand Arena, der Nebenweg mit +2 Punkten. Zum Eternal Pantheon geht es zurück bis zur Gabelung und dort in die andere Richtung.
 
 == G5_6 | The Grand Arena
 level: 56
@@ -126,7 +128,8 @@ weiter: G5_8_1
 - STORY | Temple of Innocence öffnen
   tun: Cedrus und Hooded One rufen, dann mit Innocence reden.
   frage: Ist der Temple of Innocence offen?
-  weg: Tor am Rand des Gebiets.
+  weg: Tor am Rand des Gebiets, davor steht ein Checkpoint.
+  punkt: Kein Ausgang zu finden? | Der Weg zu The Hallowed Tombs geht erst nach dem Gespräch mit Innocence auf, hinter diesem Tor.
 - KANN | Ring of Statues
   tun: Alle acht Stäbe heben. Jede Statue dreht sich und beide Nachbarn.
   tipp: Drei gesenkte nebeneinander: die mittlere anklicken. Nur eine gesenkt: diese ist 1, dann im Uhrzeigersinn 1, 3, 4, 6, 7.
@@ -139,6 +142,7 @@ weiter: G5_9
 - STORY | Ausgang zu Gardens of Cecilia finden
   tun: Zuerst den Wegpunkt holen.
   weg: Meist in der Nähe der Treppe voller Baumwurzeln. Die Treppe selbst führt in die Blighted Crypt.
+  punkt: Gebietslevel 58 statt 56? | Dann bist du in der Blighted Crypt. Sie gibt +40 Spirit, für die Story musst du aber wieder die Treppe hoch.
 - LOHNT | Blighted Crypt finden
   tun: Nebengebiet für +40 Spirit.
   weg: Treppe, die von Wurzeln überwachsen ist, neben einem Checkpoint.
@@ -180,7 +184,9 @@ weiter: G5_11
   weg: Kurz vor dem Tor steht der Nebenboss Ayon, Gemling Commander.
   ende: Sobald du in Estate of the High Templar bist. Das hakt sich selbst ab.
 - LOHNT | Den of Pleasure finden
-  tun: Valora's Diary auf der Kommode lesen, dann zeigt die Karte den Eingang.
+  tun: Valora's Diary auf der Kommode in einer Ruine lesen, dann zeigt die Karte den Eingang.
+  weg: Eine Öffnung in der Wand, keine normale Tür. Dahinter leuchtet es rot.
+  punkt: Nicht gefunden oder zu schwer? | Geh weiter. Aus The Undercroft führt später ein zweiter Eingang hin.
   lohn: dort +2 Punkte
   quest: Pleasure and Pain
   fertig: gebiet G5_4
@@ -190,7 +196,8 @@ level: 59
 von: G5_10
 - LOHNT | Armando, the Showman töten
   tun: Buch aufheben und mit rechts anklicken.
-  weg: Theater of Flesh, am Rand.
+  weg: Theater of Flesh, am Rand. Kamst du durch die Wand aus The Undercroft, stehst du zuerst in Madam's Quarters.
+  punkt: Zurück zur Story | Auf der Weltkarte (Taste U) den Wegpunkt von Fallen Estates anklicken, oder den von The Undercroft, wenn du dort schon warst.
   boss: Feuer. Klone ignorieren. Folgt dir der Scheinwerfer, bleib in Bewegung, der Schlag landet dort, wo er stehen bleibt.
   lohn: +2 Punkte im Passivbaum
   bonus: ja
@@ -209,6 +216,7 @@ weiter: G5_12
 - STORY | Büsten aufstellen, Siro töten
   tun: Im Speisesaal (Dining Hall) neben dem Kamin auf die Sockel stellen.
   weg: Im Erdgeschoss, nicht weit vom Wegpunkt. Auf der Karte ist der Raum als Bossraum markiert.
+  ende: Im selben Saal geht der Weg nach unten zu The Undercroft auf.
   boss: Nach seinem Kriegsschrei wird der nächste Angriff größer, also Abstand. Raus aus den Blutlachen.
   frage: Ist Siro besiegt?
 - KANN | Exhibit of Wealth
@@ -222,6 +230,13 @@ weiter: G5_13
 - STORY | Ausgang zu Cradle of the Nine finden
   tun: Durch die Keller.
   weg: Stehst du vor den vielen Truhen von Smuggler's Stash, bist du am falschen Ende. Der Ausgang liegt gegenüber.
+- LOHNT | Geheimer Eingang zum Den of Pleasure
+  tun: Nur, wenn Armando noch lebt. Klick am Ende des Gangs auf die unauffällige Wandplatte.
+  weg: Hinter der breiten Halle, am Ende eines Gangs. Auf der Karte ist die Platte nicht markiert.
+  punkt: Keine Platte da? | Dann nimm den Eingang in Fallen Estates. Dort zeigt ihn die Karte, sobald du Valora's Diary gelesen hast.
+  lohn: dort +2 Punkte
+  quest: Pleasure and Pain
+  fertig: gebiet G5_4
 - KANN | Rafe im Makeshift Prison
   tun: Mit ihm reden. In The Cisterns ist dann beim Wegpunkt ein versteckter Wandschalter.
   tipp: Die Quellen sind sich nicht einig. Tut der Schalter nichts, schau erst in Blighted Crypt und Den of Pleasure nach Hinweisen.
@@ -232,8 +247,8 @@ level: 59
 von: G5_12
 weiter: G5_14
 - STORY | Zeremonie ansehen, Paulius töten
-  tun: Danach den Sarkophag untersuchen und mit Innocence und dem Hooded One reden.
-  weg: Folge der Stimme.
+  tun: Cedrus rufen, zusehen, dann mit Essie reden. Nach dem Kampf den Sarkophag untersuchen und mit Innocence und dem Hooded One reden.
+  weg: Folge der Stimme bis zur Ceremonial Hall.
   boss: Lass dich nicht von seinen Barrieren einsperren. Holt er mit dem großen Kolben aus, raus aus dem Bereich.
   frage: Ist Paulius besiegt?
 - KANN | Twilight Doctrine in der Bibliothek

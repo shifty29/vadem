@@ -183,7 +183,7 @@ final class Advice {
   private Tip easierMap(String why) {
     int tier = app.guide().atlas().tier(app.progress().zone, app.progress().zoneLevel);
     return new Tip(Topic.LEVEL, "unique", "Leichtere Karten spielen", tier > 1 ? "Waystone Stufe " + (tier - 1) + " oder niedriger" : "Waystone mit wenigen Zeilen", why,
-        List.of("Nimm Waystones mit wenigen Zeilen. Jede Zeile macht die Karte schwerer und nimmt dir einen Versuch."), 0, false, null);
+        List.of("Nimm Waystones mit wenigen Zeilen. Jede Zeile macht die Karte schwerer, und mit mehr Zeilen hast du weniger Versuche."), 0, false, null);
   }
 
   private Tip levelUp(Guide.Section place, String why) {

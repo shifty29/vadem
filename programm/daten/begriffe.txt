@@ -27,7 +27,7 @@ Modifier; Zeile | Eine Eigenschaft auf einem Teil, zum Beispiel „+30 to maximu
 Normal (weiß); Magic (blau); Rare (gelb); Unique (orange) | Die Farbe sagt, wie viele Zeilen ein Teil hat, nicht wie gut es ist. Uniques haben feste Zeilen, die es nur dort gibt. | Was hebe ich auf?
 Poison; Gift | Chaos-Schaden über Zeit. Er geht am Energieschild vorbei auf dein Leben.
 Quality; Qualität | Macht ein Teil um ein paar Prozent besser. Sie kommt von Währung wie Whetstone und Scrap.
-Requirements; Anforderungen | Level und Attribute, die ein Teil von dir verlangt. Ohne sie kannst du es nicht anziehen.
+Requirements; Anforderungen | Level und Attribute, die ein Teil oder ein Gem von dir verlangt. Fehlen sie, kannst du es nicht benutzen. | Mein Skill geht nicht mehr. Warum?
 Resistance; Resistenz | So viel Prozent weniger Schaden nimmst du von Feuer, Kälte, Blitz oder Chaos. | Resistenzen
 Shock; Schock | Solange er anhält, nimmst du mehr Schaden. Er kommt von Blitztreffern.
 Spell; Zauber | Ein Skill mit eigenem Schaden. Der Schaden der Waffe zählt dafür nicht. | Wann bringt mehr Waffenschaden nichts?
@@ -41,6 +41,7 @@ Jewel | Kommt in einen freien Platz im Passivbaum und bringt eigene Zeilen mit.
 Keystone | Ein großer Knoten im Passivbaum. Er ändert etwas Grundlegendes, oft mit einem Nachteil.
 Minion; Begleiter | Kämpft für dich. Wie stark er ist, hängt vom Level seines Gems ab. | Wann bringt mehr Waffenschaden nichts?
 Passive Tree; Passivbaum | Hier verteilst du deine Skillpunkte, im Spiel mit Taste P. | Skillpunkte verteilen
+Quest Choice; Bonus mit Auswahl | Bei manchen dauerhaften Boni suchst du dir einen von mehreren aus. Seit 1.0 kannst du das später ändern. | Was kann ich später noch ändern?
 Respec; Punkte zurücknehmen | Der Hooded One in der Stadt nimmt verteilte Skillpunkte gegen Gold zurück. | Skillpunkte verteilen
 Support Gem | Kommt in einen Skill hinein und verändert ihn. | Skills, Support Gems und Spirit
 Weapon Set; Waffen-Set | Du kannst zwei Sets Waffen tragen und zwischen ihnen wechseln. | Waffen-Sets und ihre Punkte
@@ -57,6 +58,7 @@ Socket; Runen-Platz | Ein Platz in Waffe oder Rüstung für eine Rune oder einen
 Verisium Anvil | Eine Werkbank für das Endgame. Du schaltest sie in Akt 4 frei. | Wozu sind die Werkbänke da?
 
 # Orte
+Portal | Bringt dich aus einem Gebiet in die Stadt und wieder an dieselbe Stelle zurück. | Wie komme ich nach einem Tod wieder hin?
 Checkpoint | Hier wachst du nach dem Tod wieder auf. | Wegpunkt oder Checkpoint?
 Hideout | Dein eigener Ort. Dort steht nach der Kampagne das Map Device.
 Trial of Chaos | Die Aufstiegsprüfung in Akt 3. Zum Starten brauchst du ein Inscribed Ultimatum.
@@ -75,6 +77,7 @@ Verisium | Ein Metall für den Verisium Anvil. In Akt 4 macht Dannig dir daraus 
 
 # Nach der Kampagne
 Atlas | Die Weltkarte nach der Kampagne. Jede Karte darauf öffnest du mit einem Waystone. | Waystones: Stufe, Zeilen und Versuche
+Revives Available; Versuche; Wiederbelebung | Wie oft du nach einem Tod in dieselbe Karte zurückdarfst. Steht auf dem Waystone. | Waystones: Stufe, Zeilen und Versuche
 Map; Karte | Ein Gebiet nach der Kampagne, das du mit einem Waystone öffnest. | Waystones: Stufe, Zeilen und Versuche
 Map Device | Hier legst du den Waystone hinein und wählst auf dem Atlas eine Karte. | Waystones: Stufe, Zeilen und Versuche
 Powerful Boss | Ein stärkerer Boss in manchen Karten. Nur er lässt Waystones einer höheren Stufe fallen. | Höhere Waystones bekommen

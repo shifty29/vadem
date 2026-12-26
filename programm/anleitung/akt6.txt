@@ -16,6 +16,8 @@ von: G6_town
 - STORY | Asala's Dream machen
   tun: Eingang finden und hinein.
   weg: Meist am Ende des langen Wegs nach Westen. Die Reihenfolge der drei Träume ist egal.
+  punkt: Verlaufen? | Zurück zum Wegpunkt in der Mitte. Von dort geht es zu allen drei Träumen: weit nach Westen, nach Norden und weit nach Osten.
+  punkt: Womit anfangen? | Nach deinen Resistenzen: Asala macht Kälte, Doryani Blitz und Feuer, Tavakai vor allem normalen Schaden.
   ende: Asala ist besiegt und ihr Kokon offen.
   mit: Asala töten, Kokon öffnen
 - STORY | Doryani's Dream machen
@@ -37,6 +39,7 @@ seite: ja
   tun: Danach mit ihr reden und zurück.
   weg: Ganz im Norden, Dream of Worship.
   boss: Kälte. Weg von den Eiswänden, bevor sie platzen. Dem Pfeilregen ausweichen.
+  punkt: Zurück | Ist der Kokon offen, sprich mit Asala. Danach kannst du direkt in die Corrupted Expanse zurückreisen. In der Stadt bietet sie dann Glücksspiel an.
   frage: Ist Asala frei?
 - LOHNT | Kaladi, the Water Priestess
   tun: „Take Gift“ wählen und ein Unique aussuchen.
@@ -51,6 +54,7 @@ seite: ja
   tun: Danach mit ihm reden und zurück.
   weg: Dream of Eternity.
   boss: Erst Blitz, dann Feuer. Laser und Flammenwerfer wegrollen, weg von Kristallen und Säulen.
+  punkt: Zurück | Ist der Kokon offen, sprich mit Doryani. Danach kannst du direkt in die Corrupted Expanse zurückreisen. In der Stadt verkauft er dann Sachen für Zauberer und Schmuck.
   frage: Ist Doryani frei?
 
 == G6_4 | Tavakai's Dream
@@ -59,8 +63,9 @@ von: G6_1
 seite: ja
 - STORY | Tavakai töten, Kokon öffnen
   tun: Danach mit ihm reden und zurück.
-  weg: Dream of Legacy.
+  weg: Dream of Legacy, hinter der Stelle Jade Legacy.
   boss: Runter von der Jade am Boden, sie explodiert. Nach seinem Sprung wegrollen.
+  punkt: Zurück | Ist der Kokon offen, sprich mit Tavakai. Danach kannst du direkt in die Corrupted Expanse zurückreisen. In der Stadt verkauft er dann Waffen.
   frage: Ist Tavakai frei?
 
 == G6_1 | Corrupted Expanse
@@ -77,8 +82,8 @@ level: 63
 von: G6_1
 weiter: G6_6_1
 - STORY | Oriana, the Fractured töten
-  tun: Besieg sie und warte danach ihre Rede ab, erst dann fällt das Buch.
-  weg: Church of the Fractured, ganz am Ende.
+  tun: Besieg sie und warte danach ihre Rede ab, erst dann fällt das Buch für +2 Punkte. Mit rechts anklicken.
+  weg: Vom Wegpunkt nach Norden bis in einen sonnigen Garten. Hör dort zu, danach geht der Weg zur Church of the Fractured auf, ganz am Ende.
   boss: Achte auf die Portale, ihre Schwerter kommen auch dort heraus. Aus der markierten Linie am Boden herausrollen.
   lohn: Buch für +2 Punkte im Passivbaum
   fertig: hier You have received 2 Passive Skill Points
@@ -100,7 +105,7 @@ von: G6_5
 weiter: G6_6_2
 - STORY | Bis zum Nexus of Nightmare
   tun: Durchlaufen und am Ende die Loose Membrane öffnen.
-  weg: Am anderen Ende des Gebiets, eine rot leuchtende Öffnung in der Höhlenwand.
+  weg: Am anderen Ende des Gebiets, meist im Westen, eine rot leuchtende Öffnung in der Höhlenwand.
   ende: Sobald du in Nexus of Nightmare bist. Das hakt sich selbst ab.
   tipp: Seltene Gegner hier haben extrem viel Leben. Lauf vorbei.
 
@@ -115,6 +120,7 @@ weiter: G_Endgame_Town
   punkt: Es zieht dich an (Form 1) | Lauf dagegen an, bis es aufhört. Kleine Gegner und Blutkugeln schnell töten.
   punkt: Es brüllt (Form 2) | Geh weg, gleich danach schlägt es zu.
   punkt: Säulen leuchten auf (Form 3) | Halt Abstand zu ihnen und zu den Wänden aus Fleisch.
+  punkt: Gestorben? | Der Kampf fängt von vorn an. Auf der Weltkarte hat Nexus of Nightmare einen eigenen Wegpunkt, von der Stadt aus bist du schnell wieder da.
   frage: Ist The Beast besiegt?
   check: Feuer, Kälte, Blitz
 - KANN | Strongboxes

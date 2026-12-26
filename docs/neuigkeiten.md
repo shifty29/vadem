@@ -1,44 +1,68 @@
-Vadem weiß jetzt auch nach einer Niederlage, wo du stehst, und führt dich nach der Kampagne weiter durch das Endgame.
+Vadem behauptet jetzt nur noch, was es weiß, und hilft dir in Akt 5, Akt 6 und in den ersten Karten besser weiter.
 
-**Wenn du stirbst**
+**Mehrere Charaktere**
+
+- **Jeder Charakter behält seinen Build und seine Ausrüstung.** Zwei Builds mit demselben Dateinamen überschreiben sich nicht mehr. Lädst du eine neuere Fassung, fragt Vadem, ob sie die alte ersetzen soll
+- **Neuer Charakter, noch ohne Levelaufstieg?** Was du bis dahin zeigst, zieht zu ihm um, auch wenn du Vadem zwischendurch neu startest
+
+**Einlesen aus Path of Building**
+
+- **Leer ist nicht dasselbe wie unbekannt.** Leere Plätze, fehlende Angaben und Teile, die sich nicht lesen lassen, stehen getrennt da, bevor du übernimmst
+- **Gehört der Code zu einer anderen Klasse**, sagt Vadem das und fragt noch einmal
+
+**Unterwegs**
+
+- **Akt 5 und 6:** genauere Wege, was du tust, wenn du falsch gelaufen bist, und wie du zurückkommst. Den Den of Pleasure mit seinen zwei Punkten erreichst du auch später noch durch einen geheimen Eingang in The Undercroft
+- **Namen auf der Karte verdecken sich nicht mehr.** Wo kein Platz ist, steht eine Nummer, der Name steht darunter
+- **Der grüne Stern** steht auch dort, wo du etwas findest, das du erst woanders gegen einen Bonus abgibst
+- **Ein Nein bleibt ein Nein.** Läufst du nur noch einmal durch ein Gebiet, fragt Vadem nicht wieder nach demselben Bonus
+- **Das Buch von Oriana** ist ein eigener Schritt. Bisher galten die zwei Punkte als geholt, sobald du weitergegangen bist
+
+**Nach der Kampagne**
+
+- **Eine Karte zu verlassen heißt nicht, sie geschafft zu haben.** Vadem fragt einmal nach dem Boss und erklärt, woran du den Sieg erkennst
+- **Nur ein Versuch:** Bei sechs Karten steht das schon da, bevor du einen Waystone einsetzt. Boss und Versuche aller Karten findest du unter „Nachschlagen“, „Nach der Kampagne“
+- **Neue Karten, die Vadem noch nicht kennt**, zählen nicht mehr als deine beste Stufe
+
+**Ausrüstung**
+
+- **Was der Tausch bringt und kostet**, steht zuerst in einem Satz. Bei Flaschen siehst du Menge, Tempo und Kosten getrennt
+- **Zeilen, die Vadem nicht bewertet**, nennt es jetzt, statt „genauso gut“ zu sagen
+
+**Nachschlagen**
+
+- Neue Seiten: „Mein Skill geht nicht mehr. Warum?“, „Was kann ich später noch ändern?“ und „Wie komme ich nach einem Tod wieder hin?“
+- **Auf der Website** findet die Suche auch Begriffe, Gegenstände, Handbuch und Karten
+
+**Sicherer**
+
+- Ist ein Teil von Vadems Verlauf beschädigt, bleibt alles andere erhalten, und Vadem sagt es dir
+- Wird die Logdatei ausgetauscht oder ist eine Zeile unvollständig, zählt nichts Falsches
+- Was ein Mitspieler bekommt oder in den Chat schreibt, ändert bei dir nichts
+- Läuft dein Spiel in einer anderen Sprache als Englisch, erkennt Vadem das zuverlässiger und sagt, was dann fehlt
+
+**Außerdem neu seit 1.8.0**
 
 - **Der Boss bleibt dran, bis er besiegt ist.** Gehst du nach einem Tod in die Stadt, steht dort nicht mehr schon der Schritt danach. Meldet das Spiel den Sieg nicht, fragt Vadem einmal nach
 - **Zweimal derselbe Angriff?** Dann steht das da, zusammen mit dem, was dagegen hilft, auch bei freiwilligen Bossen
 - **In Akt 4 zählen alle drei Inseln**, egal in welcher Reihenfolge
-
-**Unterwegs**
-
 - **In den Aufstiegsprüfungen** steht jetzt da, was dort zu tun ist und wie du es noch einmal versuchst
 - **Der goldene Ring auf der Karte zeigt denselben Weg wie der Text**, auch bei Schiff und Wagen
 - **Verkleinert zeigt ein grüner Stern**, dass im Gebiet noch ein dauerhafter Bonus offen ist
-
-**Ausrüstung und Boni**
-
 - **Was dich der Wechsel kostet:** Eine Zweihandwaffe verdrängt den Schild. Vadem sagt vorher, welche Werte damit wegfallen
 - **Erst ansehen, dann übernehmen:** Vor dem Einlesen aus Path of Building steht da, was neu ist, was ersetzt wird und was bleibt. Danach lässt es sich auch zurücknehmen
 - **Die Aufstiegspunkte 3 und 4 in Akt 3** stehen jetzt in der Route (Trial of Chaos)
-- **Ein Bonus zählt erst, wenn du ihn abgegeben hast.** Trägst du ihn nur im Inventar, erinnert dich Vadem daran
 - **Beim Einlesen bleibt die Anleitung stehen**, während du in Path of Building klickst
-
-**Nachschlagen**
-
 - **Begriffe von A bis Z** und fünf neue Seiten im Handbuch, zum Beispiel „Wann bringt mehr Waffenschaden nichts?“
 - **„Zurück“ führt an dieselbe Stelle.** Was du gerade liest, bleibt offen, auch wenn du dabei das Gebiet wechselst
-- Weghinweise für jeden Pflichtschritt in Akt 5 und 6
-
-**Nach der Kampagne**
-
 - **Die Hauptquest im Endgame Schritt für Schritt**, vom ersten Waystone über die Fortress bis zum Arbiter of Divinity
 - **In jeder Karte:** wer der Boss ist, welche Stufe sie hat und ob du nur einen Versuch hast
 - **„Nach der Kampagne“ unter „Nachschlagen“** erklärt Waystones, Tablets, den Atlas-Baum und wofür welche Mechanik gut ist
-
-**Sicherer**
-
 - Was andere Spieler schreiben, wird nicht gespeichert, auch nicht, wenn jemand wie ein Boss heißt. Reste davon aus älteren Versionen nimmt Vadem beim Start heraus
 - Falsche Logdatei ausgewählt? Vadem sagt es und bietet eine neue Auswahl an
 - Kürzt das Spiel seine Logdatei, zählt nichts mehr doppelt
 
-Die Schritte im Endgame und viele Hinweise in Akt 3 bis 6 sind nach Spieldaten und Guides geschrieben, aber noch nicht selbst durchgespielt. Passt etwas nicht, klick beim Schritt auf „Stimmt nicht?“.
+Vieles in Akt 5, Akt 6 und im Endgame ist nach Spieldaten und Guides geschrieben, aber noch nicht selbst durchgespielt. Passt etwas nicht, klick beim Schritt auf „Stimmt nicht?“.
 
 Was in den Versionen davor neu war, steht bei [Vadem 1.8.0](https://github.com/shifty29/vadem/releases/tag/v1.8.0).
 

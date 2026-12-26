@@ -31,7 +31,7 @@ wenn: stufe 1
 - STORY | Die erste Karte schaffen
   tun: Töte den Boss der Karte. Danach gehen auf dem Atlas die Karten daneben auf.
   warum: Sonst musst du in einer Karte nichts. Der direkte Weg zum Boss ist am Anfang der beste.
-  versuche: Stirbst du, darfst du es noch einmal versuchen, so oft, wie auf dem Waystone unter „Revives Available“ steht. Jede Zeile darauf nimmt dir einen Versuch. Sind alle weg, brauchst du einen neuen Waystone.
+  versuche: Stirbst du, darfst du es noch einmal versuchen, so oft, wie auf dem Waystone unter „Revives Available“ steht. Je mehr Zeilen er hat, desto seltener. Sind alle Versuche weg, brauchst du einen neuen Waystone.
   quest: Legacy of the Precursors
   ende: In der Questliste steht „Speak to Doryani“ statt „Complete the Map“. Auf dem Atlas sind die Karten daneben offen.
   fertig: gebiet MapUniqueInitialTower
@@ -268,7 +268,12 @@ von: MapMothersoul_Female_Quest
 == ENDGAME | Nach der Kampagne
 - LOHNT | Waystones: Stufe, Zeilen und Versuche
   tun: Ein Waystone öffnet eine Karte und ist dann weg. Stufe 1 hat Gebietslevel 65, jede Stufe ein Level mehr. Zeilen darauf machen die Karte schwerer und die Beute besser.
-  punkt: Versuche | Jede Zeile nimmt dir einen. Bei sechs Zeilen endet die Karte beim ersten Tod.
+  worte: Tier Kartenstufe Revives Available Wiederbelebung Portal Karte verloren
+  punkt: Was du einsetzt | Den Waystone und die Zeit. Deine Ausrüstung und dein Level kannst du dabei nicht verlieren.
+  punkt: Versuche | Wie oft du nach einem Tod wieder hineindarfst, steht auf dem Waystone unter „Revives Available“. Je mehr Zeilen, desto seltener. Bei sechs Zeilen endet die Karte beim ersten Tod.
+  punkt: Nach einem Tod | Du verlierst etwas Erfahrung und einen Versuch. Hast du noch einen, geh durch dasselbe Portal wieder hinein.
+  punkt: Freiwillig raus | Kostet keinen Versuch, du kommst durch dasselbe Portal in dieselbe Karte zurück. Nur mitten im Bosskampf geht das nicht.
+  punkt: Boss tot | Die Karte ist geschafft, auf dem Atlas gehen die Karten daneben auf.
   punkt: Gescheitert | Die Karte lässt sich noch einmal öffnen, aber ohne Extras wie Essences, Shrines und Strongboxes.
 - LOHNT | Höhere Waystones bekommen
   tun: Der letzte seltene Gegner kann einen Waystone derselben Stufe fallen lassen. Eine Stufe höher gibt es nur bei einem Powerful Boss.

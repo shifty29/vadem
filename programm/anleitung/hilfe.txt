@@ -35,6 +35,13 @@
   tun: Taste P drücken und einen Punkt anklicken, der an deine leuchtende Linie anschließt.
   weg: Mit einem Build zeigt dir auch das Spiel den Weg im Baum an. Wie das geht, steht unter „Charakter“, „Build“.
   tipp: Verklickt? Beim Hooded One in der Stadt nimmst du Punkte gegen Gold zurück.
+- LOHNT | Wie komme ich nach einem Tod wieder hin?
+  tun: Du wachst am letzten Checkpoint auf. Vor den meisten Bossen steht einer. Lauf einfach wieder hin.
+  worte: Fehlversuch gestorben Boss nochmal wiederbeleben zurück Rückweg
+  punkt: Lieber erst in die Stadt? | Das geht jederzeit mit einem Portal. Zurück kommst du durch dasselbe Portal oder über die Weltkarte (Taste U) und den Wegpunkt des Gebiets.
+  punkt: Fragt Vadem nach dem Boss? | Antworte „Noch nicht“, dann bleibt der Kampf der nächste Schritt. Vertan? Unter „Nachschlagen“, „Alle Gebiete“ öffnest du den Schritt wieder.
+  punkt: In einer Karte im Endgame | Hast du noch Versuche übrig, geht es durch dasselbe Portal wieder hinein. Sind alle weg, brauchst du einen neuen Waystone. Der Weg auf dem Atlas bleibt offen.
+  tipp: Geht es dreimal hintereinander schief, hilft Weiterprobieren selten. Schau unter „Charakter“, was dich gerade am meisten stärker macht.
 - LOHNT | Ich sterbe ständig
   tun: Nach dem zweiten Tod an derselben Stelle zeigt Vadem unter „Jetzt“, was dir am meisten hilft und woher du es bekommst.
   weg: Dein Level sollte höchstens drei unter dem Gebietslevel liegen. Beides zeigt Vadem ganz oben.

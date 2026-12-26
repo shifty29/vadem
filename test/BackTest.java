@@ -29,6 +29,7 @@ public class BackTest {
         areas();
         ahead();
         legend();
+        ways();
         more();
       } catch (Exception e) {
         throw new RuntimeException(e);
@@ -323,6 +324,46 @@ public class BackTest {
       rig.click("Weniger");
     }
     Checks.check(opened > 100 && empty.isEmpty(), opened + " Schritte mit „Mehr dazu“" + (empty.isEmpty() ? "" : ", leer: " + empty));
+  }
+
+  /** Zwei ganze Wege: klein, Erklärung und zurück, und einmal über Nachschlagen eine vertane Antwort berichtigen. */
+  private static void ways() throws Exception {
+    System.out.println("-- Wege in Akt 5 und 6");
+    var rig = rig(58, "G5_town", "G5_2");
+    rig.click("klein");
+    rig.has(true, "Abstieg zu The Cisterns finden");
+    rig.click("gross");
+    rig.has(true, "Nur ein kleiner Keller?");
+    rig.has(true, "Am Rand entlang bis zum Waisenhaus");
+    rig.click("klein");
+    rig.has(false, "Nur ein kleiner Keller?");
+    rig.has(true, "Abstieg zu The Cisterns finden");
+    // Der zweite Eingang zum Den of Pleasure steht nur da, solange man noch nicht dort war.
+    var late = rig(58, "G5_10", "G5_11", "G5_12");
+    late.has(true, "Geheimer Eingang zum Den of Pleasure");
+    late.click("Geheimer Eingang zum Den of Pleasure");
+    late.has(true, "Keine Platte da?");
+    go(late, "G5_4");
+    late.has(true, "Armando, the Showman töten");
+    late.click("Armando, the Showman töten");
+    late.has(true, "Zurück zur Story");
+    go(late, "G5_12");
+    late.has(false, "Geheimer Eingang zum Den of Pleasure");
+    late.has(true, "Ausgang zu Cradle of the Nine finden");
+    // Vertan: Tavakai ist noch gar nicht frei. Unter „Nachschlagen“ wieder öffnen, dann ist er wieder dran.
+    var dream = rig(61, "G6_1", "G6_4", "G6_1");
+    for (String done : List.of("Asala's Dream", "Doryani's Dream")) dream.app.remember("haken G6_1/" + done + " machen");
+    dream.app.remember("haken G6_4/Tavakai töten, Kokon öffnen");
+    dream.app.refresh();
+    dream.has(false, "Tavakai's Dream machen");
+    dream.click("Nachschlagen");
+    dream.click("Alle Gebiete");
+    dream.click("Akt 6");
+    dream.click("Tavakai's Dream");
+    dream.click("Tavakai töten, Kokon öffnen");
+    dream.click("Wieder öffnen");
+    dream.click("Jetzt");
+    dream.has(true, "Tavakai's Dream machen");
   }
 
   private static void legend() throws Exception {
