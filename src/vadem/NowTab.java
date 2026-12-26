@@ -54,7 +54,12 @@ final class NowTab {
     else if (fight != null) howDidItGo(fight);
     else whichBook();
     if (route.isInOrdinaryMap()) thisMap();
-    if (next == null) finished(route);
+    var side = route.side();
+    if (side != null) {
+      board.heading("Als Nächstes");
+      steps.focus(side, () -> { });
+      if (next != null) mainWay(next);
+    } else if (next == null) finished(route);
     else {
       board.heading(route.isInOrdinaryMap() ? "Hauptquest" : "Als Nächstes");
       steps.focus(next, () -> readiness(next));
@@ -78,15 +83,25 @@ final class NowTab {
       board.heading("Noch nicht abgehakt");
       unticked(undone);
     }
-    optional(route.here(false));
+    optional(route.here(false).stream().filter(s -> !s.equals(side)).toList());
     var waiting = isResting(route) ? route.toDeliver() : List.<Guide.Step>of();
     if (!waiting.isEmpty()) {
       board.heading("Noch abzugeben");
       steps.rows(waiting, true);
     }
     beside(route);
-    if (next != null && rest.isEmpty()) afterwards(route, story, next);
+    if (next != null && side == null && rest.isEmpty()) afterwards(route, story, next);
     footer(route, undone);
+  }
+
+  /** In einem Nebengebiet mit offenem Bonus steht der oben. Wie die Story weitergeht, steht in einer Zeile darunter, mit einem Klick auch ganz. */
+  private void mainWay(Guide.Step next) {
+    board.link("Hauptweg: " + next.title(), 0, window.unfold("Hauptweg"));
+    if (window.isUnfolded("Hauptweg")) {
+      board.gap(4);
+      steps.focus(next, () -> { });
+    }
+    board.gap(3);
   }
 
   /** In der Stadt oder nach mehreren Toden ist Zeit für Fragen und Liegengebliebenes. Unterwegs steht dafür nur eine Zeile ganz unten. */
@@ -186,6 +201,8 @@ final class NowTab {
     if (left != null) board.question(asked(left), yes(left), notYet(left));
     else if (fight != null) board.question(fight.get("frage"), won(fight), notYet(fight));
     else whichBook();
+    var next = app.route().next();
+    if (app.route().side() != null && next != null) board.text("Hauptweg: " + next.title(), 12.5, false, Theme.SOFT);
   }
 
   /** Die Karte der Hauptquest, aus der man gerade kommt, wenn der Spieler nicht „Später“ gesagt hat, sonst null. */

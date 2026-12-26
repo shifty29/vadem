@@ -27,6 +27,7 @@ public class SignalTest {
         tests();
         older();
         heart();
+        side();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -180,7 +181,7 @@ public class SignalTest {
         Checks.check0(text.split("Prüfung geschafft. Wähle jetzt dein Tattoo.", -1).length - 1 == i + 1, "So viele stehen als geschafft da, erwartet " + (i + 1) + ": " + text);
         if (i == 1) {
           String last = TESTS.get(order[2]).get(0);
-          Checks.check(text.contains(test(last) + " Von den drei Tests fehlt nur noch dieser.") && rig.app.progress().isLastOfGroup(step(rig, test(last))), "Es fehlt noch: " + last);
+          Checks.check(rig.texts().get(rig.texts().indexOf("Als Nächstes") + 1).equals(test(last)) && text.contains("Von den drei Tests fehlt nur noch dieser."), "Es fehlt noch: " + last);
           if (order == ORDERS[0]) Shots.save0(rig.app, "drei-tests");
         }
       }
@@ -206,6 +207,44 @@ public class SignalTest {
     var rig = rig("G4_town", "G4_4_2", "G4_town");
     rig.app.remember("haken G4_4_2/Drei Tests für Tattoos");
     for (var one : TESTS) Checks.check(done(rig, test(one.get(0))), "Der alte Haken gilt auch für " + one.get(0));
+  }
+
+  /** In einem Nebengebiet mit offenem Bonus steht der oben, danach wieder der Hauptweg. In Hauptgebieten ändert sich nichts. */
+  private static void side() throws Exception {
+    System.out.println("-- Nebengebiete");
+    String[][] places = {{"G1_12", "Drei kleine Altäre erledigen"}, {"G3_4", "Schlangengift holen (Corpse-snake Venom)"}, {"G3_7", "Ignagduk, the Bog Witch töten"}, {"G3_9", "Mektul, the Forgemaster töten"},
+        {"G4_2_2", "Captain Hartlin töten, Verisium nehmen"}, {"G4_4_2", "Tawhoa's Test schaffen, Tattoo wählen"}, {"G4_4_3", "Silver Coin zu Navali"},
+        {"G5_6", "Thrax töten, Veronica mitnehmen"}, {"G5_8_2", "Heart of the Blight zerstören"}, {"G5_4", "Armando, the Showman töten"}};
+    for (var place : places) {
+      var rig = rig();
+      var app = rig.app;
+      int at = app.guide().section(place[0]).index();
+      for (var section : app.guide().sections()) if (section.index() < at && section.isPlace()) rig.zone(section.id(), 20, 6);
+      go(rig, place[0]);
+      app.refresh();
+      var big = rig.texts();
+      String main = app.route().next().title();
+      Checks.check(big.get(big.indexOf("Als Nächstes") + 1).equals(place[1]) && big.contains("Hauptweg: " + main), place[0] + ": " + big.get(big.indexOf("Als Nächstes") + 1) + ", Hauptweg: " + main);
+      rig.click("klein");
+      Checks.check0(rig.texts().getFirst().equals(place[1]) && rig.texts().contains("Hauptweg: " + main), "Klein: " + rig.texts());
+      if (place[0].equals("G5_6")) Shots.save0(app, "nebengebiet-klein");
+      rig.click("gross");
+      if (place[0].equals("G5_6")) Shots.save0(app, "nebengebiet");
+      rig.click("Hauptweg: " + main);
+      Checks.check0(java.util.Collections.frequency(rig.texts(), main) == 1, "Der Hauptweg klappt nicht auf");
+      for (var step : app.guide().section(place[0]).steps()) if (app.route().bonusOf(step) != null) app.remember("haken " + step.key());
+      app.refresh();
+      big = rig.texts();
+      Checks.check0(app.route().side() == null && big.get(big.indexOf("Als Nächstes") + 1).equals(main), "Nach dem Bonus steht nicht der Hauptweg da: " + big);
+    }
+    var rig = rig();
+    int main = 0;
+    for (var section : rig.app.guide().sections()) if (section.isPlace() && section.act() < Atlas.ACT && rig.app.guide().sections().stream().anyMatch(s -> s.id().equals(section.id()) && s.hasStory())) {
+      rig.zone(section.id(), 20, 6);
+      Checks.check0(rig.app.route().side() == null, "Hier gilt die Regel nicht: " + section.name());
+      main++;
+    }
+    Checks.check(main > 60, main + " Abschnitte der Hauptquest bleiben, wie sie waren");
   }
 
   private static void heart() throws Exception {

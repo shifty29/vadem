@@ -179,6 +179,23 @@ record Route(Guide guide, Progress progress) {
     return ahead(elsewhere);
   }
 
+  /**
+   * Womit es in einem Nebengebiet losgeht, solange dort noch ein dauerhafter Bonus offen ist, sonst null. Wer dort steht, ist
+   * dafür hingegangen, und die Story geht woanders weiter. Führt erst ein anderer Schritt zum Bonus, ist der dran.
+   * Wo der Kampf schon gewonnen ist, geht das andere vor.
+   */
+  Guide.Step side() {
+    if (isEndgame() || isInTown() || trial() != null || sectionsHere().anyMatch(Guide.Section::hasStory)) return null;
+    var open = here(false);
+    return open.stream().allMatch(s -> bonusOf(s) == null) ? null : open.stream().filter(s -> s.kind() == Guide.Kind.LOHNT).min(Comparator.comparing(progress::isHalfway)).orElse(null);
+  }
+
+  /** Der Schritt, der groß dasteht: der Bonus in einem Nebengebiet, sonst der nächste der Hauptquest. Null nach dem Ende der Kampagne. */
+  Guide.Step main() {
+    var side = side();
+    return side != null ? side : next();
+  }
+
   /** Spielt dieser Schritt da, wo man gerade steht? */
   boolean isHere(Guide.Step step) {
     return isHere(step.section()) || isTrialHere(step);
