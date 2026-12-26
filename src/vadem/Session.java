@@ -232,7 +232,10 @@ final class Session {
     }
     storage.append(roster.takeFresh());
     if (roster.wasJournalStale()) cleanJournal();
-    return changed;
+    // An derselben Stelle liegt jetzt eine andere Datei. Von vorn gelesen gilt dasselbe wie nach einem Neustart.
+    if (!log.wasReplaced()) return changed;
+    replay();
+    return true;
   }
 
   /** Verarbeitet eine Meldung. Klärt sich dabei, wer spielt, zieht mit um, was in dieser Sitzung schon für ihn gemerkt wurde. */
@@ -247,10 +250,10 @@ final class Session {
     return true;
   }
 
-  /** Das Spiel meldet selbst, ob es vorn ist. */
+  /** Das Spiel meldet selbst, ob es vorn ist. Wer den Text nur in den Chat schreibt, bewirkt nichts. */
   private boolean readFocus(String line) {
-    boolean gained = line.contains("[WINDOW] Gained focus");
-    boolean lost = line.contains("[WINDOW] Lost focus") || line.contains("] Closing game gracefully");
+    boolean gained = Entry.isSystem(line, "[WINDOW] Gained focus");
+    boolean lost = Entry.isSystem(line, "[WINDOW] Lost focus") || Entry.isSystem(line, "Closing game gracefully");
     if (gained || lost) onFocus.accept(gained);
     return gained || lost;
   }

@@ -1,0 +1,189 @@
+# Erfundene Verläufe für ReplayTest. Kein Mitschnitt aus dem Spiel und kein Beleg dafür, was das Spiel wirklich meldet.
+# == KÜRZEL Worum es geht
+# SEKUNDE GEBIET LEVEL SEED   oder   SEKUNDE TEXT, so wie er hinter [INFO Client 1] steht
+
+== O01 Sehr große Seed-Zahl
+0 G1_3 3 4111222333
+
+== O02 Alter Kartenname, der auf Türme passt
+0 MapLostTowers 78 85482
+
+== O03 Stadt mit ungewohntem Gebietslevel
+0 G_Endgame_Town 70 1
+
+== R01 Akt 1, Laute offen
+0 G1_13_1 12 66264
+3 : Talvi (Ranger) is now level 12
+6 G1_13_2 13 88153
+9 G1_town 1 1
+
+== R02 Akt 2, Keth und wieder zurück
+0 G2_town 15 1
+3 G2_4_1 20 62442
+6 : You have received 2 Passive Skill Points.
+9 G2_town 15 1
+12 G2_4_1 20 62442
+
+== R03 Akt 2, Wahl im Tal
+0 G2_town 15 1
+3 G2_6 22 17671
+6 G2_town 15 1
+
+== R04 Akt 3, Bonus ohne Meldung
+0 G3_town 33 1
+3 : Talvi (Ranger) is now level 36
+6 G3_7 37 82865
+9 G3_town 33 1
+
+== R05 Akt 3, Bonus mit älterer Meldung
+0 G3_town 33 1
+3 : Talvi (Ranger) is now level 36
+6 G3_7 37 27618
+9 : Talvi has received +30 to [Spirit|Spirit].
+12 G3_town 33 1
+
+== R06 Akt 3, zweimal Punkte
+0 G3_3 34 84889
+3 : You have received 2 Passive Skill Points.
+6 G3_town 33 1
+9 G3_16 43 72036
+12 : You have received 2 Passive Skill Points.
+
+== R07 Akt 4, freie Reihenfolge
+0 G4_town 44 1
+3 G4_5_1 49 14108
+6 G4_town 44 1
+9 G4_3_2 47 13252
+12 G4_town 44 1
+
+== R08 Akt 4, Prüfung mit Wahl
+0 G4_4_1 47 84429
+3 G4_4_2 48 37112
+6 G4_4_3 49 35378
+9 : You have received 2 Passive Skill Points.
+12 G4_town 44 1
+
+== R09 Akt 5, zweimal Punkte
+0 G5_town 53 1
+3 : You have received 2 Passive Skill Points.
+6 G5_4 55 63885
+9 : You have received 2 Passive Skill Points.
+12 G5_town 53 1
+15 G5_4 55 63885
+
+== R10 Akt 5 nach Akt 6 und zurück
+0 G5_15 57 31708
+3 G5_16 58 87855
+6 G6_town 60 1
+9 G6_1 60 6937
+12 G5_town 53 1
+
+== R11 Akt 6, Träume
+0 G6_1 60 24495
+3 G6_3 61 34256
+6 G6_1 60 24495
+9 G6_2 61 65670
+12 G6_5 63 2277
+15 : You have received 2 Passive Skill Points.
+
+== R12 Atlas, Buch offen
+0 G1_1 1 22336
+3 : Talvi (Ranger) is now level 2
+6 G6_town 60 1
+9 G6_6_2 64 16826
+12 : Talvi (Ranger) is now level 65
+15 G_Endgame_Town 65 1
+18 MapBluff 65 9062
+21 HideoutFelled 65 57266
+
+== R13 Atlas, Tod und dasselbe Portal
+0 G1_1 1 61782
+3 : Talvi (Ranger) is now level 2
+6 G6_town 60 1
+9 G6_6_2 64 54929
+12 : Talvi (Ranger) is now level 65
+15 G_Endgame_Town 65 1
+18 : You have received 2 Passive Skill Points.
+21 MapBluff 65 60445
+24 : Talvi has been slain.
+27 HideoutFelled 65 67474
+30 MapBluff 65 60445
+
+== R14 Atlas, Rückzug
+0 G1_1 1 43884
+3 : Talvi (Ranger) is now level 2
+6 G6_town 60 1
+9 G6_6_2 64 88125
+12 : Talvi (Ranger) is now level 65
+15 G_Endgame_Town 65 1
+18 : You have received 2 Passive Skill Points.
+21 MapBluff 65 38942
+24 HideoutFelled 65 60777
+
+== R15 Atlas, neue Instanz derselben Karte
+0 G1_1 1 26875
+3 : Talvi (Ranger) is now level 2
+6 G6_town 60 1
+9 G6_6_2 64 39416
+12 : Talvi (Ranger) is now level 65
+15 G_Endgame_Town 65 1
+18 : You have received 2 Passive Skill Points.
+21 MapBluff 65 53903
+24 HideoutFelled 65 40400
+27 MapBluff 65 89231
+30 G_Endgame_Town 65 1
+
+== R16 Atlas, unbekannte Karte
+0 G_Endgame_Town 65 1
+3 MapUnbekannt_42 79 4000000000
+6 HideoutFelled 65 62016
+
+== R17 Boss, ein Ruf und zwei Tode
+0 G1_13_2 13 75840
+3 : Talvi (Ranger) is now level 13
+6 The Executioner: Be crushed!
+9 : Talvi has been slain.
+13 : Talvi has been slain.
+
+== R18 Boss, zwei Rufe
+0 G1_13_2 13 20298
+3 : Talvi (Ranger) is now level 13
+6 The Executioner: Be crushed!
+9 : Talvi has been slain.
+14 The Executioner: Be crushed!
+17 : Talvi has been slain.
+
+== R19 Boss, veralteter Ruf
+0 G1_13_2 13 29864
+3 : Talvi (Ranger) is now level 13
+6 The Executioner: Be crushed!
+116 : Talvi has been slain.
+
+== R20 Zwei Figuren
+0 G1_1 1 56337
+3 : Talvi (Ranger) is now level 5
+6 G1_town 1 1
+9 Async connecting to fra.login.pathofexile2.com:21267
+12 G1_town 1 1
+15 : Brakk (Monk) is now level 6
+
+== R21 Chat gegen technische Zeile
+0 G1_13_2 13 94479
+3 #Mira: [WINDOW] Lost focus
+6 @From Mira: [WINDOW] Gained focus
+9 #The Executioner: Be crushed!
+12 #Mira: : Talvi has been slain.
+15 [WINDOW] Lost focus
+18 [WINDOW] Gained focus
+
+== R22 Technische Zeilen in fremder Schrift
+0 G1_3 3 3999999999
+3 [SCENE] Set Source [(null)]
+6 [SCENE] Set Source [(unknown)]
+9 [SCENE] Set Source [Пробное место]
+
+== R23 Neustart mittendrin
+0 G1_1 1 38960
+3 : Talvi (Ranger) is now level 2
+6 G1_4 4 65002
+9 : Talvi (Ranger) is now level 4

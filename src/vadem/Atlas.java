@@ -32,7 +32,7 @@ final class Atlas {
 
     /** Wie oft man hier sterben darf, in Worten. Leer, wenn das nur auf dem Waystone steht. */
     String tries() {
-      return isSingleTry() ? "Nur einer. Stirbst du dort, ist die Karte verloren, egal was auf dem Waystone steht." : "";
+      return isSingleTry() ? "Du hast nur einen Versuch. Stirbst du dort, ist die Karte verloren, egal was auf dem Waystone steht." : "";
     }
 
     /** Wird sie mit einem Waystone geöffnet? Nur dann sagt das Gebietslevel etwas über seine Stufe. */

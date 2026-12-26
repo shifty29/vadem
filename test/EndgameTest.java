@@ -366,7 +366,7 @@ public class EndgameTest {
   /** Karten, die nach einem Tod verloren sind: Das steht da, bevor man sie öffnet, und auf der Karte selbst. */
   private static void onlyOnce() throws Exception {
     System.out.println("-- Karten mit nur einem Versuch");
-    String warning = "Versuche Nur einer. Stirbst du dort, ist die Karte verloren";
+    String warning = "Versuche Du hast nur einen Versuch. Stirbst du dort, ist die Karte verloren";
     var once = Files.readAllLines(Path.of("programm/daten/atlas.txt")).stream().filter(l -> l.endsWith("einmal")).map(l -> l.split(" \\| ")[0]).toList();
     ok(once.size() == 8, "Acht Einträge");
     for (String id : once) {
@@ -374,20 +374,20 @@ public class EndgameTest {
       rig.line(": You have received 2 Passive Skill Points.");
       rig.zone(id, 79, ++seed);
       String text = String.join("\n", rig.texts());
-      ok(text.contains("Nur einer. Stirbst du dort, ist die Karte verloren"), id + ": steht ohne Klick da");
+      ok(text.contains("Du hast nur einen Versuch. Stirbst du dort, ist die Karte verloren"), id + ": steht ohne Klick da");
       if (text.contains("Mehr dazu")) rig.click("Mehr dazu");
       rig.has(false, "darfst du es noch einmal versuchen");
-      rig.has(true, "Nur einer. Stirbst du dort, ist die Karte verloren");
+      rig.has(true, "Du hast nur einen Versuch. Stirbst du dort, ist die Karte verloren");
     }
     rig = arrived();
     rig.line(": You have received 2 Passive Skill Points.");
     map("MapWillow", 1);
-    rig.has(false, "Nur einer.");
+    rig.has(false, "nur einen Versuch");
     rig.has(true, "Revives Available");
     rig.click("Mehr dazu");
     rig.has(true, "Stirbst du, darfst du es noch einmal versuchen");
     map("MapNeueKarte_2", 1);
-    rig.has(false, "Nur einer.");
+    rig.has(false, "nur einen Versuch");
     rig.has(true, "Diese Karte kennt Vadem noch nicht");
     // Vor dem Einsatz, noch in der Stadt
     town();

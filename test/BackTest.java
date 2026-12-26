@@ -236,12 +236,12 @@ public class BackTest {
     charts.click("Alle Karten von A bis Z");
     charts.click("Alpine Ridge");
     charts.has(true, "Revives Available");
-    charts.has(false, "Nur einer.");
+    charts.has(false, "nur einen Versuch");
     charts.click("‹ Zurück");
     wheel(charts, 3);
     int at = scroll(charts);
     charts.click("Sacred Reservoir");
-    charts.has(true, "Nur einer. Stirbst du dort");
+    charts.has(true, "Du hast nur einen Versuch. Stirbst du dort");
     picture(charts, "atlaskarte");
     charts.click("‹ Zurück");
     same(at, scroll(charts), "Zurück an derselben Stelle der Kartenliste");

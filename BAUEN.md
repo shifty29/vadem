@@ -23,7 +23,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `Travel` | der Weg in ein anderes Gebiet: der Satz unter „Hin“ und der goldene Ring aus derselben Regel |
 | `Areas`, `Terms` | Gebiete ohne eigene Schritte, Begriffe von A bis Z |
 | `Atlas` | die Karten im Endgame: Name, Boss, Stufe, Besonderheiten |
-| `Maps`, `MapWindow` | Kartenskizzen und Kartenfenster |
+| `Maps`, `MapWindow`, `Labels` | Kartenskizzen, Kartenfenster und Namen, die sich nicht verdecken |
 | `Board`, `RichText`, `Names`, `Icons`, `Theme` | Zeichnen, Farben, Symbole |
 | `GuideWindow` | das Hauptfenster: Kopfzeile, Reiter, welche Karte offen ist |
 | `NowTab`, `HeroTab`, `LookupTab` | Inhalt der Reiter „Jetzt“, „Charakter“ und „Nachschlagen“ |
@@ -66,6 +66,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh RetryTest      # der zweite Versuch am selben Boss: Ansagen, Resistenz, „bereit“ (Ordner bilder muss da sein)
 ./test.sh BackTest       # nachlesen und zurück an dieselbe Stelle, Begriffe von A bis Z, Gebietsnamen, Vorschau, Legende (Ordner bilder muss da sein)
 ./test.sh LogTest        # Chat bleibt draußen, gekürztes Log, Sprache, falsche Datei (Ordner bilder muss da sein)
+./test.sh ReplayTest     # 27 erfundene Verläufe aus test/wiedergabe.txt: als Datei, als Strom, in Stücken und mit Neustart, dazu Dateigrenzen
 ./test.sh FactsTest      # Namen, Level, Ausgänge, Bosse, Händler und Zahlen gegen Spieldaten und Programm
 ./test.sh PaintTest      # Werte, Stern und goldener Ring sind auch wirklich gezeichnet
 ./test.sh Campaign test/route.txt   # jede Station der Kampagne gegen test/route-erwartet.txt, mit "neu" dahinter wird die Erwartung neu geschrieben

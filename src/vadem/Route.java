@@ -34,7 +34,12 @@ record Route(Guide guide, Progress progress) {
    * meistens erledigt. Dann fragt Vadem nur noch danach, statt sie bei jedem Besuch als nächsten Schritt zu zeigen.
    */
   private boolean isProbablyGiven(Guide.Step step) {
-    return step.isStory() && step.section().isTown() && step.get("bleibt").equals("ja") && !step.get("frage").isEmpty() && !progress.isDenied(step) && progress.visitedAndLeft(step);
+    return step.isStory() && step.section().isTown() && step.get("bleibt").equals("ja") && !step.get("frage").isEmpty() && !progress.isDenied(step) && (progress.visitedAndLeft(step) || wentOn(step));
+  }
+
+  /** Im Endgame: War man schon in einer Karte der Hauptquest, die erst danach kommt? */
+  private boolean wentOn(Guide.Step step) {
+    return isEndgame() && guide.sections().stream().anyMatch(s -> s.index() > step.section().index() && s.hasStory() && Atlas.isMap(s.id()) && progress.wasVisited(s.id()));
   }
 
   /**

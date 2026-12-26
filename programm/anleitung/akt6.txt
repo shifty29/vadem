@@ -77,14 +77,21 @@ level: 63
 von: G6_1
 weiter: G6_6_1
 - STORY | Oriana, the Fractured töten
-  tun: Warte ihre Rede ab, erst dann fällt das Buch. Mit rechts anklicken.
+  tun: Besieg sie und warte danach ihre Rede ab, erst dann fällt das Buch.
   weg: Church of the Fractured, ganz am Ende.
   boss: Achte auf die Portale, ihre Schwerter kommen auch dort heraus. Aus der markierten Linie am Boden herausrollen.
+  lohn: Buch für +2 Punkte im Passivbaum
+  fertig: hier You have received 2 Passive Skill Points
+- LOHNT | Buch von Oriana benutzen
+  fund: Oriana, the Fractured töten
+  dabei: Hast du das Buch von Oriana?
+  tun: Buch im Inventar mit rechts anklicken. Erst dann bekommst du die zwei Punkte.
+  ende: Oben im Fenster vom Passivbaum (Taste P) stehen zwei Punkte mehr.
   lohn: +2 Punkte im Passivbaum
   bonus: ja
   fertig: hier You have received 2 Passive Skill Points
 - STORY | Weiter zum Domain of the Beast
-  tun: Erst das Buch von Oriana benutzen, dann weitergehen.
+  tun: Weitergehen, wenn das Buch von Oriana benutzt ist.
   weg: Durch die kaputte Wand der Kirche, dahinter über eine Brücke aus Knochen.
 
 == G6_6_1 | Domain of the Beast

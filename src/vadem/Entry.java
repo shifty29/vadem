@@ -25,10 +25,11 @@ record Entry(String time, String text) {
     return text.isEmpty() || "#$%&@[!".indexOf(text.charAt(0)) >= 0 || !isTime(match.group(1)) ? null : new Entry(match.group(1), text);
   }
 
-  /** Was das Spiel über sich selbst meldet, etwa „[WINDOW] Lost focus“. Steht derselbe Text in einem Gespräch, ergibt das leer, denn davor steht dann noch etwas. */
-  static String system(String line) {
+  /** Meldet das Spiel hier selbst diesen Text, etwa „[WINDOW] Lost focus“? In einem Gespräch steht davor noch der Kanal oder ein Name. */
+  static boolean isSystem(String line, String text) {
+    if (!line.contains(text)) return false;
     var match = LINE.matcher(line);
-    return match.find() && match.group(2).startsWith("[") ? match.group(2).strip() : "";
+    return match.find() && match.group(2).startsWith(text);
   }
 
   /** Ist das ein Zeitpunkt, den es gibt? Eine beschädigte Zeile nennt manchmal einen, an dem alles Rechnen scheitert. */

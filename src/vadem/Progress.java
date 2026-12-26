@@ -29,6 +29,8 @@ final class Progress {
   /** Ein Levelaufstieg in irgendeiner Sprache: Name, Klasse in Klammern und am Ende die Zahl. */
   private static final Pattern ANY_LEVEL = Pattern.compile("^: \\S+ \\([^)]+\\) .*\\d+$");
   private static final Pattern PASSIVE = Pattern.compile("^Successfully (allocated|\\S*(?:unallocated|deallocated|refunded)) passive skill id: ([^,]+)");
+  /** Diesen Satz nennt das Spiel mit Namen, also vielleicht auch für Mitspieler in der Gruppe. */
+  private static final Pattern RECEIVED = Pattern.compile("^: (\\S+) has received ");
   static final Pattern POINTS = Pattern.compile("^: You have received (\\d{1,3}) Passive Skill Points?");
   static final Pattern SLAIN = Pattern.compile("^: (\\S+) has been slain");
   private static final Pattern COUNT = Pattern.compile("^(\\d+)x (.+)$");
@@ -209,6 +211,8 @@ final class Progress {
       else ascend();
       return;
     }
+    var received = RECEIVED.matcher(text);
+    if (received.find() && !ownName.isEmpty() && !received.group(1).equals(ownName)) return;
     var points = POINTS.matcher(text);
     if (points.find()) questPoints += Integer.parseInt(points.group(1));
     String boss = guide.speaker(text, zone);

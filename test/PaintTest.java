@@ -90,7 +90,8 @@ public class PaintTest {
     for (var pair : rig().app.guide().finds().entrySet()) {
       var bonus = pair.getKey();
       var find = pair.getValue();
-      if (!bonus.isBonus()) continue;
+      // Ein Buch, das der Boss der Hauptquest fallen lässt, steht beim Schritt selbst.
+      if (!bonus.isBonus() || find.isStory()) continue;
       bonuses++;
       String star = "Bonus hier: ";
       for (boolean map : new boolean[] {true, false}) {
