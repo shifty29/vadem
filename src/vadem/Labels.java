@@ -21,8 +21,8 @@ final class Labels {
   record Note(int number, RichText text) {}
 
   private static final List<String> IMPORTANT = List.of("eingang", "treppe", "wegpunkt", "boss+", "bonus", "boss", "quest");
-  /** So viel Prozent seiner Fläche darf ein Name etwas anderes streifen. */
-  private static final double TOUCH = 0.03;
+  /** So viel seiner Fläche darf ein Name etwas anderes streifen. */
+  private static final double TOUCH = 0.02;
   private static final int NUMBER_ROOM = 16;
 
   private final List<Placed> placed = new ArrayList<>();
@@ -47,7 +47,7 @@ final class Labels {
       if (place(at, reach, target && targets.size() == 1, w -> RichText.plain(place.name(), font, color.apply(place), w))) continue;
       int number = notes.size() + 1;
       notes.add(new Note(number, RichText.plain(place.name(), Theme.text(11.5), color.apply(place), (float) width - Theme.px(NUMBER_ROOM))));
-      place(at, 9, true, w -> RichText.plain("" + number, Theme.bold(11.5), color.apply(place), w));
+      place(at, target ? reach : 9, true, w -> RichText.plain("" + number, Theme.bold(11.5), color.apply(place), w));
     }
   }
 
