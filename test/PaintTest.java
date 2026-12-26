@@ -16,6 +16,7 @@ public class PaintTest {
   private static final int RING = 15;
 
   public static void main(String[] args) throws Exception {
+    Thread.setDefaultUncaughtExceptionHandler((t, e) -> { e.printStackTrace(); System.exit(1); });
     EventQueue.invokeAndWait(() -> {
       try {
         values();

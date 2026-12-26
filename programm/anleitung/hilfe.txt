@@ -21,6 +21,7 @@
   punkt: Charakter | Was dich stärker macht und woher du es bekommst. Darunter Passivbaum, Skills, Ausrüstung und Boni. Die Zahl am Reiter sagt, wie viele Tipps gerade offen sind.
   punkt: Nachschlagen | Begriffe von A bis Z, alle Gebiete, das Handbuch und diese Hilfe.
   punkt: Oben rechts | Vier Zeichen, von links: Karte ein- oder ausblenden, Einstellungen, verkleinern, beenden. Mit dem Kreuz ist Vadem ganz aus. Zurück kommt es über das Startmenü.
+  punkt: Verkleinert | Nur das Gebiet und der nächste Schritt. Ein grüner Stern links daneben heißt: In diesem Gebiet ist noch ein dauerhafter Bonus offen.
   tipp: Was du aufgeschlagen hast, bleibt offen, auch wenn ein neues Gebiet lädt. Mit „Zurück“ kommst du an dieselbe Stelle.
 - LOHNT | Was brauche ich für die Story, was nicht?
   tun: Unter „Als Nächstes“ steht immer die Hauptquest. Ohne sie geht es nicht weiter.
