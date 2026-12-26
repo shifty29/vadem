@@ -26,6 +26,8 @@ final class Roster {
   /** Namen, zu denen der Spieler „Nein“ gesagt hat. Sie gelten bis zum Beenden und stehen nirgends auf der Festplatte. */
   private final Set<String> denied;
   private final Set<String> strangers = new HashSet<>();
+  /** Bis dahin hat eine Fassung mitgelesen, die Bücher noch anders zuordnete. Leer, wenn es keine gab. */
+  private final String booksSince;
   private final List<Hero> heroes = new ArrayList<>();
   /** Was seit dem letzten Abholen in den eigenen Verlauf gehört. */
   private final List<Entry> fresh = new ArrayList<>();
@@ -48,9 +50,18 @@ final class Roster {
   }
 
   Roster(Guide guide, Set<String> denied) {
+    this(guide, denied, "");
+  }
+
+  Roster(Guide guide, Set<String> denied, String booksSince) {
     this.guide = guide;
     this.denied = denied;
-    this.current = new Hero(guide, strangers, 1);
+    this.booksSince = booksSince;
+    this.current = hero(1);
+  }
+
+  private Hero hero(int number) {
+    return new Hero(guide, strangers, number, booksSince);
   }
 
   Hero current() {
@@ -127,7 +138,7 @@ final class Roster {
     var confirmed = Hero.NEW.matcher(text);
     if (confirmed.find()) {
       var known = find(confirmed.group(2));
-      moveSession(known != null ? known : new Hero(guide, strangers, 1));
+      moveSession(known != null ? known : hero(1));
       sure = true;
       unknown = null;
       return add(entry);
@@ -244,7 +255,7 @@ final class Roster {
 
   /** Ein Name gehört immer nur einem Charakter. Sinkt sein Level, gibt es den alten nicht mehr, und ein neuer heißt genauso. */
   private void replace(Hero old) {
-    moveSession(new Hero(guide, strangers, old.number() + 1));
+    moveSession(hero(old.number() + 1));
     heroes.remove(old);
   }
 
@@ -289,7 +300,7 @@ final class Roster {
           .or(() -> recent.stream().filter(h -> Guide.actOf(h.progress().zone) == Guide.actOf(zone)).findFirst()).orElse(null);
     }
     chosen = false;
-    use(found != null ? found : new Hero(guide, strangers, 1));
+    use(found != null ? found : hero(1));
     sessionStart = current.size();
   }
 

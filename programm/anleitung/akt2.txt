@@ -204,6 +204,7 @@ weiter: G2_4_2
   tipp: Sie lässt auch ein Uncut Skill Gem fallen. Hast du Mastodon oder Titans schon geschafft, ist es eine Stufe höher.
   ende: „You have received 2 Passive Skill Points“
   lohn: +2 Punkte im Passivbaum
+  herkunft: Kabala | Sprich Shambrin in The Ardura Caravan an. Will sie den Final Letter noch haben, war das Buch nicht von ihr.
   bonus: ja
   fertig: hier You have received 2 Passive Skill Points
 - LOHNT | Kabala Clan Relic sammeln
@@ -369,6 +370,7 @@ wenn: gebiet G2_8
   hiess: Final Letter dabei? Zu Shambrin
   tun: Brief geben, Buch mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Shambrin, für den Final Letter | Sprich Shambrin in The Ardura Caravan an. Will sie den Final Letter noch haben, fehlt dir ihr Buch. Der Brief liegt bei einer Leiche in Deshar.
   bonus: ja
   quest: Tradition's Toll
   fertig: in G2_town You have received 2 Passive Skill Points

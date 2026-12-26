@@ -124,6 +124,16 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       return GEM.matcher(get("lohn")).results().anyMatch(m -> m.group(1).equals(type) && (m.group(2) == null ? 1 : Integer.parseInt(m.group(2))) >= level);
     }
 
+    /** So heißt dieses Buch mit Punkten, wenn Vadem fragt, woher ein gelesenes war. */
+    String origin() {
+      return get("herkunft").split(" \\| ")[0];
+    }
+
+    /** Woran man im Spiel sieht, ob ein gelesenes Buch dieses war, leer, wenn es kein Buch ist. */
+    String proof() {
+      return get("herkunft").replaceFirst("^[^|]*\\|\\s*", "");
+    }
+
     /** Die Symbole im Ring des Passivbaums, die zu diesem Bonus gehören, aus dem Feld „ring“. */
     List<Mark> marks() {
       var out = new ArrayList<Mark>();
@@ -225,6 +235,16 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     if (boss.isEmpty()) return "";
     boolean here = sections.stream().filter(s -> s.id().equals(zone) || Atlas.isMap(zone) && s.act() == Atlas.ACT).flatMap(s -> s.steps().stream()).anyMatch(s -> s.isAbout(boss));
     return here ? boss : "";
+  }
+
+  /** Meldet das Spiel hier, dass ein Buch mit Punkten gelesen wurde? Dazu kommt noch eine Zeile für die Punkte der Waffensets, sie zählt nicht noch einmal. */
+  static boolean isBook(String text) {
+    return text.contains("You have received 2 Passive Skill Points");
+  }
+
+  /** Alle Bücher mit Punkten im Passivbaum. */
+  Stream<Step> books() {
+    return sections.stream().flatMap(s -> s.steps().stream()).filter(s -> s.isBonus() && isBook(s.get("fertig")));
   }
 
   /** Fragt die Anleitung nach diesem Satz? */

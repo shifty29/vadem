@@ -50,6 +50,7 @@ final class NowTab {
     var left = later == app.progress().mapVisits() ? null : route.justLeft();
     if (left != null) cameFrom(left);
     else if (fight != null) howDidItGo(fight);
+    else whichBook();
     if (route.isInOrdinaryMap()) thisMap();
     if (next == null) finished(route);
     else {
@@ -175,6 +176,25 @@ final class NowTab {
     ask(fight.get("frage") + "\nDaran erkennst du es: " + app.route().finish(fight),
         new Board.Button("Ja, weiter", Board.Look.MAIN, window.then(() -> won.forEach(s -> app.remember("haken " + s.key())))),
         new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + fight.key()))));
+  }
+
+  /** Verkleinert steht unter dem Schritt nur eine Frage, die jetzt beantwortet werden muss. */
+  void small() {
+    whichBook();
+  }
+
+  /**
+   * Ein Buch mit Punkten, das nicht am Fundort gelesen wurde. Kommen mehrere infrage, sagt der Spieler, welches es war.
+   * Weiß er es nicht, bleiben alle ungeklärt, und Vadem fragt nicht noch einmal.
+   */
+  private void whichBook() {
+    var progress = app.progress();
+    var from = progress.bookQuestion();
+    if (from.isEmpty()) return;
+    var answers = new ArrayList<Board.Button>();
+    for (var book : from) answers.add(new Board.Button(book.origin(), Board.Look.SECOND, window.then(() -> app.remember("haken " + book.key()))));
+    answers.add(new Board.Button("Weiß ich nicht", Board.Look.QUIET, window.then(() -> app.remember("buch-unklar"))));
+    ask(progress.bookOccasion() + " Woher war das Buch?", answers.toArray(Board.Button[]::new));
   }
 
   /** Zwischen Kampagne und erster Karte drängt nichts mehr: Was sicher liegen blieb, lässt sich jetzt gut holen. */

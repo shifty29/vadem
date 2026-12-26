@@ -27,6 +27,7 @@ final class Hero {
   private final Set<String> strangers;
   private final Guide guide;
   private final int number;
+  private final String booksSince;
   private final List<Entry> entries = new ArrayList<>();
   private final Map<String, Rank> names = new LinkedHashMap<>();
   private final Set<String> seeds = new HashSet<>();
@@ -43,10 +44,15 @@ final class Hero {
 
   /** Die Nummer zählt Charaktere mit demselben Namen: Wird einer gelöscht und neu angelegt, ist der neue die Nummer 2. */
   Hero(Guide guide, Set<String> strangers, int number) {
+    this(guide, strangers, number, "");
+  }
+
+  Hero(Guide guide, Set<String> strangers, int number, String booksSince) {
     this.guide = guide;
     this.strangers = strangers;
     this.number = number;
-    this.progress = new Progress(guide);
+    this.booksSince = booksSince;
+    this.progress = new Progress(guide, booksSince);
   }
 
   Progress progress() {
@@ -154,7 +160,7 @@ final class Hero {
     shoppedLevel = 1;
     listClosed = 0;
     wasInTown = false;
-    progress = new Progress(guide);
+    progress = new Progress(guide, booksSince);
     entries.forEach(this::apply);
   }
 

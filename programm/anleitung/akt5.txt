@@ -117,6 +117,7 @@ wenn: gebiet G5_6
   tun: Figur geben, Buch nehmen, Buch mit rechts anklicken.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Cedrus, für Veronica | Sprich Cedrus in The Hideaway an. Will er die Figur Veronica noch haben, fehlt dir sein Buch.
   bonus: ja
   quest: Dear Veronica
   fertig: in G5_town You have received 2 Passive Skill Points
@@ -200,6 +201,7 @@ von: G5_10
   punkt: Zurück zur Story | Auf der Weltkarte (Taste U) den Wegpunkt von Fallen Estates anklicken, oder den von The Undercroft, wenn du dort schon warst.
   boss: Feuer. Klone ignorieren. Folgt dir der Scheinwerfer, bleib in Bewegung, der Schlag landet dort, wo er stehen bleibt.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Armando | Sprich Cedrus in The Hideaway an. Will er die Figur Veronica noch haben, war das Buch nicht von ihm.
   bonus: ja
   quest: Pleasure and Pain
   fertig: hier You have received 2 Passive Skill Points

@@ -264,6 +264,7 @@ von: G4_4_2
 - LOHNT | Silver Coin zu Navali
   tun: Münze geben, Buch mit rechts anklicken, zurück zum Schiff.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Navali, für die Silver Coin | Sprich Tujen in Kingsmarch an. Hat er noch ein Buch für dich, war das gelesene nicht von ihm.
   bonus: ja
   quest: Trial of the Ancestors
   fertig: hier You have received 2 Passive Skill Points
@@ -280,6 +281,7 @@ wenn: gebiet G4_2_2
   hiess: Omniphobia besiegt? Mit Tujen reden
   tun: Buch nehmen und mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Tujen, nach Omniphobia | Sprich Tujen in Kingsmarch an. Hat er noch ein Buch für dich, fehlt dir seins.
   bonus: ja
   quest: Dark Mists
   fertig: in G4_town You have received 2 Passive Skill Points

@@ -252,7 +252,7 @@ final class GuideWindow {
     board.begin(Theme.px(WIDTH), solid, app.settings().isColored() ? app.names()::find : t -> List.of());
     if (!app.settings().isAgreed()) welcome();
     else if (app.session().isReading()) reading();
-    else if (collapsed) header();
+    else if (collapsed) small();
     else {
       header();
       heroLine();
@@ -278,6 +278,12 @@ final class GuideWindow {
       change.run();
       if (covered && !settings && !collapsed) start = beneath;
     });
+  }
+
+  /** Verkleinert steht nur der nächste Schritt da, dazu eine offene Frage, wenn sie gleich beantwortet werden muss. */
+  private void small() {
+    header();
+    nowTab.small();
   }
 
   private void header() {

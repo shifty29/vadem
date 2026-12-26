@@ -464,8 +464,14 @@ final class HeroTab {
         board.gap(3);
       }
       boolean ring = unclear.stream().anyMatch(s -> !s.marks().isEmpty());
-      boolean map = unclear.stream().anyMatch(s -> s.marks().isEmpty() && s.get("nachsehen").isEmpty());
-      board.text("Ob du sie hast, weiß Vadem nicht. So siehst du nach:", 12.5, false, Theme.SOFT);
+      boolean map = unclear.stream().anyMatch(s -> s.marks().isEmpty() && s.get("nachsehen").isEmpty() && !app.progress().isUndecided(s));
+      int books = app.progress().undecidedBooks();
+      if (books > 0) {
+        board.text(books == 1 ? "Du hast ein Buch mit 2 Punkten gelesen, aber nicht am Fundort. Welches es war, steht nicht im Log. Klapp die Zeilen auf, dort steht, woran du es im Spiel erkennst."
+            : "Du hast " + books + " Bücher mit je 2 Punkten gelesen, aber nicht am Fundort. Welche es waren, steht nicht im Log. Klapp die Zeilen auf, dort steht, woran du es im Spiel erkennst.", 12.5, false, Theme.SOFT);
+        board.gap(3);
+      }
+      if (ring || map) board.text("Ob du sie hast, weiß Vadem nicht. So siehst du nach:", 12.5, false, Theme.SOFT);
       if (ring) board.part("Ring", Route.IN_RING + "Halte die Maus darauf, dann steht da der Name.");
       if (map) board.part(ring ? "Punkte" : "Karte", (ring ? "Punkte im Passivbaum haben dort kein Symbol. " : "") + Route.ON_MAP + "Ist es grau, hast du ihn.");
       board.gap(3);
@@ -478,6 +484,8 @@ final class HeroTab {
         board.gap(3);
       }
     }
+    int strange = app.progress().strangeBooks();
+    if (strange > 0) board.text("Dazu " + (strange == 1 ? "ein Buch" : strange + " Bücher") + " mit 2 Punkten aus unbekannter Quelle.", 12.5, false, Theme.SOFT);
     if (!open.isEmpty()) {
       board.heading("Fehlt noch");
       board.text("Alle lassen sich nachholen, auch aus früheren Akten: per Wegpunkt auf der Weltkarte (Taste U). Doch schon geholt? Aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);

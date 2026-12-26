@@ -17,6 +17,8 @@
 #            Beim letzten Pflichtschritt eines Gebiets fragt es damit in der Stadt, ob der Kampf gewonnen ist.
 #     ring: 34570 Name          Symbol im Ring des Passivbaums: Nummer und Name. Mehrere mit ; getrennt
 #     nachsehen: Wo man im Spiel sieht, ob man es hat, wenn es kein Symbol im Ring gibt
+#     herkunft: Name | Kontrolle      ein Buch mit Punkten: so heißt es, wenn Vadem fragt, woher ein gelesenes Buch war, und so sieht man es im Spiel nach.
+#               „You have received 2 Passive Skill Points“ nennt das Buch nicht. Am Fundort gilt das von dort, sonst jedes offene, in dessen Gebiet man war.
 #     ansage: Satz; Satz | Angriff | Rat      womit ein Boss einen Angriff ankündigt, für die Hilfe nach einem Tod
 #     hiess: Titel              früherer Titel, damit gespeicherte Haken nach dem Umbenennen erhalten bleiben
 #     check: Kälte, Feuer       Endboss: diese Resistenzen zählen vorher
@@ -355,6 +357,7 @@ weiter: G1_13_1
   boss: Seine Schläge können dich sofort töten. Warte seine Kombo ab, dann angreifen. Mit wenig Leben flieht er.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   lohn: +2 Punkte im Passivbaum
+  herkunft: The Crowbell | Sprich Una im Clearfell Encampment an. Bietet sie The Lost Lute noch an, war das Buch nicht von ihr.
   bonus: ja
   tipp: Im Chat steht auch etwas von zwei „Weapon Set Passive Skill Points“. Das sind keine weiteren Punkte. Was es damit auf sich hat, steht im Handbuch unter „Waffen-Sets und ihre Punkte“.
   fertig: hier You have received 2 Passive Skill Points
@@ -448,6 +451,7 @@ wenn: gebiet G1_13_1
   tun: Laute geben, Buch nehmen, Buch mit rechts anklicken.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Una, für die Laute | Sprich Una im Clearfell Encampment an. Bietet sie The Lost Lute noch an, fehlt dir ihr Buch.
   bonus: ja
   quest: The Lost Lute
   fertig: in G1_town You have received 2 Passive Skill Points

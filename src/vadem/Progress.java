@@ -2,6 +2,7 @@ package vadem;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -50,6 +51,26 @@ final class Progress {
   /** Der letzte Satz eines Bosses: bei welchem Besuch und an welcher Stelle im Verlauf. */
   private record Speech(int visit, int at) {}
 
+  /** Ein gelesenes Buch: an welcher Stelle im Verlauf, woher es sein kann und woher es war, null, solange das offen ist. */
+  private static final class Read {
+    final int at;
+    /** Da las noch eine ältere Fassung mit. */
+    final boolean isOld;
+    /** Eine ältere Fassung hat dafür etwas anderes abgehakt. Das ändert Vadem nicht still, der Spieler sagt es. */
+    final boolean isDisputed;
+    List<Guide.Step> from;
+    Guide.Step book;
+    /** Der Spieler wusste es nicht. Vadem fragt nicht noch einmal. */
+    boolean isWaved;
+
+    Read(int at, List<Guide.Step> from, boolean isOld, boolean isDisputed) {
+      this.at = at;
+      this.isOld = isOld;
+      this.from = from;
+      this.isDisputed = isDisputed;
+    }
+  }
+
   /** Eine eigene Markierung auf der Karte, Lage von 0 bis 1000. */
   record Marker(String type, int x, int y) {}
 
@@ -69,6 +90,10 @@ final class Progress {
   private final Set<String> missing = new HashSet<>();
   /** Boni, nach denen Vadem nach einem „Nein“ schon ein zweites Mal gefragt hat. */
   private final Set<String> askedAgain = new HashSet<>();
+  /** Alle gelesenen Bücher mit Punkten. Die Meldung nennt nicht, welches es war. */
+  private final List<Read> reads = new ArrayList<>();
+  /** Was davor im Verlauf steht, hat noch eine Fassung gesehen, die jedes Buch dem Ort zuschrieb, an dem man gerade stand. */
+  private final String booksSince;
   private boolean fromStart;
   private int questPoints;
   private int ascendancyPoints;
@@ -117,7 +142,12 @@ final class Progress {
   private final List<Death> ends = new ArrayList<>();
 
   Progress(Guide guide) {
+    this(guide, "");
+  }
+
+  Progress(Guide guide, String booksSince) {
     this.guide = guide;
+    this.booksSince = booksSince;
   }
 
   /** Zählt diese Meldung für den Spielstand? Gesprochenes nur, wenn die Anleitung danach fragt oder ein Boss es in seinem Gebiet sagt. */
@@ -235,6 +265,114 @@ final class Progress {
     }
     events.add(new Event(zone, text));
     doneCache.clear();
+    if (Guide.isBook(text)) readBook();
+  }
+
+  // ---------- Bücher ----------
+
+  /**
+   * Ein Buch wurde gelesen. Am Fundort ist klar, welches. Sonst kann es jedes sein, das noch offen ist und in dessen Gebiet
+   * man schon war, denn ein Buch lässt sich mitnehmen. Nur wenn genau eins übrig bleibt, zählt es.
+   */
+  private void readBook() {
+    var open = guide.books().filter(b -> !isDone(b)).toList();
+    var here = open.stream().filter(b -> b.section().id().equals(zone)).toList();
+    boolean isFound = !here.isEmpty() && !isTown(zone);
+    var from = isFound ? here : open.stream().filter(this::canHave).toList();
+    boolean isOld = now.compareTo(booksSince) < 0;
+    boolean isDisputed = isOld && !from.containsAll(here);
+    reads.add(new Read(events.size(), isDisputed ? Stream.concat(from.stream(), here.stream()).toList() : from, isOld, isDisputed));
+    settle();
+  }
+
+  /** Kann der Spieler dieses Buch bei sich haben? Für das, was man in der Stadt bekommt, zählt das Gebiet des Fundstücks. */
+  private boolean canHave(Guide.Step book) {
+    var place = book.section().isTown() ? guide.placeOf(book) : book.section();
+    return wasVisited(place.id()) || isBeforeLog(place) && missing.contains(book.key());
+  }
+
+  /** Woher dieses Buch jetzt noch sein kann. Bleibt nur übrig, was der Spieler danach selbst wieder geöffnet hat, war es das nicht. */
+  private List<Guide.Step> options(Read read) {
+    var left = read.from.stream().filter(b -> !isDone(b)).toList();
+    return left.stream().allMatch(b -> isReopened(b, read)) ? List.of() : left;
+  }
+
+  private boolean isReopened(Guide.Step book, Read read) {
+    return reopened.getOrDefault(book.key(), -1) >= read.at;
+  }
+
+  /** Bleiben für ein Buch nur noch so viele Herkünfte, wie Bücher dafür gelesen sind, stehen alle fest. Was der Spieler wieder geöffnet hat, bleibt offen. */
+  private void settle() {
+    for (boolean again = true; again;) {
+      again = false;
+      doneCache.clear();
+      var open = reads.stream().filter(r -> r.book == null).toList();
+      for (var read : open) {
+        var options = options(read);
+        var same = open.stream().filter(r -> !options(r).isEmpty() && options.containsAll(options(r))).toList();
+        if (options.isEmpty() || same.size() < options.size() || options.size() == 1 && same.stream().allMatch(r -> r.isDisputed) || options.stream().anyMatch(b -> isReopened(b, read))) continue;
+        for (int i = 0; i < options.size(); i++) same.get(i).book = options.get(i);
+        again = true;
+        break;
+      }
+    }
+    doneCache.clear();
+  }
+
+  /** Der Spieler sagt, dass er dieses Buch hat. Dann war es eins von denen, deren Herkunft offen ist, falls es dort infrage kommt. */
+  private void claim(String key) {
+    reads.stream().filter(r -> r.book == null && options(r).stream().anyMatch(b -> b.key().equals(key))).min(Comparator.comparingInt(r -> options(r).size()))
+        .ifPresent(r -> r.book = step(key));
+  }
+
+  /** Der Spieler sagt, dass er dieses Buch doch nicht hat. Dann ist wieder offen, woher die Punkte kamen. */
+  private void release(String key) {
+    for (var read : reads) if (read.book != null && read.book.key().equals(key)) {
+      read.book = null;
+      read.isWaved = false;
+      if (read.from.size() == 1) read.from = List.of();
+    }
+  }
+
+  /** Die Stelle im Verlauf, an der das Buch dieses Gebiets gelesen wurde, oder -1. */
+  private int readAt(String zone) {
+    return reads.stream().filter(r -> r.book != null && r.book.section().id().equals(zone)).mapToInt(r -> r.at).max().orElse(-1);
+  }
+
+  /** Das zuletzt gelesene Buch, nach dem Vadem noch fragen muss, oder null. */
+  private Read asked() {
+    return reads.reversed().stream().filter(r -> r.book == null && !r.isWaved && !options(r).isEmpty()).findFirst().orElse(null);
+  }
+
+  /** Woher das Buch sein kann, nach dem Vadem gerade fragt, leer, wenn es nichts zu fragen gibt. */
+  List<Guide.Step> bookQuestion() {
+    var read = asked();
+    return read == null ? List.of() : options(read);
+  }
+
+  /** Was der Spieler von diesem Buch noch weiß: die Punkte, die er eben bekam, sonst der Ort, an dem er es las. */
+  String bookOccasion() {
+    var read = asked();
+    if (read == null) return "";
+    if (read.isOld) return "Ein Buch mit 2 Punkten hat Vadem früher vielleicht falsch abgehakt.";
+    var event = events.get(read.at - 1);
+    boolean isNow = events.subList(read.at, events.size()).stream().noneMatch(e -> e.text().startsWith("@"));
+    return isNow ? "Du hast gerade 2 Punkte bekommen." : "In " + guide.nameOf(event.zone()) + " hast du 2 Punkte bekommen.";
+  }
+
+  /** Kann eins der gelesenen Bücher dieses gewesen sein? Dann fehlt es nicht sicher, und geholt ist es auch nicht sicher. */
+  boolean isUndecided(Guide.Step book) {
+    return reads.stream().anyMatch(r -> r.book == null && options(r).contains(book));
+  }
+
+  /** So viele gelesene Bücher, bei denen offen ist, welches es war. */
+  int undecidedBooks() {
+    return (int) reads.stream().filter(r -> r.book == null && !options(r).isEmpty()).count();
+  }
+
+  /** So viele gelesene Bücher, zu denen die Anleitung keine Herkunft kennt. */
+  int strangeBooks() {
+    return (int) reads.stream().filter(r -> r.book == null && options(r).isEmpty()).count();
   }
 
   private boolean isEcho(String words, String time) {
@@ -610,7 +748,15 @@ final class Progress {
     switch (space < 0 ? command : command.substring(0, space)) {
       case "haken" -> tick(guide.currentKey(rest));
       case "offen" -> reopen(guide.currentKey(rest));
-      case "fehlt" -> missing.add(guide.currentKey(rest));
+      case "fehlt" -> {
+        String key = guide.currentKey(rest);
+        missing.add(key);
+        for (var read : reads) if (read.book == null) read.from = read.from.stream().filter(b -> !b.key().equals(key)).toList();
+        settle();
+      }
+      case "buch-unklar" -> {
+        if (asked() != null) asked().isWaved = true;
+      }
       case "gemeldet" -> reported.add(guide.currentKey(rest));
       case "punkte" -> {
         passives.clear();
@@ -644,6 +790,7 @@ final class Progress {
    * Spieler es gesagt haben, oder er war noch nie dort. Was vor dem Anfang des Logs lag, kann er immer haben.
    */
   boolean isMissing(Guide.Step step) {
+    if (isUndecided(step)) return false;
     var place = guide.placeOf(step);
     var find = guide.findOf(step);
     boolean told = step.get("frage").isEmpty() || find != null && !find.get("fertig").isEmpty() && !isDone(find);
@@ -677,15 +824,17 @@ final class Progress {
   }
 
   private void tick(String key) {
+    claim(key);
     reopened.remove(key);
     ticked.put(key, events.size());
-    doneCache.clear();
+    settle();
   }
 
   private void reopen(String key) {
     ticked.remove(key);
     reopened.put(key, events.size());
-    doneCache.clear();
+    release(key);
+    settle();
   }
 
   boolean isFromStart() {
@@ -799,6 +948,11 @@ final class Progress {
       String[] parts = signal.split(" ", 3);
       only = parts[1];
       signal = parts[2];
+    }
+    // Die Meldung ist bei jedem Buch dieselbe. Es zählt, welches es war, nicht, wo es gelesen wurde.
+    if (Guide.isBook(signal)) {
+      int at = readAt(only);
+      return at > from ? at : -1;
     }
     int needed = 1;
     var count = COUNT.matcher(signal);

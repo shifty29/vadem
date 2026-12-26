@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -49,7 +50,7 @@ final class Session {
     this.onFocus = onFocus;
     this.onRead = onRead;
     this.file = file != null ? file : find();
-    roster = new Roster(guide, denied);
+    roster = new Roster(guide, denied, booksSince());
     if (settings.isAgreed()) replay();
   }
 
@@ -104,11 +105,13 @@ final class Session {
 
   /** Baut den Stand neu auf. Fehlt das Log, gilt das Gemerkte, und {@link #tick} versucht es wieder. */
   void replay() {
-    roster = new Roster(guide, denied);
+    roster = new Roster(guide, denied, booksSince());
     log = null;
     Path from = file;
     try {
       var saved = storage.readJournal();
+      if (booksSince().isEmpty()) noteBooks(saved.isEmpty());
+      roster = new Roster(guide, denied, booksSince());
       saved.forEach(roster::accept);
       roster.takeFresh();
       if (from == null) return;
@@ -132,6 +135,18 @@ final class Session {
     } catch (IOException e) {
       messages.problem(unreadable(e));
     }
+  }
+
+  /**
+   * Seit wann Vadem ein Buch nicht mehr einfach dem Ort zuschreibt, an dem man steht. Gab es vorher schon einen Verlauf,
+   * hat der Spieler vielleicht nach einem falschen Haken gespielt. Dann fragt Vadem, statt still etwas anderes abzuhaken.
+   */
+  private String booksSince() {
+    return settings.get("buecher-seit", "");
+  }
+
+  private void noteBooks(boolean isNew) {
+    settings.save(Map.of("buecher-seit", isNew ? "0" : LocalDateTime.now().format(Hero.TIME)));
   }
 
   private void finish(Path from, Reading result, String trouble) {
@@ -193,7 +208,7 @@ final class Session {
    * eigenen Einträge. So bleibt alles erhalten, auch wenn das Spiel sein Log leert.
    */
   private Reading read(List<Entry> saved, Path from) throws IOException {
-    var roster = new Roster(guide, denied);
+    var roster = new Roster(guide, denied, booksSince());
     var log = new LogTail(from);
     var own = new ArrayDeque<Entry>();
     String logStart = "";

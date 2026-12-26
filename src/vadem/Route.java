@@ -250,7 +250,7 @@ record Route(Guide guide, Progress progress) {
   /** Ein Bonus, zu dem das Spiel nichts meldet und zu dem noch niemand gefragt wurde, oder null. */
   Guide.Step openQuestion() {
     var waiting = toDeliver();
-    var open = unclearBonuses().stream().filter(s -> !s.get("frage").isEmpty() && !waiting.contains(s) && !progress.isBeforeLog(guide.placeOf(s))).toList();
+    var open = unclearBonuses().stream().filter(s -> !s.get("frage").isEmpty() && !waiting.contains(s) && !progress.isUndecided(s) && !progress.isBeforeLog(guide.placeOf(s))).toList();
     // Was gegen den Endboss des Akts hilft, ist zuerst dran.
     var boss = boss();
     var elements = boss == null ? List.<String>of() : List.of(boss.get("check").split(", "));
@@ -259,7 +259,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Boni aus der Zeit, bevor das Log dieses Charakters beginnt. Danach fragt Vadem nur einmal für alle zusammen. */
   List<Guide.Step> earlierBonuses() {
-    return unclearBonuses().stream().filter(s -> progress.isBeforeLog(guide.placeOf(s))).toList();
+    return unclearBonuses().stream().filter(s -> !progress.isUndecided(s) && progress.isBeforeLog(guide.placeOf(s))).toList();
   }
 
   /** Der dauerhafte Bonus, um den es in diesem Schritt geht: er selbst oder die Abgabe seines Fundstücks, solange sie offen ist. Sonst null. */
@@ -286,6 +286,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Wo man im Spiel nachsieht, ob man einen Bonus schon hat. */
   String lookUp(Guide.Step step) {
+    if (progress.isUndecided(step)) return step.proof();
     if (!step.get("nachsehen").isEmpty()) return step.get("nachsehen");
     var names = step.marks().stream().map(m -> "„" + m.name() + "“").toList();
     if (names.isEmpty()) return ON_MAP + "Ist das bei " + guide.placeOf(step).name() + " grau, hast du ihn.";
@@ -294,7 +295,8 @@ record Route(Guide guide, Progress progress) {
 
   /** Boni aus verlassenen Gebieten, bei denen offen ist, ob der Spieler sie hat. */
   List<Guide.Step> unclearBonuses() {
-    return passedBonuses().filter(s -> !progress.isMissing(s)).toList();
+    var passed = passedBonuses().toList();
+    return bonuses().stream().filter(s -> progress.isUndecided(s) || passed.contains(s) && !progress.isMissing(s)).toList();
   }
 
   /** Was man gerade vor sich hat, steht schon unter „Lohnt sich hier“ und zählt nicht. */

@@ -209,6 +209,9 @@ public class FactsTest {
       if (!signal.strip().matches("(?:hier|in \\S+) .*")) bad.add(step.key());
     }
     none(bad, compared + " Punktemeldungen gelten nur in ihrem Gebiet");
+    var places = new java.util.HashSet<String>();
+    for (var book : guide.books().toList()) if (!places.add(book.section().id()) || book.origin().isEmpty() || !book.get("herkunft").contains(" | ")) bad.add(book.key());
+    none(bad, places.size() + " Bücher, jedes in einem eigenen Gebiet, mit Namen und Kontrollweg");
   }
 
   private static Guide.Step page(Guide guide, String title) {

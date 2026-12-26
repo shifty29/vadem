@@ -47,6 +47,7 @@ weiter: G3_2_1
   weg: Meist im oberen Drittel, manchmal in der Mitte.
   boss: Seinen Säulenschlag zur Seite rollen, nicht nach hinten. Er kann dich sofort töten.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Mighty Silverfist | Zähl im Passivbaum (Taste P) deine Punkte, verteilte und freie. Es sind 1 weniger als dein Level und dazu 2 für jedes Buch, das du gelesen hast.
   bonus: ja
   fertig: hier You have received 2 Passive Skill Points
 - LOHNT | The Venom Crypts: Schlangengift holen
@@ -374,6 +375,7 @@ weiter: G3_17
   tun: Sacrificial Heart auf den Altar legen und mit dem Dolch zustechen, Buch benutzen.
   weg: Meist oben rechts, hinter der zugesperrten Seite.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Altar in Aggorat | Zähl im Passivbaum (Taste P) deine Punkte, verteilte und freie. Es sind 1 weniger als dein Level und dazu 2 für jedes Buch, das du gelesen hast.
   bonus: ja
   tipp: Kein Herz? Die großen Krieger lassen es auch hier fallen.
   fertig: hier You have received 2 Passive Skill Points

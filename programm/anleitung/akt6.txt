@@ -93,6 +93,7 @@ weiter: G6_6_1
   tun: Buch im Inventar mit rechts anklicken. Erst dann bekommst du die zwei Punkte.
   ende: Oben im Fenster vom Passivbaum (Taste P) stehen zwei Punkte mehr.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Oriana | Sprich Doryani in The Ziggurat Refuge zweimal an. Hat er noch ein Buch für dich, war das gelesene nicht von ihm.
   bonus: ja
   fertig: hier You have received 2 Passive Skill Points
 - STORY | Weiter zum Domain of the Beast
@@ -133,6 +134,7 @@ erstmals: Auf der Weltkarte (Taste U) The Ziggurat Refuge anklicken.
 - STORY | Mit Doryani reden und Buch benutzen
   tun: Ansprechen, ihm die Treppe runter folgen, nochmal ansprechen. Buch mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum
+  herkunft: Doryani | Sprich Doryani in The Ziggurat Refuge zweimal an. Hat er noch ein Buch für dich, fehlt dir seins.
   bonus: ja
   warum: Die letzten zwei Punkte übersieht man leicht. Danach ist die Kampagne geschafft und das Endgame beginnt.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
