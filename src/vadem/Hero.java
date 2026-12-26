@@ -17,7 +17,7 @@ final class Hero {
 
   static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
   /** So beginnt der eigene Eintrag für einen Charakter, den der Spieler selbst bestätigt hat. Dahinter stehen Level, Name und Klasse. */
-  static final Pattern NEW = Pattern.compile("^!neu (\\d+) (\\S+) (.+)$");
+  static final Pattern NEW = Pattern.compile("^!neu (\\d{1,3}) (\\S+) (.+)$");
   /** So beginnt der eigene Eintrag für alles, was auf einmal aus Path of Building kam. */
   static final String IMPORT = "!einlesen\t";
   /** Der eigene Eintrag, der das letzte Einlesen zurücknimmt, ohne das Zeichen davor. */
@@ -165,6 +165,16 @@ final class Hero {
       refresh();
       return;
     }
+  }
+
+  /** Kam dieser Charakter genau zu diesem Zeitpunkt in ein Gebiet? */
+  boolean enteredAt(String time) {
+    return entries.stream().anyMatch(e -> e.time().equals(time) && Progress.AREA.matcher(e.text()).find());
+  }
+
+  /** War er in diesem Teil seines Verlaufs schon in genau dieser Instanz? */
+  boolean wasIn(String id, String seed, int from, int to) {
+    return entries.subList(from, to).stream().map(e -> Progress.AREA.matcher(e.text())).anyMatch(m -> m.find() && m.group(2).equals(id) && m.group(3).equals(seed));
   }
 
   boolean knowsArea(String id, String seed) {

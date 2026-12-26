@@ -27,10 +27,16 @@ public class RosterTest {
         chosen();
         sameName();
         guessed();
+        restarted();
+        lateName();
         strangers();
         points();
         preview();
         undo();
+        gaps();
+        nothingWorn();
+        foreign();
+        notes();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -254,6 +260,119 @@ public class RosterTest {
     Checks.check(alone.app.own().worn(GearCheck.Place.AMULET) != null, "Bei nur einer bekannten Figur fragt Vadem nicht");
   }
 
+  private static Item boots(Rig rig) {
+    return rig.app.own().worn(GearCheck.Place.BOOTS);
+  }
+
+  /** Zwischen zwei Sitzungen vergeht hier echte Zeit, denn eigene Einträge bekommen die Uhrzeit des PCs. Alba trägt schon ein Paar Stiefel. In einer neuen Sitzung, in der noch kein Name fiel, bestätigt der Spieler ein anderes. */
+  private static Rig newBoots() throws Exception {
+    var rig = rig();
+    rig.zone("G1_1", 1, 11);
+    rig.line(": Alba (Ranger) is now level 5");
+    rig.zone("G1_town", 15, 1);
+    rig.app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BARE_BOOTS));
+    Thread.sleep(1100);
+    rig.line(LOGIN);
+    rig.zone("G1_town", 15, 1);
+    rig.app.showItem(GearTest.BOOTS);
+    rig.click("Trage ich");
+    return rig;
+  }
+
+  /** Bestätigt, neu gestartet, und erst dann nennt das Spiel einen Namen. */
+  private static void restarted() throws Exception {
+    System.out.println("-- Zwischen Bestätigung und Name liegt ein Neustart");
+    String fresh = new Item(GearTest.BOOTS).name();
+    String old = new Item(GearTest.BARE_BOOTS).name();
+    for (int restarts = 0; restarts < 3; restarts++) {
+      var yes = newBoots();
+      for (int i = 0; i < restarts; i++) yes = again(yes);
+      yes.line(": Beta (Monk) is now level 6");
+      yes.click("Ja");
+      yes = again(yes);
+      same("Beta " + fresh, yes.app.hero().name() + " " + boots(yes).name(), "Ja nach " + restarts + " Neustarts: Die Stiefel gehören Beta");
+      yes.line(LOGIN);
+      yes.zone("G1_1", 1, 11);
+      same("Alba " + old, yes.app.hero().name() + " " + boots(yes).name(), "Alba trägt wieder ihre alten");
+
+      var no = newBoots();
+      for (int i = 0; i < restarts; i++) no = again(no);
+      no.line(": Beta (Monk) is now level 6");
+      no.click("Nein, ein Mitspieler");
+      no.line(": Alba (Ranger) is now level 6");
+      no = again(no);
+      same("Alba 6 " + fresh, names(no) + " " + boots(no).name(), "Nein: Es war Alba, sie trägt die neuen");
+      String settings = Files.readString(no.data.resolve("einstellungen.txt"));
+      Checks.check(!settings.contains("Beta") && !settings.contains("vorlaeufig.") && !settings.contains("sitzung="), "Vom Mitspieler steht nichts in den Einstellungen, und nichts ist mehr vorläufig");
+    }
+
+    // Beta stieg auf, während Vadem aus war. Die Frage und die Antwort kommen erst danach.
+    var off = newBoots();
+    Files.writeString(off.log, Hero.TIME.format(java.time.LocalDateTime.now().plusSeconds(1)) + " 1 abc [INFO Client 1] : Beta (Monk) is now level 6\r\n", java.nio.file.StandardOpenOption.APPEND);
+    off = again(off);
+    off.click("Ja");
+    same("Beta " + fresh, off.app.hero().name() + " " + boots(off).name(), "Aufgestiegen, während Vadem aus war");
+
+    // Kein Name bis zum nächsten Einloggen: Es bleibt bei der Vermutung, und die nächste Sitzung nimmt nichts davon mit.
+    var none = newBoots();
+    Thread.sleep(1100);
+    none.line(LOGIN);
+    none.zone("G1_town", 15, 1);
+    none.app.own().setGoal("projectiles15");
+    none = again(none);
+    none.line(": Beta (Monk) is now level 6");
+    none.click("Ja");
+    Checks.check(boots(none) == null && none.app.own().goal().equals("projectiles15"), "Beta bekommt nur, was in der eigenen Sitzung dazukam");
+    none.line(LOGIN);
+    none.zone("G1_1", 1, 11);
+    Checks.check(boots(none).name().equals(fresh) && none.app.own().goal().isEmpty(), "Was in der Sitzung davor war, bleibt bei Alba");
+
+    // Abgebrochen: angesehen, aber nicht bestätigt.
+    var look = newBoots();
+    look.app.showItem(RosterTest.AMULET);
+    look = again(look);
+    look.line(": Beta (Monk) is now level 6");
+    look.click("Ja");
+    Checks.check(look.app.own().worn(GearCheck.Place.AMULET) == null, "Nur angesehen zählt für niemanden");
+
+    // Noch gar kein Name: Der neue Charakter ist einer von mehreren, und Vadem kennt ihn erst nach dem Neustart.
+    var nameless = talvi();
+    nameless.line(LOGIN);
+    nameless.zone("G1_1", 1, 77);
+    nameless.app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
+    nameless = again(nameless);
+    nameless.rise("Beta", "Monk", 2, 2);
+    nameless = again(nameless);
+    same("Beta " + fresh, nameless.app.hero().name() + " " + boots(nameless).name(), "Ohne Namen gezeigt, nach dem Neustart benannt");
+  }
+
+  /** Vor dem ersten Namen loggt sich der Spieler noch einmal in dieselbe Instanz ein. Danach darf Vadem nicht sicher sein, dass Alba spielt. */
+  private static void lateName() throws Exception {
+    System.out.println("-- Der Name fällt erst nach dem zweiten Einloggen");
+    String fresh = new Item(GearTest.BOOTS).name();
+    for (boolean restart : new boolean[] {false, true}) {
+      var rig = newBoots();
+      rig.zone("G1_4", 5, 222);
+      Thread.sleep(1100);
+      rig.line(LOGIN);
+      rig.zone("G1_4", 5, 222);
+      if (restart) rig = again(rig);
+      rig.line(": Beta (Monk) is now level 6");
+      rig.has(true, "Spielst du jetzt Beta?");
+      rig.click("Ja");
+      same("Beta " + fresh, rig.app.hero().name() + " " + boots(rig).name(), "Beide Sitzungen gehören Beta");
+      Checks.check(rig.app.progress().wasVisited("G1_4"), "Auch das Gebiet");
+      rig.line(LOGIN);
+      rig.zone("G1_1", 1, 11);
+      Checks.check(!rig.app.progress().wasVisited("G1_4"), "Alba weiß davon nichts");
+      // Gegenprobe: Kennt Vadem die Instanz aus einer sicheren Sitzung, bleibt es sicher.
+      rig.line(LOGIN);
+      rig.zone("G1_1", 1, 11);
+      rig.line(": Mitspieler (Witch) is now level 40");
+      rig.has(false, "Spielst du jetzt Mitspieler?");
+    }
+  }
+
   private static void strangers() throws Exception {
     System.out.println("-- Namen anderer Spieler");
     var rig = rig();
@@ -427,5 +546,162 @@ public class RosterTest {
       one.has(false, "zurücknehmen");
     }
     same(17, again(rig).app.progress().passives().size(), "Auch nach dem Neustart, Punkte");
+  }
+
+  // ---------- Lücken im Code ----------
+
+  private static String code(String xml) throws Exception {
+    var out = new ByteArrayOutputStream();
+    try (var zip = new DeflaterOutputStream(out)) {
+      zip.write(xml.getBytes(StandardCharsets.UTF_8));
+    }
+    return Base64.getUrlEncoder().encodeToString(out.toByteArray());
+  }
+
+  private static final String BOOTS_SLOT = "<Slot itemId=\"4\" itemPbURL=\"\" name=\"Boots\"/>";
+
+  private static String change(String xml, String from, String to) {
+    if (!xml.contains(from)) throw new AssertionError("Vorlage geändert: " + from);
+    return xml.replace(from, to);
+  }
+
+  /** Was die Vorschau sagt, was nach dem Klick gilt und was nach dem Neustart gilt, muss dasselbe sein. */
+  private static void gaps() throws Exception {
+    System.out.println("-- Fehlend, kaputt, ausdrücklich leer und belegt sind vier verschiedene Dinge");
+    String full = Files.readString(Path.of("test/charakter.xml"));
+    record Case(String what, String xml, String line, boolean stays) {}
+    for (var one : List.of(new Case("Platz fehlt", change(full, BOOTS_SLOT, ""), "Der Code sagt nichts zu diesem Platz.", true), new Case("Verweis ins Leere", change(full, BOOTS_SLOT, BOOTS_SLOT.replace("4", "9999")), "Der Code verweist auf ein Teil, das darin fehlt.", true),
+        new Case("Ohne Nummer", change(full, BOOTS_SLOT, "<Slot itemPbURL=\"\" name=\"Boots\"/>"), "Der Code verweist auf ein Teil, das darin fehlt.", true), new Case("Ausdrücklich leer", change(full, BOOTS_SLOT, BOOTS_SLOT.replace("4", "0")), "Im Code ist der Platz leer.", false), new Case("Belegt", full, "", true))) {
+      var rig = rig();
+      rig.zone("G1_1", 1, 5);
+      rig.rise("Talvi", "Ranger", 2, 14);
+      rig.app.guideWindow().showCharacter(code(full));
+      rig.click("Für Talvi übernehmen");
+      String worn = boots(rig).name();
+      String before = Files.readString(rig.data.resolve("einstellungen.txt")) + journal(rig);
+      rig.app.guideWindow().showCharacter(code(one.xml()));
+      rig.has(!one.line().isEmpty(), "Stiefel: " + worn + ". " + one.line());
+      if (one.stays()) rig.has(false, "Im Code ist der Platz leer.");
+      rig.has(one.what().startsWith("Verweis") || one.what().startsWith("Ohne"), "Im Code fehlt das Teil zu: Stiefel.");
+      rig.click("Verwerfen");
+      same(before, Files.readString(rig.data.resolve("einstellungen.txt")) + journal(rig), one.what() + ", Verwerfen ändert nichts");
+      rig.app.guideWindow().showCharacter(code(one.xml()));
+      rig.click("Für Talvi übernehmen");
+      for (var now : List.of(rig, again(rig))) Checks.check(one.stays() ? boots(now) != null && boots(now).name().equals(worn) && !now.app.own().isBare(GearCheck.Place.BOOTS) : boots(now) == null && now.app.own().isBare(GearCheck.Place.BOOTS), one.what() + ": Stiefel " + (one.stays() ? "bleiben" : "sind weg"));
+      if (one.stays()) continue;
+      rig.app.importer().undo();
+      for (var now : List.of(rig, again(rig))) same(worn, boots(now).name(), "Zurückgenommen sind sie wieder da");
+    }
+
+    // Skills: einer fehlt, einer ist nicht lesbar
+    String gem = "nameSpec=\"Permafrost Bolts\"";
+    var rig = rig();
+    rig.zone("G1_1", 1, 5);
+    rig.rise("Talvi", "Ranger", 2, 14);
+    rig.app.guideWindow().showCharacter(code(full));
+    rig.click("Für Talvi übernehmen");
+    rig.app.guideWindow().showCharacter(code(change(full, gem, "nameSpec=\"\"")));
+    rig.has(true, "Skills: Permafrost Bolts. Im Code ist ein Skill nicht lesbar, vielleicht dieser.");
+    rig.has(false, "Fällt weg Skills");
+    rig.click("Für Talvi übernehmen");
+    Checks.check(again(rig).app.own().skills().keySet().equals(java.util.Set.of("Rapid Shot", "Permafrost Bolts")), "Ein unlesbarer Skill löscht keinen bekannten");
+    rig.app.guideWindow().showCharacter(code(change(full, gem, gem + " enabled=\"false\"").replaceFirst("enabled=\"true\"( gemId=\"Metadata/Items/Gem/SkillGemPermafrostBolts\")", "enabled=\"false\"$1")));
+    rig.has(true, "Fällt weg Skills: Permafrost Bolts");
+    rig.click("Für Talvi übernehmen");
+    Checks.check(again(rig).app.own().skills().keySet().equals(java.util.Set.of("Rapid Shot")), "Ein ausgeschalteter fällt weg, und das stand vorher da");
+
+    // Passivbaum: Nummern, die Vadem nicht kennt
+    rig.app.guideWindow().showCharacter(code(change(full, "nodes=\"4313,", "nodes=\"999999,4313,")));
+    rig.has(true, "1 Punkt im Passivbaum des Codes kennt Vadem nicht. Er zählt nicht mit.");
+    rig.click("Verwerfen");
+
+    // Ein Haken geht nur weg, wenn die Vorschau es sagt
+    var beira = bonus(rig, "Beira");
+    Checks.check(rig.app.progress().isDone(beira), "Beira kam aus dem ersten Code");
+    rig.app.guideWindow().showCharacter(code(change(full, "34570,", "")));
+    rig.has(true, "gilt wieder als offen. Im Code fehlt er.");
+    rig.click("Was Vadem weiß");
+    rig.click("Für Talvi übernehmen");
+    Checks.check(again(rig).app.progress().isDone(beira), "Mit „Was Vadem weiß“ bleibt er");
+    rig.app.guideWindow().showCharacter(code(change(full, "34570,", "")));
+    rig.click("Für Talvi übernehmen");
+    Checks.check(!again(rig).app.progress().isDone(beira), "Mit „Der Code“ ist er offen, auch nach dem Neustart");
+  }
+
+  private static void nothingWorn() throws Exception {
+    System.out.println("-- Jeder Platz ist leer");
+    String full = Files.readString(Path.of("test/charakter.xml"));
+    String none = full.replaceAll("itemId=\"\\d+\"", "itemId=\"0\"");
+    var rig = rig();
+    rig.zone("G1_1", 1, 5);
+    rig.rise("Talvi", "Ranger", 2, 14);
+    rig.app.guideWindow().showCharacter(code(full));
+    rig.click("Für Talvi übernehmen");
+    rig.app.guideWindow().showCharacter(code(none));
+    rig.has(true, "Im Code ist jeder Platz leer. Meistens heißt das nur, dass „Items and Skills“ in Path of Building noch nicht angeklickt war.");
+    rig.has(false, "Fällt weg");
+    rig.click("Für Talvi übernehmen");
+    Checks.check(boots(rig) != null && boots(again(rig)) != null, "Ohne Bestätigung bleibt alles");
+    rig.app.guideWindow().showCharacter(code(none));
+    rig.click("Ich trage nichts");
+    rig.has(true, "Fällt weg");
+    rig.click("Für Talvi übernehmen");
+    Checks.check(boots(rig) == null && again(rig).app.own().isBare(GearCheck.Place.BOOTS), "Bestätigt gilt es");
+  }
+
+  private static void foreign() throws Exception {
+    System.out.println("-- Der Code einer anderen Klasse");
+    String full = Files.readString(Path.of("test/charakter.xml"));
+    String monk = full.replaceAll("(?s)<Items .*?</Items>|<Skills .*?</Skills>", "").replace("className=\"Ranger\"", "className=\"Monk\"").replace("level=\"14\"", "level=\"6\"");
+    var rig = rig();
+    rig.zone("G1_1", 1, 5);
+    rig.rise("Alba", "Ranger", 2, 14);
+    String before = Files.readString(rig.data.resolve("einstellungen.txt")) + journal(rig);
+    rig.app.guideWindow().showCharacter(code(monk));
+    rig.has(true, "Alba ist Ranger, der Code gehört zu Monk. Ist es der richtige Charakter?");
+    rig.has(true, "Der Code ist älter: Er ist von Level 6, Alba ist schon Level 14.");
+    rig.has(true, "Deine Ausrüstung und deine Skills fehlen im Code. Klick in Path of Building noch auf „Items and Skills“, dann auf „Generate“ und „Copy“.");
+    Shots.save(Shots.shot(rig.app, false), "einlesen-fremd");
+    rig.click("Für Alba übernehmen");
+    rig.has(true, "Wirklich einen Monk als Alba (Ranger) speichern?");
+    same(before, Files.readString(rig.data.resolve("einstellungen.txt")) + journal(rig), "Der erste Klick ändert noch nichts");
+    rig.click("Nein, verwerfen");
+    same(0, rig.app.progress().passives().size(), "Verworfen, Punkte");
+    rig.app.guideWindow().showCharacter(code(monk));
+    rig.click("Für Alba übernehmen");
+    rig.click("Ja, trotzdem übernehmen");
+    same(15, rig.app.progress().passives().size(), "Nach der zweiten Antwort gilt er, Punkte");
+    // Gegenprobe: Mit Aufstiegsklasse im Log und ohne im Code ist es dieselbe Klasse.
+    var same = rig();
+    same.zone("G1_1", 1, 5);
+    same.rise("Alba", "Deadeye", 2, 14);
+    same.app.guideWindow().showCharacter(code(full));
+    same.has(false, "Ist es der richtige Charakter?");
+    same.click("Für Alba übernehmen");
+    Checks.check(boots(same) != null, "Passt der Code, reicht ein Klick");
+  }
+
+  /** Eine Notiz steht nur auf dem Gegenstand im Spiel. In Vadem taucht sie nirgends auf, auch nicht in dem, was sich zurücknehmen lässt. */
+  private static void notes() throws Exception {
+    System.out.println("-- Private Notiz am Gegenstand");
+    var rig = rig();
+    rig.zone("G1_1", 1, 5);
+    rig.rise("Talvi", "Ranger", 2, 14);
+    rig.app.showItem(GearTest.BOOTS + "--------\r\nNote: TESTNOTIZ ~b/o 5 exalted\r\n");
+    rig.click("Trage ich");
+    Checks.check(boots(rig).speed() == 10 && boots(rig).life() == 22 && boots(rig).resistance("Cold") == 14, "Alle Werte sind da");
+    rig.app.guideWindow().showCharacter(code(Files.readString(Path.of("test/charakter.xml"))));
+    rig.click("Für Talvi übernehmen");
+    rig.app.importer().undo();
+    for (var file : List.of("einstellungen.txt", "verlauf.txt")) Checks.check(!Files.readString(rig.data.resolve(file)).contains("TESTNOTIZ"), "Nicht in " + file);
+    // Aus einer älteren Version steht sie noch da, auch in der Rücknahme.
+    var old = folder.resolve("notiz-alt");
+    Files.createDirectories(old);
+    String line = "Item Class: Boots ¶ Rarity: Rare ¶ Gale Track ¶ Laced Boots ¶ -------- ¶ 10% increased Movement Speed ¶ -------- ¶ Note: TESTNOTIZ mit = und | Zeichen";
+    Files.write(old.resolve("einstellungen.txt"), List.of("einverstanden=ja", "updates=0", "teil.Talvi.boots=" + line, "vorher.Talvi.teil.*.boots=+" + line + "\t+" + line + " ¶ +5 to maximum Life"));
+    var later = new Rig(old, folder.resolve("notiz-alt.txt"), true);
+    String cleaned = Files.readString(old.resolve("einstellungen.txt"));
+    Checks.check(!cleaned.contains("TESTNOTIZ") && cleaned.contains("+5 to maximum Life") && cleaned.contains("10% increased Movement Speed"), "Beim Start der neuen Version verschwindet sie, der Rest bleibt");
+    Checks.check(later.app.settings().isAgreed(), "Die Zustimmung bleibt");
   }
 }

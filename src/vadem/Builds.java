@@ -20,6 +20,8 @@ final class Builds {
   private String problem = "";
   /** Für welchen Charakter der Build ausgesucht ist. */
   private String owner = "";
+  /** Der bisherige Build dieses Charakters, der genauso heißt wie der zuletzt geladene. Vielleicht ist der neue nur eine neuere Fassung davon. Sonst null. */
+  private Build older;
 
   Builds(Storage storage, Settings settings, Messages messages, Tiers tiers, Supplier<Hero> hero, Runnable changed) {
     this.storage = storage;
@@ -47,7 +49,9 @@ final class Builds {
 
   /** Sucht neu aus, wenn inzwischen ein anderer Charakter spielt. */
   void update() {
-    if (!owner.equals(owner())) read();
+    if (owner.equals(owner())) return;
+    older = null;
+    read();
   }
 
   private String owner() {
@@ -116,14 +120,54 @@ final class Builds {
     changed.run();
   }
 
-  /** Speichert eine Build-Datei. Passt sie nicht zur Klasse, wartet sie auf einen Charakter, zu dem sie passt. */
+  /** Speichert eine Build-Datei neben den anderen. Passt sie nicht zur Klasse, wartet sie auf einen Charakter, zu dem sie passt. */
   void keep(Path chosen) throws IOException {
     var fresh = Build.load(chosen);
+    var before = current;
     var file = storage.keepBuild(chosen).getFileName();
     var hero = this.hero.get();
     if (!fresh.type().isEmpty()) settings.set("klassenbuild." + fresh.type(), file);
     if (fits(fresh)) settings.set(ownKey(), file);
     else messages.hint("„" + fresh.name() + "“ ist gespeichert, aber für " + fresh.type() + ". " + hero.name() + " ist " + hero.type() + ". Spielst du einen Charakter dieser Klasse, nimmt Vadem den Build von selbst.");
+    boolean again = before != null && !before.file().getFileName().equals(file) && before.name().equals(fresh.name()) && before.type().equals(fresh.type()) && fits(fresh);
+    older = again ? before : null;
     read();
+  }
+
+  /** Der bisherige Build, wenn der neue vielleicht nur eine neuere Fassung davon ist, sonst null. */
+  Build older() {
+    return older;
+  }
+
+  /** Beide bleiben gespeichert. */
+  void keepBoth() {
+    older = null;
+    changed.run();
+  }
+
+  /** Die neue Fassung tritt an die Stelle der alten. Spielt noch jemand anderes nach der alten, bleibt sie für ihn. */
+  void replaceOlder() {
+    var old = older;
+    var fresh = current;
+    older = null;
+    if (old == null || fresh == null) return;
+    String was = old.file().getFileName().toString();
+    String is = fresh.file().getFileName().toString();
+    if (settings.keys().stream().anyMatch(k -> k.startsWith("build.") && !k.equals(ownKey()) && settings.get(k, "").equals(was)))
+      messages.hint("Ein anderer Charakter spielt noch nach der alten Fassung. Sie bleibt für ihn gespeichert.");
+    else try {
+      storage.replaceBuild(old.file(), fresh.file());
+      settings.set(ownKey(), was);
+      if (settings.get("klassenbuild." + fresh.type(), "").equals(is)) settings.set("klassenbuild." + fresh.type(), was);
+    } catch (IOException e) {
+      messages.notSaved(e);
+    }
+    read();
+    changed.run();
+  }
+
+  /** Woran man Builds mit demselben Namen auseinanderhält: am Namen der Datei. Leer, wenn der Name nur einmal vorkommt. */
+  String fileOf(Build build) {
+    return all.stream().filter(b -> b.name().equals(build.name())).count() < 2 ? "" : build.file().getFileName().toString();
   }
 }

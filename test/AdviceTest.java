@@ -206,13 +206,17 @@ public class AdviceTest {
     rig.has(true, "Anziehen Klick auf „Trage ich“.");
     Shots.save(Shots.shot(app, false), "gruppen-alles-bekannt");
 
-    // Ein paar Level später fragt Vadem nach, ein neues Teil beendet das
+    // Ein paar Level später fragt Vadem nach. Ein neues Teil macht die anderen nicht neuer, erst wenn alle neu sind, ist Ruhe.
     rig.line(": Talvi (Ranger) is now level 19");
     rig.click("Charakter");
     rig.has(false, "Trägst du inzwischen etwas Neues?");
     rig.line(": Talvi (Ranger) is now level 20");
     rig.has(true, "Trägst du inzwischen etwas Neues? Vadem rechnet noch mit deinen Teilen von Level 14");
     app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
+    rig.has(true, "Trägst du inzwischen etwas Neues?");
+    rig.has(false, "Vadem rechnet noch mit deinen Teilen");
+    rig.has(true, " Teile kennt Vadem noch von Level 14");
+    for (var place : GearCheck.Place.values()) if (app.own().worn(place) != null) app.own().wear(place, app.own().worn(place));
     rig.has(false, "Trägst du inzwischen etwas Neues?");
     rig.line(": Talvi (Ranger) is now level 21");
     app.own().wear(GearCheck.Place.BOOTS, null);

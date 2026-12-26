@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Was Vadem über den gespielten Charakter weiß und nicht im Log steht: Ausrüstung, Skills, sein Ziel im Passivbaum. Es
@@ -17,6 +18,7 @@ final class Belongings {
   static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "gezeigt.", "build.", "vorher.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
+  private static final Pattern OLD_NOTE = Pattern.compile(" ¶ \\s*Note:[^¶\t]*(?= ¶ |\t|$)");
   /** Steht in den Einstellungen für einen Platz, an dem sicher nichts getragen wird. */
   private static final String NOTHING = "nichts";
   private static final int SKILLS_BACK = 3;
@@ -37,6 +39,18 @@ final class Belongings {
     this.tiers = tiers;
     this.gearCheck = gearCheck;
     this.changed = changed;
+    dropNotes();
+  }
+
+  /** Bis Version 1.10 stand mit dem Teil auch die Notiz des Spielers in den Einstellungen, auch in dem, was sich zurücknehmen lässt. */
+  private void dropNotes() {
+    var changes = new LinkedHashMap<String, String>();
+    for (String key : settings.keys()) {
+      String value = settings.get(key, "");
+      String clean = OLD_NOTE.matcher(value).replaceAll("");
+      if (!clean.equals(value)) changes.put(key, clean);
+    }
+    if (!changes.isEmpty()) settings.save(changes);
   }
 
   private String name() {
@@ -81,7 +95,7 @@ final class Belongings {
   void wear(GearCheck.Place place, Item item) {
     if (place == GearCheck.Place.WEAPON) settings.forget("waffe." + name());
     settings.set(key(place), item == null ? "" : line(item));
-    if (item != null) settings.set("gezeigt." + name(), level());
+    settings.set(shownKey(place), item == null ? 0 : level());
     if (saved(GearCheck.Place.OFFHAND) != null && worn(GearCheck.Place.OFFHAND) == null)
       settings.forget(key(place == GearCheck.Place.OFFHAND ? GearCheck.Place.WEAPON : GearCheck.Place.OFFHAND));
     changed.run();
@@ -176,7 +190,9 @@ final class Belongings {
     plan.gear().forEach((place, item) -> changes.put(key(place), line(item)));
     for (var place : plan.bare()) changes.put(key(place), NOTHING);
     if (plan.gear().containsKey(GearCheck.Place.WEAPON)) changes.put("waffe." + name(), null);
-    if (!plan.code().gear().isEmpty()) changes.put("gezeigt." + name(), "" + (plan.codeWins() ? level : Math.max(level, shownAt())));
+    for (var place : plan.gear().keySet()) changes.put(shownKey(place), "" + level);
+    // Trägt er dort noch genau das, was der Code nennt, ist auch das jetzt wieder aktuell.
+    if (plan.codeWins()) for (var place : plan.code().gear().keySet()) changes.put(shownKey(place), "" + level);
     if (plan.skills() != null) changes.put("gems." + name(), line(plan.skills()));
     changes.put("eingelesen." + name(), "" + level);
     var all = new LinkedHashMap<String, String>();
@@ -221,9 +237,24 @@ final class Belongings {
     return settings.get("eingelesen." + name(), 0);
   }
 
-  /** Auf welchem Level zuletzt Ausrüstung dazukam, gezeigt oder eingelesen. 0 wenn Vadem es nicht weiß. */
+  private String shownKey(GearCheck.Place place) {
+    return "gezeigt." + name() + "." + place.name().toLowerCase();
+  }
+
+  /** Auf welchem Level dieses Teil dazukam, gezeigt oder eingelesen. Bis Version 1.10 gab es dafür nur eine Zahl für alle. 0 wenn Vadem es nicht weiß. */
+  private int shownAt(GearCheck.Place place) {
+    int own = settings.get(shownKey(place), 0);
+    return own > 0 ? own : settings.get("gezeigt." + name(), 0);
+  }
+
+  /** Von welchem Level das älteste bekannte Teil ist, 0 wenn Vadem es nicht weiß. Ein neuer Ring macht die Stiefel nicht neuer. */
   int shownAt() {
-    return settings.get("gezeigt." + name(), 0);
+    return Stream.of(GearCheck.Place.values()).filter(p -> worn(p) != null).mapToInt(this::shownAt).filter(l -> l > 0).min().orElse(0);
+  }
+
+  /** So viele Teile sind schon seit so vielen Leveln dieselben. */
+  long shownBefore(int level) {
+    return Stream.of(GearCheck.Place.values()).filter(p -> worn(p) != null && shownAt(p) > 0 && shownAt(p) <= level).count();
   }
 
   /** Das Level aus dem Log. Hat das Spiel noch keins gemeldet, gilt das vom letzten Einlesen, sonst 0. */

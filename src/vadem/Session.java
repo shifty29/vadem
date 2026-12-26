@@ -154,7 +154,23 @@ final class Session {
     cleanJournal();
     // Stieg ein neuer Charakter auf, während Vadem aus war, gehört ihm, was noch ohne Namen gemerkt ist.
     if (roster.only() != null) settings.rename("", roster.only().key(), false);
-    settings.guess(roster.isUnsure() ? hero().key() : "");
+    sortOut();
+    if (storage.damaged() > 0) messages.hint("In deinem Verlauf " + (storage.damaged() == 1 ? "ist 1 Zeile" : "sind " + storage.damaged() + " Zeilen") + " beschädigt. Vadem übergeht sie, alles andere gilt weiter. Steht die Meldung noch im Log des Spiels, holt Vadem sie von dort. Fehlt dir trotzdem ein Schritt, hak ihn selbst ab. Die Datei heißt verlauf.txt und liegt unter „Nachschlagen“, „Über Vadem“, „Meine Daten“.");
+  }
+
+  /**
+   * Bis feststeht, wer spielt, gehört alles nur vorläufig dem vermuteten Charakter. Klärt es sich, zieht es um, auch wenn das
+   * geschah, während Vadem aus war.
+   */
+  private void sortOut() {
+    if (!settings.openSession().isEmpty()) {
+      var owner = roster.ownerOf(settings.openSession());
+      if (owner != null && !owner.key().equals(settings.guessed())) settings.moveGuessed(owner.key());
+    }
+    // Zwischen Einloggen und erstem Gebiet ist noch offen, ob dieselbe Sitzung weitergeht.
+    if (roster.isWaiting()) return;
+    if (roster.isOpen()) settings.guess(roster.since(), hero().key());
+    else settings.settle();
   }
 
   /** Nimmt heraus, was von anderen Spielern in den Verlauf geraten ist, zum Beispiel aus älteren Versionen. */
@@ -221,15 +237,13 @@ final class Session {
 
   /** Verarbeitet eine Meldung. Klärt sich dabei, wer spielt, zieht mit um, was in dieser Sitzung schon für ihn gemerkt wurde. */
   private boolean accept(Entry entry) {
-    String before = hero().key();
-    int session = roster.sessions();
+    var before = hero();
+    String name = before.name();
+    String key = before.key();
     if (!roster.accept(entry)) return false;
-    String now = hero().key();
-    if (!now.equals(before) && session == roster.sessions()) {
-      if (before.isEmpty()) settings.rename("", now, true);
-      else settings.moveGuessed(now);
-    }
-    settings.guess(roster.isUnsure() ? now : "");
+    // Vadem hielt einen Mitspieler für den eigenen Charakter. Was unter dessen Namen steht, gehört dem richtigen.
+    if (hero() == before && !hero().key().equals(key) && roster.isStranger(name)) settings.rename(key, hero().key(), true);
+    sortOut();
     return true;
   }
 

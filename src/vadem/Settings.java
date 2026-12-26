@@ -3,7 +3,6 @@ package vadem;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -11,9 +10,11 @@ import java.util.Map;
 final class Settings {
   private final Storage storage;
   private final Messages messages;
-  /** Der Charakter, den Vadem nur vermutet, sonst leer. Was unter seinem Namen geändert wurde, und was vorher dastand, null für nichts. */
-  private String guessed = "";
-  private final Map<String, String> provisional = new LinkedHashMap<>();
+  /** Hier steht, was in einer Sitzung dazukam, bevor feststand, wer spielt: unter dem Eintrag das, was vorher dastand. */
+  private static final String BEFORE = "vorlaeufig.";
+  /** Hier steht dazu, wann diese Sitzung begann und wen Vadem vermutet. Der Name fehlt, solange Vadem gar keinen kennt. */
+  private static final String SESSION = "sitzung";
+  private static final int STAMP = 19;
 
   Settings(Storage storage, Messages messages) {
     this.storage = storage;
@@ -42,7 +43,15 @@ final class Settings {
 
   /** Ändert mehreres auf einmal, null entfernt etwas. */
   void change(Map<String, String> changes) {
-    if (!guessed.isEmpty()) for (String key : changes.keySet()) if (keyFor(key, guessed, "") != null && !provisional.containsKey(key)) provisional.put(key, storage.get(key, null));
+    var all = new HashMap<>(changes);
+    String guessed = guessed();
+    if (!guessed.isEmpty()) for (String key : changes.keySet())
+      if (keyFor(key, guessed, "") != null && storage.get(BEFORE + key, null) == null) all.put(BEFORE + key, mark(storage.get(key, null)));
+    save(all);
+  }
+
+  /** Ändert Einträge, ohne dass sie als neu gelten, zum Beispiel weil ihre Form veraltet ist. */
+  void save(Map<String, String> changes) {
     try {
       storage.change(changes);
     } catch (IOException e) {
@@ -69,22 +78,70 @@ final class Settings {
     if (!changes.isEmpty()) change(changes);
   }
 
-  /** Bis feststeht, wer spielt, bleibt vorläufig, was unter diesem Namen dazukommt. Leer heißt, es steht fest. */
-  void guess(String name) {
-    if (name.equals(guessed)) return;
-    guessed = name;
-    provisional.clear();
+  /** Wen Vadem in der offenen Sitzung vermutet, leer, wenn es noch gar keinen Namen kennt. */
+  String guessed() {
+    String session = get(SESSION, "");
+    return session.length() > STAMP ? session.substring(STAMP).strip() : "";
   }
 
-  /** Es spielt jemand anderes als vermutet. Er bekommt, was seitdem dazukam, und beim Vermuteten steht wieder, was vorher dastand. */
-  void moveGuessed(String to) {
+  /** Wann die Sitzung begann, in der noch nicht feststand, wer spielt. Leer, wenn es keine offene gibt. */
+  String openSession() {
+    String session = get(SESSION, "");
+    return session.substring(0, Math.min(STAMP, session.length()));
+  }
+
+  private static String mark(String value) {
+    return value == null ? "-" : "+" + value;
+  }
+
+  /** Alles Vorläufige dieser Sitzung. */
+  private List<String> provisional() {
+    return keys().stream().filter(k -> k.startsWith(BEFORE)).toList();
+  }
+
+  /**
+   * Bis feststeht, wer spielt, bleibt vorläufig, was in der Sitzung seit since unter diesem Namen dazukommt. Das gilt auch
+   * nach einem Neustart weiter. Beginnt eine andere Sitzung, bleibt das Ältere, wo es ist.
+   */
+  void guess(String since, String name) {
+    String session = since + " " + name;
+    if (get(SESSION, "").equals(session.strip())) return;
+    settle(Collections.singletonMap(SESSION, session.strip()));
+  }
+
+  /** Es steht fest, wer spielt. Was vorläufig war, gilt. */
+  void settle() {
+    if (!openSession().isEmpty()) settle(Collections.singletonMap(SESSION, null));
+  }
+
+  private void settle(Map<String, String> more) {
     var changes = new HashMap<String, String>();
-    for (var before : provisional.entrySet()) {
-      changes.put(keyFor(before.getKey(), guessed, to), storage.get(before.getKey(), null));
-      changes.put(before.getKey(), before.getValue());
-    }
-    guess("");
+    for (String key : provisional()) changes.put(key, null);
+    changes.putAll(more);
     change(changes);
+  }
+
+  /**
+   * In der offenen Sitzung spielt jemand anderes als vermutet. Er bekommt, was seitdem dazukam, und beim Vermuteten steht
+   * wieder, was vorher dastand. Alles geschieht in einem Schritt, damit ein Absturz nichts halb verschiebt.
+   */
+  void moveGuessed(String to) {
+    String from = guessed();
+    var changes = new HashMap<String, String>();
+    if (from.isEmpty()) {
+      for (String key : keys()) if (keyFor(key, "", to) != null) {
+        changes.put(keyFor(key, "", to), get(key, null));
+        changes.put(key, null);
+      }
+    } else for (String saved : provisional()) {
+      String key = saved.substring(BEFORE.length());
+      String before = get(saved, "-");
+      changes.put(keyFor(key, from, to), get(key, null));
+      changes.put(key, before.startsWith("+") ? before.substring(1) : null);
+      changes.put(saved, null);
+    }
+    changes.put(SESSION, null);
+    save(changes);
   }
 
   /** Schaltet etwas um, das von Anfang an eingeschaltet ist. */

@@ -17,6 +17,8 @@ public class BuildTest {
     EventQueue.invokeAndWait(() -> {
       try {
         twoCharacters();
+        sameFileName();
+        newVersion();
         broken();
         links();
         words();
@@ -105,6 +107,89 @@ public class BuildTest {
     before.line("Async connecting to fra.login.pathofexile2.com:21267");
     before.zone("G1_1", 1, 11);
     is(before, "Alt", "Der erste behält seinen");
+  }
+
+  /** Zwei verschiedene Pläne in Dateien, die gleich heißen, einmal für verschiedene Klassen und einmal für dieselbe. */
+  private static void sameFileName() throws Exception {
+    for (String second : List.of("Monk1", "Ranger2")) {
+      var data = Files.createTempDirectory("stand");
+      var log = Files.createTempDirectory("log").resolve("Client.txt");
+      var alpha = guide("Alpha", "Ranger1");
+      var beta = guide("BetaPlan", second);
+      String before = Files.readString(alpha) + Files.readString(beta);
+      var rig = new Rig(data, log, true);
+      rig.app.allowUpdates(false);
+      rig.zone("G1_1", 1, 11);
+      rig.line(": Alba (Ranger) is now level 5");
+      rig.app.builds().add(alpha);
+      rig.line("Async connecting to fra.login.pathofexile2.com:21267");
+      rig.zone("G1_1", 1, 22);
+      rig.line(": Beta (" + second.replaceAll("\\d", "") + ") is now level 5");
+      rig.app.builds().add(beta);
+      is(rig, "BetaPlan", "Beta spielt nach dem eigenen Plan");
+      for (var one : List.of(rig, new Rig(copy(data), log, true))) {
+        plays(one, "Alba");
+        is(one, "Alpha", "Alba behält ihren, " + second);
+        one.has(false, "ist für");
+        plays(one, "Beta");
+        is(one, "BetaPlan", "Beta auch");
+      }
+      Checks.check(before.equals(Files.readString(alpha) + Files.readString(beta)), "Die Dateien des Spielers bleiben, wie sie sind");
+      rig.app.builds().add(beta);
+      Checks.check(rig.app.builds().all().size() == 2 && rig.app.builds().older() == null, "Dieselbe Datei noch einmal zu laden legt nichts doppelt an");
+    }
+  }
+
+  /** Derselbe Plan in einer neueren Fassung: Ersetzt wird erst, wenn der Spieler es sagt, und nie der Plan eines anderen. */
+  private static void newVersion() throws Exception {
+    for (String answer : List.of("Ja, alten ersetzen", "Nein, beide behalten")) {
+      var data = Files.createTempDirectory("stand");
+      var log = Files.createTempDirectory("log").resolve("Client.txt");
+      var rig = new Rig(data, log, true);
+      rig.app.allowUpdates(false);
+      rig.zone("G1_1", 1, 11);
+      rig.line(": Alba (Ranger) is now level 5");
+      rig.app.builds().add(guide("Alpha", "Ranger1"));
+      rig.app.guideWindow().show(GuideWindow.Tab.HERO, "build");
+      rig.has(false, "Ist der neue nur eine neuere Fassung davon?");
+      rig.app.builds().add(build(Files.createTempDirectory("plan"), "Guide", "Ranger1", "dexterity98", "Alpha"));
+      rig.has(true, "Ist der neue nur eine neuere Fassung davon?");
+      Checks.check(rig.app.builds().all().size() == 2, "Bis zur Antwort liegen beide da");
+      rig.click(answer);
+      rig.has(false, "Ist der neue nur eine neuere Fassung davon?");
+      boolean replaced = answer.startsWith("Ja");
+      for (var one : List.of(rig, new Rig(copy(data), log, true))) {
+        Checks.check(one.app.builds().all().size() == (replaced ? 1 : 2) && one.app.build().planned(5).contains("dexterity98"), answer + ": Alba spielt nach der neuen Fassung");
+      }
+      if (!replaced) rig.has(true, "Guide.build");
+      // Ein Zweiter spielt nach derselben Datei. Lädt Alba wieder eine neue Fassung, behält er seine.
+      rig.line("Async connecting to fra.login.pathofexile2.com:21267");
+      rig.zone("G1_1", 1, 22);
+      rig.line(": Beta (Ranger) is now level 5");
+      rig.app.builds().use(rig.app.builds().all().stream().filter(b -> b.planned(5).contains("dexterity98")).findFirst().orElseThrow());
+      plays(rig, "Alba");
+      rig.app.builds().add(build(Files.createTempDirectory("plan"), "Guide", "Ranger1", "dexterity99", "Alpha"));
+      rig.app.guideWindow().show(GuideWindow.Tab.HERO, "build");
+      rig.click("Ja, alten ersetzen");
+      Checks.check(rig.app.build().planned(5).contains("dexterity99"), "Alba hat die dritte Fassung");
+      plays(rig, "Beta");
+      Checks.check(rig.app.build().planned(5).contains("dexterity98"), "Beta spielt weiter nach der zweiten");
+    }
+  }
+
+  private static void plays(Rig rig, String name) throws Exception {
+    rig.line("Async connecting to fra.login.pathofexile2.com:21267");
+    rig.zone("G1_town", 15, 1);
+    rig.app.remember("charakter " + name);
+    rig.app.refresh();
+  }
+
+  private static Path guide(String name, String type) throws Exception {
+    return build(Files.createTempDirectory("plan"), "Guide", type, "dexterity97", name);
+  }
+
+  private static Path build(Path folder, String file, String type, String node, String name) throws Exception {
+    return Files.writeString(folder.resolve(file + ".build"), FILE.formatted(name, type, "", "", node));
   }
 
   /** Der erste Rig hält den Ordner noch gesperrt, deshalb arbeitet der Neustart mit einer Kopie. */

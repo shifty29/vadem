@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +26,7 @@ import java.util.stream.Stream;
  */
 final class Storage {
   private static final Pattern GAME = Pattern.compile("path\\s*of\\s*exile", Pattern.CASE_INSENSITIVE);
+  private static final String BUILD = ".build";
   private final Path folder;
   private final Path journal;
   private final Path reports;
@@ -33,6 +35,8 @@ final class Storage {
   private final Path show;
   private final Path quit;
   private final Map<String, String> settings = new TreeMap<>();
+  /** Zeilen des Verlaufs ohne brauchbaren Zeitpunkt oder ohne Text. */
+  private final List<String> damaged = new ArrayList<>();
   private final FileLock lock;
 
   Storage(Path folder) throws IOException {
@@ -105,6 +109,7 @@ final class Storage {
    * gekürztes Log noch einmal von vorn gezählt werden: Springt die Zeit zurück, fällt weg, was schon dasteht.
    */
   List<Entry> readJournal() throws IOException {
+    damaged.clear();
     if (!Files.exists(journal)) return List.of();
     var known = new HashSet<Entry>();
     var out = new ArrayList<Entry>();
@@ -112,7 +117,10 @@ final class Storage {
     boolean isBack = false;
     for (String line : read(journal)) {
       String[] parts = line.split("\t", 2);
-      if (parts.length != 2 || parts[0].length() != 19) continue;
+      if (parts.length != 2 || !Entry.isTime(parts[0])) {
+        if (!line.isBlank()) damaged.add(line);
+        continue;
+      }
       var entry = new Entry(parts[0], parts[1]);
       int order = entry.time().compareTo(latest);
       isBack = order < 0 || order == 0 && isBack;
@@ -121,6 +129,11 @@ final class Storage {
     }
     out.sort(Comparator.comparing(Entry::time));
     return out;
+  }
+
+  /** So viele Zeilen des Verlaufs ließen sich beim letzten Lesen nicht verwenden. */
+  int damaged() {
+    return damaged.size();
   }
 
   /** Brach das Speichern mitten in einer Zeile ab, beginnt der nächste Eintrag trotzdem auf einer neuen. */
@@ -138,8 +151,10 @@ final class Storage {
     return entry.time() + "\t" + entry.text();
   }
 
-  /** Schreibt den Verlauf neu, wenn er weniger enthalten soll als bisher. */
+  /** Schreibt den Verlauf neu, wenn er weniger enthalten soll als bisher. Zeilen, die sich nicht lesen ließen, kommen vorher in eine eigene Datei. */
   void replaceJournal(List<Entry> entries) throws IOException {
+    if (!damaged.isEmpty()) append(folder.resolve("verlauf-beschaedigt.txt"), damaged);
+    damaged.clear();
     replace(journal, entries.stream().map(Storage::line).toList());
   }
 
@@ -198,14 +213,30 @@ final class Storage {
 
   // ---------- Builds ----------
 
-  /** Kopiert eine vom Spieler ausgewählte Build-Datei in den eigenen Ordner. */
+  /**
+   * Kopiert eine vom Spieler ausgewählte Build-Datei in den eigenen Ordner. Viele Dateien heißen gleich, etwa
+   * „Guide.build“. Liegt unter dem Namen schon eine andere, bekommt die neue eine Nummer, und keine geht verloren.
+   */
   Path keepBuild(Path chosen) throws IOException {
-    return Files.copy(chosen, builds.resolve(chosen.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+    String name = chosen.getFileName().toString();
+    if (!name.toLowerCase().endsWith(BUILD)) name += BUILD;
+    String start = name.substring(0, name.length() - BUILD.length());
+    for (int number = 1;; number++) {
+      Path target = builds.resolve(number == 1 ? name : start + " (" + number + ")" + BUILD);
+      if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return Files.copy(chosen, target);
+      if (Arrays.equals(Files.readAllBytes(chosen), Files.readAllBytes(target))) return target;
+    }
+  }
+
+  /** Die neue Fassung eines gespeicherten Builds ersetzt die alte und behält deren Dateinamen. Beide liegen schon im eigenen Ordner. */
+  void replaceBuild(Path old, Path fresh) throws IOException {
+    if (!old.getParent().equals(builds) || !fresh.getParent().equals(builds)) throw new IOException("Kein eigener Build: " + old);
+    Files.move(fresh, old, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
   }
 
   List<Path> builds() throws IOException {
     try (Stream<Path> files = Files.list(builds)) {
-      return files.filter(f -> f.toString().toLowerCase().endsWith(".build")).sorted().toList();
+      return files.filter(f -> f.toString().toLowerCase().endsWith(BUILD)).sorted().toList();
     }
   }
 }

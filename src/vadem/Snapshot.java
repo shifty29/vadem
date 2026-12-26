@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -19,9 +20,11 @@ import java.util.zip.Inflater;
  * Ein ganzer Charakter aus Path of Building. Dort meldet sich der Spieler bei GGG an und lädt seinen Charakter über deren
  * offizielle Schnittstelle. Hier kommt nur der Code an, den er danach selbst kopiert: gepackter Text im Format von
  * Path of Building. nodes sind die Nummern aller verteilten Punkte, auch der Boni aus der Kampagne. skills nennt zu
- * jedem Skill seine Support Gems.
+ * jedem Skill seine Support Gems. empty sind Plätze, die der Code ausdrücklich als leer nennt. broken sind Plätze, zu denen er
+ * auf ein Teil verweist, das darin fehlt oder sich nicht lesen lässt. Von allen übrigen steht nichts im Code. blurred zählt
+ * Skills, die der Code nennt, aber ohne lesbaren Namen.
  */
-record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, Map<GearCheck.Place, Item> gear, Map<String, List<String>> skills) {
+record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken, Map<String, List<String>> skills, int blurred) {
   private static final int LONGEST_CODE = 1_000_000;
   private static final int LONGEST_TEXT = 8_000_000;
   private static final Pattern CODE = Pattern.compile("[A-Za-z0-9_-]{200,}={0,2}");
@@ -67,7 +70,21 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     if (!xml.contains("<PathOfBuilding2>")) throw new IllegalArgumentException("Das ist kein Charakter aus Path of Building für PoE2");
     var build = attributes(first(xml, "Build"));
     String ascendancy = build.getOrDefault("ascendClassName", "");
-    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear(xml, bases), skills(xml));
+    var gear = new EnumMap<GearCheck.Place, Item>(GearCheck.Place.class);
+    var empty = EnumSet.noneOf(GearCheck.Place.class);
+    var broken = EnumSet.noneOf(GearCheck.Place.class);
+    gear(xml, bases, gear, empty, broken);
+    var skills = new LinkedHashMap<String, List<String>>();
+    int blurred = skills(xml, skills);
+    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred);
+  }
+
+  /**
+   * Nennt der Code Plätze, aber jeder ist leer? Path of Building schreibt das auch, wenn dort nie Ausrüstung geladen wurde.
+   * Ob der Charakter wirklich nichts trägt, weiß dann nur der Spieler.
+   */
+  boolean isAllEmpty() {
+    return gear.isEmpty() && broken.isEmpty() && !empty.isEmpty();
   }
 
   // ---------- Aufbau der Datei ----------
@@ -125,8 +142,9 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     return out;
   }
 
-  private static Map<String, List<String>> skills(String xml) {
-    var out = new LinkedHashMap<String, List<String>>();
+  /** Sammelt die Skills und gibt zurück, wie viele sich nicht benennen ließen. */
+  private static int skills(String xml, Map<String, List<String>> out) {
+    int blurred = 0;
     for (var group : all(chosen(xml, "Skills", "activeSkillSet", "SkillSet"), "Skill")) {
       var about = attributes(group[0]);
       if (about.getOrDefault("enabled", "").equals("false") || about.containsKey("source") || about.getOrDefault("removed", "").equals("true")) continue;
@@ -140,23 +158,26 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
         else if (skill.isEmpty()) skill = name;
       }
       if (!skill.isEmpty()) out.merge(skill, supports, (a, b) -> a.size() >= b.size() ? a : b);
+      else if (all(group[1], "Gem").stream().anyMatch(g -> attributes(g[0]).getOrDefault("nameSpec", "").isEmpty())) blurred++;
     }
-    return out;
+    return blurred;
   }
 
   // ---------- Ausrüstung ----------
 
-  private static Map<GearCheck.Place, Item> gear(String xml, Bases bases) {
+  /** In Path of Building steht an einem leeren Platz die Nummer 0. So schreibt es jeden Platz, auch den leeren. */
+  private static void gear(String xml, Bases bases, Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken) {
     var texts = new HashMap<String, String>();
     for (var item : all(xml, "Item")) texts.put(attributes(item[0]).getOrDefault("id", ""), plain(item[1].replaceAll("<[^>]*>", "")));
-    var out = new EnumMap<GearCheck.Place, Item>(GearCheck.Place.class);
     for (var slot : all(chosen(xml, "Items", "activeItemSet", "ItemSet"), "Slot")) {
       var values = attributes(slot[0]);
       var place = SLOTS.get(values.getOrDefault("name", ""));
-      String text = texts.get(values.getOrDefault("itemId", ""));
-      if (place != null && text != null) out.put(place, item(text, bases));
+      if (place == null) continue;
+      String id = values.getOrDefault("itemId", "");
+      var item = texts.containsKey(id) ? item(texts.get(id), bases) : null;
+      if (item != null && !item.name().isEmpty()) gear.put(place, item);
+      else (id.equals("0") ? empty : broken).add(place);
     }
-    return out;
   }
 
   /** Schreibt einen Gegenstand so um, wie ihn das Spiel mit Strg+C ausgibt. */
@@ -172,7 +193,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       if (inMods) mods.add(mod(line));
       else if (key.equals("Rarity")) {
         String rarity = line.substring(colon + 2);
-        out.add("Rarity: " + rarity.charAt(0) + rarity.substring(1).toLowerCase());
+        if (!rarity.isEmpty()) out.add("Rarity: " + rarity.charAt(0) + rarity.substring(1).toLowerCase());
       } else if (key.isEmpty()) out.add(line);
       else {
         if (out.size() < 4 && !out.contains("--------")) out.add("--------");

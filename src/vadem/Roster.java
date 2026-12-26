@@ -31,11 +31,14 @@ final class Roster {
   private final List<Entry> fresh = new ArrayList<>();
   private Hero current;
   private int sessionStart;
+  /** Wann die laufende Sitzung begann, leer vor der ersten. */
+  private String since = "";
   /** Eingeloggt, aber noch in keinem Gebiet. Bis dahin gehört zur neuen Sitzung noch nichts. */
   private boolean waiting = true;
   /** Der Spieler hat schon vor dem ersten Gebiet gesagt, mit wem er spielt. */
   private boolean chosen;
   private boolean sure;
+  /** Zählt die Sitzungen. In einer Sitzung spielt immer derselbe Charakter, auch wenn sich erst später klärt, welcher. */
   private int sessions;
   private Unknown unknown;
   private boolean isJournalStale;
@@ -74,6 +77,30 @@ final class Roster {
     return !sure && !waiting && !current.name().isEmpty();
   }
 
+  /** Eingeloggt, aber noch in keinem Gebiet. */
+  boolean isWaiting() {
+    return waiting;
+  }
+
+  /** Kann sich noch herausstellen, dass jemand anderes spielt, oder fehlt der Name ganz? */
+  boolean isOpen() {
+    return !sure || current.name().isEmpty();
+  }
+
+  String since() {
+    return since;
+  }
+
+  /** Wem die Sitzung gehört, die zu diesem Zeitpunkt begann, oder null, wenn der Verlauf sie nicht mehr kennt. */
+  Hero ownerOf(String start) {
+    return heroes.reversed().stream().filter(h -> h.enteredAt(start)).findFirst().orElse(null);
+  }
+
+  /** Hat sich dieser Name als der eines Mitspielers herausgestellt? */
+  boolean isStranger(String name) {
+    return strangers.contains(name);
+  }
+
   /** Vielleicht spielt gerade jemand, den Vadem noch nicht kennt. Sonst null. */
   Unknown unknown() {
     return unknown;
@@ -81,11 +108,6 @@ final class Roster {
 
   void dismiss() {
     unknown = null;
-  }
-
-  /** Zählt die Sitzungen. In einer Sitzung spielt immer derselbe Charakter, auch wenn sich erst später klärt, welcher. */
-  int sessions() {
-    return sessions;
   }
 
   /** Was in den eigenen Verlauf gehört und noch nicht abgeholt ist. Namen fremder Spieler sind nie dabei. */
@@ -126,7 +148,7 @@ final class Roster {
     if (slain.find()) return slain(entry, slain.group(1));
     if (!Progress.isRelevant(text, guide, current.progress().zone) || isPlayer(text)) return false;
     var area = Progress.AREA.matcher(text);
-    if (area.find() && waiting) start(area.group(2), area.group(3));
+    if (area.find() && waiting) start(entry.time(), area.group(2), area.group(3));
     return add(new Entry(entry.time(), guide.quote(text)));
   }
 
@@ -247,8 +269,10 @@ final class Roster {
     sessions++;
   }
 
-  private void start(String zone, String seed) {
+  private void start(String time, String zone, String seed) {
     waiting = false;
+    if (goesOn(zone, seed)) return;
+    since = time;
     sessions++;
     var recent = heroes.reversed();
     Hero found = seed.equals("1") ? null : recent.stream().filter(h -> h.knowsArea(zone, seed)).findFirst().orElse(null);
@@ -264,6 +288,14 @@ final class Roster {
     chosen = false;
     use(found != null ? found : new Hero(guide, strangers, 1));
     sessionStart = current.size();
+  }
+
+  /**
+   * Neu eingeloggt und zurück in derselben Instanz wie eben: Es spielt dieselbe Figur. Stand vorher nicht fest, welche, steht
+   * es jetzt auch nicht fest. Beides ist dann eine Sitzung, und ein später genannter Name gilt für alles.
+   */
+  private boolean goesOn(String zone, String seed) {
+    return !sure && !chosen && sessions > 0 && !current.name().isEmpty() && !seed.equals("1") && current.wasIn(zone, seed, sessionStart, current.size()) && !current.wasIn(zone, seed, 0, sessionStart);
   }
 
   private void use(Hero hero) {

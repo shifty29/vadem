@@ -19,6 +19,8 @@ final class Item {
   private static final Pattern NEED = Pattern.compile("(\\d+) (Str|Dex|Int)\\b");
   private static final Pattern RESISTANCE = Pattern.compile("^([+-]\\d+)% to (?!Maximum )(.*?) Resistances?\\b");
 
+  /** Eine Notiz, die der Spieler selbst an das Teil geschrieben hat, meist ein Preis. Vadem braucht sie nicht und behält sie nicht. */
+  private static final Pattern NOTE = Pattern.compile("(?m)^\\s*Note:.*\\R?");
   private final String text;
   private final List<String> lines = new ArrayList<>();
   private final String itemClass;
@@ -27,10 +29,10 @@ final class Item {
   private final String baseLine;
 
   Item(String text) {
-    this.text = text.strip().replace("\r", "");
+    this.text = NOTE.matcher(text.replace("\r", "")).replaceAll("").strip();
     for (String line : this.text.split("\n")) {
       String clean = LIMITS.matcher(line.strip()).replaceAll("");
-      if (!clean.isEmpty() && !clean.startsWith("{") && !clean.startsWith("Note:")) lines.add(clean);
+      if (!clean.isEmpty() && !clean.startsWith("{")) lines.add(clean);
     }
     itemClass = after("Item Class: ");
     rarity = after("Rarity: ");

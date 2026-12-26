@@ -51,6 +51,20 @@ final class Importer {
     return app.route().bonuses().stream().filter(s -> !s.marks().isEmpty() && s.marks().stream().allMatch(m -> snapshot.nodes().contains(m.node()))).toList();
   }
 
+  /** So viele Punkte nennt der Code, die weder im Passivbaum noch unter den dauerhaften Boni vorkommen. Punkte der Aufstiegsklasse kennt Vadem nie, mit ihr sagt die Zahl nichts. */
+  int unknownPoints(Snapshot snapshot) {
+    if (!snapshot.ascendancy().isEmpty()) return 0;
+    var marks = app.route().bonuses().stream().flatMap(s -> s.marks().stream()).map(Guide.Mark::node).toList();
+    return (int) snapshot.nodes().stream().filter(id -> app.tree().id(id) == null && !marks.contains(id)).count();
+  }
+
+  /** Gehört der Code zu einer anderen Klasse? Die lässt sich im Spiel nicht wechseln, also ist es ein anderer Charakter. */
+  boolean isForeign(Snapshot snapshot) {
+    String mine = app.tiers().baseClass(app.hero().type());
+    String theirs = app.tiers().baseClass(snapshot.type());
+    return !mine.isEmpty() && !theirs.isEmpty() && !mine.equals(theirs);
+  }
+
   /** Ein Code trägt kein Datum. Ab diesem Level ist er sicher neuer als alles, was Vadem weiß, darunter kann er älter sein. */
   boolean mayBeOlder(Snapshot snapshot) {
     return snapshot.level() <= app.hero().level();
@@ -64,10 +78,19 @@ final class Importer {
   // ---------- Der Plan ----------
 
   Plan plan(Snapshot code, boolean codeWins) {
-    var skills = code.skills().isEmpty() || !codeWins && !app.own().skills().isEmpty() ? null : code.skills();
+    return plan(code, codeWins, false);
+  }
+
+  /** wearsNothing: Der Spieler hat bestätigt, dass er wirklich nichts trägt. Sonst sagen lauter leere Plätze nichts. */
+  Plan plan(Snapshot code, boolean codeWins, boolean wearsNothing) {
+    var skills = code.skills().isEmpty() || !codeWins && !app.own().skills().isEmpty() ? null : new LinkedHashMap<>(code.skills());
+    // Nennt der Code einen Skill ohne lesbaren Namen, kann es jeder von denen sein, die sonst wegfielen.
+    var doubtful = skills == null || code.blurred() == 0 ? List.<String>of() : app.own().skills().keySet().stream().filter(s -> !code.skills().containsKey(s)).toList();
+    for (String skill : doubtful) skills.put(skill, app.own().skills().get(skill));
     var plan = new Plan(code, codeWins, new ArrayList<>(), new LinkedHashMap<>(), new ArrayList<>(), skills, new ArrayList<>());
-    if (!code.gear().isEmpty()) gear(plan);
+    if (!code.gear().isEmpty() || code.isAllEmpty() && wearsNothing) gear(plan);
     if (!code.skills().isEmpty()) skills(plan);
+    if (!doubtful.isEmpty()) plan.add(Kind.KEPT, "Skills: " + String.join(", ", doubtful) + ". Im Code ist ein Skill nicht lesbar, vielleicht dieser.");
     if (!code.nodes().isEmpty()) tree(plan);
     if (!code.ascendancy().isEmpty() && !app.progress().isAscended()) {
       plan.add(Kind.NEW, "Aufstiegsklasse " + code.ascendancy());
@@ -85,6 +108,11 @@ final class Importer {
     for (var place : GearCheck.Place.values()) {
       var now = own.worn(place);
       var next = plan.code().gear().get(place);
+      if (next == null && !plan.code().empty().contains(place)) {
+        // Fehlt der Platz im Code oder führt er ins Leere, sagt das nichts darüber, was der Charakter trägt.
+        if (now != null) plan.add(Kind.KEPT, place.title + ": " + now.name() + (plan.code().broken().contains(place) ? ". Der Code verweist auf ein Teil, das darin fehlt." : ". Der Code sagt nichts zu diesem Platz."));
+        continue;
+      }
       if (now == null && next == null) {
         if (plan.codeWins() && !own.isBare(place)) plan.bare().add(place);
       } else if (now == null) {
@@ -113,7 +141,7 @@ final class Importer {
 
   private void skills(Plan plan) {
     var now = app.own().skills();
-    var next = plan.code().skills();
+    var next = plan.skills() == null ? plan.code().skills() : plan.skills();
     if (now.isEmpty()) plan.add(Kind.NEW, "Skills: " + String.join(", ", next.keySet()));
     else if (!plan.codeWins()) {
       if (!now.equals(next)) plan.add(Kind.KEPT, "Deine Skills: " + String.join(", ", now.keySet()));

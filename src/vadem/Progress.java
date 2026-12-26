@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 /** Der Spielstand eines Charakters, abgeleitet aus Meldungen des Spiels und eigenen Haken. */
 final class Progress {
   static final String FIRST_ZONE = "G1_1";
-  static final Pattern AREA = Pattern.compile("^Generating level (\\d+) area \"([^\"]+)\" with seed (\\d+)");
+  static final Pattern AREA = Pattern.compile("^Generating level (\\d{1,3}) area \"([^\"]+)\" with seed (\\d+)");
   /** Eigenes Zeichen im Verlauf der Meldungen, so steht es auch in der Anleitung. */
   private static final String ASCENDED = "#Aufstiegsklasse";
   /** Ebenso, dahinter die Zahl: So viele Punkte der Aufstiegsklasse waren schon einmal verteilt. */
@@ -25,11 +25,11 @@ final class Progress {
   /** So steht das eigene Hideout im Verlauf und in der Anleitung, egal welches es ist. */
   private static final String HIDEOUT = "hideout";
   private static final Set<String> CLASSES = Set.of("Warrior", "Marauder", "Ranger", "Huntress", "Witch", "Sorceress", "Mercenary", "Duelist", "Monk", "Shadow", "Druid", "Templar");
-  static final Pattern LEVEL = Pattern.compile("^: (\\S+) \\(([^)]+)\\) is now level (\\d+)");
+  static final Pattern LEVEL = Pattern.compile("^: (\\S+) \\(([^)]+)\\) is now level (\\d{1,3})\\b");
   /** Ein Levelaufstieg in irgendeiner Sprache: Name, Klasse in Klammern und am Ende die Zahl. */
   private static final Pattern ANY_LEVEL = Pattern.compile("^: \\S+ \\([^)]+\\) .*\\d+$");
   private static final Pattern PASSIVE = Pattern.compile("^Successfully (allocated|\\S*(?:unallocated|deallocated|refunded)) passive skill id: ([^,]+)");
-  static final Pattern POINTS = Pattern.compile("^: You have received (\\d+) Passive Skill Points?");
+  static final Pattern POINTS = Pattern.compile("^: You have received (\\d{1,3}) Passive Skill Points?");
   static final Pattern SLAIN = Pattern.compile("^: (\\S+) has been slain");
   private static final Pattern COUNT = Pattern.compile("^(\\d+)x (.+)$");
 

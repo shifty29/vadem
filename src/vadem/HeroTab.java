@@ -99,7 +99,7 @@ final class HeroTab {
     int shown = own.shownAt();
     boolean old = shown > 0 && level() - shown >= GEAR_LASTS;
     boolean open = window.isOpen("neues teil");
-    board.card(new Board.Card("zweithand", old ? "Trägst du inzwischen etwas Neues?" : "Neues Teil gefunden?", old ? "Vadem rechnet noch mit deinen Teilen von Level " + shown : "Mit deinem vergleichen", "", "", Theme.GOLD), open, () -> window.toggle("neues teil"));
+    board.card(new Board.Card("zweithand", old ? "Trägst du inzwischen etwas Neues?" : "Neues Teil gefunden?", old ? stale(shown) : "Mit deinem vergleichen", "", "", Theme.GOLD), open, () -> window.toggle("neues teil"));
     if (open) {
       if (app.settings().mayReadItems()) {
         board.part("", "Halte im Spiel die Maus darauf, drück Strg+C, " + app.keys().press("gegenstand") + ". Vadem zeigt, was besser und was schlechter wird.");
@@ -111,6 +111,12 @@ final class HeroTab {
       board.endPanel();
     }
     board.gap(5);
+  }
+
+  private String stale(int shown) {
+    long count = own.shownBefore(level() - GEAR_LASTS);
+    if (count == own.shownBefore(level())) return "Vadem rechnet noch mit deinen Teilen von Level " + shown;
+    return count == 1 ? "1 Teil kennt Vadem noch von Level " + shown : count + " Teile kennt Vadem noch von Level " + shown + " oder kurz danach";
   }
 
   private void link(String page, String title, String sub) {
@@ -514,8 +520,15 @@ final class HeroTab {
   private void buildPage() {
     var build = app.build();
     board.heading("Build");
+    var older = app.builds().older();
+    if (older != null) {
+      board.notice("Du hattest schon einen Build mit dem Namen „" + older.name() + "“. Ist der neue nur eine neuere Fassung davon?", Theme.TEXT, List.of(new Board.Button("Ja, alten ersetzen", Board.Look.MAIN, app.builds()::replaceOlder),
+          new Board.Button("Nein, beide behalten", Board.Look.SECOND, app.builds()::keepBoth)));
+      board.gap(4);
+    }
     if (build != null) {
       board.text(build.name(), 14, true, Theme.TEXT);
+      if (!app.builds().fileOf(build).isEmpty()) board.text("Datei: " + app.builds().fileOf(build), 12.5, false, Theme.SOFT);
       if (!build.author().isEmpty()) board.text("Von " + build.author(), 12.5, false, Theme.SOFT);
       if (!build.description().isEmpty()) {
         board.gap(6);
@@ -529,7 +542,8 @@ final class HeroTab {
       board.text("Jeder Charakter hat seinen eigenen Build. Ein Klick gilt nur für den, den du gerade spielst.", 12.5, false, Theme.SOFT);
       board.gap(5);
       for (var other : others) {
-        board.card(new Board.Card("", other.name(), other.type().isEmpty() ? "" : "Für " + other.type(), "", "", app.builds().fits(other) ? Theme.GOLD : Theme.SOFT), false, () -> app.builds().use(other));
+        String file = app.builds().fileOf(other);
+        board.card(new Board.Card("", other.name(), (other.type().isEmpty() ? "" : "Für " + other.type()) + (file.isEmpty() ? "" : (other.type().isEmpty() ? "" : ", ") + file), "", "", app.builds().fits(other) ? Theme.GOLD : Theme.SOFT), false, () -> app.builds().use(other));
         board.gap(5);
       }
     }
