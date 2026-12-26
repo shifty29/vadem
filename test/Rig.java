@@ -10,6 +10,7 @@ import java.util.List;
 final class Rig {
   private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
   final App app;
+  final Path data;
   final Path log;
   /** So viele Sekunden geht die Uhr im Spiel vor. Damit vergeht im Test Zeit, ohne dass jemand wartet. */
   private long ahead;
@@ -22,6 +23,7 @@ final class Rig {
   }
 
   Rig(Path data, Path log, boolean agreed) throws Exception {
+    this.data = data;
     this.log = log;
     if (!Files.exists(log)) Files.writeString(log, "");
     app = new App(Path.of("programm").toAbsolutePath(), new Storage(data), log);
@@ -40,6 +42,11 @@ final class Rig {
 
   void zone(String id, int level, int seed) throws Exception {
     line("Generating level " + level + " area \"" + id + "\" with seed " + seed);
+  }
+
+  /** Steigt Level für Level bis zu diesem auf, so wie es im Log steht. */
+  void rise(String name, String type, int from, int to) throws Exception {
+    for (int level = from; level <= to; level++) line(": " + name + " (" + type + ") is now level " + level);
   }
 
   void click(String name) {

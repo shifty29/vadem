@@ -158,13 +158,13 @@ public final class Checks {
     for (var h : List.of("Witch", "Ranger", "Duelist", "Shadow", "Warrior", "Sorceress", "Huntress", "Mercenary", "Monk", "Druid")) if (tiers.weapon(h, 20).isEmpty()) System.out.println("    keine Waffe für " + h);
 
     // Pause
-    var h = new Hero(g, new HashSet<>());
+    var h = new Hero(g, new HashSet<>(), 1);
     h.add(new Entry("2026/12/21 20:00:00", "Generating level 1 area \"G1_1\" with seed 5"));
     var later = Hero.time("2026/12/22 10:00:00");
     check(h.pauseSince(Hero.time("2026/12/21 21:00:00")).isEmpty() && h.pauseSince(later).equals("2026/12/21 20:00:00"), "Pause erkannt");
     h.add(new Entry("2026/12/22 10:00:10", "Generating level 2 area \"G1_2\" with seed 6"));
     check(h.pauseSince(later.plusMinutes(1)).equals("2026/12/21 20:00:00"), "Nach dem Einloggen steht sie noch da");
-    var h2 = new Hero(g, new HashSet<>());
+    var h2 = new Hero(g, new HashSet<>(), 1);
     for (String l : List.of("2026/12/21 20:00:00G1_1", "2026/12/22 10:00:10G1_2", "2026/12/22 10:01:10G1_3", "2026/12/22 10:02:10G1_2"))
       h2.add(new Entry(l.substring(0, 19), "Generating level 2 area \"" + l.substring(19) + "\" with seed 6"));
     check(h2.pauseSince(later.plusMinutes(9)).isEmpty(), "Nach zwei weiteren Gebieten verschwindet sie von selbst");

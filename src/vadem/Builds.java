@@ -51,7 +51,7 @@ final class Builds {
   }
 
   private String owner() {
-    return hero.get().name() + "/" + hero.get().type();
+    return hero.get().key() + "/" + hero.get().type();
   }
 
   /** Hat der Charakter noch keinen Build, gilt der zuletzt geladene für seine Klasse, sonst irgendeiner, der passt. */
@@ -77,7 +77,7 @@ final class Builds {
   }
 
   private String ownKey() {
-    return "build." + hero.get().name();
+    return "build." + hero.get().key();
   }
 
   /** Bis Version 1.7 gab es nur einen Build für alle. Er bleibt dem Charakter, zu dessen Klasse er passt. */

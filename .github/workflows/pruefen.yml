@@ -46,5 +46,7 @@ jobs:
         run: test/alltag.sh
       - name: Weg durch die Kampagne mit Niederlagen und in freier Reihenfolge
         run: ./test.sh RouteTest
+      - name: Mehrere Charaktere, Vorschau und Zurücknehmen beim Einlesen
+        run: ./test.sh RosterTest
       - name: Ganze Kampagne
         run: ./test.sh Campaign test/route.txt

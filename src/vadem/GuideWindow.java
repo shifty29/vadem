@@ -1,6 +1,7 @@
 package vadem;
 
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -33,6 +34,8 @@ final class GuideWindow {
   private String shown = "";
   private boolean settings;
   private boolean showHeroes;
+  /** Was wartet, bis der Spieler gesagt hat, mit wem er spielt, sonst null. */
+  private Runnable waiting;
   private boolean collapsed;
 
   GuideWindow(App app) {
@@ -74,6 +77,7 @@ final class GuideWindow {
   private void reset() {
     openRow = "";
     showHeroes = false;
+    waiting = null;
     steps.reset();
     nowTab.reset();
     heroTab.reset();
@@ -171,23 +175,69 @@ final class GuideWindow {
   /** Mit wem gespielt wird. Ein Klick zeigt die anderen Charaktere. */
   private void heroLine() {
     var hero = app.hero();
-    String line = hero.name().isEmpty() ? "Charakter noch unbekannt" : hero.name();
+    boolean guess = app.session().roster().isGuess();
+    String line = hero.name().isEmpty() ? "Charakter noch unbekannt" : (guess ? "Vermutlich " : "") + hero.name();
     if (app.own().level() > 0) line += ", Level " + app.own().level() + (hero.level() > 0 ? "" : " beim Einlesen");
     if (!app.progress().zone.isEmpty() && !app.route().isInTown()) line += "  ·  Gebietslevel " + app.progress().zoneLevel + tier();
-    int free = app.progress().freePoints();
-    board.pair(line, then(() -> showHeroes = !showHeroes), free > 0 ? free + (free == 1 ? " Punkt frei" : " Punkte frei") : "", Theme.GOLD, () -> show(Tab.HERO, "baum"));
+    int free = app.progress().pointsToSpend();
+    boolean unclear = app.progress().arePointsUnclear();
+    board.pair(line, then(() -> showHeroes = !showHeroes), unclear ? "Punkte unklar" : free > 0 ? free + (free == 1 ? " Punkt frei" : " Punkte frei") : "", unclear ? Theme.SOFT : Theme.GOLD, () -> show(Tab.HERO, "baum"));
     if (!showHeroes) return;
+    if (guess) {
+      board.gap(4);
+      board.link("Ja, ich spiele " + hero.name(), 0, then(() -> plays(hero)));
+    }
     var others = app.session().roster().named().stream().filter(h -> h != hero).toList();
     board.gap(4);
     board.text(others.isEmpty() ? "Andere Charaktere erscheinen hier, sobald sie ein Level aufsteigen."
         : "Falscher Charakter? Klick auf den richtigen.", 12.5, false, Theme.SOFT);
     for (var other : others) {
       board.gap(4);
-      board.card(new Board.Card("", other.name() + ", Level " + other.level(), app.guide().nameOf(other.progress().zone), "", "", Theme.SOFT), false, then(() -> {
-        app.remember("charakter " + other.name());
-        showHeroes = false;
-      }));
+      board.card(new Board.Card("", other.name() + ", Level " + other.level(), app.guide().nameOf(other.progress().zone), "", "", Theme.SOFT), false, then(() -> plays(other)));
     }
+  }
+
+  private void plays(Hero hero) {
+    app.remember("charakter " + hero.name());
+    showHeroes = false;
+  }
+
+  /** Führt etwas aus, das für den gezeigten Charakter gespeichert wird. Ist er nur vermutet, fragt Vadem vorher. */
+  void forHero(Runnable change) {
+    if (!app.session().roster().isGuess()) change.run();
+    else {
+      waiting = change;
+      app.refresh();
+    }
+  }
+
+  /** Wartet gerade etwas auf die Antwort, wer spielt? */
+  boolean isAsking() {
+    return waiting != null;
+  }
+
+  void askWhoPlays() {
+    if (isAsking()) whoPlays(waiting);
+  }
+
+  void whoPlays(Runnable then) {
+    var hero = app.hero();
+    var buttons = new ArrayList<Board.Button>();
+    for (var one : app.session().roster().named()) buttons.add(new Board.Button(one == hero ? "Ja" : "Nein, " + one.name(), one == hero ? Board.Look.MAIN : Board.Look.SECOND, () -> {
+      waiting = null;
+      plays(one);
+      then.run();
+      app.refresh();
+    }));
+    board.gap(6);
+    board.notice("Spielst du gerade " + hero.name() + "? Das Spiel nennt beim Einloggen keinen Namen, deshalb vermutet Vadem es nur.", Theme.TEXT, buttons);
+  }
+
+  /** Ein Name, den Vadem nicht kennt, ist aufgestiegen. Das kann der eigene Charakter sein oder ein Mitspieler. */
+  private void unknownHero(Roster.Unknown unknown) {
+    board.notice("Spielst du jetzt " + unknown.name() + "? " + unknown.name() + " ist gerade auf Level " + unknown.level() + " aufgestiegen. Vadem kennt den Namen noch nicht und rechnet mit " + app.hero().name() + ".", Theme.TEXT,
+        List.of(new Board.Button("Ja", Board.Look.MAIN, then(app.session()::confirmUnknown)), new Board.Button("Nein, ein Mitspieler", Board.Look.SECOND, then(app.session()::denyUnknown))));
+    board.gap(4);
   }
 
   /** Im Endgame die Stufe des Waystones, mit dem die Karte geöffnet wurde. */
@@ -209,6 +259,8 @@ final class GuideWindow {
       board.notice(app.messages().hint(), Theme.WARN, List.of());
       board.gap(4);
     }
+    var unknown = app.session().roster().unknown();
+    if (unknown != null) unknownHero(unknown);
     if (tab == Tab.HERO && !app.builds().problem().isEmpty()) {
       board.notice(app.builds().problem(), Theme.WARN, List.of());
       board.gap(4);

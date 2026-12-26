@@ -1,9 +1,40 @@
 package vadem;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-/** Übernimmt einen Charakter aus Path of Building. Danach gilt, was dort steht, bis der Spieler etwas Neueres zeigt. */
+/**
+ * Übernimmt einen Charakter aus Path of Building. Erst entsteht ein Plan, der jede Änderung nennt. Übernommen wird
+ * danach genau dieser Plan, und er lässt sich wieder zurücknehmen.
+ */
 final class Importer {
+  enum Kind { NEW, REPLACED, GONE, KEPT }
+
+  record Change(Kind kind, String text) {}
+
+  /**
+   * Was sich ändert. codeWins sagt, ob der Code gilt, wo beide etwas anderes wissen. Sonst füllt er nur Lücken. gear
+   * sind die neuen Teile, bare die Plätze, die jetzt als leer gelten, skills sind null, wenn sie bleiben. commands
+   * kommen in den Verlauf.
+   */
+  record Plan(Snapshot code, boolean codeWins, List<Change> changes, Map<GearCheck.Place, Item> gear, List<GearCheck.Place> bare, Map<String, List<String>> skills, List<String> commands) {
+    List<String> texts(Kind kind) {
+      return changes.stream().filter(c -> c.kind() == kind).map(Change::text).toList();
+    }
+
+    boolean takesSomethingAway() {
+      return changes.stream().anyMatch(c -> c.kind() == Kind.REPLACED || c.kind() == Kind.GONE);
+    }
+
+    private void add(Kind kind, String text) {
+      changes.add(new Change(kind, text));
+    }
+  }
+
   private final App app;
 
   Importer(App app) {
@@ -20,23 +51,151 @@ final class Importer {
     return app.route().bonuses().stream().filter(s -> !s.marks().isEmpty() && s.marks().stream().allMatch(m -> snapshot.nodes().contains(m.node()))).toList();
   }
 
-  void take(Snapshot snapshot) {
-    app.own().take(snapshot);
-    var points = points(snapshot);
-    if (!points.isEmpty()) app.remember("punkte " + String.join(" ", points));
-    if (!snapshot.ascendancy().isEmpty()) app.remember("aufstieg");
-    tickBonuses(bonuses(snapshot));
+  /** Ein Code trägt kein Datum. Ab diesem Level ist er sicher neuer als alles, was Vadem weiß, darunter kann er älter sein. */
+  boolean mayBeOlder(Snapshot snapshot) {
+    return snapshot.level() <= app.hero().level();
+  }
+
+  /** Auf demselben Level ist der Code meist gerade erst entstanden, auf einem niedrigeren sicher von früher. */
+  boolean isLikelyNewer(Snapshot snapshot) {
+    return snapshot.level() >= app.hero().level();
+  }
+
+  // ---------- Der Plan ----------
+
+  Plan plan(Snapshot code, boolean codeWins) {
+    var skills = code.skills().isEmpty() || !codeWins && !app.own().skills().isEmpty() ? null : code.skills();
+    var plan = new Plan(code, codeWins, new ArrayList<>(), new LinkedHashMap<>(), new ArrayList<>(), skills, new ArrayList<>());
+    if (!code.gear().isEmpty()) gear(plan);
+    if (!code.skills().isEmpty()) skills(plan);
+    if (!code.nodes().isEmpty()) tree(plan);
+    if (!code.ascendancy().isEmpty() && !app.progress().isAscended()) {
+      plan.add(Kind.NEW, "Aufstiegsklasse " + code.ascendancy());
+      plan.commands().add("aufstieg");
+    }
+    // Ein älteres Path of Building kennt die Boni nicht. Steht kein einziger im Code, sagt das nichts darüber, welche fehlen.
+    var has = bonuses(code);
+    if (!has.isEmpty()) ticks(plan, has);
+    return plan;
+  }
+
+  private void gear(Plan plan) {
+    var own = app.own();
+    int fresh = 0;
+    for (var place : GearCheck.Place.values()) {
+      var now = own.worn(place);
+      var next = plan.code().gear().get(place);
+      if (now == null && next == null) {
+        if (plan.codeWins() && !own.isBare(place)) plan.bare().add(place);
+      } else if (now == null) {
+        fresh++;
+        plan.gear().put(place, next);
+      } else if (next == null) {
+        if (plan.codeWins()) plan.bare().add(place);
+        plan.add(plan.codeWins() ? Kind.GONE : Kind.KEPT, place.title + ": " + now.name() + (plan.codeWins() ? ". Im Code ist der Platz leer." : ""));
+      } else if (!isSame(now, next)) {
+        if (plan.codeWins()) plan.gear().put(place, next);
+        boolean renamed = !now.name().equals(next.name());
+        plan.add(plan.codeWins() ? Kind.REPLACED : Kind.KEPT, place.title + ": " + now.name() + (!plan.codeWins() ? "" : renamed ? " durch " + next.name() : ", die Werte sind andere"));
+      }
+    }
+    if (fresh > 0) plan.changes().addFirst(new Change(Kind.NEW, fresh + (fresh == 1 ? " Teil" : " Teile") + " deiner Ausrüstung"));
+    if (!plan.bare().isEmpty()) {
+      var empty = plan.bare().stream().filter(p -> own.worn(p) == null).map(p -> p.title).toList();
+      if (!empty.isEmpty()) plan.add(Kind.NEW, "Dort trägst du nichts: " + String.join(", ", empty));
+    }
+  }
+
+  /** Aus dem Spiel kopiert und aus Path of Building liest sich dasselbe Teil etwas anders. Es zählen Name und Werte. */
+  private static boolean isSame(Item now, Item next) {
+    return now.name().equals(next.name()) && GearCheck.compare(List.of(now), next).isEmpty();
+  }
+
+  private void skills(Plan plan) {
+    var now = app.own().skills();
+    var next = plan.code().skills();
+    if (now.isEmpty()) plan.add(Kind.NEW, "Skills: " + String.join(", ", next.keySet()));
+    else if (!plan.codeWins()) {
+      if (!now.equals(next)) plan.add(Kind.KEPT, "Deine Skills: " + String.join(", ", now.keySet()));
+    } else {
+      list(plan, Kind.NEW, "Skills: ", next.keySet().stream().filter(s -> !now.containsKey(s)).toList());
+      list(plan, Kind.REPLACED, "Support Gems in ", next.keySet().stream().filter(s -> now.containsKey(s) && !now.get(s).equals(next.get(s))).toList());
+      list(plan, Kind.GONE, "Skills: ", now.keySet().stream().filter(s -> !next.containsKey(s)).toList());
+    }
+  }
+
+  private static void list(Plan plan, Kind kind, String start, List<String> names) {
+    if (!names.isEmpty()) plan.add(kind, start + String.join(", ", names));
+  }
+
+  private void tree(Plan plan) {
+    var next = new LinkedHashSet<>(points(plan.code()));
+    var now = app.progress().spentPoints();
+    if (next.isEmpty() || next.equals(now)) return;
+    boolean known = !now.isEmpty();
+    if (!plan.codeWins() && known) {
+      // Hat Vadem jeden verteilten Punkt gesehen, bleibt es dabei. Sonst ergänzt der Code, was vorher war.
+      if (app.progress().isEveryPointKnown()) {
+        plan.add(Kind.KEPT, "Passivbaum mit " + amount(now.size()) + (now.size() == 1 ? "" : "n"));
+        return;
+      }
+      next.addAll(now);
+      if (next.equals(now)) return;
+      plan.add(Kind.NEW, "Passivbaum: " + amount(next.size() - now.size()) + " dazu");
+    } else plan.add(known ? Kind.REPLACED : Kind.NEW, "Passivbaum: " + (known ? "bisher " + amount(now.size()) + ", im Code " + next.size() : amount(next.size())));
+    plan.commands().add("punkte " + String.join(" ", next));
+  }
+
+  private static String amount(int points) {
+    return points + (points == 1 ? " Punkt" : " Punkte");
+  }
+
+  /** Was das Spiel selbst gemeldet hat, öffnet kein Code wieder. Nur ein eigener Haken kann falsch gewesen sein. */
+  private void ticks(Plan plan, List<Guide.Step> has) {
+    var progress = app.progress();
+    var fresh = new ArrayList<Guide.Step>();
+    int missing = 0;
+    for (var step : app.route().bonuses()) {
+      if (step.marks().isEmpty()) continue;
+      boolean done = progress.isDone(step);
+      if (has.contains(step)) {
+        if (done) continue;
+        fresh.add(step);
+        plan.commands().add("haken " + step.key());
+      } else if (done && progress.isTold(step)) plan.add(Kind.KEPT, bonus(step) + ". Das Spiel hat den Bonus gemeldet.");
+      else if (done && plan.codeWins()) {
+        plan.add(Kind.GONE, bonus(step) + " gilt wieder als offen. Im Code fehlt er.");
+        plan.commands().add("offen " + step.key());
+      } else if (done) plan.add(Kind.KEPT, bonus(step));
+      else if (plan.codeWins() && app.route().unclearBonuses().contains(step)) {
+        missing++;
+        plan.commands().add("fehlt " + step.key());
+      }
+    }
+    if (!fresh.isEmpty()) plan.add(Kind.NEW, "Boni: " + fresh.stream().map(Importer::bonus).collect(Collectors.joining(", ")));
+    if (missing > 0) plan.add(Kind.NEW, missing == 1 ? "1 Bonus fehlt dir noch" : missing + " Boni fehlen dir noch");
+  }
+
+  private static String bonus(Guide.Step step) {
+    return step.get("lohn").isEmpty() ? step.title() : step.get("lohn") + " (" + step.title() + ")";
+  }
+
+  // ---------- Übernehmen ----------
+
+  void take(Plan plan) {
+    app.own().take(plan);
+    app.remember("einlesen\t" + String.join("\t", plan.commands()));
     app.refresh();
   }
 
-  /** Ein älteres Path of Building kennt die Boni nicht. Steht kein einziger im Code, sagt das nichts darüber, welche fehlen. */
-  private void tickBonuses(List<Guide.Step> has) {
-    if (has.isEmpty()) return;
-    for (var step : has) if (!app.progress().isDone(step)) app.remember("haken " + step.key());
-    for (var step : app.route().bonuses()) {
-      if (step.marks().isEmpty() || has.contains(step)) continue;
-      if (app.progress().isDone(step)) app.remember("offen " + step.key());
-      if (app.route().unclearBonuses().contains(step)) app.remember("fehlt " + step.key());
-    }
+  boolean canUndo() {
+    return app.own().canUndo();
+  }
+
+  /** Stellt den Stand vor dem letzten Einlesen wieder her. Was der Spieler oder das Spiel seitdem geändert hat, bleibt. */
+  void undo() {
+    app.own().undo();
+    app.remember(Hero.UNDO);
+    app.refresh();
   }
 }

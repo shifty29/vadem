@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -13,7 +14,7 @@ import java.util.stream.Collectors;
  */
 final class Belongings {
   /** Womit alle Einträge beginnen, die zu einem Charakter gehören. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann ziehen sie um. */
-  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "gezeigt.", "build.");
+  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "gezeigt.", "build.", "vorher.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
   /** Steht in den Einstellungen für einen Platz, an dem sicher nichts getragen wird. */
@@ -39,7 +40,7 @@ final class Belongings {
   }
 
   private String name() {
-    return hero.get().name();
+    return hero.get().key();
   }
 
   // ---------- Ausrüstung ----------
@@ -59,8 +60,8 @@ final class Belongings {
     return text.isEmpty() || text.equals(NOTHING) ? null : new Item(text.replace(LINE_END, "\n"));
   }
 
-  private void save(GearCheck.Place place, Item item, String without) {
-    settings.set(key(place), item == null ? without : item.text().replace("\n", LINE_END));
+  private static String line(Item item) {
+    return item.text().replace("\n", LINE_END);
   }
 
   /** Mit diesem Punkt im Passivbaum passt neben große Äxte, Keulen und Schwerter noch etwas in die zweite Hand. */
@@ -79,7 +80,7 @@ final class Belongings {
    */
   void wear(GearCheck.Place place, Item item) {
     if (place == GearCheck.Place.WEAPON) settings.forget("waffe." + name());
-    save(place, item, "");
+    settings.set(key(place), item == null ? "" : line(item));
     if (item != null) settings.set("gezeigt." + name(), level());
     if (saved(GearCheck.Place.OFFHAND) != null && worn(GearCheck.Place.OFFHAND) == null)
       settings.forget(key(place == GearCheck.Place.OFFHAND ? GearCheck.Place.WEAPON : GearCheck.Place.OFFHAND));
@@ -141,8 +142,8 @@ final class Belongings {
     return out;
   }
 
-  private void saveSkills(Map<String, List<String>> skills) {
-    settings.set("gems." + name(), skills.entrySet().stream().map(e -> e.getKey() + ">" + String.join(";", e.getValue())).collect(Collectors.joining("|")));
+  private static String line(Map<String, List<String>> skills) {
+    return skills.entrySet().stream().map(e -> e.getKey() + ">" + String.join(";", e.getValue())).collect(Collectors.joining("|"));
   }
 
   /** Bis zu diesem Level hat der Spieler die Skills des Builds schon gesehen. Am Anfang gilt ein kleiner Rückblick. */
@@ -156,7 +157,7 @@ final class Belongings {
     if (!gaps.isEmpty()) {
       var own = new LinkedHashMap<>(skills());
       for (var gap : gaps) own.put(gap.skill(), gap.planned());
-      saveSkills(own);
+      settings.set("gems." + name(), line(own));
     }
     changed.run();
   }
@@ -168,15 +169,51 @@ final class Belongings {
 
   // ---------- Aus Path of Building ----------
 
-  /** Fehlt im Code die ganze Ausrüstung oder fehlen alle Skills, wurden sie dort nicht mit geladen. Dann bleibt, was Vadem schon weiß. */
-  void take(Snapshot snapshot) {
-    if (!snapshot.gear().isEmpty()) {
-      for (var place : GearCheck.Place.values()) save(place, snapshot.gear().get(place), NOTHING);
-      settings.forget("waffe." + name());
-      settings.set("gezeigt." + name(), snapshot.level());
+  /** Übernimmt, was der Plan nennt, und merkt sich, was vorher dastand. */
+  void take(Importer.Plan plan) {
+    int level = plan.code().level();
+    var changes = new LinkedHashMap<String, String>();
+    plan.gear().forEach((place, item) -> changes.put(key(place), line(item)));
+    for (var place : plan.bare()) changes.put(key(place), NOTHING);
+    if (plan.gear().containsKey(GearCheck.Place.WEAPON)) changes.put("waffe." + name(), null);
+    if (!plan.code().gear().isEmpty()) changes.put("gezeigt." + name(), "" + (plan.codeWins() ? level : Math.max(level, shownAt())));
+    if (plan.skills() != null) changes.put("gems." + name(), line(plan.skills()));
+    changes.put("eingelesen." + name(), "" + level);
+    var all = new LinkedHashMap<String, String>();
+    for (String key : backups()) all.put(key, null);
+    changes.forEach((key, value) -> all.put(before(key), mark(settings.get(key, null)) + "\t" + mark(value)));
+    all.putAll(changes);
+    settings.change(all);
+  }
+
+  // Vor dem Einlesen: Unter „vorher.“ steht zu jeder Änderung der alte und der neue Wert, ein Minus für nichts.
+
+  private String before(String key) {
+    return "vorher." + name() + "." + key.replaceFirst(Pattern.quote("." + name()), ".*");
+  }
+
+  private List<String> backups() {
+    return settings.keys().stream().filter(k -> k.startsWith("vorher." + name() + ".")).toList();
+  }
+
+  private static String mark(String value) {
+    return value == null ? "-" : "+" + value;
+  }
+
+  boolean canUndo() {
+    return !backups().isEmpty();
+  }
+
+  /** Stellt wieder her, was vor dem letzten Einlesen dastand. Was danach noch einmal geändert wurde, bleibt, wie es jetzt ist. */
+  void undo() {
+    var changes = new LinkedHashMap<String, String>();
+    for (String key : backups()) {
+      changes.put(key, null);
+      String[] values = settings.get(key, "").split("\t", 2);
+      String target = key.substring(("vorher." + name() + ".").length()).replaceFirst("\\.\\*", Matcher.quoteReplacement("." + name()));
+      if (values.length == 2 && values[1].equals(mark(settings.get(target, null)))) changes.put(target, values[0].equals("-") ? null : values[0].substring(1));
     }
-    if (!snapshot.skills().isEmpty()) saveSkills(snapshot.skills());
-    settings.set("eingelesen." + name(), snapshot.level());
+    settings.change(changes);
   }
 
   /** Auf welchem Level der Charakter zuletzt eingelesen wurde, 0 wenn noch nie. */

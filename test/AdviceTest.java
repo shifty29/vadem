@@ -74,7 +74,7 @@ public class AdviceTest {
     var app = rig.app;
 
     // Festhängen: erst beim zweiten Mal, in der Stadt noch weiter, weg nach dem Ausblenden
-    rig.line(": Talvi (Ranger) is now level 14");
+    rig.rise("Talvi", "Ranger", 13, 14);
     rig.zone("G1_15", 15, 5);
     die(rig);
     rig.has(false, "-mal gestorben");
@@ -174,7 +174,7 @@ public class AdviceTest {
     var rig = rig(folder, "gruppen");
     var app = rig.app;
     app.allowItems(true);
-    rig.line(": Talvi (Ranger) is now level 14");
+    rig.rise("Talvi", "Ranger", 13, 14);
     rig.zone("G1_15", 15, 5);
     app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.OLD_CROSSBOW));
     app.own().wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK));

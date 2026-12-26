@@ -10,8 +10,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -97,14 +100,27 @@ final class Storage {
 
   // ---------- Verlauf ----------
 
+  /**
+   * In der Reihenfolge, in der es geschah, auch wenn etwas später nachgetragen wurde. Bis Version 1.9 konnte ein
+   * gekürztes Log noch einmal von vorn gezählt werden: Springt die Zeit zurück, fällt weg, was schon dasteht.
+   */
   List<Entry> readJournal() throws IOException {
-    var entries = new ArrayList<Entry>();
-    if (!Files.exists(journal)) return entries;
+    if (!Files.exists(journal)) return List.of();
+    var known = new HashSet<Entry>();
+    var out = new ArrayList<Entry>();
+    String latest = "";
+    boolean isBack = false;
     for (String line : read(journal)) {
       String[] parts = line.split("\t", 2);
-      if (parts.length == 2 && parts[0].length() == 19) entries.add(new Entry(parts[0], parts[1]));
+      if (parts.length != 2 || parts[0].length() != 19) continue;
+      var entry = new Entry(parts[0], parts[1]);
+      int order = entry.time().compareTo(latest);
+      isBack = order < 0 || order == 0 && isBack;
+      if (order > 0) latest = entry.time();
+      if (known.add(entry) || !isBack) out.add(entry);
     }
-    return entries;
+    out.sort(Comparator.comparing(Entry::time));
+    return out;
   }
 
   /** Brach das Speichern mitten in einer Zeile ab, beginnt der nächste Eintrag trotzdem auf einer neuen. */
@@ -115,7 +131,23 @@ final class Storage {
   }
 
   void append(List<Entry> entries) throws IOException {
-    if (!entries.isEmpty()) append(journal, entries.stream().map(e -> e.time() + "\t" + e.text()).toList());
+    if (!entries.isEmpty()) append(journal, entries.stream().map(Storage::line).toList());
+  }
+
+  private static String line(Entry entry) {
+    return entry.time() + "\t" + entry.text();
+  }
+
+  /** Schreibt den Verlauf neu, wenn er weniger enthalten soll als bisher. */
+  void replaceJournal(List<Entry> entries) throws IOException {
+    replace(journal, entries.stream().map(Storage::line).toList());
+  }
+
+  /** Schreibt erst eine neue Datei und tauscht sie dann aus. So bleibt auch bei einem Absturz eine ganze übrig. */
+  private void replace(Path file, List<String> lines) throws IOException {
+    Path fresh = folder.resolve(file.getFileName().toString().replace(".txt", ".neu"));
+    Files.write(fresh, lines);
+    Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
   }
 
   // ---------- Gemeldete Fehler ----------
@@ -146,31 +178,22 @@ final class Storage {
     }
   }
 
-  /** Schreibt erst eine neue Datei und tauscht sie dann aus. So bleibt auch bei einem Absturz eine ganze übrig. */
+  List<String> keys() {
+    return List.copyOf(settings.keySet());
+  }
+
   void set(String key, Object value) throws IOException {
-    if (!value.toString().equals(settings.put(key, value.toString()))) saveSettings();
+    change(Map.of(key, value.toString()));
   }
 
-  void remove(String key) throws IOException {
-    if (settings.remove(key) != null) saveSettings();
-  }
-
-  /** Alles, was unter dem einen Namen gemerkt ist, gilt ab jetzt für den anderen. Was der andere schon hat, bleibt. */
-  void rename(String from, String to, List<String> kinds) throws IOException {
+  /** Ändert mehrere Einstellungen auf einmal, null entfernt eine. */
+  void change(Map<String, String> changes) throws IOException {
     boolean changed = false;
-    for (String kind : kinds) for (String key : List.copyOf(settings.keySet())) {
-      if (!key.equals(kind + from) && !key.startsWith(kind + from + ".")) continue;
-      settings.putIfAbsent(kind + to + key.substring(kind.length() + from.length()), settings.get(key));
-      settings.remove(key);
-      changed = true;
+    for (var change : changes.entrySet()) {
+      String before = change.getValue() == null ? settings.remove(change.getKey()) : settings.put(change.getKey(), change.getValue());
+      changed |= !Objects.equals(before, change.getValue());
     }
-    if (changed) saveSettings();
-  }
-
-  private void saveSettings() throws IOException {
-    Path fresh = folder.resolve("einstellungen.neu");
-    Files.write(fresh, settings.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList());
-    Files.move(fresh, settingsFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+    if (changed) replace(settingsFile, settings.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList());
   }
 
   // ---------- Builds ----------

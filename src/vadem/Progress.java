@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Der Spielstand eines Charakters, abgeleitet aus Meldungen des Spiels und eigenen Haken. */
@@ -25,7 +26,7 @@ final class Progress {
   static final Pattern LEVEL = Pattern.compile("^: (\\S+) \\(([^)]+)\\) is now level (\\d+)");
   private static final Pattern PASSIVE = Pattern.compile("^Successfully (allocated|\\S*(?:unallocated|deallocated|refunded)) passive skill id: ([^,]+)");
   private static final Pattern POINTS = Pattern.compile("^: You have received (\\d+) Passive Skill Points?");
-  private static final Pattern SLAIN = Pattern.compile("^: (\\S+) has been slain");
+  static final Pattern SLAIN = Pattern.compile("^: (\\S+) has been slain");
   private static final Pattern COUNT = Pattern.compile("^(\\d+)x (.+)$");
 
   /** So viele Sekunden nach einer Ansage gilt ein Tod noch als Folge davon. */
@@ -57,6 +58,9 @@ final class Progress {
   private final Set<String> missing = new HashSet<>();
   private boolean fromStart;
   private int questPoints;
+  /** Punkte, die schon verteilt waren, ohne dass Vadem es gesehen hat. */
+  private int pointsBefore;
+  private boolean pointsUnclear;
   private int maxAct;
   private int reached;
   String zone = "";
@@ -234,9 +238,13 @@ final class Progress {
 
   /** Das Spiel meldet die Wahl der Aufstiegsklasse nicht. Sie zeigt sich am neuen Namen der Klasse oder am ersten Punkt darin. */
   private void ascend() {
-    if (events.stream().anyMatch(e -> e.text().equals(ASCENDED))) return;
+    if (isAscended()) return;
     events.add(new Event(zone, ASCENDED));
     doneCache.clear();
+  }
+
+  boolean isAscended() {
+    return events.stream().anyMatch(e -> e.text().equals(ASCENDED));
   }
 
   /** Im Endgame ist das Hideout so gut wie die Stadt: Dort stehen Händler und Map Device. */
@@ -368,7 +376,7 @@ final class Progress {
     if (!signals.isEmpty() && isReported(step, signals)) return true;
     if (step.isStory()) {
       if (step.get("bleibt").equals("ja")) return false;
-      if (isPassed(section) || section.steps().stream().dropWhile(s -> !s.equals(step)).skip(1).anyMatch(this::isTold)) return true;
+      if (isPassed(section) || section.steps().stream().dropWhile(s -> !s.equals(step)).skip(1).anyMatch(s -> s.isStory() && isTold(s))) return true;
       if (section.isTown() && !section.get("gruppe").isEmpty()) return signals.isEmpty() && leftTownAfter(section);
       return signals.isEmpty() && !section.get("weiter").isEmpty() && !section.get("weiter").endsWith("_town")
           && wasIn(section.get("weiter"), section);
@@ -376,10 +384,10 @@ final class Progress {
     return signals.isEmpty() && section.isTown() && visitedAndLeft(step);
   }
 
-  /** Hat das Spiel diesen Pflichtschritt mit einem Satz gemeldet? Dann ist auch geschafft, was im selben Gebiet davor kommt. */
-  private boolean isTold(Guide.Step step) {
+  /** Hat das Spiel diesen Schritt mit einem Satz gemeldet? Bei einem Pflichtschritt ist dann auch geschafft, was im selben Gebiet davor kommt. */
+  boolean isTold(Guide.Step step) {
     String signals = step.get("fertig");
-    return step.isStory() && !signals.isEmpty() && !signals.contains("gebiet ") && isReported(step, signals);
+    return !signals.isEmpty() && !signals.contains("gebiet ") && isReported(step, signals);
   }
 
   /** Kam die Meldung? Manche Bosse sagen ihren letzten Satz schon im Kampf. Spricht so einer beim selben Besuch weiter, lebt er noch. */
@@ -475,6 +483,10 @@ final class Progress {
   }
 
   private void own(String command) {
+    if (command.startsWith("einlesen\t")) {
+      for (String part : command.substring(9).split("\t")) own(part);
+      return;
+    }
     try {
       apply(command);
     } catch (NumberFormatException | IndexOutOfBoundsException e) {
@@ -494,6 +506,12 @@ final class Progress {
       case "punkte" -> {
         passives.clear();
         passives.addAll(List.of(words));
+        pointsBefore = 0;
+        pointsUnclear = false;
+      }
+      case "verteilt" -> {
+        pointsBefore += freePoints(0);
+        pointsUnclear = false;
       }
       case "aufstieg" -> ascend();
       case "hilfe-aus" -> deaths.remove(spot(rest));
@@ -555,9 +573,36 @@ final class Progress {
 
   /** Freie Skillpunkte oder -1, wenn das Log den Charakter nicht von Anfang an kennt. */
   int freePoints() {
-    if (!fromStart || level == 0) return -1;
-    long spent = passives.stream().filter(id -> !id.startsWith("Ascendancy")).count();
-    return (int) Math.max(0, level - 1 + questPoints - spent);
+    return !fromStart || level == 0 ? -1 : Math.max(0, freePoints(pointsBefore));
+  }
+
+  private int freePoints(int before) {
+    return level - 1 + questPoints - spentPoints().size() - before;
+  }
+
+  /** Die verteilten Punkte im Passivbaum, ohne die der Aufstiegsklasse. */
+  Set<String> spentPoints() {
+    return passives.stream().filter(id -> !id.startsWith("Ascendancy")).collect(Collectors.toCollection(LinkedHashSet::new));
+  }
+
+  /** Freie Skillpunkte, soweit die Zahl sicher ist, sonst 0. */
+  int pointsToSpend() {
+    return pointsUnclear ? 0 : Math.max(0, freePoints());
+  }
+
+  /** Kennt Vadem den Charakter von Anfang an, hat aber nicht jeden Aufstieg gesehen? Dann stimmt die Zahl freier Punkte vielleicht nicht. */
+  boolean arePointsUnclear() {
+    return pointsUnclear && freePoints() >= 0;
+  }
+
+  /** Hat Vadem gesehen, wie jeder einzelne Punkt verteilt wurde? */
+  boolean isEveryPointKnown() {
+    return freePoints() >= 0 && !pointsUnclear;
+  }
+
+  /** Zwischen zwei Aufstiegen fehlen Level. Was dabei verteilt wurde, fehlt dann auch. */
+  void missLevels() {
+    pointsUnclear = true;
   }
 
   int count(Guide.Step step, String signal) {

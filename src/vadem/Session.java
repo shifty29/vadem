@@ -7,8 +7,9 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -31,6 +32,8 @@ final class Session {
   private final Messages messages;
   private final Consumer<Boolean> onFocus;
   private final Runnable onRead;
+  /** Namen, zu denen der Spieler gesagt hat, dass er sie nicht spielt. Sie gelten bis zum Beenden und werden nicht gespeichert. */
+  private final Set<String> denied = new HashSet<>();
   private Path file;
   private LogTail log;
   private Roster roster;
@@ -46,7 +49,7 @@ final class Session {
     this.onFocus = onFocus;
     this.onRead = onRead;
     this.file = file != null ? file : find();
-    roster = new Roster(guide);
+    roster = new Roster(guide, denied);
     if (settings.isAgreed()) replay();
   }
 
@@ -96,12 +99,13 @@ final class Session {
 
   /** Baut den Stand neu auf. Fehlt das Log, gilt das Gemerkte, und {@link #tick} versucht es wieder. */
   void replay() {
-    roster = new Roster(guide);
+    roster = new Roster(guide, denied);
     log = null;
     Path from = file;
     try {
       var saved = storage.readJournal();
       saved.forEach(roster::accept);
+      roster.takeFresh();
       if (from == null) return;
       if (Files.size(from) < LARGE_LOG) {
         take(read(saved, from));
@@ -142,8 +146,17 @@ final class Session {
     log = result.log();
     messages.problem("");
     storage.append(result.fresh());
+    cleanJournal();
     // Stieg ein neuer Charakter auf, während Vadem aus war, gehört ihm, was noch ohne Namen gemerkt ist.
-    if (!roster.onlyName().isEmpty()) storage.rename("", roster.onlyName(), Belongings.KINDS);
+    if (roster.only() != null) settings.rename("", roster.only().key(), false);
+    settings.guess(roster.isUnsure() ? hero().key() : "");
+  }
+
+  /** Nimmt heraus, was von anderen Spielern in den Verlauf geraten ist, zum Beispiel aus älteren Versionen. */
+  private void cleanJournal() throws IOException {
+    var saved = storage.readJournal();
+    var clean = roster.withoutStrangers(saved);
+    if (clean.size() < saved.size()) storage.replaceJournal(clean);
   }
 
   static String unreadable(Exception e) {
@@ -159,13 +172,10 @@ final class Session {
    * eigenen Einträge. So bleibt alles erhalten, auch wenn das Spiel sein Log leert.
    */
   private Reading read(List<Entry> saved, Path from) throws IOException {
-    var roster = new Roster(guide);
+    var roster = new Roster(guide, denied);
     var log = new LogTail(from);
     var own = new ArrayDeque<Entry>();
-    var fresh = new ArrayList<Entry>();
-    String lastSaved = "";
     String logStart = "";
-    for (var entry : saved) if (!entry.isOwn()) lastSaved = entry.time();
     for (var lines = log.readNewLines(); !lines.isEmpty(); lines = log.readNewLines())
       for (String line : lines) {
         if (logStart.isEmpty() && line.matches("\\d{4}/.*") && line.length() > 19) {
@@ -176,17 +186,17 @@ final class Session {
         var entry = Entry.fromLog(line);
         if (entry == null) continue;
         while (!own.isEmpty() && own.peek().time().compareTo(entry.time()) < 0) roster.accept(own.remove());
-        if (roster.accept(entry) && entry.time().compareTo(lastSaved) > 0) fresh.add(entry);
+        roster.accept(entry);
       }
     if (logStart.isEmpty()) saved.forEach(roster::accept);
     own.forEach(roster::accept);
-    return new Reading(roster, log, fresh);
+    var known = new HashSet<>(saved);
+    return new Reading(roster, log, roster.takeFresh().stream().filter(e -> !known.contains(e)).toList());
   }
 
   // ---------- Neues einlesen ----------
 
   private boolean readLog() throws IOException {
-    var fresh = new ArrayList<Entry>();
     boolean changed = false;
     for (var lines = log.readNewLines(); !lines.isEmpty(); lines = log.readNewLines()) {
       changed |= !messages.problem().isEmpty();
@@ -194,14 +204,26 @@ final class Session {
       for (String line : lines) {
         changed |= readFocus(line);
         var entry = Entry.fromLog(line);
-        boolean nameless = hero().name().isEmpty();
-        if (entry == null || !roster.accept(entry)) continue;
-        fresh.add(entry);
-        if (nameless && Progress.LEVEL.matcher(entry.text()).find() && !hero().name().isEmpty()) storage.rename("", hero().name(), Belongings.KINDS);
+        if (entry != null) changed |= accept(entry);
       }
     }
-    storage.append(fresh);
-    return changed || !fresh.isEmpty();
+    storage.append(roster.takeFresh());
+    if (roster.wasJournalStale()) cleanJournal();
+    return changed;
+  }
+
+  /** Verarbeitet eine Meldung. Klärt sich dabei, wer spielt, zieht mit um, was in dieser Sitzung schon für ihn gemerkt wurde. */
+  private boolean accept(Entry entry) {
+    String before = hero().key();
+    int session = roster.sessions();
+    if (!roster.accept(entry)) return false;
+    String now = hero().key();
+    if (!now.equals(before) && session == roster.sessions()) {
+      if (before.isEmpty()) settings.rename("", now, true);
+      else settings.moveGuessed(now);
+    }
+    settings.guess(roster.isUnsure() ? now : "");
+    return true;
   }
 
   /** Das Spiel meldet selbst, ob es vorn ist. */
@@ -219,10 +241,24 @@ final class Session {
     var entry = new Entry(LocalDateTime.now().format(Hero.TIME), "!" + command);
     try {
       storage.append(List.of(entry));
-      roster.accept(entry);
+      accept(entry);
+      roster.takeFresh();
     } catch (IOException e) {
       messages.notSaved(e);
     }
+  }
+
+  /** Der Spieler spielt wirklich den Charakter, den Vadem noch nicht kannte. Alles seit dem Einloggen gehört ihm. */
+  void confirmUnknown() {
+    var unknown = roster.unknown();
+    if (unknown != null) remember("neu " + unknown.level() + " " + unknown.name() + " " + unknown.type());
+  }
+
+  /** Es war ein Mitspieler. */
+  void denyUnknown() {
+    if (roster.unknown() == null) return;
+    denied.add(roster.unknown().name());
+    roster.dismiss();
   }
 
   /** Schreibt auf, was an einem Schritt nicht stimmt, und was dabei gerade los war. */

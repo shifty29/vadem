@@ -127,6 +127,11 @@ final class HeroTab {
   private void treePage() {
     var build = app.build();
     board.heading("Passivbaum");
+    if (app.progress().arePointsUnclear()) {
+      board.notice("Wie viele Punkte frei sind, ist unklar: Vadem hat nicht jeden deiner Aufstiege gesehen. Im Spiel zeigt es dir die Taste P. Nach dem Einlesen aus Path of Building zählt Vadem wieder genau.", Theme.TEXT,
+          List.of(new Board.Button("Alle verteilt", Board.Look.SECOND, window.then(() -> app.remember("verteilt"))), new Board.Button("Charakter einlesen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT))));
+      board.gap(4);
+    }
     if (build == null) {
       noBuild();
       return;
@@ -142,7 +147,7 @@ final class HeroTab {
     }
     var path = paths.stream().filter(p -> p.getLast().id().equals(own.goal())).findFirst().orElse(paths.getFirst());
     var goal = path.getLast();
-    int free = app.progress().freePoints();
+    int free = app.progress().pointsToSpend();
     board.text("Dein nächstes Ziel: " + goal.name(), 13.5, true, Theme.TEXT);
     board.text((path.size() == 1 ? "Es liegt direkt neben deinen Punkten." : "Bis dahin sind es " + path.size() + " Punkte.") + (free > 0 ? " Du hast gerade " + free + " frei." : ""), 12.5, false, Theme.SOFT);
     board.gap(6);

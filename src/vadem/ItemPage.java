@@ -40,6 +40,7 @@ final class ItemPage {
     if (base == null) thing(item);
     else piece(item, base);
     board.endPanel();
+    window.askWhoPlays();
   }
 
   private int level() {
@@ -61,13 +62,14 @@ final class ItemPage {
     for (var finding : result.findings()) board.fact(finding.icon(), finding.text(), finding.verdict() == GearCheck.Verdict.BAD ? Theme.WARN : Theme.TEXT);
     needs(item);
     for (var place : places) compare(item, place, places.size() > 1, usable);
+    if (window.isAsking()) return;
     board.gap(9);
     var buttons = new ArrayList<Board.Button>();
     for (var place : places)
-      buttons.add(new Board.Button(places.size() == 1 ? "Trage ich" : "Trage ich, " + place.title.toLowerCase().replace("ring ", ""), Board.Look.MAIN, () -> {
+      buttons.add(new Board.Button(places.size() == 1 ? "Trage ich" : "Trage ich, " + place.title.toLowerCase().replace("ring ", ""), Board.Look.MAIN, () -> window.forHero(() -> {
         window.show(GuideWindow.Tab.HERO, "teile");
         app.own().wear(place, item);
-      }));
+      })));
     if (!buttons.isEmpty()) board.buttons(12, buttons);
   }
 

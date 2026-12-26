@@ -4,37 +4,59 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Alle eigenen Charaktere. Das Log nennt beim Einloggen keinen Namen. Erkannt wird der Charakter daran, dass
  * er wieder in demselben Gebiet mit derselben Kennzahl steht, sonst am letzten Aufenthaltsort. Der nächste
- * Levelaufstieg nennt den Namen und korrigiert eine falsche Zuordnung.
+ * Levelaufstieg nennt den Namen und korrigiert eine falsche Zuordnung. Ein Name, den Vadem noch nicht kennt, kann
+ * dabei auch einem Mitspieler gehören. Dann entscheidet der Spieler.
  */
 final class Roster {
   private static final Pattern LOGIN = Pattern.compile("^Async connecting to \\S*login");
   private static final Pattern STRANGER = Pattern.compile("^: (\\S+) has (?:joined|left) the area");
 
+  /** Ein neuer Name, der aufstieg, als noch nicht feststand, wer spielt. */
+  record Unknown(String name, String type, int level) {}
+
   private final Guide guide;
+  /** Namen, zu denen der Spieler „Nein“ gesagt hat. Sie gelten bis zum Beenden und stehen nirgends auf der Festplatte. */
+  private final Set<String> denied;
   private final Set<String> strangers = new HashSet<>();
   private final List<Hero> heroes = new ArrayList<>();
+  /** Was seit dem letzten Abholen in den eigenen Verlauf gehört. */
+  private final List<Entry> fresh = new ArrayList<>();
   private Hero current;
   private int sessionStart;
+  /** Eingeloggt, aber noch in keinem Gebiet. Bis dahin gehört zur neuen Sitzung noch nichts. */
   private boolean waiting = true;
+  /** Der Spieler hat schon vor dem ersten Gebiet gesagt, mit wem er spielt. */
+  private boolean chosen;
   private boolean sure;
+  private int sessions;
+  private Unknown unknown;
+  private boolean isJournalStale;
 
   Roster(Guide guide) {
+    this(guide, Set.of());
+  }
+
+  Roster(Guide guide, Set<String> denied) {
     this.guide = guide;
-    this.current = new Hero(guide, strangers);
+    this.denied = denied;
+    this.current = new Hero(guide, strangers, 1);
   }
 
   Hero current() {
     return current;
   }
 
-  /** Der Name des einzigen Charakters, leer, wenn es mehrere gibt oder der eine noch keinen hat. */
-  String onlyName() {
-    return heroes.size() == 1 ? heroes.getFirst().name() : "";
+  /** Der einzige bekannte Charakter, null, wenn es mehrere gibt oder der eine noch keinen Namen hat. */
+  Hero only() {
+    return heroes.size() == 1 && !heroes.getFirst().name().isEmpty() ? heroes.getFirst() : null;
   }
 
   /** Bekannte Charaktere mit Namen, zuletzt gespielte zuerst. */
@@ -42,53 +64,182 @@ final class Roster {
     return heroes.reversed().stream().filter(h -> !h.name().isEmpty()).toList();
   }
 
-  /** Verarbeitet einen Eintrag und meldet, ob er für den Spielstand zählt. */
+  /** Ist der gezeigte Charakter nur vermutet? Kennt Vadem bloß einen, gibt es nichts zu verwechseln. */
+  boolean isGuess() {
+    return isUnsure() && named().size() > 1;
+  }
+
+  /** Steht noch nicht fest, wer spielt? */
+  boolean isUnsure() {
+    return !sure && !waiting && !current.name().isEmpty();
+  }
+
+  /** Vielleicht spielt gerade jemand, den Vadem noch nicht kennt. Sonst null. */
+  Unknown unknown() {
+    return unknown;
+  }
+
+  void dismiss() {
+    unknown = null;
+  }
+
+  /** Zählt die Sitzungen. In einer Sitzung spielt immer derselbe Charakter, auch wenn sich erst später klärt, welcher. */
+  int sessions() {
+    return sessions;
+  }
+
+  /** Was in den eigenen Verlauf gehört und noch nicht abgeholt ist. Namen fremder Spieler sind nie dabei. */
+  List<Entry> takeFresh() {
+    var out = List.copyOf(fresh);
+    fresh.clear();
+    return out;
+  }
+
+  /** Verarbeitet einen Eintrag und meldet, ob sich dadurch etwas geändert hat. */
   boolean accept(Entry entry) {
     String text = entry.text();
     if (text.startsWith("!charakter ")) {
-      String name = text.substring(11);
-      heroes.stream().filter(h -> h.name().equals(name)).findFirst().ifPresent(this::moveSession);
+      choose(text.substring(11));
+      return keep(entry);
+    }
+    var confirmed = Hero.NEW.matcher(text);
+    if (confirmed.find()) {
+      var known = find(confirmed.group(2));
+      moveSession(known != null ? known : new Hero(guide, strangers, 1));
       sure = true;
-      return true;
+      unknown = null;
+      return add(entry);
     }
     if (LOGIN.matcher(text).find()) {
       waiting = true;
-      return true;
+      chosen = false;
+      unknown = null;
+      return keep(entry);
     }
     var stranger = STRANGER.matcher(text);
-    if (stranger.find()) {
-      String name = stranger.group(1);
-      if (!strangers.add(name)) return false;
-      heroes.forEach(h -> h.refresh(name));
-      return heroes.stream().anyMatch(h -> h.mentions(name));
-    }
+    if (stranger.find()) return meet(stranger.group(1));
     var up = Progress.LEVEL.matcher(text);
-    boolean isLevel = up.find();
-    if (isLevel && strangers.contains(up.group(1)) || !Progress.isRelevant(text, guide)) return false;
+    if (up.find()) return level(entry, up.group(1), up.group(2), Integer.parseInt(up.group(3)));
+    var slain = Progress.SLAIN.matcher(text);
+    if (slain.find()) return slain(entry, slain.group(1));
+    if (!Progress.isRelevant(text, guide)) return false;
     var area = Progress.AREA.matcher(text);
     if (area.find() && waiting) start(area.group(2), area.group(3));
+    return add(entry);
+  }
+
+  private boolean add(Entry entry) {
     current.add(entry);
-    if (isLevel && !sure) {
-      String name = up.group(1);
-      heroes.stream().filter(h -> h != current && h.name().equals(name)).findFirst().ifPresent(this::moveSession);
-      sure = name.equals(current.name());
-    }
+    return keep(entry);
+  }
+
+  private boolean keep(Entry entry) {
+    fresh.add(entry);
     return true;
+  }
+
+  // ---------- Namen ----------
+
+  /** Wer ein Gebiet betritt oder verlässt, ist ein Mitspieler. Meldet, ob Vadem ihn für jemand anderen gehalten hat. */
+  private boolean meet(String name) {
+    var mistaken = heroes.stream().filter(h -> h.name().equals(name)).toList();
+    if (!strangers.add(name)) return false;
+    boolean asked = unknown != null && unknown.name().equals(name);
+    if (asked) unknown = null;
+    for (var hero : mistaken) {
+      hero.refresh();
+      if (hero.lastLevel() != null) fresh.add(hero.lastLevel());
+    }
+    isJournalStale |= !mistaken.isEmpty();
+    return asked || !mistaken.isEmpty();
+  }
+
+  /** Dieselben Einträge ohne die Namen anderer Spieler. Wer aufsteigt oder stirbt und kein eigener Charakter ist, kommt darin nicht vor. */
+  List<Entry> withoutStrangers(List<Entry> entries) {
+    var own = heroes.stream().map(Hero::name).collect(Collectors.toSet());
+    return entries.stream().filter(e -> Stream.of(Progress.LEVEL, Progress.SLAIN, STRANGER).map(p -> p.matcher(e.text())).filter(Matcher::find).allMatch(m -> own.contains(m.group(1)))).toList();
+  }
+
+  /** Steht im gespeicherten Verlauf noch der Name eines Mitspielers? Die Frage zählt nur einmal. */
+  boolean wasJournalStale() {
+    boolean was = isJournalStale;
+    isJournalStale = false;
+    return was;
+  }
+
+  private Hero find(String name) {
+    return heroes.reversed().stream().filter(h -> h.name().equals(name)).findFirst().orElse(null);
+  }
+
+  private boolean level(Entry entry, String name, String type, int level) {
+    if (strangers.contains(name)) return false;
+    var known = name.equals(current.name()) ? current : find(name);
+    if (known != current && sure && !current.name().isEmpty()) {
+      // Ein Mitspieler. Der Name bleibt nur im Arbeitsspeicher, falls sich der bisherige noch als der eines anderen herausstellt.
+      current.add(entry);
+      return false;
+    }
+    if (known != null) {
+      // Eine ältere Zeile, zum Beispiel aus einem neu geschriebenen Log, ändert nichts mehr.
+      if (level <= known.level() && known.lastLevel() != null && entry.time().compareTo(known.lastLevel().time()) < 0) return false;
+      if (level < known.level()) replace(known);
+      else moveSession(known);
+    } else if (!current.name().isEmpty()) {
+      if (denied.contains(name)) return false;
+      if (unknown == null || unknown.name().equals(name)) unknown = new Unknown(name, type, level);
+      return true;
+    }
+    sure = true;
+    unknown = null;
+    return add(entry);
+  }
+
+  /** Ein Name gehört immer nur einem Charakter. Sinkt sein Level, gibt es den alten nicht mehr, und ein neuer heißt genauso. */
+  private void replace(Hero old) {
+    moveSession(new Hero(guide, strangers, old.number() + 1));
+    heroes.remove(old);
+  }
+
+  /** Stirbt ein eigener Charakter, steht fest, wer spielt. Alle anderen Tode gehen niemanden etwas an. */
+  private boolean slain(Entry entry, String name) {
+    var known = name.equals(current.name()) ? current : sure ? null : find(name);
+    if (known == null) return false;
+    moveSession(known);
+    sure = true;
+    unknown = null;
+    return add(entry);
+  }
+
+  // ---------- Sitzungen ----------
+
+  /** Der Spieler sagt selbst, mit wem er spielt. */
+  private void choose(String name) {
+    var hero = find(name);
+    if (hero == null) return;
+    moveSession(hero);
+    sure = true;
+    unknown = null;
+    if (!waiting) return;
+    chosen = true;
+    sessions++;
   }
 
   private void start(String zone, String seed) {
     waiting = false;
+    sessions++;
     var recent = heroes.reversed();
     Hero found = seed.equals("1") ? null : recent.stream().filter(h -> h.knowsArea(zone, seed)).findFirst().orElse(null);
-    sure = found != null;
-    if (found == null && Atlas.isHideout(zone)) {
+    sure = found != null || chosen;
+    if (found == null && chosen) found = current;
+    else if (found == null && Atlas.isHideout(zone)) {
       // Ins Hideout geht es vor allem zwischen den Karten. Wer schon dort war, ist wahrscheinlicher gemeint.
       found = recent.stream().filter(h -> h.progress().act() == Atlas.ACT).findFirst().or(() -> recent.stream().findFirst()).orElse(null);
     } else if (found == null && !zone.equals(Progress.FIRST_ZONE)) {
       found = recent.stream().filter(h -> h.progress().zone.equals(zone)).findFirst()
           .or(() -> recent.stream().filter(h -> Guide.actOf(h.progress().zone) == Guide.actOf(zone)).findFirst()).orElse(null);
     }
-    use(found != null ? found : new Hero(guide, strangers));
+    chosen = false;
+    use(found != null ? found : new Hero(guide, strangers, 1));
     sessionStart = current.size();
   }
 
@@ -98,10 +249,10 @@ final class Roster {
     current = hero;
   }
 
-  /** Ordnet alles seit dem Einloggen einem anderen Charakter zu. */
+  /** Ordnet alles seit dem Einloggen einem anderen Charakter zu. Vor dem ersten Gebiet ist das noch nichts. */
   private void moveSession(Hero target) {
     if (target == current) return;
-    var moved = current.cut(sessionStart);
+    var moved = waiting ? List.<Entry>of() : current.cut(sessionStart);
     if (current.size() == 0) heroes.remove(current);
     use(target);
     sessionStart = target.size();

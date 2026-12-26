@@ -128,7 +128,7 @@ public class SnapshotTest {
     var old = Snapshot.parse(Files.readString(Path.of("test/charakter.xml")).replace(",34570,", ",").replace(",46213,", ","), bases());
     same(0, app.importer().bonuses(old).size(), "Keine Boni im Code");
     var unclear = app.route().unclearBonuses().stream().map(Guide.Step::title).toList();
-    app.importer().take(old);
+    app.importer().take(app.importer().plan(old, true));
     Checks.check(app.progress().isDone(beira), "Der Haken beim Wolfskopf bleibt");
     same(unclear, app.route().unclearBonuses().stream().map(Guide.Step::title).toList(), "Was offen war, bleibt eine Frage");
   }
@@ -162,7 +162,10 @@ public class SnapshotTest {
     rig.has(true, "Der Code lässt sich nicht lesen.");
     rig.app.guideWindow().showCharacter(code());
     rig.has(true, "Gefunden: Ranger, Level 14");
-    rig.has(true, "Boni 2 aus der Kampagne");
+    rig.has(true, "Neu 9 Teile deiner Ausrüstung");
+    rig.has(true, "Skills: Rapid Shot, Permafrost Bolts");
+    rig.has(true, "Passivbaum: 15 Punkte");
+    rig.has(true, "Boni: +10 % Kälte-Resistenz (Beira töten und ihren Kopf benutzen), +30 Spirit (Gembloom Skull benutzen)");
     rig.has(false, "Ist es der richtige Charakter?");
     Shots.save0(rig.app, "einlesen-gefunden");
     rig.click("Für Talvi übernehmen");

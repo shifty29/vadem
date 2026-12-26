@@ -96,8 +96,8 @@ final class Advice {
   // ---------- Punkte, Skills, Level ----------
 
   private void points(List<Tip> out) {
-    int free = app.progress().freePoints();
-    if (free <= 0) return;
+    int free = app.progress().pointsToSpend();
+    if (free == 0) return;
     out.add(new Tip(Topic.TREE, "attribute", (free == 1 ? "1 Punkt" : free + " Punkte") + " im Passivbaum verteilen", "Im Spiel Taste P", "Jeder verteilte Punkt macht dich sofort stärker.", List.of(), 95, false, null));
   }
 
