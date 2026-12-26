@@ -91,7 +91,7 @@ final class MapWindow {
   private Set<Maps.Place> targets(Maps.Sketch sketch) {
     var route = app.route();
     var next = app.guideWindow().focus();
-    return next != null && route.isHere(next) ? route.targets(next, sketch) : route.wayTo(next, sketch);
+    return route.goals(next, sketch);
   }
 
   private Labels labels() {

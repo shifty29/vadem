@@ -61,7 +61,7 @@ public class Campaign {
     var sketches = rig.app.maps().of(rig.app.progress().zone);
     if (!sketches.isEmpty()) {
       var focus = rig.app.guideWindow().focus();
-      var found = focus != null && focus.section().id().equals(rig.app.progress().zone) ? route.targets(focus, sketches.getFirst()) : route.wayTo(focus, sketches.getFirst());
+      var found = route.goals(focus, sketches.getFirst());
       text.append(" | Karte: ").append(found.stream().map(p -> p.name().isEmpty() ? p.type() : p.name()).sorted().toList());
     }
     return text.toString();

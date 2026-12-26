@@ -398,6 +398,13 @@ record Route(Guide guide, Progress progress) {
     return new Travel(guide, progress, progress.zone).to(target).text();
   }
 
+  /** Wohin der goldene Ring zeigt: auf den Ort des Schritts oder auf den Weg dorthin. Braucht ein Schritt im Nebengebiet keinen Ort, zeigt er schon den Rückweg. */
+  Set<Maps.Place> goals(Guide.Step step, Maps.Sketch sketch) {
+    if (step == null || !isHere(step)) return wayTo(step, sketch);
+    var found = targets(step, sketch);
+    return found.isEmpty() && step.equals(side()) ? wayTo(next(), sketch) : found;
+  }
+
   /** Orte auf der Kartenskizze, um die es in diesem Schritt geht. Nennt der Schritt keinen, bleibt es leer, denn ein geratenes Ziel schickt weg. */
   Set<Maps.Place> targets(Guide.Step step, Maps.Sketch sketch) {
     String fixed = step.get("karte");

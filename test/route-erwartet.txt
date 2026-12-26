@@ -55,11 +55,11 @@
 == G1_11 Hunting Grounds
    Jetzt: Eingang zu Ogham Village finden | Hin: Von hier zu Fuß nach Ogham Farmlands, oder über den Wegpunkt. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Eingang zu Freythorn finden, Dryadic Ritual] | Danach: The Executioner töten | Karte: [Ogham Farmlands]
 == G1_12 Freythorn
-   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Drei kleine Altäre erledigen, The King in the Mists töten] | Danach: The Executioner töten | Karte: [wegpunkt]
+   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Drei kleine Altäre erledigen, The King in the Mists töten] | Danach: The Executioner töten | Karte: [kleiner Altar, kleiner Altar, kleiner Altar]
 > The King in the Mists: Begone!
-   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Drei kleine Altäre erledigen, The King in the Mists töten] | Danach: The Executioner töten | Karte: [wegpunkt]
+   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Drei kleine Altäre erledigen, The King in the Mists töten] | Danach: The Executioner töten | Karte: [kleiner Altar, kleiner Altar, kleiner Altar]
 > The King in the Mists: You have your audience, traveller!
-   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [The King in the Mists töten] | Danach: The Executioner töten | Karte: [wegpunkt]
+   Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [The King in the Mists töten] | Danach: The Executioner töten | Karte: [King in the Mists]
 > The King in the Mists: We will meet again...
    Jetzt: Eingang zu Ogham Village finden | Hin: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über Hunting Grounds. | Story: [Una den Ring von Lachlann geben, Eingang zu Ogham Village finden] | Lohnt sich: [Gembloom Skull benutzen] | Danach: The Executioner töten | Karte: [wegpunkt]
 == G1_town Clearfell Encampment
@@ -157,7 +157,7 @@
 == G3_3 Jungle Ruins
    Jetzt: Ausgang zu Infested Barrens finden | Story: [Ausgang zu Infested Barrens finden] | Lohnt sich: [Mighty Silverfist töten, The Venom Crypts: Schlangengift holen, Händlerin Gwendolyn Albright] | Danach: Ausgang zu Chimeral Wetlands finden | Karte: [Infested Barrens]
 == G3_4 The Venom Crypts
-   Jetzt: Ausgang zu Infested Barrens finden | Hin: Von hier zu Fuß nach Jungle Ruins, oder über den Wegpunkt. | Story: [Ausgang zu Infested Barrens finden] | Lohnt sich: [Schlangengift holen (Corpse-snake Venom), Abyss] | Danach: Ausgang zu Chimeral Wetlands finden | Karte: [Jungle Ruins, Jungle Ruins]
+   Jetzt: Ausgang zu Infested Barrens finden | Hin: Von hier zu Fuß nach Jungle Ruins, oder über den Wegpunkt. | Story: [Ausgang zu Infested Barrens finden] | Lohnt sich: [Schlangengift holen (Corpse-snake Venom), Abyss] | Danach: Ausgang zu Chimeral Wetlands finden | Karte: [Leiche]
 == G3_town Ziggurat Encampment
    Jetzt: Ausgang zu Infested Barrens finden | Hin: Von hier zu Fuß nach Jungle Ruins, oder über den Wegpunkt. | Story: [Ausgang zu Infested Barrens finden] | Lohnt sich: [Resistenzen und Flaschen prüfen, Gift zu Servi: Bonus wählen] | Danach: Ausgang zu Chimeral Wetlands finden | Karte: [Jungle Ruins]
 == G3_2_1 Infested Barrens
@@ -175,7 +175,7 @@
 == G3_2_2 The Matlan Waterways
    Jetzt: Bis zum großen Hebel am Ende laufen | Story: [Bis zum großen Hebel am Ende laufen] | Lohnt sich: [Eingang zu The Azak Bog finden, Ravaged Corpse: Servi rufen, Shaman's Hut] | Danach: Mit Alva reden, dann in The Drowned City | Karte: [Canal Mechanism]
 == G3_7 The Azak Bog
-   Jetzt: Bis zum großen Hebel am Ende laufen | Hin: Von hier zu Fuß nach The Matlan Waterways, oder über den Wegpunkt. | Story: [Bis zum großen Hebel am Ende laufen] | Lohnt sich: [Ignagduk, the Bog Witch töten, Flameskin Ritual] | Danach: Mit Alva reden, dann in The Drowned City | Karte: [The Matlan Waterways]
+   Jetzt: Bis zum großen Hebel am Ende laufen | Hin: Von hier zu Fuß nach The Matlan Waterways, oder über den Wegpunkt. | Story: [Bis zum großen Hebel am Ende laufen] | Lohnt sich: [Ignagduk, the Bog Witch töten, Flameskin Ritual] | Danach: Mit Alva reden, dann in The Drowned City | Karte: [Ignagduk]
 == G3_2_2 The Matlan Waterways
    Jetzt: Bis zum großen Hebel am Ende laufen | Story: [Bis zum großen Hebel am Ende laufen] | Lohnt sich: [Ravaged Corpse: Servi rufen, Shaman's Hut] | Danach: Mit Alva reden, dann in The Drowned City | Karte: [Canal Mechanism]
 == G3_town Ziggurat Encampment
@@ -185,7 +185,7 @@
 == G3_8 The Drowned City
    Jetzt: Eingang zu Apex of Filth finden | Story: [Eingang zu Apex of Filth finden] | Lohnt sich: [The Molten Vault: Wegpunkt holen, Foul Quarters] | Danach: The Queen of Filth töten, Idol nehmen | Karte: [Apex of Filth]
 == G3_9 The Molten Vault
-   Jetzt: Eingang zu Apex of Filth finden | Hin: Von hier zu Fuß nach The Drowned City, oder über den Wegpunkt. | Story: [Eingang zu Apex of Filth finden] | Lohnt sich: [Mektul, the Forgemaster töten] | Danach: The Queen of Filth töten, Idol nehmen | Karte: [The Drowned City]
+   Jetzt: Eingang zu Apex of Filth finden | Hin: Von hier zu Fuß nach The Drowned City, oder über den Wegpunkt. | Story: [Eingang zu Apex of Filth finden] | Lohnt sich: [Mektul, the Forgemaster töten] | Danach: The Queen of Filth töten, Idol nehmen | Karte: [Mektul]
 == G3_town Ziggurat Encampment
    Jetzt: Eingang zu Apex of Filth finden | Hin: Von hier zu Fuß nach The Drowned City, oder über den Wegpunkt. | Story: [Eingang zu Apex of Filth finden] | Lohnt sich: [Gift zu Servi: Bonus wählen, Speer zu Servi, Oswald den Hammer geben] | Danach: The Queen of Filth töten, Idol nehmen | Karte: [The Drowned City]
 == G3_11 Apex of Filth
@@ -225,11 +225,11 @@
 > !Ja, weiter
    Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Eye of Hinekora: +2 Punkte und mehr, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [Makoru]
 == G4_4_1 Eye of Hinekora
-   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Drei Prüfungen bestehen, In The Silent Hall beten, Truhe hinter dem Wasserfall] | Danach: The Prisoner töten | Karte: [wegpunkt]
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Drei Prüfungen bestehen, In The Silent Hall beten, Truhe hinter dem Wasserfall] | Danach: The Prisoner töten | Karte: [Kaom Trial, Maata Trial, Rakiata Trial]
 == G4_4_2 Halls of the Dead
-   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Drei Tests für Tattoos, Yama the White besiegen] | Danach: The Prisoner töten | Karte: [wegpunkt]
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Tawhoa's Test schaffen, Tattoo wählen, Tasalio's Test schaffen, Tattoo wählen, Ngamahu's Test schaffen, Tattoo wählen, Yama the White besiegen] | Danach: The Prisoner töten | Karte: [Tawhoa's Test]
 == G4_4_3 Trial of the Ancestors
-   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Silver Coin zu Navali] | Danach: The Prisoner töten | Karte: [wegpunkt]
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Silver Coin zu Navali] | Danach: The Prisoner töten | Karte: [Navali]
 > : You have received 2 Passive Skill Points.
    Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [] | Danach: The Prisoner töten | Karte: [wegpunkt]
 == G4_town Kingsmarch
@@ -291,7 +291,7 @@
 == G5_town The Hideaway
    Jetzt: Ausgang zum Eternal Pantheon finden | Hin: Wegpunkt „Plaza of Patrons“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über The Cisterns. | Story: [Ausgang zum Eternal Pantheon finden] | Lohnt sich: [Trank von Elwynian trinken, Cedrus die Figur Veronica geben] | Danach: Temple of Innocence öffnen
 > : You have received 2 Passive Skill Points.
-   Jetzt: Ausgang zum Eternal Pantheon finden | Hin: Wegpunkt „Plaza of Patrons“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über The Cisterns. | Story: [Ausgang zum Eternal Pantheon finden] | Lohnt sich: [Trank von Elwynian trinken] | Danach: Temple of Innocence öffnen
+   Jetzt: Ausgang zum Eternal Pantheon finden | Hin: Wegpunkt „Plaza of Patrons“ auf der Weltkarte anklicken. Fehlt er dir, dann zu Fuß über The Cisterns. | Story: [Ausgang zum Eternal Pantheon finden] | Lohnt sich: [Trank von Elwynian trinken, Cedrus die Figur Veronica geben] | Danach: Temple of Innocence öffnen
 == G5_7 Eternal Pantheon
    Jetzt: Temple of Innocence öffnen | Story: [Temple of Innocence öffnen] | Lohnt sich: [Ring of Statues] | Danach: Ausgang zu Gardens of Cecilia finden
 == G5_8_1 The Hallowed Tombs
@@ -351,4 +351,4 @@
 == G_Endgame_Town The Ziggurat Refuge
    Jetzt: Mit Doryani reden und Buch benutzen | Story: [Mit Doryani reden und Buch benutzen, Waystone holen und die erste Karte öffnen] | Lohnt sich: [Resistenzen auf 75 % bringen] | Danach: Die erste Karte schaffen | Karte: [Doryani]
 > : You have received 2 Passive Skill Points.
-   Jetzt: Waystone holen und die erste Karte öffnen | Story: [Waystone holen und die erste Karte öffnen] | Lohnt sich: [Resistenzen auf 75 % bringen] | Danach: Die erste Karte schaffen | Karte: [Doryani, Map Device]
+   Jetzt: Mit Doryani reden und Buch benutzen | Story: [Mit Doryani reden und Buch benutzen, Waystone holen und die erste Karte öffnen] | Lohnt sich: [Resistenzen auf 75 % bringen] | Danach: Die erste Karte schaffen | Karte: [Doryani]
