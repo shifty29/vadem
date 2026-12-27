@@ -285,11 +285,20 @@ final class HeroTab {
       if (needs == null || !window.isUnfolded(name)) continue;
       board.point("Level", "Die erste Stufe verlangt Level " + needs.level() + "." + (own.level() == 0 ? "" : " Du bist Level " + own.level() + "."));
       if (!needs.attributes().isEmpty()) board.point("Attribute", inGerman(needs.attributes()) + ". Wie viel du hast, zeigt im Spiel die Taste C.");
-      if (needs.weapon().equals("Martial Weapon")) board.point("Waffe", "Er braucht eine Angriffswaffe, im Spiel „Martial Weapon“. Das sind zum Beispiel Crossbow, Bow und Mace. Wand, Staff und Sceptre zählen nicht.");
+      if (!needs.weapon().isEmpty()) board.point("Waffe", weapon(needs.weapon()));
       board.point("Freier Spirit", "Er belegt " + needs.spirit() + " Spirit. Was andere Skills schon belegen, zählt nicht mit. Wie viel frei ist, steht im Spiel im Skillfenster.");
       board.point("Einschalten", "Den Gem nur zu haben reicht nicht: Rechtsklick auf den Uncut Spirit Gem, " + name + " auswählen, einsetzen und im Skillfenster einschalten.");
       board.point("Andere Wege", "Jeder Uncut Spirit Gem ab Level " + app.gems().tier(id) + " passt. Hast du schon einen, brauchst du dafür nirgends hin.");
     }
+  }
+
+  /** Womit ein Skill nur geht. Die Arten heißen wie im Spiel, damit man sie dort wiederfindet. */
+  static String weapon(String kind) {
+    return switch (kind) {
+      case "Martial Weapon" -> "Er braucht eine Angriffswaffe, im Spiel „Martial Weapon“. Das sind zum Beispiel Crossbow, Bow und Mace. Wand, Staff und Sceptre zählen nicht.";
+      case "Melee Martial Weapon" -> "Er braucht eine Waffe für den Nahkampf, im Spiel „Melee Martial Weapon“. Bow, Crossbow, Wand, Staff und Sceptre zählen nicht.";
+      default -> "Er geht nur mit " + kind.replaceFirst(", ([^,]+)$", " oder $1") + ". Ohne wirkt er nicht.";
+    };
   }
 
   private static String inGerman(String attributes) {

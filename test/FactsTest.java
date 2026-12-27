@@ -27,6 +27,7 @@ public class FactsTest {
     numbers(guide);
     gems(guide);
     values(guide, tiers);
+    bonuses(guide);
     waystones(guide);
     finishes(guide);
     keys();
@@ -70,6 +71,22 @@ public class FactsTest {
     }
     Checks.check(bosses > 150, bosses + " Karten zum Vergleichen");
     none(bad, "Bosse, Flaschen und Lauftempo wie in den Spieldaten");
+  }
+
+  /** Jeder Bonus im Ring des Passivbaums, den GGG nennt, steht in der Anleitung, unter derselben Nummer und mit derselben Zahl. */
+  private static void bonuses(Guide guide) throws Exception {
+    var bad = new ArrayList<String>();
+    var rings = new HashMap<String, Guide.Step>();
+    for (var section : guide.sections()) for (var step : section.steps()) for (String ring : step.get("ring").split(";")) if (!ring.isBlank()) rings.put(ring.strip(), step);
+    String pages = guide.pages(Guide.ENDGAME).stream().map(s -> s.fields().toString()).toList().toString();
+    var real = table("boni-ggg.txt");
+    for (var line : real) {
+      var step = rings.remove(line[0] + " " + line[1]);
+      String number = line[2].replaceFirst("^\\D*(\\d+).*$", "$1");
+      if (step == null ? !pages.contains(line[1]) || !pages.contains(number) : !line[2].equals("nach Wahl") && !step.get("lohn").contains("+" + number + " ")) bad.add(String.join(" | ", line));
+    }
+    for (String left : rings.keySet()) bad.add("nur in der Anleitung: " + left);
+    none(bad, real.size() + " Boni im Ring wie bei GGG");
   }
 
   /** Jeder verlangte Waystone steht mit Quelle in der Liste, und der Satz nennt dieselbe Stufe wie die Angabe, mit der Vadem rechnet. */

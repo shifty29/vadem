@@ -1,6 +1,6 @@
 # Werte aus den Spieldaten, als Vergleich für den Test FactsTest: Bosse der Karten im Endgame, ab welchem Level es
 # welche Flasche gibt und ab welchem Gegenstandslevel wie viel Lauftempo auf Stiefeln möglich ist.
-# Quelle: Path of Building 0.27.0 (MIT), WorldAreas.lua, Bases/flask.lua und ModItem.lua, Stand 1.0.
+# Quelle: Path of Building 0.28.1 (MIT), WorldAreas.lua, Bases/flask.lua und ModItem.lua, Stand 1.0.
 # Nach einem Update des Spiels neu erzeugen, nicht von Hand ändern.
 stiefel | 10 | 1
 stiefel | 15 | 16

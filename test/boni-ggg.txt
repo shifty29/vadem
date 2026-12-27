@@ -1,0 +1,21 @@
+# Dauerhafte Boni im Ring um die Mitte des Passivbaums, als Vergleich für den Test FactsTest: Nummer | Name | Wirkung
+# Quelle: der offizielle Export des Passivbaums von GGG. Erzeugt mit werkzeug/Daten.java, nicht von Hand ändern.
+7753 | Uhtred's Boon | +10 to Spirit
+7855 | Tattoo of Ngamahu | nach Wahl
+9654 | Eye of Hinekora | 5% increased maximum Mana
+14354 | Gemrot Skull | +30 to Spirit
+17386 | Candlemass' Essence | +20 to maximum Life
+22820 | Clan Relics | nach Wahl
+30762 | Tattoo of Tawhoa | nach Wahl
+34570 | Head of the Winter Wolf | +10% to Cold Resistance
+44745 | Vorana's Boon | +5% to all Elemental Resistances
+46213 | Gembloom Skull | +30 to Spirit
+48343 | Mysterious Vial | 5% increased maximum Life
+49123 | The Flame Core | +10% to Fire Resistance
+49308 | Sisters of Garukhan | +10% to Lightning Resistance
+52660 | Venom Draught | nach Wahl
+55625 | Gemcrust Skull | +40 to Spirit
+57906 | Medved's Boon | 5% increased maximum Life / 5% increased maximum Mana
+61559 | Tattoo of Tasalio | nach Wahl
+61963 | Karui Lesson | nach Wahl
+64768 | Goddess of Justice | nach Wahl

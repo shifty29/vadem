@@ -45,6 +45,16 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 
 Die Texte liegen in `programm/anleitung`. Wie eine Datei aufgebaut ist, steht oben in `akt1.txt`, was im Endgame dazukommt, in `endgame.txt`. Namen und Bosse der Karten stehen in `programm/daten/atlas.txt`, Namen von Gebieten ohne eigene Schritte in `gebiete.txt`, das Verzeichnis „Begriffe von A bis Z“ in `begriffe.txt` und `gegenstaende.txt`. Personen mit Ausrufezeichen und der Name der laufenden Liga stehen in `personen.txt`. Beginnt eine neue Liga, dort den Namen ändern und alle Schritte der Art `LIGA` durchsehen. `./test.sh Checks` meldet Tippfehler in Feldern, unbekannte Gebiete und Karten, die nicht passen.
 
+## Nach einem Update des Spiels
+
+Grundtypen, Gems und Passivbaum erzeugt `werkzeug/Daten.java` neu, aus Klonen von [PathOfBuilding-PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) und [poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export):
+
+```
+java -Xss16m werkzeug/Daten.java PathOfBuilding-PoE2 poe2-skilltree-export
+```
+
+Danach zeigt `git diff`, was sich im Spiel geändert hat, und `./test.sh FactsTest`, was in den Dateien von Hand nicht mehr stimmt. Neue Arten von Ausrüstung meldet das Werkzeug mit einem Fehler, damit nichts still verschwindet.
+
 ## Prüfen
 
 Unter Linux mit JDK 25 und `xvfb`:

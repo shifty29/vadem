@@ -240,7 +240,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
   /** Path of Building nennt bei Waffen nur die Zusätze. Schaden und Tempo ergeben sich aus dem Grundtyp und diesen Zeilen. */
   private static List<String> attack(Item item, Bases.Base base, int quality) {
     double physical = (base.hit() + item.added("Physical")) * (1 + item.total("^(\\d+)% increased Physical Damage\\b") / 100) * (1 + quality / 100.0);
-    double other = item.added("(?:Fire|Cold|Lightning|Chaos)");
+    double other = base.other() + item.added("(?:Fire|Cold|Lightning|Chaos)");
     double speed = base.speed() * (1 + item.total("^(\\d+)% increased Attack Speed\\b") / 100);
     var out = new ArrayList<String>();
     out.add("Physical Damage: " + round(physical) + "-" + round(physical));

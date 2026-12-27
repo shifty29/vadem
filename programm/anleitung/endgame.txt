@@ -9,7 +9,7 @@
 # Welche Karte welchen Boss hat, steht in daten/atlas.txt.
 #
 # Quellen: domistae/poe2-leveling (MIT), poe2db.tw (Schritte der Quest, nötige Stufen), poe2wiki.net, conquestcapped.com,
-# expcarry.com, gamertagmythras.com, rankedboost.com. Texte sind eigene Worte. Die Kennungen stammen aus Path of Building.
+# expcarry.com, gamertagmythras.com, rankedboost.com. Boni der Expedition: Baum-Export von GGG 1.0.1, allthings.how, mobalytics.gg. Texte sind eigene Worte. Die Kennungen stammen aus Path of Building.
 
 == G_Endgame_Town | The Ziggurat Refuge
 wenn: gebiet G_Endgame_Town
@@ -301,6 +301,13 @@ von: MapMothersoul_Female_Quest
   punkt: Expedition (Südosten) | Du siehst die Belohnung vor dem Kampf und fährst mit Farrow aufs Meer.
   punkt: Delirium (Südwesten) | Je tiefer im Nebel, desto schwerer. Bringt besondere Punkte für dein Amulett.
   punkt: Fate of the Vaal (Nordosten) | Du baust einen Tempel. Für starke Charaktere.
+- LOHNT | Vier dauerhafte Boni aus der Expedition
+  tun: Rede in den Ruins of Kingsmarch mit Dannig. Seine Quest „The Grand Expedition“ führt dich zu vier Bossen. Zu jedem gehört ein eigenes Logbook, und jeder gibt einen Bonus.
+  punkt: Medved's Boon | +5 % Leben und +5 % Mana. Er kommt zuerst, das Logbook gibt dir Makoru.
+  punkt: Vorana's Boon | +5 % auf Feuer-, Kälte- und Blitz-Resistenz. Das Logbook gibt dir Gwennen.
+  punkt: Uhtred's Boon | +10 Spirit. Das Logbook gibt dir Rog.
+  punkt: Olroth's Boon | +1 Punkt im Passivbaum. Das Logbook gibt dir Dannig.
+  tipp: Der Bonus zählt erst, wenn du ihn im Inventar benutzt. Nur mitnehmen reicht nicht.
 - KANN | Conquerors of Wraeclast, die Liga
   tun: Bau deine Festung auf und schick Truppen los. Das läuft getrennt vom Atlas-Baum, du kannst es auch liegen lassen.
   tipp: Gib deinen Truppen die niedrigen Waystones, die du selbst nicht mehr brauchst.

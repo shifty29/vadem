@@ -116,7 +116,7 @@ public class GearTest {
     // ---------- Beide Hände, Waffenart, Anforderungen ----------
     var hammer = new Item(HAMMER);
     same("Mace", bases.of(hammer).kind(), "Waffenart ohne Hände");
-    same("Quarterstaff", bases.all().stream().filter(b -> b.group().equals("Staff Warstaff")).findFirst().orElseThrow().kind(), "Quarterstaff heißt in den Daten anders");
+    same("Quarterstaff", bases.all().stream().filter(b -> b.group().equals("Quarterstaff")).findFirst().orElseThrow().kind(), "Quarterstaff ist eine eigene Waffenart");
     same(java.util.Map.of("Str", 60), hammer.needs(), "Stärke zum Tragen");
     same(java.util.Map.of("Str", 16, "Dex", 16), crossbow.needs(), "Zwei Attribute");
     var both = GearCheck.compare(List.of(new Item(CLUB), new Item(SHIELD)), hammer).stream().map(GearCheck.Change::text).toList();
