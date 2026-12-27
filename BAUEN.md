@@ -4,7 +4,7 @@
 - `programm`: was neben dem Programm liegt: Anleitung, Karten, Daten, Schriften, Lizenzen
 - `setup`: Bauskript, Installationsprogramm, Programmzeichen
 - `test`: Prüfungen, zum Beispiel `Rules` (GGG-Regeln), `Damage` (kaputte Dateien, fehlendes oder riesiges Log), `Everyday` (Alltag mit Neustarts), `Campaign` (ganze Kampagne)
-- `website`: die Seite, entsteht aus denselben Textdateien wie das Programm
+- `website`: die Seite, entsteht aus denselben Textdateien wie das Programm, und in `website/dienst` ein kleiner Dienst, der Besuche zählt und Nachrichten annimmt
 - `GGG-PRUEFUNG.md`: welche Regel wie eingehalten wird
 
 Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
@@ -92,8 +92,22 @@ Unter Windows mit JDK 25 und NSIS (`winget install NSIS.NSIS`):
 powershell -ExecutionPolicy Bypass -File setup\bauen.ps1
 ```
 
-Versionsnummer und Datum stehen nur in `App.java`. Für eine neue Version dort ändern, `docs/neuigkeiten.md` anpassen und ein Tag wie `v1.1.0` setzen. GitHub baut dann die Setup-Datei, installiert sie zur Probe und legt den Release an.
+Versionsnummer und Datum stehen nur in `App.java`. Für eine neue Version dort ändern, `docs/neuigkeiten.md` anpassen, dieselbe Nummer in `website/ausgabe.txt` eintragen (sie steht neben dem Knopf zum Herunterladen) und ein Tag wie `v1.1.0` setzen. GitHub baut dann die Setup-Datei, installiert sie zur Probe und legt den Release an.
 
 ## Website
 
-`website/bauen.sh` schreibt die fertige Seite nach `website/out`. Texte der Seiten liegen pro Sprache in einem Ordner, zum Beispiel `website/de`. Auf dem Server einmal `website/.env` mit `DOMAIN=...` und `website/anschrift.txt` für das Impressum anlegen, danach bringt `git pull && docker compose up -d --build` im Ordner `website` die neue Fassung online.
+`website/bauen.sh` schreibt die fertige Seite nach `website/out`. Texte der Seiten liegen pro Sprache in einem Ordner, zum Beispiel `website/de`. Auf dem Server einmal `website/.env` mit `DOMAIN=...` und `ZUGANG=...` (der Code für das Postfach, mindestens 12 Zeichen) und `website/anschrift.txt` für das Impressum anlegen, danach bringt `git pull && docker compose up -d --build` im Ordner `website` die neue Fassung online.
+
+### Dienst: Besuche und Nachrichten
+
+`website/pruefen.sh` baut die Seite und prüft den Dienst (JDK 25 und Node).
+
+| Klasse | Aufgabe |
+|---|---|
+| `Dienst` | nimmt Anfragen vom Webserver an, Grenzen gegen Missbrauch |
+| `Zaehler` | Summen je Tag. Adresse und Browser werden nur im Arbeitsspeicher und nur bis Mitternacht zu einer Prüfzahl verrechnet |
+| `Postfach` | Nachrichten und Auszüge, nach einem Jahr gelöscht |
+| `Auszug` | prüft jede Zeile einer Client.txt gegen `website/auszug.txt`, so wie vorher `mitmachen.js` im Browser |
+| `Zugang`, `Uebersicht`, `Downloads` | Anmeldung und Übersicht unter `/postfach/`, Zahlen von GitHub |
+
+Der Webserver fragt vor jeder Seite kurz beim Dienst an, siehe `website/Caddyfile`. Steht er still, kommt die Seite trotzdem, nur gezählt wird dann nicht. Ein Link mit `?von=name` zeigt in der Übersicht, woher jemand kam, auch wenn das Programm dort es nicht verrät. Die Daten liegen im Volume `vadem_post`.

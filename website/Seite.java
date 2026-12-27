@@ -23,6 +23,10 @@ public final class Seite {
   private static final Path OUT = SITE.resolve("out");
   /** Name und Anschrift für das Impressum, eine Angabe pro Zeile. Die Datei liegt nur auf dem Server, nicht bei GitHub. */
   private static final Path ADDRESS = SITE.resolve("anschrift.txt");
+  /** Welche Version man gerade herunterladen kann. Der Quelltext ist oft schon weiter. */
+  private static final Path RELEASED = SITE.resolve("ausgabe.txt");
+  /** Regeln für den Auszug aus einer Client.txt. Browser und Dienst lesen dieselbe Datei. */
+  private static final Path RULES = SITE.resolve("auszug.txt");
   private static final Map<Color, String> COLORS = Map.of(Theme.BOSS, "boss", Theme.ZONE, "gebiet", Theme.PERSON, "person", Theme.QUEST, "ding",
       Theme.FIRE, "feuer", Theme.COLD, "kaelte", Theme.LIGHTNING, "blitz", Theme.CHAOS, "chaos");
   /** Was in der Vorführung auf der Startseite passiert: Beschriftung des Knopfs und die Meldungen des Spiels. */
@@ -40,13 +44,29 @@ public final class Seite {
   private final Maps maps;
   private final Route neutral;
   private final Terms terms;
+  /** Alle Seiten, auch solche, die Suchmaschinen nicht zeigen sollen, und davon die öffentlichen. */
+  private final List<String> pages = new ArrayList<>();
+  private final List<String> listed = new ArrayList<>();
 
   public static void main(String[] args) throws IOException {
-    for (var language : List.of(new Language("de", "/", Path.of("programm/anleitung")))) new Seite(language).write();
+    var pages = new ArrayList<String>();
+    var listed = new ArrayList<String>();
+    var rules = new ArrayList<>(Files.readAllLines(RULES));
+    for (var language : List.of(new Language("de", "/", Path.of("programm/anleitung")))) {
+      var site = new Seite(language);
+      site.write();
+      pages.addAll(site.pages);
+      listed.addAll(site.listed);
+      site.speakers().stream().map(s -> "sprecher: " + s).filter(s -> !rules.contains(s)).forEach(rules::add);
+    }
     try (var files = Files.list(SITE.resolve("statisch"))) {
       for (Path file : files.toList()) copy(file, OUT.resolve("statisch").resolve(file.getFileName()));
     }
     copy(SITE.resolve("favicon.svg"), OUT.resolve("favicon.svg"));
+    Files.write(OUT.resolve("statisch/seiten.txt"), pages);
+    Files.write(OUT.resolve("statisch/auszug.txt"), rules);
+    Files.writeString(OUT.resolve("sitemap.xml"), listed.stream().map(p -> "<url><loc>" + App.WEBSITE + p + "</loc></url>\n").collect(Collectors.joining("", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n", "</urlset>\n")));
+    Files.writeString(OUT.resolve("robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + App.WEBSITE + "/sitemap.xml\n");
   }
 
   private Seite(Language language) throws IOException {
@@ -79,6 +99,8 @@ public final class Seite {
     for (int act = 1; act <= Atlas.ACT; act++) act(act);
     page("handbuch/", "handbuch", Map.of("handbuch", questions(Guide.MANUAL), "endgame", questions(Guide.ENDGAME), "begriffe", glossary(), "karten", charts()));
     page("hilfe/", "hilfe", Map.of("hilfe", questions(Guide.HELP)));
+    page("mitmachen/", "mitmachen", Map.of());
+    page("mitmachen/danke/", "danke", Map.of());
     page("impressum/", "impressum", Map.of());
     page("datenschutz/", "datenschutz", Map.of());
     page("404.html", "fehlt", Map.of());
@@ -98,7 +120,7 @@ public final class Seite {
     for (String line : body.substring(4, end).strip().split("\n")) head.put(line.substring(0, line.indexOf(':')).strip(), line.substring(line.indexOf(':') + 1).strip());
     String html = Files.readString(SITE.resolve("rahmen.html"))
         .replace("{{inhalt}}", body.substring(end + 3).strip())
-        .replace("{{tab}}", name.equals("start") ? App.NAME : escape(head.get("titel")) + " | " + App.NAME)
+        .replace("{{tab}}", escape(name.equals("start") ? App.NAME + ": " + head.get("titel") : head.get("titel") + " | " + App.NAME))
         .replace("{{titel}}", escape(head.get("titel")))
         .replace("{{beschreibung}}", escape(head.getOrDefault("beschreibung", "")))
         .replace("{{robots}}", head.containsKey("verborgen") ? "<meta name=\"robots\" content=\"noindex\">" : "")
@@ -107,7 +129,8 @@ public final class Seite {
         .replace("{{wurzel}}", language.root())
         .replace("{{adresse}}", App.WEBSITE + language.root() + address)
         .replace("{{anschrift}}", Files.exists(ADDRESS) ? escape(Files.readString(ADDRESS).strip()).replace("\n", "<br>") : "website/anschrift.txt fehlt")
-        .replace("{{version}}", App.VERSION)
+        .replace("{{ausgabe}}", Files.readString(RELEASED).strip())
+        .replace("{{angaben}}", name.equals("start") ? about(head) : "")
         .replace("{{pflichthinweis}}", GuideWindow.AFFILIATION);
     for (var text : texts.entrySet()) html = html.replace("{{" + text.getKey() + "}}", text.getValue());
     html = html.replaceAll("/statisch/[\\w-]+\\.(?:css|js|svg|png)", "$0?v=" + state());
@@ -115,6 +138,38 @@ public final class Seite {
     Path file = OUT.resolve(language.root().substring(1) + address + (address.endsWith(".html") ? "" : "index.html"));
     Files.createDirectories(file.toAbsolutePath().getParent());
     Files.writeString(file, html);
+    if (address.endsWith(".html")) return;
+    pages.add(language.root() + address);
+    if (!head.containsKey("verborgen")) listed.add(language.root() + address);
+  }
+
+  /** Dieselben Angaben noch einmal so, wie Suchmaschinen sie lesen. Nur, was auch auf der Seite steht. */
+  private String about(Map<String, String> head) {
+    var facts = new LinkedHashMap<String, String>();
+    facts.put("@context", "https://schema.org");
+    facts.put("@type", "SoftwareApplication");
+    facts.put("name", App.NAME);
+    facts.put("description", head.get("beschreibung"));
+    facts.put("url", App.WEBSITE + language.root());
+    facts.put("image", App.WEBSITE + "/statisch/vorschau.png");
+    facts.put("applicationCategory", "GameApplication");
+    facts.put("operatingSystem", "Windows");
+    facts.put("inLanguage", language.code());
+    return "<script type=\"application/ld+json\">{" + facts.entrySet().stream().map(f -> quote(f.getKey()) + ":" + quote(f.getValue())).collect(Collectors.joining(",")) + ",\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\"}}</script>";
+  }
+
+  /**
+   * Wer in der Geschichte spricht und nur ein Wort heißt. Sonst wäre er von einem Spieler nicht zu unterscheiden. Bosse zählen nur in
+   * dem Gebiet, in dem man sie trifft, denn dort ist niemand Fremdes dabei.
+   */
+  private List<String> speakers() {
+    var out = new java.util.TreeSet<>(names.people().stream().filter(n -> !n.contains(" ")).toList());
+    for (var section : guide.sections()) if (section.isPlace() && !section.isTown() && section.act() < Atlas.ACT) for (var step : section.steps())
+      for (var span : names.find(step.title())) {
+        String name = step.title().substring(span.from(), span.to());
+        if (span.color().equals(Theme.BOSS) && !name.contains(" ")) out.add(name + " @ " + section.id());
+      }
+    return List.copyOf(out);
   }
 
   /** Kennzahl aus dem Inhalt von statisch. Ändert sich dort etwas, lädt der Browser neu, statt Altes aus dem Speicher zu nehmen. */
@@ -151,7 +206,9 @@ public final class Seite {
   }
 
   private void act(int act) throws IOException {
-    var body = new StringBuilder("<!--\ntitel: " + title(act) + "\nbeschreibung: " + text(act < Atlas.ACT ? "akt.beschreibung" : "endgame.beschreibung").replace("{akt}", "" + act) + "\n-->\n");
+    String sketched = sections(act).stream().anyMatch(s -> !maps.of(s.id()).isEmpty()) ? text("mit.karten") : "";
+    String zoneNames = sections(act).stream().filter(s -> !s.isTown() && s.hasStory()).map(Guide.Section::name).distinct().limit(4).collect(Collectors.joining(", ")) + " " + text("und.mehr");
+    var body = new StringBuilder("<!--\ntitel: " + text(act < Atlas.ACT ? "akt.seite" : "endgame.seite").replace("{akt}", "" + act).replace("{karten}", sketched) + "\nbeschreibung: " + text(act < Atlas.ACT ? "akt.beschreibung" : "endgame.beschreibung").replace("{akt}", "" + act).replace("{gebiete}", zoneNames).replace("{karten}", sketched) + "\n-->\n");
     var list = new StringBuilder();
     var zones = new StringBuilder();
     var seen = new HashSet<String>();

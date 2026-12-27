@@ -4,6 +4,7 @@ services:
     build:
       context: ..
       dockerfile: website/Dockerfile
+      target: web
     restart: unless-stopped
     ports:
       - "80:80"
@@ -16,5 +17,24 @@ services:
       - ./weitere:/etc/caddy/weitere:ro
     mem_limit: 128m
 
+  # Fällt er aus, bleibt die Website trotzdem da. Seine Daten liegen im Volume „post“.
+  dienst:
+    build:
+      context: ..
+      dockerfile: website/Dockerfile
+      target: dienst
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+      ZUGANG: ${ZUGANG:?ZUGANG fehlt in website/.env}
+      RELEASES: https://api.github.com/repos/shifty29/vadem/releases
+    volumes:
+      - post:/daten
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+
 volumes:
   zertifikate:
+  post:

@@ -1,0 +1,65 @@
+<!--
+titel: Erzähl uns, wie es war
+beschreibung: Vadem für Path of Exile 2 ausprobiert? Schreib uns ohne Anmeldung, was geholfen hat und wo du hängen geblieben bist. Auf Wunsch mit einem Auszug aus deiner Client.txt, ohne Chat und ohne Namen.
+-->
+<section class="seitenkopf">
+  <h1>Erzähl uns, wie es war</h1>
+  <p>Vadem entsteht in der Freizeit und wird mit jedem besser, der damit spielt. Ein Satz reicht schon, eine Anmeldung brauchst du nicht.</p>
+  <p>Am meisten helfen uns diese Fragen:</p>
+  <ul class="punkte">
+    <li>Wo bist du hängen geblieben, und was stand da gerade im Fenster?</li>
+    <li>Hat ein Schritt, ein Weg oder eine Karte nicht gestimmt?</li>
+    <li>War es zu viel Text, zu wenig oder genau richtig?</li>
+    <li>Was hättest du gebraucht, das es noch nicht gibt?</li>
+  </ul>
+</section>
+
+<section class="schmal">
+  <form class="brief" id="brief" method="post" action="/mitmachen/senden"
+    data-liest="Liest deine Datei, {p} %. Sie bleibt dabei auf deinem PC."
+    data-uebrig="{n} von {alle} Zeilen bleiben übrig. Nur die werden mitgeschickt. Hier siehst du die letzten davon:"
+    data-leer="In dieser Datei steht nichts aus der Kampagne seit Version 1.0 des Spiels. Richtig ist die Client.txt aus dem Ordner „logs“."
+    data-kaputt="Diese Datei ließ sich nicht lesen. Deine Nachricht kannst du trotzdem abschicken."
+    data-nurauszug="(nur ein Auszug, ohne Nachricht)"
+    data-sendet="Wird abgeschickt …"
+    data-danke="Danke, deine Nachricht ist da. Ihre Nummer ist {nr}. Nenn sie uns, wenn wir sie wieder löschen sollen."
+    data-mitauszug="Der Auszug ist auch angekommen."
+    data-ohneauszug="Nur der Auszug kam nicht an."
+    data-fehler="Das hat nicht geklappt. Dein Text steht noch hier, versuch es bitte gleich noch einmal.">
+    <label for="text">Deine Nachricht</label>
+    <textarea id="text" name="text" rows="8" maxlength="5000" required></textarea>
+    <label for="kontakt">Möchtest du eine Antwort? Dann E-Mail oder Discord-Name <span class="leise">(freiwillig)</span></label>
+    <input id="kontakt" name="kontakt" maxlength="200" autocomplete="email" spellcheck="false">
+    <p class="weg" aria-hidden="true"><label>Dieses Feld bitte leer lassen <input name="betreff" tabindex="-1" autocomplete="off"></label></p>
+    <div id="auszug" hidden>
+      <label for="datei">Auszug aus deiner Client.txt <span class="leise">(freiwillig)</span></label>
+      <p>Dein Browser schneidet vorher alles weg, was nicht zur Kampagne gehört: Chat, Spielernamen, Adressen und Angaben zu deinem PC. Was übrig bleibt, siehst du, bevor du es abschickst.</p>
+      <input id="datei" type="file" accept=".txt,text/plain">
+      <div id="ergebnis" hidden>
+        <p></p>
+        <pre tabindex="0"></pre>
+        <p><a download="Auszug.txt">Den ganzen Auszug ansehen</a> <button type="button" class="knopf still" id="verwerfen">Doch nicht mitschicken</button></p>
+      </div>
+    </div>
+    <p id="meldung" role="status" hidden></p>
+    <p><button type="submit" class="knopf">Abschicken</button></p>
+    <p class="leise">Lesen können das nur wir. Nach spätestens einem Jahr wird es gelöscht, auf Wunsch sofort. Mehr dazu beim <a href="{{wurzel}}datenschutz/">Datenschutz</a>.</p>
+  </form>
+</section>
+
+<section class="reihen">
+  <h2>Warum die Client.txt so hilft</h2>
+  <p>Das Spiel schreibt in diese Datei, welches Gebiet du betrittst, was Personen und Bosse sagen und wann du stirbst. Nur daran erkennt Vadem, wie weit du bist. Von vielen Bossen kennen wir den Satz noch nicht, den sie sagen, wenn sie besiegt sind. Dann muss Vadem nachfragen. Mit jedem Auszug werden es weniger Fragen, auch wenn du Vadem selbst gar nicht benutzt.</p>
+  <dl>
+    <div><dt>Bei Steam</dt><dd>Rechtsklick auf Path of Exile 2, „Verwalten“, „Lokale Dateien durchsuchen“. Die Datei liegt dort im Ordner <code>logs</code>.</dd></div>
+    <div><dt>Beim Launcher von GGG</dt><dd>Meist unter <code>C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs</code>.</dd></div>
+    <div><dt>Bleibt drin</dt><dd>Gebiete, Level, Tode, Punkte, Boni und was Personen und Bosse sagen. Aus Spielernamen wird „Figur1“, aus Datum und Uhrzeit die Zeit seit der ersten Zeile.</dd></div>
+    <div><dt>Fällt weg</dt><dd>alles andere. Die Regeln stehen <a href="https://github.com/shifty29/vadem/blob/main/website/auszug.txt">offen auf GitHub</a>, und der Server prüft jede Zeile noch einmal.</dd></div>
+  </dl>
+</section>
+
+<section class="reihen">
+  <h2>Lieber öffentlich?</h2>
+  <p>Fehler und Ideen kannst du auch <a href="https://github.com/shifty29/vadem/issues/new/choose">auf GitHub melden</a>. Dort sehen andere, was schon bekannt ist, und können mitreden.</p>
+</section>
+<script type="module" src="/statisch/mitmachen.js"></script>

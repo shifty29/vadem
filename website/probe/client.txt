@@ -1,0 +1,28 @@
+2026/11/30 20:00:00 100 cffb0719 [INFO Client 77] : Altername (Witch) is now level 40
+2026/12/20 18:00:00 200 36ec5eb9 [INFO Client 77] Enumerated adapter: NVIDIA GeForce Geheim
+2026/12/20 18:00:01 201 91c6ce0 [INFO Client 77] Connecting to instance server at 203.0.113.7:6112
+2026/12/20 18:00:02 202 b394acba [INFO Client 77] [ENGINE] Current directory: C:\Users\Echtername\Spiele
+2026/12/20 18:00:03 203 2caa05ff [DEBUG Client 77] Generating level 1 area "G1_1" with seed 101
+2026/12/20 18:05:00 204 3ef23181 [INFO Client 77] : Heldin_Eins (Ranger) is now level 2
+2026/12/20 18:05:10 205 3ef23181 [INFO Client 77] The Bloated Miller: Saw you in half!
+2026/12/20 18:05:11 206 3ef23181 [INFO Client 77] Heldin_Eins: ich wohne in Musterstadt
+2026/12/20 18:05:12 207 3ef23181 [INFO Client 77] Magnus: komm mal in Discord
+2026/12/20 18:05:13 208 3ef23348 [INFO Client 77] #Fremder: verkaufe alles
+2026/12/20 18:05:14 209 3ef23348 [INFO Client 77] $Fremder: WTS Mirror
+2026/12/20 18:05:15 210 3ef23348 [INFO Client 77] %Partner: meine Mail ist a@b.de
+2026/12/20 18:05:16 211 3ef23348 [INFO Client 77] @From <GILDE> Fremder: Hallo Heldin_Eins
+2026/12/20 18:05:17 212 3ef23348 [INFO Client 77] &<GILDE> Gildenfreund: bis morgen
+2026/12/20 18:05:18 213 3ef23181 [INFO Client 77] <GILDE> Heldin_Eins: geheim
+2026/12/20 18:05:19 214 3ef23181 [INFO Client 77] : AFK mode is now ON. Autoreply "bin in Musterstadt"
+2026/12/20 18:05:20 215 3ef23181 [INFO Client 77] : Fremder has joined the area.
+2026/12/20 18:05:21 216 3ef23181 [INFO Client 77] Boese Person: schau auf https://example.org
+2026/12/20 18:06:00 217 3ef23181 [INFO Client 77] : Heldin_Eins has been slain.
+2026/12/20 18:06:30 218 3ef23181 [INFO Client 77] : Partner has been slain.
+2026/12/20 18:07:00 219 2caa05ff [DEBUG Client 77] Generating level 55 area "G5_15" with seed 102
+2026/12/20 18:07:30 220 3ef23181 [INFO Client 77] Magnus: Ihr kommt hier nicht vorbei!
+2026/12/20 18:08:00 221 3ef23181 [INFO Client 77] : You have received 2 Passive Skill Points.
+2026/12/20 18:08:10 222 3ef23181 [INFO Client 77] : Heldin_Eins has received +30 to [Spirit|Spirit]
+2026/12/20 18:08:20 223 aabbccdd [INFO Client 77] Successfully allocated passive skill id: projectiles18, name: Projectile Damage
+2026/12/21 00:08:20 224 3ef23181 [INFO Client 77] Una: The way is open.
+kaputte Zeile Heldin_Eins
+2026/12/21 00:08:21 225 3ef23181 [INFO Client 77] The King in the Mists: <i>{Ko leor}... traveller.

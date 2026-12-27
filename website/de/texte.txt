@@ -4,11 +4,16 @@ hauptmenue: Hauptmenü
 nav.kampagne: Kampagne
 nav.handbuch: Handbuch
 nav.hilfe: Hilfe
+nav.mitmachen: Mitmachen
 nav.impressum: Impressum
 nav.datenschutz: Datenschutz
 nav.melden: Fehler melden
 akt: Akt
-akt.beschreibung: Alle Schritte in Akt {akt} von Path of Exile 2 mit Weg, Kartenskizze und dem Zeichen, an dem du merkst, dass du fertig bist.
+und.mehr: und mehr
+mit.karten: , Karten
+akt.seite: Path of Exile 2, Akt {akt}: alle Quests, Wege{karten} und Bosse
+endgame.seite: Path of Exile 2, Endgame: die Hauptquest Schritt für Schritt
+akt.beschreibung: Akt {akt} von Path of Exile 2 auf Deutsch: Hauptquest und Nebenquests in der richtigen Reihenfolge, Wege{karten}, Bosse und dauerhafte Boni. {gebiete}.
 endgame: Endgame
 endgame.beschreibung: Die Hauptquest im Endgame von Path of Exile 2 Schritt für Schritt, vom ersten Waystone bis zum Arbiter of Divinity.
 bis: bis
@@ -35,7 +40,7 @@ feld.tipp: Tipp
 feld.warum: Warum
 feld.ansagen: Ansagen
 ansagen: Er kündigt viele Angriffe mit einem Satz an. Das bedeuten sie:
-demo.naechstes: Als Nächstes
+demo.naechstes: Hauptweg
 demo.lohnt: Lohnt sich hier
 demo.redvale: Weiterlaufen: The Red Vale betreten
 demo.boss: Mit den Runen fertig werden und den Boss treffen

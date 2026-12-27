@@ -13,7 +13,8 @@ Vadem is in German for now and reads the English version of the game. An English
 
 ## Was es kann
 
-- **Der nächste Schritt steht immer oben.** Darunter, was sich im selben Gebiet noch lohnt. Nette Beute und alles aus der Liga bleiben zugeklappt.
+- **Der nächste Schritt steht immer oben**, und darüber, wofür er gut ist: Hauptweg, dein Ziel oder ein Abstecher. Darunter, was sich im selben Gebiet noch lohnt. Nette Beute und alles aus der Liga bleiben zugeklappt.
+- **Behält dein eigenes Ziel im Blick.** Wähl einen Boss, einen Bonus oder eine Quest, und Vadem führt dich hin, auch nach Tod, Umweg und Neustart. Nachschlagen kannst du auch: „Muss ich das machen?“
 - **Liest deinen Charakter auf einmal ein.** Mit einem kopierten Code aus [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) kennt Vadem Ausrüstung, Skills, Passivbaum und alle Boni der Kampagne. Es sagt dir dann genau, was noch fehlt.
 - **Prüft deine Ausrüstung.** Gegenstand im Spiel mit Strg+C kopieren, F6 drücken: Vadem sagt, was er macht, ob er zu deinem Level passt, ob er besser ist als das, was du trägst, und was dich der Wechsel kostet.
 - **Sagt dir, was dich stärker macht und woher du es bekommst.** Freie Punkte, bessere Waffe, Flaschen, die Resistenz für den Endboss, vergessene Boni, neue Skills aus deinem Build. Stirbst du zweimal an derselben Stelle, stehen die drei wichtigsten Tipps gleich beim Schritt, in der Stadt die besten Käufe.
@@ -42,9 +43,11 @@ Vadem liest die Logdatei des Spiels und, wenn du es einschaltest, auf Tastendruc
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
-## Etwas stimmt nicht?
+## Erzähl uns, wie es war
 
-[Melde es hier.](https://github.com/shifty29/vadem/issues/new/choose) Die Anleitung liegt als einfacher Text in [`programm/anleitung`](programm/anleitung), Verbesserungen sind auch als Pull Request willkommen. Aufbau und Bauen: [BAUEN.md](BAUEN.md).
+Vadem sucht Leute, die damit spielen. [Schreib uns ohne Anmeldung](https://vadem.marvinlorek.de/mitmachen/), was geholfen hat und wo du hängen geblieben bist. Dort kannst du auch einen Auszug aus deiner Client.txt mitschicken. Dein Browser schneidet vorher Chat, Namen und alles andere weg, was nicht zur Kampagne gehört.
+
+[Fehler melden geht auch hier auf GitHub.](https://github.com/shifty29/vadem/issues/new/choose) Die Anleitung liegt als einfacher Text in [`programm/anleitung`](programm/anleitung), Verbesserungen sind auch als Pull Request willkommen. Aufbau und Bauen: [BAUEN.md](BAUEN.md).
 
 ## Lizenz und Quellen
 

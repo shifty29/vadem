@@ -1,16 +1,89 @@
+{
+	# Auch wenn etwas schiefgeht, steht im Protokoll nicht, wer da war.
+	log default {
+		output stderr
+		format filter {
+			wrap console
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>headers delete
+				request>uri delete
+			}
+		}
+	}
+}
+
+# Fragt vor einer Seite beim Dienst nach, der nur zählt. Antwortet er nicht, kommt die Seite trotzdem, siehe handle_errors.
+(zaehlen) {
+	reverse_proxy {args.0} dienst:8080 {
+		method GET
+		rewrite /zaehlen
+		header_up X-Forwarded-Uri {http.request.orig_uri}
+		transport http {
+			dial_timeout 1s
+			response_header_timeout 1s
+		}
+		# Was er antwortet, ist egal. Danach geht es mit der Seite weiter.
+		handle_response {
+			vars gezaehlt ja
+		}
+	}
+}
+
 {$DOMAIN:localhost} {
 	root * /srv
 	encode zstd gzip
-	file_server
-	handle_errors {
-		rewrite * /404.html
-		file_server
+
+	@dienst path /mitmachen/senden /mitmachen/auszug /postfach /postfach/*
+	handle @dienst {
+		request_body {
+			max_size 5MB
+		}
+		header Cache-Control no-store
+		reverse_proxy dienst:8080
 	}
+
+	handle /herunterladen {
+		route {
+			import zaehlen *
+			redir https://github.com/shifty29/vadem/releases/latest/download/Vadem-Setup.exe 302
+		}
+	}
+
+	handle {
+		@seite {
+			method GET
+			path */
+		}
+		route {
+			import zaehlen @seite
+			file_server
+		}
+	}
+
+	handle_errors {
+		@ohnedienst expression {err.status_code} in [502, 503, 504]
+		handle @ohnedienst {
+			redir /herunterladen https://github.com/shifty29/vadem/releases/latest/download/Vadem-Setup.exe 302
+			redir /mitmachen/senden https://github.com/shifty29/vadem/issues/new/choose 303
+			try_files {path} {path}/index.html /404.html
+			file_server {
+				status 200
+			}
+		}
+		handle {
+			rewrite * /404.html
+			file_server
+		}
+	}
+
 	header {
 		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
-		Referrer-Policy no-referrer
+		Referrer-Policy same-origin
 		-Server
 	}
 	header /statisch/* Cache-Control "max-age=3600"

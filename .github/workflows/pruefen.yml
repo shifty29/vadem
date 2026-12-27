@@ -66,5 +66,7 @@ jobs:
         run: ./test.sh PaintTest
       - name: Gegenproben aus der Prüfung von außen
         run: ./test.sh Gegenproben
+      - name: Website, Zähler, Postfach und Auszug
+        run: website/pruefen.sh
       - name: Ganze Kampagne
         run: ./test.sh Campaign test/route.txt

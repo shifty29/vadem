@@ -1,0 +1,16 @@
+# Was von einer Client.txt übrig bleibt, wenn jemand sie auf der Seite „Mitmachen“ auswählt. Dieselben Regeln gelten im Browser,
+# bevor etwas abgeschickt wird, und noch einmal auf dem Server. Alles, was hier nicht steht, fällt weg: Chat, Namen, Adressen, PC.
+# muster: eine Meldung des Spiels. Steht darin ein Spielername, dann in der ersten Klammer. Daraus wird „Figur1“.
+# satz: jemand spricht. Spieler heißen immer in einem Wort. Einzelne Wörter zählen deshalb nur, wenn sie unter „sprecher“ stehen. Diese Liste
+# entsteht beim Bauen aus der Anleitung. Hinter @ steht das Gebiet, in dem ein Boss spricht. Nur dort zählt sein Name.
+# nie: So etwas sagt keine Figur der Geschichte.
+# ab: Älteres gehört zu einer Fassung des Spiels, die es nicht mehr gibt.
+ab: 2026/12/11 00:00:00
+muster: ^Generating level \d{1,3} area "[A-Za-z0-9_]{1,60}" with seed \d{1,12}$
+muster: ^: (\S{1,40}) ?[(（][^()（）":]{2,30}[)）][^()":@#]{2,40}\d{1,3}\D{0,12}$
+muster: ^: (\S{1,40}) has been slain\.?$
+muster: ^: You have received [^":@#]{3,80}$
+muster: ^: (\S{1,40}) has received [^":@#]{3,80}$
+muster: ^Successfully (?:[a-z]{0,8}allocated|refunded) passive skill id: [A-Za-z0-9_]{1,60}, name: [^":@#]{1,60}$
+satz: ^(\p{Lu}[\p{L}'’,. -]{1,50}): (.{1,400})$
+nie: https?:|www\.|[@#]
