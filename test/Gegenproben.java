@@ -152,6 +152,11 @@ public final class Gegenproben {
       return app.guideWindow().board().texts();
     }
 
+    /** Der Schritt in der kleinen Ansicht. Davor stehen Ort und Wofür und die Zeichen zum Bedienen. */
+    String klein() {
+      return texte().stream().filter(t -> !List.of("karte", "platz", "regler", "gross", "zu", "").contains(t)).skip(1).findFirst().orElse("");
+    }
+
     String alles() {
       return String.join("\n", texte());
     }
@@ -310,7 +315,7 @@ public final class Gegenproben {
       s.gebiet("G2_12", 31, 900);
       s.gebiet("G2_town", 30, 1);
       s.klick("klein");
-      String klein = s.texte().getFirst();
+      String klein = s.klein();
       return je(klein.contains("Hooded One im Schrein"), klein.contains("Jamanra"), klein);
     });
     probe("E01-frage", "Nach einem Kampf, dessen Sieg das Spiel nicht meldet, fragt Vadem in der Stadt einmal danach.", () -> {
@@ -408,7 +413,7 @@ public final class Gegenproben {
       for (String id : new String[] {"G2_13", "G2_11", "G2_3a", "G3_10_Airlock", "G3_10", "G4_8a", "G4_11_1a", "G4_13", "G4_14", "G3_15", "G1_10", "Abyss_Intro"}) {
         var s = figur("Mercenary", 24);
         s.gebiet(id, 24, 99);
-        if (s.texte().getFirst().equals(id)) falsch.add(id);
+        if (s.klein().equals(id)) falsch.add(id);
       }
       return je(!falsch.isEmpty(), falsch.isEmpty(), "Kennung als Überschrift: " + falsch);
     });
@@ -1153,7 +1158,7 @@ public final class Gegenproben {
       s.klick("Una's Lute holen");
       var ring = s.ring();
       s.klick("klein");
-      return schutz(ring.equals(List.of("Una's Lute")) && s.texte().getFirst().equals("Una's Lute holen"), "Ring " + ring + ", klein „" + s.texte().getFirst() + "“");
+      return schutz(ring.equals(List.of("Una's Lute")) && s.klein().equals("Una's Lute holen"), "Ring " + ring + ", klein „" + s.klein() + "“");
     });
     probe("S10-V06", "Spätere Schritte zählen im Nachschlagen nicht als offen.", () -> {
       var s = new Spiel();

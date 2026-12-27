@@ -68,20 +68,26 @@ public class PaintTest {
     Checks.check(!same(value("etwa 12 %", "Feuer"), value("etwa 12 %", "Kälte")), "Und auch, welche es ist");
   }
 
-  /** Verkleinert zeigt ein Stern neben dem Titel, dass hier noch ein dauerhafter Bonus offen ist. Für bloße Beute gibt es keinen. */
+  /** Verkleinert steht da, dass hier noch ein dauerhafter Bonus offen ist und welcher: im Nebengebiet über dem Schritt, sonst mit einem Stern darunter. Für bloße Beute gibt es keinen. */
   private static void star() throws Exception {
     var rig = rig();
     rig.zone("G5_4", 55, 101);
     rig.click("klein");
-    String wanted = "Bonus hier: +2 Punkte im Passivbaum";
+    String wanted = "Abstecher für +2 Punkte";
     rig.has(true, wanted);
     var before = image(rig.app.guideWindow().board());
     rig.line(": You have received 2 Passive Skill Points.");
-    rig.has(false, "Bonus hier");
+    rig.has(false, "Abstecher");
     Checks.check(!same(before, image(rig.app.guideWindow().board())), "Der Stern ist zu sehen und verschwindet mit dem Bonus");
     rig.zone("G5_12", 58, 102);
     Checks.check(!rig.app.route().here(false).isEmpty(), "Hier gibt es etwas Freiwilliges, aber nichts für immer");
-    rig.has(false, "Bonus hier");
+    rig.has(false, "Freiwillig hier");
+    rig.zone("G1_11", 10, 103);
+    rig.has(true, "Freiwillig hier: Crowbell · +2 Punkte");
+    var star = image(rig.app.guideWindow().board());
+    rig.line(": You have received 2 Passive Skill Points.");
+    rig.has(false, "Freiwillig hier");
+    Checks.check(!same(star, image(rig.app.guideWindow().board())), "Der Stern ist zu sehen und verschwindet mit dem Bonus");
   }
 
   /** Alle Fundstücke, die man woanders gegen einen Bonus abgibt: Der Stern steht am Fundort und geht mit der Abgabe weg. */
@@ -93,7 +99,6 @@ public class PaintTest {
       // Ein Buch, das der Boss der Hauptquest fallen lässt, steht beim Schritt selbst.
       if (!bonus.isBonus() || find.isStory()) continue;
       bonuses++;
-      String star = "Bonus hier: ";
       for (boolean map : new boolean[] {true, false}) {
         var rig = rig();
         rig.zone("G1_1", 1, 5);
@@ -102,14 +107,14 @@ public class PaintTest {
         // Groß steht der Fund mit dem Bonus dahinter in der Liste, klein als Stern.
         Checks.check(rig.app.route().here(false).stream().anyMatch(s -> s.equals(find)), find.key() + " ist offen");
         rig.click("klein");
-        rig.has(true, star);
-        rig.has(true, bonus.get("lohn"));
+        Checks.check0(star(rig), "Kein Hinweis auf den Bonus: " + rig.texts());
+        rig.has(true, bonus.gain());
         Checks.check(!rig.app.progress().isDone(bonus), "Der Fundort allein zählt nicht als Bonus");
         // Gefunden, aber nicht abgegeben: Am Fundort ist nichts mehr zu holen, gezählt wird noch nichts.
         rig.app.remember("haken " + find.key());
         rig.app.refresh();
-        boolean more = rig.app.route().here(false).stream().anyMatch(s -> !s.equals(rig.app.guideWindow().focus()) && rig.app.route().bonusOf(s) != null);
-        rig.has(more, star);
+        boolean more = rig.app.route().here(false).stream().anyMatch(s -> rig.app.route().bonusOf(s) != null);
+        Checks.check0(star(rig) == more, "Hinweis auf einen Bonus, erwartet " + more + ": " + rig.texts());
         Checks.check(!rig.app.progress().isDone(bonus) && rig.app.route().todo(bonus).equals(bonus), "Gefunden heißt noch abzugeben: " + bonus.title());
         rig.app.remember("haken " + bonus.key());
         rig.app.refresh();
@@ -124,7 +129,11 @@ public class PaintTest {
     rig.app.refresh();
     rig.click("klein");
     Checks.check(rig.app.route().here(false).stream().noneMatch(s -> rig.app.route().bonusOf(s) != null) && !rig.app.route().here(false).isEmpty(), "Übrig ist nur Beute wie der Kornkreis");
-    rig.has(false, "Bonus hier");
+    rig.has(false, "Freiwillig hier");
+  }
+
+  private static boolean star(Rig rig) {
+    return rig.texts().stream().anyMatch(t -> t.startsWith("Freiwillig hier: ") || t.contains("Abstecher für "));
   }
 
   /** Bei jeder Größe und Schrift ist jeder Name lesbar: auf der Skizze ohne Überdeckung oder als Nummer mit dem Namen darunter. */

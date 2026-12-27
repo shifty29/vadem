@@ -59,7 +59,7 @@
 - LOHNT | Ich sterbe ständig
   tun: Nach dem zweiten Tod an derselben Stelle zeigt Vadem unter „Jetzt“, was dir am meisten hilft und woher du es bekommst.
   weg: Dein Level sollte höchstens drei unter dem Gebietslevel liegen. Beides zeigt Vadem ganz oben.
-  punkt: The King in the Mists | Der Boss am großen Altar in Freythorn. Lila Kugeln am Boden umgehen. Bei einem lila Zeichen auf dir weiterlaufen, bei einem roten stehen bleiben.
+  punkt: The King in the Mists | Der Boss am großen Altar in Freythorn. Ruft er „The end of meaning is nigh!“, fliegt gleich eine große lila Kugel dorthin, wo du stehst: sofort zur Seite. Kleine lila Kugeln am Boden umgehen. Bei einem lila Zeichen auf dir weiterlaufen, bei einem roten stehen bleiben.
   punkt: Ansagen | Manche Bosse, zum Beispiel The Executioner, Count Geonor und Jamanra, kündigen viele Angriffe mit einem Satz an. Stirbst du kurz danach, sagt dir Vadem beim Boss, welcher Angriff es war und was dagegen hilft.
   tipp: Schwere freiwillige Bosse darfst du auslassen und später holen.
 - LOHNT | Woher kommen die Tipps unter „Charakter“?

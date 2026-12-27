@@ -284,9 +284,9 @@ public class GearTest {
         Shots.save(Shots.shot(app, false), "ausruestung-frage");
         Checks.check(!app.settings().mayReadItems(), "Ohne Zustimmung aus");
         rig.click("Einschalten");
-        rig.has(true, "Strg+C, dann F6");
+        rig.has(true, "Maus im Spiel aufs Teil halten › Strg+C › Tasten loslassen › F6.");
         app.showItem(Copied.of(""));
-        rig.has(true, "liegt kein Gegenstand");
+        rig.has(true, "Kein Gegenstand erkannt.");
         app.showItem(Copied.of("Gegenstandsklasse: Ringe\nSeltenheit: Selten\n"));
         rig.has(true, "auf Englisch");
         app.showItem(Copied.of(OLD_CROSSBOW));
@@ -311,7 +311,7 @@ public class GearTest {
         rig.has(true, "Schlechter als dein jetziges Teil");
         rig.click("‹ Zurück");
         Shots.save(Shots.shot(app, false), "ausruestung-liste");
-        rig.click("Laced Boots");
+        rig.click("Gale Track");
         rig.has(true, "Lauftempo, möglich sind");
         Shots.save(Shots.shot(app, false), "ausruestung-offen");
         app.showItem(Copied.of(AUGMENTATION));

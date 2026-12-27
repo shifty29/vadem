@@ -20,8 +20,8 @@ Was es liest
 Was es speichert
   In %APPDATA%\Vadem:
     verlauf.txt         Meldungen des Spiels zu Gebieten, Level, Quests und Punkten, Sätze von Bossen
-                        und Personen der Story, dazu deine Haken
-    einstellungen.txt   Regler, Tasten, Fensterplatz, Ausrüstung und Skills, die du gezeigt hast
+                        und Personen der Story, dazu deine Haken und dein verfolgtes Ziel
+    einstellungen.txt   Regler, Tasten, Fensterplätze, Ausrüstung und Skills, die du gezeigt hast
     stimmt-nicht.txt    was du über "Stimmt nicht" gemeldet hast
     Builds              Kopien deiner Build-Dateien
   Chat wird nie gespeichert. Über dich und dein Spiel wird nichts verschickt und nichts ins Spiel oder in

@@ -28,8 +28,9 @@ public final class Checks {
 
   public static void main(String[] a) throws Exception {
     var g = Guide.load(Path.of("programm/anleitung"));
-    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "vorschnell", "karte", "punkt", "frage", "nachsehen", "hiess", "herkunft", "ring", "ansage", "mit", "fund", "dabei", "ort", "versuche", "worte", "zwischen", "dann", "danach", "zusammen", "rest");
-    var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "erstmals", "hin", "level", "steigt", "waystone");
+    var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "vorschnell", "karte", "punkt", "frage", "nachsehen", "hiess", "herkunft", "ring", "ansage", "mit", "fund", "dabei", "ort", "versuche", "worte", "zwischen", "dann", "danach", "zusammen", "rest",
+        "vorher", "ziel", "kurz", "ueberall", "gem", "quelle", "genau", "liga");
+    var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "erstmals", "hin", "level", "steigt", "waystone", "nach", "abstecher");
     var ids = new HashSet<String>();
     g.sections().forEach(s -> ids.add(s.id()));
     var bad = new ArrayList<String>();
@@ -74,6 +75,15 @@ public final class Checks {
             if (!ids.contains(id) && !areas.contains(id) && !id.equals("hideout") && !charts.contains(id)) bad.add(x.key() + " Gebiet " + id);
       }
     }
+    // Was unter „vorher“ steht, gibt es im selben Akt genau einmal, und es kommt vor dem Ziel. Sonst führt Vadem im Kreis.
+    for (var s : g.sections()) for (var x : s.steps()) {
+      if (!x.get("vorher").isEmpty()) for (var title : x.get("vorher").split(" \\| "))
+        if (g.sections().stream().filter(o -> o.act() == s.act() && o.index() <= s.index()).flatMap(o -> o.steps().stream()).filter(o -> o.title().equals(title)).count() != 1) bad.add(x.key() + " vorher " + title);
+      if (!x.get("genau").isEmpty() && java.util.Arrays.stream(x.get("genau").split("\n")).anyMatch(l -> !l.contains(" | "))) bad.add(x.key() + " genau");
+      if (!x.get("quelle").isEmpty() && x.get("gem").isEmpty()) bad.add(x.key() + " quelle ohne gem");
+    }
+    for (var s : g.sections()) if (!Set.of("", "nein", "nah").contains(s.get("wp"))) bad.add(s.id() + " wp " + s.get("wp"));
+    check(!g.league().isEmpty(), "Die Liga hat einen Namen: " + g.league());
     var titles = g.sections().stream().flatMap(s -> s.steps().stream()).map(Guide.Step::title).toList();
     for (var s : g.sections()) for (var x : s.steps()) for (var sig : (x.get("fertig") + " || " + x.get("wenn") + " || " + s.get("wenn")).split("\\|\\||&&|->"))
       if (sig.contains("geschafft ") && java.util.Collections.frequency(titles, sig.strip().replaceFirst("^.*geschafft ", "")) != 1) bad.add(x.key() + " verweist auf keinen oder mehrere Schritte: " + sig.strip());

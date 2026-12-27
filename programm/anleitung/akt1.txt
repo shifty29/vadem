@@ -389,7 +389,7 @@ weiter: G1_13_1
   fertig: gebiet G1_13_1
 - LOHNT | The Crowbell töten
   tun: Buch aufheben (Book of Specialisation) und mit rechts anklicken.
-  weg: Folge den Blutspuren und toten Tieren. Der Weg wird eng, dann kommt eine Schwingtür aus Holz.
+  weg: Folge den Blutspuren und toten Tieren. Der Weg wird eng, oft kommt dann eine Schwingtür aus Holz.
   boss: Seine Schläge können dich sofort töten. Warte seine Kombo ab, dann angreifen. Mit wenig Leben flieht er.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   lohn: +2 Punkte im Passivbaum
@@ -428,8 +428,9 @@ von: G1_11
   kurz: Lila Kugeln am Boden umgehen. Bei lila Zeichen auf dir weiterlaufen.
   tun: Flaschen auffüllen, dann den großen Altar anklicken. Danach den Schädel aufheben, den er fallen lässt.
   weg: Der große Altar, von dem der Rauch kam. Oft gegenüber vom Eingang.
-  boss: Lila Kugeln am Boden umgehen. Lila Zeichen auf dir: weiterlaufen. Rotes Zeichen auf dir: stehen bleiben. Sein Totem sofort zerstören.
-  genau: Lila Kugeln am Boden | Sie bleiben liegen und explodieren, wenn jemand nah herankommt, auch deine Begleiter.
+  boss: Der großen lila Kugel zur Seite ausweichen, die kleinen am Boden umgehen. Lila Zeichen auf dir: weiterlaufen. Rotes Zeichen auf dir: stehen bleiben. Sein Totem sofort zerstören.
+  genau: Große lila Kugel | In der zweiten Hälfte schießt er sie dorthin, wo du gerade stehst. Davor ruft er „The end of meaning is nigh!“ oder „Gate to nothingness!“. Geh sofort zur Seite.
+  genau: Kleine lila Kugeln am Boden | Sie bleiben liegen und explodieren, wenn jemand nah herankommt, auch deine Begleiter.
   genau: Lila Wolken | In der zweiten Hälfte zieht Nebel über den Boden. Bleib nicht darin stehen.
   genau: Er selbst leuchtet lila auf | Gleich schlagen Wurzeln rund um ihn aus dem Boden. Geh weg von ihm.
   genau: Lila Zeichen auf dir | Bleib in Bewegung, bis es weg ist. Sonst hält er dich fest.
@@ -439,8 +440,8 @@ von: G1_11
   ansage: Thorngrip; Lonnsaigh | Ranken im Fächer nach vorn | Geh zur Seite aus dem Fächer, nicht rückwärts.
   ansage: Keep running | lila Zeichen an dir | Bleib in Bewegung, bis es weg ist. Sonst hält er dich fest.
   ansage: Traveller's bane; Traveler's bane | rotes Zeichen an dir | Bleib stehen, bis es weg ist. Angreifen darfst du weiter.
-  ansage: Gate to nothingness | lila Kugeln am Boden | Sie explodieren, wenn du nah herankommst. Halte Abstand und bleib in Bewegung.
-  ansage: Marked for death | rote Flächen am Boden | Sie bleiben liegen und machen Schaden. Lauf nicht hinein.
+  ansage: The end of meaning is nigh; Gate to nothingness | große lila Kugel | Er schießt sie dorthin, wo du gerade stehst. Geh sofort zur Seite. Danach liegen kleine lila Kugeln am Boden, um die gehst du herum.
+  ansage: Dark effigy | sein Totem | Zerstör es sofort.
   ansage: Rith!; Slaogarn | Zeichen an dir | Achte auf die Farbe. Bei Lila weiterlaufen, bei Rot stehen bleiben, bis es weg ist.
   ende: Er lässt einen Schädel fallen. Oft sagt er dabei „We will meet again...“.
   lohn: Gembloom Skull für +30 Spirit
@@ -496,7 +497,7 @@ weiter: G1_13_2
   tipp: Sackgasse? Zurück zu Una's Home, dort teilt sich der Weg. Nimm die andere Seite. Am Ende der Karte kein Ausgang? Dann an der Wand entlang.
 - LOHNT | Una's Lute holen
   tun: Such das große runde Steinhaus und öffne drinnen die Kiste „Una's Lute Box“. Die Laute dann Una in der Stadt geben.
-  weg: Großes rundes Haus mit einem Checkpoint vor der Tür, meist in der Mitte. Der Weg vom Eingang führt hin.
+  weg: Großes rundes Haus mit einem Checkpoint vor der Tür. Wo es liegt, wechselt, oft ist es in der Mitte.
   ende: Auf der Karte steht „Una's Home“, wenn du da bist. Die Laute liegt danach im Inventar.
   lohn: danach +2 Punkte im Passivbaum
   quest: The Lost Lute

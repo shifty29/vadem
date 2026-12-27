@@ -46,6 +46,8 @@ jobs:
         run: test/alltag.sh
       - name: Weg durch die Kampagne mit Niederlagen und in freier Reihenfolge
         run: ./test.sh RouteTest
+      - name: Eigenes Ziel, Abstecher und ein echter Spielabend
+        run: ./test.sh AimTest
       - name: Mehrere Charaktere, Vorschau und Zurücknehmen beim Einlesen
         run: ./test.sh RosterTest
       - name: Dauerhafte Boni, Fund und Abgabe

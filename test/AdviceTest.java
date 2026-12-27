@@ -307,7 +307,7 @@ public class AdviceTest {
     rig.line(": Talvi (Ranger) is now level 14");
     rig.has(true, "Neuen Skill einbauen Rapid Shot, aus einem Uncut Skill Gem");
     rig.click("Skills Fragmentation Rounds, Rapid Shot");
-    rig.has(true, "Rapid Shot (neu) Rechtsklick auf ein Uncut Skill Gem mit Level 5 oder höher, dann Rapid Shot auswählen. Support Gems: Multishot I, Fire Attunement.");
+    rig.has(true, "Rapid Shot (neu) Rechtsklick auf einen Uncut Skill Gem mit Level 5 oder höher, dann Rapid Shot auswählen. Support Gems: Multishot I, Fire Attunement.");
     rig.has(true, "Woher bekommst du Gems?");
     rig.has(true, "Das kommt ab Level 16");
     Shots.save(Shots.shot(rig.app, true), "skills");

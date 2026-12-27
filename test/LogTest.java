@@ -212,6 +212,6 @@ public class LogTest {
     empty.has(true, "Starte Path of Exile 2 und lade deinen Charakter.");
     empty.has(false, "Andere Datei auswählen");
     empty.zone("G1_1", 1, 5);
-    empty.has(true, "Als Nächstes");
+    empty.has(true, "Hauptweg");
   }
 }

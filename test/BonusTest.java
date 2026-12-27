@@ -99,7 +99,7 @@ public class BonusTest {
     rig.click("Charakter");
     rig.has(true, "+2 Punkte im Passivbaum nachholen Una die Laute geben, Clearfell Encampment");
     rig.click("Dauerhafte Boni");
-    order(rig, "Fehlt noch", "+2 Punkte im Passivbaum Una die Laute geben, Clearfell Encampment", "Hast du", "+2 Punkte im Passivbaum The Crowbell töten, Hunting Grounds");
+    order(rig, "Fehlt noch", "+2 Punkte im Passivbaum · Unas Laute Una die Laute geben, Clearfell Encampment", "Hast du", "+2 Punkte im Passivbaum · Crowbell The Crowbell töten, Hunting Grounds");
     rig.has(true, "Alle lassen sich nachholen, auch aus früheren Akten");
     go(rig, "G1_town");
     rig.click("Jetzt");
@@ -111,7 +111,7 @@ public class BonusTest {
     Checks.check(!missed(rig).contains("Una die Laute geben"), "Danach fehlt er nicht mehr");
     rig.click("Charakter");
     rig.click("Dauerhafte Boni");
-    order(rig, "Hast du", "+2 Punkte im Passivbaum Una die Laute geben, Clearfell Encampment");
+    order(rig, "Hast du", "+2 Punkte im Passivbaum · Unas Laute Una die Laute geben, Clearfell Encampment");
     Shots.save(Shots.shot(rig.app, false), "laute-danach");
   }
 
@@ -282,7 +282,7 @@ public class BonusTest {
     rig.has(false, "Hin ");
     Shots.save(Shots.shot(rig.app, false), "in-der-pruefung");
     rig.click("klein");
-    same("Aufstiegsprüfung: Trial of the Sekhemas", rig.texts().getFirst(), "Klein steht dasselbe");
+    same("Aufstiegsprüfung: Trial of the Sekhemas", rig.brief(), "Klein steht dasselbe");
     rig.click("gross");
     rig.line("Successfully allocated passive skill id: AscendancyRanger1Start, name: Deadeye");
     same(quest, rig.app.route().next().title(), "Mit gewählter Klasse geht es wieder mit der Hauptquest weiter");
@@ -375,8 +375,8 @@ public class BonusTest {
     var rig = rig("G1_1", "G3_3", "G3_5");
     rig.has(true, "The Temple of Chaos: Wegpunkt holen Zugang zur Trial of Chaos");
     go(rig, "G3_10_Airlock");
-    rig.has(true, "Als Nächstes\nZweite Aufstiegsprüfung: Trial of Chaos");
-    rig.has(true, "Gibt +2 Punkte in der Aufstiegsklasse");
+    rig.has(true, "Abstecher für +2 Punkte in der Aufstiegsklasse\nZweite Aufstiegsprüfung: Trial of Chaos");
+    rig.has(true, "Das gibt: +2 Punkte in der Aufstiegsklasse.");
     rig.has(true, "Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.");
     Shots.save(Shots.shot(rig.app, false), "trial-of-chaos");
     var trial = step(rig, "Zweite Aufstiegsprüfung: Trial of Chaos");

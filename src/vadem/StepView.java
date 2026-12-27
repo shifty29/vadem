@@ -15,11 +15,12 @@ final class StepView {
 
   /**
    * Der Knopf zum Abhaken. Er fehlt, wenn darüber schon eine Frage mit ihren Antworten steht. isDue heißt, der Schritt ist gerade
-   * dran. Sonst geht es bei einem Bonus darum, ob man ihn irgendwann schon geholt hat.
+   * dran. Sonst geht es bei einem Bonus darum, ob man ihn irgendwann schon geholt hat. isLast stellt ihn unauffällig ans Ende, wenn oben
+   * erst einmal der Weg steht.
    */
-  private record Tick(String name, boolean isShown, boolean isDue) {
-    static final Tick USUAL = new Tick("Erledigt", true, false);
-    static final Tick DUE = new Tick("Erledigt", true, true);
+  private record Tick(String name, boolean isShown, boolean isDue, boolean isLast) {
+    static final Tick USUAL = new Tick("Erledigt", true, false, false);
+    static final Tick DUE = new Tick("Erledigt", true, true, false);
   }
 
   private final App app;
@@ -114,7 +115,7 @@ final class StepView {
     }
     board.gap(10);
     // Oben steht der Weg. Ein bloßes „Erledigt“ klänge, als wäre man wieder da, und hakte dabei das Ziel ab.
-    buttons(step, true, new Tick(isNamed ? "Erledigt" : step.equals(goal) ? app.guide().nameOf(goal) + " ist erledigt" : "Habe ich schon", !asks, true));
+    buttons(step, true, new Tick(isNamed ? "Erledigt" : step.equals(goal) ? app.guide().nameOf(goal) + " ist erledigt" : "Habe ich schon", !asks, true, !isNamed));
   }
 
   /** Karten zum Aufklappen. Unter dem Titel steht, was es bringt, oder das Gebiet. */
@@ -258,8 +259,8 @@ final class StepView {
     boolean unclear = !kind.isDue() && app.route().unclearBonuses().contains(step);
     // Beim Nachschlagen in einem späteren Gebiet hakt sonst ein Fehlgriff etwas ab, das noch kommt.
     boolean preview = window.isLookup() && app.route().isAhead(step);
-    var tick = new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : kind.name(), done ? Board.Look.SECOND : preview ? Board.Look.QUIET : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key()));
-    if (!preview && kind.isShown()) buttons.add(tick);
+    var tick = new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : kind.name(), done ? Board.Look.SECOND : preview || kind.isLast() ? Board.Look.QUIET : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key()));
+    if (!preview && kind.isShown() && !kind.isLast()) buttons.add(tick);
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
     // Woran man das Ende erkennt, steht nur dann erst unter „Mehr dazu“, wenn Vadem es selbst merkt.
     boolean more = step.isChoice() || Stream.of("tipp", "versuche", "warum", "quest", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || !step.get("ende").isEmpty() && !step.get("fertig").isEmpty()
@@ -280,7 +281,7 @@ final class StepView {
         app.refresh();
       }
     }));
-    if (preview) buttons.add(tick);
+    if (preview || kind.isShown() && kind.isLast()) buttons.add(tick);
     board.buttons(12, buttons);
   }
 

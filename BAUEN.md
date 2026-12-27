@@ -19,7 +19,8 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `Session` | liest das Log ein und führt den Stand: welcher Charakter spielt und was abgehakt ist |
 | `GameLog`, `LogTail`, `Entry` | Logdatei finden, neue Zeilen lesen, Chat verwerfen |
 | `Roster`, `Hero`, `Progress` | Charaktere auseinanderhalten, Stand aus den Meldungen ableiten |
-| `Guide`, `Route` | Anleitung einlesen, nächsten Schritt bestimmen |
+| `Guide`, `Route`, `Lead` | Anleitung einlesen, nächsten Schritt bestimmen, und was davon groß dasteht: Hauptweg, eigenes Ziel oder Abstecher |
+| `Purpose` | „Muss ich das machen?“: welche Schritte zu einer Person oder Quest gehören |
 | `Travel` | der Weg in ein anderes Gebiet: der Satz unter „Hin“ und der goldene Ring aus derselben Regel |
 | `Areas`, `Terms` | Gebiete ohne eigene Schritte, Begriffe von A bis Z |
 | `Atlas` | die Karten im Endgame: Name, Boss, Stufe, Besonderheiten |
@@ -32,7 +33,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `Builds` | gespeicherte Build-Dateien und welche für welchen Charakter gilt |
 | `Build`, `Gems`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Namen der Gems, Passivbaum und sein Bild, Ausrüstungsstufen |
 | `Updates` | fragt GitHub nach der neuesten Version, einzige Klasse mit Internetzugriff |
-| `Clip` | liest auf Tastendruck oder Klick einmal die Zwischenablage, einzige Klasse, die das kann |
+| `Clip`, `Copied` | liest auf Tastendruck oder Klick einmal die Zwischenablage, einzige Klasse, die das kann, und sagt, was es war |
 | `Snapshot`, `Importer`, `ImportPage` | Charakter aus einem Code von Path of Building lesen, übernehmen, Seite „Charakter einlesen“ |
 | `Item`, `Bases`, `GearCheck` | kopierten Gegenstand verstehen, Grundtypen und Erklärungen, Urteil und Vergleich |
 | `Advice` | eine einzige Liste: was den Charakter stärker macht und woher es kommt. Alle Stellen im Fenster zeigen Ausschnitte davon |
@@ -42,7 +43,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 
 ## Anleitung ändern
 
-Die Texte liegen in `programm/anleitung`. Wie eine Datei aufgebaut ist, steht oben in `akt1.txt`, was im Endgame dazukommt, in `endgame.txt`. Namen und Bosse der Karten stehen in `programm/daten/atlas.txt`, Namen von Gebieten ohne eigene Schritte in `gebiete.txt`, das Verzeichnis „Begriffe von A bis Z“ in `begriffe.txt` und `gegenstaende.txt`. `./test.sh Checks` meldet Tippfehler in Feldern, unbekannte Gebiete und Karten, die nicht passen.
+Die Texte liegen in `programm/anleitung`. Wie eine Datei aufgebaut ist, steht oben in `akt1.txt`, was im Endgame dazukommt, in `endgame.txt`. Namen und Bosse der Karten stehen in `programm/daten/atlas.txt`, Namen von Gebieten ohne eigene Schritte in `gebiete.txt`, das Verzeichnis „Begriffe von A bis Z“ in `begriffe.txt` und `gegenstaende.txt`. Personen mit Ausrufezeichen und der Name der laufenden Liga stehen in `personen.txt`. Beginnt eine neue Liga, dort den Namen ändern und alle Schritte der Art `LIGA` durchsehen. `./test.sh Checks` meldet Tippfehler in Feldern, unbekannte Gebiete und Karten, die nicht passen.
 
 ## Prüfen
 
@@ -56,6 +57,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)
 ./test.sh AdviceTest     # Tipps mit Bezugsquelle, Fragen zu Boni, neue Skills (Ordner bilder muss da sein)
 ./test.sh KnownTest      # Unbekanntes steht nie als leer, passend oder geschafft da (Ordner bilder muss da sein)
+./test.sh AimTest        # eigenes Ziel, Abstecher, zwei Bücher, Skill mit Quelle, Teile prüfen, „Muss ich das machen?“, ein echter Abend. Mit "zeigen" steht der Text jeder Station da (Ordner bilder muss da sein)
 ./test.sh SnapshotTest   # Charakter einlesen, Ansagen vor dem Tod (Ordner bilder muss da sein)
 ./test.sh EndgameTest    # Karten, Hideout, Hauptquest nach der Kampagne, Tausende Karten im Verlauf
 ./test.sh BuildTest      # eigener Build je Charakter, unbekannte Sätze vor einem Tod

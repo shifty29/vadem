@@ -89,7 +89,7 @@ public class BackTest {
     picture(rig, "gelesen");
     rig.click("Jetzt");
     rig.has(false, "Jetzt neu");
-    rig.has(true, "Als Nächstes");
+    rig.has(true, "Hauptweg");
     rig.has(true, "Ogham Farmlands");
     same(0, scroll(rig), "Der neue Schritt steht oben");
     picture(rig, "jetzt");
@@ -150,16 +150,24 @@ public class BackTest {
     rig.click("klein");
     go(rig, "G1_13_1");
     rig.click("gross");
-    rig.has(true, "Als Nächstes");
+    rig.has(true, "Hauptweg");
     rig.has(false, "‹ Zurück");
     var narrow = rig(30, "G1_town", "G1_11");
     narrow.click("klein");
-    same("Ausgang zu Ogham Farmlands finden", narrow.app.guideWindow().board().texts().getFirst(), "Klein steht der Schritt da");
+    same("Ausgang zu Ogham Farmlands finden", narrow.brief(), "Klein steht der Schritt da");
     picture(narrow, "klein-kurz");
+    // Verglichen wird nur der Schritt selbst, ohne eine Zeile zu einem Bonus darunter.
+    go(narrow, "G1_14");
+    same(List.of(narrow.app.route().next().title()), narrow.texts().subList(6, narrow.texts().size()), "Hier steht klein nur der Schritt");
     int one = Shots.shot(narrow.app, false).getHeight();
-    go(narrow, "G3_town");
-    go(narrow, "G3_6_1");
-    same("Erste Tür mit einem Small Soul Core öffnen", narrow.app.guideWindow().board().texts().getFirst(), "Danach dieser");
+    // Der Schritt hat klein die ganze Breite. Dieser hier ist der längste der Kampagne und passt trotzdem nicht in eine Zeile.
+    String longest = narrow.app.guide().sections().stream().filter(s -> s.act() < Atlas.ACT).flatMap(s -> s.steps().stream()).filter(Guide.Step::isStory).map(Guide.Step::title).max(java.util.Comparator.comparingInt(String::length)).orElseThrow();
+    for (var section : narrow.app.guide().sections()) if (section.act() == 4 && !narrow.brief().equals(longest)) {
+      go(narrow, section.id());
+      for (var step : section.steps()) if (step.isStory() && !step.title().equals(longest)) narrow.app.remember("haken " + step.key());
+      narrow.app.refresh();
+    }
+    same(longest, narrow.brief(), "Danach dieser");
     int two = Shots.shot(narrow.app, false).getHeight();
     Checks.check(two > one, "Ein langer Schritt bekommt klein eine zweite Zeile: " + one + ", " + two);
     picture(narrow, "klein-lang");
@@ -190,12 +198,16 @@ public class BackTest {
     app.showItem(Copied.of(RING));
     rig.click("Trage ich, links");
     rig.has(true, "Zuletzt gezeigt Rune Loop");
-    rig.has(true, "Sapphire Ring Ring links");
+    rig.has(true, "Rune Loop Ring links, Sapphire Ring: ");
     rig.click("‹ Zurück");
     rig.has(false, "Trage ich, links");
     app.showItem(Copied.of(""));
     rig.click("‹ Zurück");
-    rig.has(false, "Zuletzt gezeigt");
+    // Ein Druck, bei dem nichts dort lag, nimmt den letzten Vergleich nicht weg. So steht es auch unter „Ausrüstung“: bis man ein anderes kopiert.
+    rig.has(true, "Zuletzt gezeigt Rune Loop");
+    app.showItem(Copied.of(MACE));
+    rig.click("‹ Zurück");
+    rig.has(false, "Zuletzt gezeigt Rune Loop");
     var saved = Files.readString(rig.data.resolve("einstellungen.txt")) + Files.readString(rig.data.resolve("verlauf.txt"));
     Checks.check(!saved.contains("Gale Song"), "Gespeichert wird der bloß angesehene Gegenstand nicht");
   }
@@ -344,7 +356,7 @@ public class BackTest {
     late.click("Geheimer Eingang zum Den of Pleasure");
     late.has(true, "Keine Platte da?");
     go(late, "G5_4");
-    late.has(true, "Als Nächstes\nArmando, the Showman töten");
+    late.has(true, "Abstecher für +2 Punkte\nArmando, the Showman töten");
     late.has(true, "Zurück zur Story");
     go(late, "G5_12");
     late.has(false, "Geheimer Eingang zum Den of Pleasure");
@@ -374,7 +386,7 @@ public class BackTest {
     rig.has(true, "Gestrichelte Linie: So hängen die Orte ungefähr zusammen.");
     picture(rig, "legende");
     rig.click("‹ Zurück");
-    rig.has(true, "Als Nächstes");
+    rig.has(true, "Hauptweg");
     Shots.save(Shots.shot(rig.app, true), "zurueck-karte");
   }
 }

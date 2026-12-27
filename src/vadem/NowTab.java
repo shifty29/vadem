@@ -242,7 +242,7 @@ final class NowTab {
     else if (lead.isChosen() && Route.isAnywhere(lead.step()) && !route.isHere(lead.step()) && !route.question(lead.step()).isEmpty()) board.question(route.question(lead.step()), yes(lead.step()), notYet(lead.step()));
     // Wer sich den Weg aufgeklappt hat, sucht ihn gerade. Das geht einem Hinweis zum Hauptweg vor.
     else if (lead.isChosen() && lead.way() == Lead.Way.HERE && details.equals(lead.step().key()) && !lead.step().get("weg").isEmpty()) board.text(lead.step().get("weg"), 12.5, false, Theme.SOFT);
-    else if (lead.offer() != null && lead.note().equals(route.opportunity(lead.offer()))) board.text(lead.note() + " Mitnehmen?", 12.5, false, Theme.SOFT, window.then(() -> app.remember("abstecher " + lead.offer().key())));
+    else if (lead.offer() != null && lead.note().equals(route.opportunity(lead.offer()))) board.link(lead.note() + " Mitnehmen?", 0, window.then(() -> app.remember("abstecher " + lead.offer().key())));
     else if (!lead.note().isEmpty()) board.text(lead.note(), 12.5, false, Theme.SOFT);
     else nearby(lead);
   }
@@ -250,7 +250,7 @@ final class NowTab {
   /** Ist auf dem Hauptweg im selben Gebiet noch ein dauerhafter Bonus offen, steht da, welcher. Das gilt auch für einen Fund, den man erst woanders abgibt. */
   private void nearby(Lead lead) {
     var near = lead.isMain() && lead.goal() == null ? app.route().nearby(lead) : List.<Guide.Step>of();
-    if (!near.isEmpty()) board.star("Freiwillig hier: " + String.join(", ", near.stream().map(b -> app.guide().nameOf(b) + " · " + b.gain()).toList()), window.then(() -> window.open(near.getFirst())));
+    if (!near.isEmpty()) board.star("Freiwillig hier: " + String.join(", ", near.stream().map(b -> b.gain().contains(app.guide().nameOf(b)) ? b.gain() : app.guide().nameOf(b) + " · " + b.gain()).toList()), window.then(() -> window.open(near.getFirst())));
   }
 
   private Board.Button hasFind(Guide.Step goal) {

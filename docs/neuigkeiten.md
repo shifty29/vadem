@@ -1,4 +1,25 @@
-Vadem behauptet jetzt nur noch, was es weiß, und hilft dir in Akt 5, Akt 6 und in den ersten Karten besser weiter.
+Du sagst Vadem, was du gerade vorhast, und es behält das im Blick. Außerdem behauptet es nur noch, was es weiß, und hilft dir in Akt 5, Akt 6 und in den ersten Karten besser weiter.
+
+**Dein eigenes Ziel**
+
+- **Verfolgen:** Tippe bei einem Boss, einem Bonus oder einer Quest auf „Verfolgen“. Vadem führt dich hin und behält das Ziel bei Tod, Umweg, Stadt und Neustart. Jeder Charakter hat sein eigenes
+- **Hauptweg, Dein Ziel, Abstecher:** Über dem Schritt steht jetzt, wofür er gut ist
+- **Etwas unterwegs mitnehmen:** Kommst du an einem Bonus vorbei, steht das in einer Zeile dabei. Nimmst du ihn mit, geht es danach zurück zu deinem Ziel
+- **„Muss ich das machen?“** Unter „Nachschlagen“ steht zu Personen und Quests, ob die Hauptquest sie braucht und was du dafür bekommst
+- **Hinweise zur Liga** lassen sich für jeden Charakter ausblenden
+
+**Ausrüstung und Path of Building**
+
+- **Jeder Tastendruck bekommt eine eigene Antwort:** erkannt, gemerkt, kein Teil dabei oder Zwischenablage gerade belegt
+- **Die Taste geht auch, wenn du Strg noch hältst.** Hat ein anderes Programm sie schon belegt, sagt Vadem, welche
+- **Noch einmal einlesen** braucht nur einen Satz. Derselbe Code und derselbe Stand werden erkannt
+- **Woher bekomme ich den Skill?** Bei Skills wie Herald of Ash steht, was er verlangt und wo es den Gem sicher gibt
+
+**Das Fenster**
+
+- **Zwei gemerkte Plätze:** Der Knopf mit den zwei Pfeilen schiebt das Fenster zur Seite und wieder zurück
+- **Die kleine Ansicht** zeigt eine Handlung und höchstens eine Zeile dazu
+- **King in the Mists:** Kugeln, Wolken und die beiden Zeichen auf dir stehen einzeln erklärt da
 
 **Bücher mit Punkten**
 

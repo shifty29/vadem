@@ -12,6 +12,12 @@ final class Keys {
   /** Den zweiten Platz gibt es auch mit der Maus, deshalb hat er am Anfang keine Taste. */
   private static final List<Integer> USUAL = List.of(7, 8, 6, 0);
 
+  /**
+   * Eine Taste, 0 heißt keine. Windows meldet eine Taste nicht, solange Strg noch gedrückt ist. Bei loose zählt sie auch dann, denn
+   * nach Strg+C ist der Finger oft noch darauf.
+   */
+  record Hotkey(int code, boolean loose) {}
+
   private final Settings settings;
   private final Native keyboard;
   private final Runnable changed;
@@ -30,7 +36,7 @@ final class Keys {
 
   /** So prüft man ein Teil, in einer Zeile, mit der Taste, die wirklich eingestellt ist. */
   String howTo() {
-    return "Maus im Spiel aufs Teil halten → Strg+C → Tasten loslassen → " + name("gegenstand") + ".";
+    return "Maus im Spiel aufs Teil halten › Strg+C › Tasten loslassen › " + name("gegenstand") + ".";
   }
 
   /** „F6“, oder was da steht, solange keine Taste ausgewählt ist. */
@@ -58,7 +64,7 @@ final class Keys {
 
   /** Meldet die Tasten so an, wie sie jetzt eingestellt sind. */
   void apply() {
-    keyboard.setKeys(ACTIONS.stream().map(a -> new Native.Hotkey(a.equals("gegenstand") && !settings.mayReadItems() ? 0 : code(number(a)), a.equals("gegenstand"))).toList());
+    keyboard.setKeys(ACTIONS.stream().map(a -> new Hotkey(a.equals("gegenstand") && !settings.mayReadItems() ? 0 : code(number(a)), a.equals("gegenstand"))).toList());
   }
 
   /** Tasten gelten nur, solange das Spiel vorn ist. */

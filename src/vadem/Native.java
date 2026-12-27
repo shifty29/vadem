@@ -31,13 +31,7 @@ final class Native {
   private static final boolean WINDOWS = System.getProperty("os.name").startsWith("Windows");
 
   private final IntConsumer onKey;
-  /**
-   * Eine Taste, 0 heißt keine. Windows meldet eine Taste nicht, solange Strg noch gedrückt ist. Bei loose zählt sie auch dann, denn
-   * nach Strg+C ist der Finger oft noch darauf.
-   */
-  record Hotkey(int code, boolean loose) {}
-
-  private volatile List<Hotkey> wanted = List.of();
+  private volatile List<Keys.Hotkey> wanted = List.of();
   private volatile boolean active;
   /** Die Nummern der Tasten, die Windows abgelehnt hat, weil ein anderes Programm sie schon hat. */
   private volatile Set<Integer> refused = Set.of();
@@ -49,7 +43,7 @@ final class Native {
   }
 
   /** Die Position in der Liste ist die Nummer der Aktion. */
-  void setKeys(List<Hotkey> keys) {
+  void setKeys(List<Keys.Hotkey> keys) {
     wanted = List.copyOf(keys);
   }
 
@@ -74,9 +68,9 @@ final class Native {
       var unregister = function("UnregisterHotKey", ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT);
       var peek = function("PeekMessageW", ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT);
       var message = arena.allocate(48, 8);
-      List<Hotkey> current = List.of();
+      List<Keys.Hotkey> current = List.of();
       while (true) {
-        List<Hotkey> next = active ? wanted : List.of();
+        List<Keys.Hotkey> next = active ? wanted : List.of();
         if (!next.equals(current)) {
           for (int i = 0; i < current.size(); i++) if (current.get(i).code() != 0) {
             int0(unregister.invoke(MemorySegment.NULL, i));

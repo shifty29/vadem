@@ -226,11 +226,11 @@ public class KnownTest {
     var sketch = app.maps().of("G1_13_1").getFirst();
     same("Una's Lute", goal(app, sketch), "Die Karte zeigt die aufgeklappte Aufgabe");
     rig.click("klein");
-    same("Una's Lute holen", rig.texts().getFirst(), "Das kleine Fenster nennt dieselbe");
+    same("Una's Lute holen", rig.brief(), "Das kleine Fenster nennt dieselbe");
     rig.click("gross");
     rig.click("Una's Lute holen");
     rig.click("klein");
-    same(app.route().next().title(), rig.texts().getFirst(), "Zugeklappt gilt wieder die Hauptquest");
+    same(app.route().next().title(), rig.brief(), "Zugeklappt gilt wieder die Hauptquest");
   }
 
   private static void more(Path folder) throws Exception {

@@ -80,10 +80,9 @@ public class SignalTest {
   /** Der nächste Schritt, so wie er im großen und im kleinen Fenster steht. */
   private static void next(Rig rig, String wanted) {
     rig.app.refresh();
-    var big = rig.texts();
-    String found = big.get(big.indexOf("Als Nächstes") + 1);
+    String found = rig.lead();
     rig.click("klein");
-    String small = rig.texts().getFirst();
+    String small = rig.brief();
     rig.click("gross");
     Checks.check(found.equals(wanted) && small.equals(wanted), "Groß und klein: " + found + (small.equals(found) ? "" : ", klein aber " + small));
   }
@@ -129,14 +128,14 @@ public class SignalTest {
       if (dream == DREAMS.getFirst()) {
         rig.click("Noch nicht");
         rig.has(false, "Ist Asala frei?");
-        Checks.check(rig.texts().getFirst().equals("Asala's Dream machen"), "Nach „Noch nicht“ bleibt der Traum dran");
+        Checks.check(rig.brief().equals("Asala's Dream machen"), "Nach „Noch nicht“ bleibt der Traum dran");
         go(rig, dream.get(1));
         go(rig, "G6_1");
       }
       rig.click("Ja");
       rig.has(false, "Ist " + dream.get(0) + " frei?");
     }
-    Checks.check(rig.texts().getFirst().equals("Nach allen drei Träumen: Oriana's Dream"), "Danach klein: " + rig.texts().getFirst());
+    Checks.check(rig.brief().equals("Nach allen drei Träumen: Oriana's Dream"), "Danach klein: " + rig.brief());
     // Eine lange Frage steht über ihren Knöpfen, eine nach einem Bonus gibt es klein nicht.
     rig = rig("G1_town", "G1_2", "G1_4", "G1_town");
     rig.click("klein");
@@ -200,11 +199,11 @@ public class SignalTest {
         Checks.check0(text.contains("Tattoo von " + name + " wählen") && !text.contains(test(name)), "Offen ist nur noch das Tattoo von " + name + ": " + text);
         if (i == 1) {
           String last = TESTS.get(order[2]).get(0);
-          Checks.check(rig.texts().get(rig.texts().indexOf("Als Nächstes") + 1).equals(test(last)) && text.contains("Von den drei Tests fehlt nur noch dieser."), "Es fehlt noch: " + last);
+          Checks.check(rig.lead().equals(test(last)) && text.contains("Von den drei Tests fehlt nur noch dieser."), "Es fehlt noch: " + last);
           if (order == ORDERS[0]) Shots.save0(rig.app, "drei-tests");
         }
       }
-      if (!rig.texts().get(rig.texts().indexOf("Als Nächstes") + 1).equals("Tattoo von Tasalio wählen")) rig.click("Tattoo von Tasalio wählen");
+      if (!rig.lead().equals("Tattoo von Tasalio wählen")) rig.click("Tattoo von Tasalio wählen");
       rig.clickBelow("Tattoo von Tasalio wählen", "Erledigt");
       Checks.check0(done(rig, test("Tasalio")) && !done(rig, test("Tawhoa")), "Bestätigt gilt nur für diesen");
       go(rig, "G4_town");
@@ -243,9 +242,9 @@ public class SignalTest {
       app.refresh();
       var big = rig.texts();
       String main = app.route().next().title();
-      Checks.check(big.get(big.indexOf("Als Nächstes") + 1).equals(place[1]) && big.contains("Hauptweg: " + main), place[0] + ": " + big.get(big.indexOf("Als Nächstes") + 1) + ", Hauptweg: " + main);
+      Checks.check(rig.lead().equals(place[1]) && big.contains("Hauptweg: " + main), place[0] + ": " + rig.lead() + ", Hauptweg: " + main);
       rig.click("klein");
-      Checks.check0(rig.texts().getFirst().equals(place[1]) && rig.texts().contains("Hauptweg: " + main), "Klein: " + rig.texts());
+      Checks.check0(rig.brief().equals(place[1]) && rig.texts().contains("Hauptweg: " + main), "Klein: " + rig.texts());
       if (place[0].equals("G5_6")) Shots.save0(app, "nebengebiet-klein");
       rig.click("gross");
       if (place[0].equals("G5_6")) Shots.save0(app, "nebengebiet");
@@ -254,7 +253,7 @@ public class SignalTest {
       for (var step : app.guide().section(place[0]).steps()) if (app.route().bonusOf(step) != null) app.remember("haken " + step.key());
       app.refresh();
       big = rig.texts();
-      Checks.check0(app.route().side() == null && big.get(big.indexOf("Als Nächstes") + 1).equals(main), "Nach dem Bonus steht nicht der Hauptweg da: " + big);
+      Checks.check0(app.route().side() == null && rig.lead().equals(main), "Nach dem Bonus steht nicht der Hauptweg da: " + big);
     }
     var rig = rig();
     int main = 0;
@@ -268,8 +267,7 @@ public class SignalTest {
 
   private static void big(Rig rig, String wanted, String where) {
     rig.app.refresh();
-    var texts = rig.texts();
-    String found = texts.get(texts.indexOf("Als Nächstes") + 1);
+    String found = rig.lead();
     Checks.check(found.equals(wanted), where + ": " + found);
   }
 

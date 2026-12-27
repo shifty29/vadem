@@ -53,7 +53,7 @@ record Purpose(Guide guide, Names names) {
       case STORY -> "Hauptquest, das brauchst du";
       case LOHNT -> "Freiwillig" + (gain.isEmpty() ? "" : ": " + gain);
       case KANN -> "Freiwillig, nur Beute" + (gain.isEmpty() ? "" : ": " + gain);
-      case LIGA -> "Liga, für die Hauptquest nicht nötig" + (gain.isEmpty() ? "" : ": " + gain);
+      case LIGA -> "Liga, für die Hauptquest nicht nötig" + (gain.isEmpty() ? "" : ". Gibt: " + gain);
     } + (step.place().isEmpty() ? "" : ". " + step.place());
   }
 }

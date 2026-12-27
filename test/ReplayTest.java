@@ -204,7 +204,7 @@ public class ReplayTest {
     var early = play(empty(), raw("R01").subList(0, 2), 0);
     early.click("karte");
     early.click("klein");
-    early.has(true, "Bonus hier");
+    early.has(true, "Freiwillig hier: Unas Laute · +2 Punkte");
     Checks.check(questPoints("R02") == 2, "R02: Zwei Punkte, auch nach der Rückkehr");
     var valley = live("R03");
     var choice = valley.app.guide().sections().stream().filter(s -> s.id().equals("G2_6")).flatMap(s -> s.steps().stream()).filter(Guide.Step::isBonus).toList();

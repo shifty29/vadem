@@ -64,6 +64,17 @@ final class Rig {
     return app.guideWindow().board().texts();
   }
 
+  /** Der Schritt, der groß dasteht. Die Überschrift darüber sagt, wofür: Hauptweg, dein Ziel oder ein Abstecher. */
+  String lead() {
+    var lead = app.route().lead();
+    return lead == null ? "" : texts().get(texts().indexOf(NowTab.label(app.route(), lead, false)) + 1);
+  }
+
+  /** Derselbe Schritt in der kleinen Ansicht. Davor stehen dort der Ort, das Wofür und die Zeichen zum Bedienen. */
+  String brief() {
+    return texts().stream().filter(t -> !java.util.List.of("karte", "platz", "regler", "gross", "zu", "").contains(t)).skip(1).findFirst().orElse("");
+  }
+
   void has(boolean wanted, String text) {
     boolean is = String.join("\n", texts()).contains(text);
     System.out.println((is == wanted ? "ok  " : "FEHLER ") + (wanted ? "da: " : "weg: ") + text);

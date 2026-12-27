@@ -43,6 +43,7 @@ public final class AimTest {
         pieces();
         people();
         league();
+        evening();
         places();
         everyAct();
       } catch (Exception e) {
@@ -457,7 +458,7 @@ public final class AimTest {
     rig.has(true, "Einschalten");
     rig.click("Einschalten");
     show(rig, "Prüfung eingeschaltet");
-    rig.has(true, "Maus im Spiel aufs Teil halten → Strg+C → Tasten loslassen → F6.");
+    rig.has(true, "Maus im Spiel aufs Teil halten › Strg+C › Tasten loslassen › F6.");
     app.showItem(Copied.of(GearTest.BOOTS));
     show(rig, "Erstes Teil kopiert");
     rig.has(true, "Stiefel erkannt · Noch nicht gespeichert");
@@ -469,7 +470,7 @@ public final class AimTest {
     Shots.save(Shots.shot(app, false), "ziel-teil-gemerkt");
     app.showItem(Copied.of("Hallo, das ist eine private Nachricht"));
     show(rig, "Etwas anderes in der Zwischenablage");
-    rig.has(true, "Kein Gegenstand erkannt. Maus im Spiel aufs Teil halten → Strg+C → Tasten loslassen → F6. Was du trägst, bleibt gemerkt wie vorher.");
+    rig.has(true, "Kein Gegenstand erkannt. Maus im Spiel aufs Teil halten › Strg+C › Tasten loslassen › F6. Was du trägst, bleibt gemerkt wie vorher.");
     rig.has(false, "private Nachricht");
     app.showItem(Copied.LOCKED);
     show(rig, "Zwischenablage gerade gesperrt");
@@ -615,6 +616,60 @@ public final class AimTest {
     rig.zone("G1_1", 1, 71);
     rig.line(": Zweite (Ranger) is now level 2");
     is(!rig.app.progress().isLeagueHidden(), "und nur für diese Figur");
+  }
+
+  // ---------- Ein echter Abend ----------
+
+  /**
+   * Der Abend, aus dem dieser ganze Auftrag kommt, Zeile für Zeile. Nur die Wahl des Ziels und das Mitnehmen sind ergänzt. Mit „=“ steht dabei,
+   * was klein zu sehen sein muss, mit „?“ ein Satz, der groß dasteht. Danach einmal alles ohne Ziel: Dann ist es wie bisher.
+   */
+  private static void evening() throws Exception {
+    System.out.println("-- Ein echter Abend");
+    for (boolean aims : new boolean[] {true, false}) {
+      var log = Files.createTempDirectory("log").resolve("Client.txt");
+      var data = Files.createTempDirectory("ziel");
+      var game = new java.util.ArrayList<String>();
+      var own = new java.util.ArrayList<String>();
+      Files.writeString(log, "");
+      var rig = new Rig(data, log, true);
+      rig.app.allowUpdates(false);
+      for (String line : Files.readAllLines(Path.of("test/abend.txt"))) {
+        if (line.isBlank() || line.startsWith("#")) continue;
+        String text = line.substring(Math.min(9, line.length()));
+        if (line.startsWith("= ") || line.startsWith("? ")) {
+          if (!aims) continue;
+          rig.app.refresh();
+          if (line.startsWith("? ")) {
+            rig.has(true, line.substring(2));
+            continue;
+          }
+          String[] wanted = line.substring(2).split(" \\| ?", -1);
+          var brief = small(rig);
+          is(brief.get(0).contains("  ·  " + wanted[0]) && brief.get(1).startsWith(wanted[1]) && (wanted[2].isEmpty() ? brief.size() == 2 : brief.get(2).equals(wanted[2])), "Um " + game.getLast().substring(11, 19) + ": " + brief);
+          continue;
+        }
+        if (text.startsWith("!")) {
+          if (!aims && (text.startsWith("!verfolgen") || text.startsWith("!abstecher"))) continue;
+          own.add("2026/12/20 " + line.substring(0, 8) + "\t" + text);
+          rig.app.hero().add(new Entry("2026/12/20 " + line.substring(0, 8), text));
+          continue;
+        }
+        String whole = "2026/12/20 " + line.substring(0, 8) + " 1 abc [INFO Client 1] " + text;
+        game.add(whole);
+        Files.writeString(log, whole + "\r\n", java.nio.file.StandardOpenOption.APPEND);
+        rig.app.tick();
+      }
+      is(aim(rig).equals(aims ? CROWBELL : "") && done(rig, SKULL) && !done(rig, CROWBELL) && !done(rig, LUTE), "Am Ende des Abends: Schädel benutzt, beide Bücher offen, Ziel „" + aim(rig) + "“");
+      if (!aims) is(rig.app.route().lead().title().equals("Eingang zu Ogham Village finden") && rig.app.route().lead().isMain(), "Ohne Ziel steht danach der Hauptweg da");
+      show(rig, "Ende des Abends" + (aims ? "" : ", ohne Ziel"));
+      // Beim nächsten Start liest Vadem denselben Abend aus dem Log und dem eigenen Verlauf.
+      var later = Files.createTempDirectory("ziel");
+      Files.write(later.resolve("verlauf.txt"), own);
+      Files.copy(data.resolve("einstellungen.txt"), later.resolve("einstellungen.txt"));
+      var next = new Rig(later, log, true);
+      is(aim(next).equals(aim(rig)) && next.app.route().lead().title().equals(rig.app.route().lead().title()) && next.app.hero().level() == 10, "Am nächsten Tag geht es genauso weiter: " + next.app.route().lead().title());
+    }
   }
 
   // ---------- Fenster ----------

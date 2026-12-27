@@ -192,7 +192,7 @@ public class EndgameTest {
     rig.has(true, "Danach in diesem Gebiet");
     rig.line("The Arbiter of Divinity: Valediction!");
     rig.line(": ICH has been slain.");
-    rig.clickBelow("Als Nächstes", "Erledigt");
+    rig.clickBelow("Hauptquest", "Erledigt");
     ok(next().equals("The Arbiter of Divinity töten"), "Dann der letzte Boss");
     rig.has(true, "Er springt auf dich");
     town();

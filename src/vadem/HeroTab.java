@@ -286,7 +286,7 @@ final class HeroTab {
       board.point("Level", "Die erste Stufe verlangt Level " + needs.level() + "." + (own.level() == 0 ? "" : " Du bist Level " + own.level() + "."));
       if (!needs.attributes().isEmpty()) board.point("Attribute", inGerman(needs.attributes()) + ". Wie viel du hast, zeigt im Spiel die Taste C.");
       board.point("Freier Spirit", "Er belegt " + needs.spirit() + " Spirit. Was andere Skills schon belegen, zählt nicht mit. Wie viel frei ist, steht im Spiel im Skillfenster.");
-      board.point("Einschalten", "Das Gem nur zu haben reicht nicht: Rechtsklick auf den Uncut Spirit Gem, " + name + " auswählen, einsetzen und im Skillfenster einschalten.");
+      board.point("Einschalten", "Den Gem nur zu haben reicht nicht: Rechtsklick auf den Uncut Spirit Gem, " + name + " auswählen, einsetzen und im Skillfenster einschalten.");
       board.point("Andere Wege", "Jeder Uncut Spirit Gem ab Level " + app.gems().tier(id) + " passt. Hast du schon einen, brauchst du dafür nirgends hin.");
     }
   }
@@ -318,7 +318,7 @@ final class HeroTab {
 
   private String origin(String id) {
     int gemLevel = app.gems().tier(id);
-    return "Rechtsklick auf ein Uncut " + app.gems().type(id) + " Gem" + (gemLevel > 0 ? " mit Level " + gemLevel + " oder höher" : "") + ", dann " + app.gems().name(id) + " auswählen.";
+    return "Rechtsklick auf einen Uncut " + app.gems().type(id) + " Gem" + (gemLevel > 0 ? " mit Level " + gemLevel + " oder höher" : "") + ", dann " + app.gems().name(id) + " auswählen.";
   }
 
   /** Support Gems einer hohen Stufe fallen erst in späteren Gebieten. Das steht dann dabei, damit niemand danach sucht. */
@@ -415,7 +415,7 @@ final class HeroTab {
     var base = app.gearCheck().bases().of(item);
     var result = app.gearCheck().check(item, base, own.level());
     boolean open = window.isOpen(place.name());
-    board.card(new Board.Card(place.icon, item.rarity().equals("Unique") ? item.name() : base.name(), place.title + ": " + result.summary(), "", sign(result.verdict()), color(result.verdict())), open, () -> window.toggle(place.name()));
+    board.card(new Board.Card(place.icon, item.name(), place.title + (item.name().contains(base.name()) ? "" : ", " + base.name()) + ": " + result.summary(), "", sign(result.verdict()), color(result.verdict())), open, () -> window.toggle(place.name()));
     if (open) {
       findings(result);
       board.gap(9);
@@ -522,7 +522,7 @@ final class HeroTab {
             : "Du hast " + books + " Bücher mit je 2 Punkten gelesen, aber nicht am Fundort. Welche es waren, steht nicht im Log. Klapp die Zeilen auf, dort steht, woran du es im Spiel erkennst.", 12.5, false, Theme.SOFT);
         board.gap(3);
       }
-      if (ring || map) board.text("Ob du sie hast, weiß Vadem nicht. So siehst du nach:", 12.5, false, Theme.SOFT);
+      if (ring || map) board.text("So siehst du nach:", 12.5, false, Theme.SOFT);
       if (ring) board.part("Ring", Route.IN_RING + "Halte die Maus darauf, dann steht da der Name.");
       if (map) board.part(ring ? "Punkte" : "Karte", (ring ? "Punkte im Passivbaum haben dort kein Symbol. " : "") + Route.ON_MAP + "Ist es grau, hast du ihn.");
       board.gap(3);
@@ -564,9 +564,10 @@ final class HeroTab {
       boolean open = window.isOpen(step.key());
       boolean done = app.progress().isDone(step);
       var todo = unclear.contains(step) ? step : app.route().todo(step);
-      // Zwei verschiedene Bücher geben dasselbe. Erst der Name dahinter unterscheidet sie.
+      // Zwei verschiedene Bücher im selben Akt geben dasselbe. Erst der Name dahinter unterscheidet sie.
+      boolean isTwice = app.route().bonuses().stream().anyMatch(s -> !s.equals(step) && s.section().act() == step.section().act() && s.get("lohn").equals(step.get("lohn")));
       String name = app.guide().nameOf(step);
-      board.card(new Board.Card("", step.get("lohn").isEmpty() ? step.title() : step.get("lohn") + (name.startsWith("„") || step.get("lohn").contains(name) ? "" : " · " + name), app.route().headline(todo) + ", " + todo.section().name(), "", done ? "gut" : "", done ? Theme.SOFT : Theme.GOOD), open, () -> window.toggle(step.key()));
+      board.card(new Board.Card("", step.get("lohn").isEmpty() ? step.title() : step.get("lohn") + (isTwice ? " · " + name : ""), app.route().headline(todo) + ", " + todo.section().name(), "", done ? "gut" : "", done ? Theme.SOFT : Theme.GOOD), open, () -> window.toggle(step.key()));
       if (open) {
         steps.body(todo, () -> { });
         board.endPanel();

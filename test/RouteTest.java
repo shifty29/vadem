@@ -268,7 +268,7 @@ public class RouteTest {
     rig.has(true, "Daran erkennst du es: Rechts in der Questliste steht bei „The Trail of Corruption“ ein neuer Satz.");
     rig.has(false, "Mit dem Hooded One im Schrein reden\n");
     rig.click("klein");
-    same("Jamanra, the Abomination töten", rig.texts().getFirst(), "Kleine Ansicht vor der Antwort");
+    same("Jamanra, the Abomination töten", rig.brief(), "Kleine Ansicht vor der Antwort");
     rig.click("gross");
     rig.click("Noch nicht");
     rig.has(false, "Ist Jamanra besiegt?");
@@ -440,7 +440,7 @@ public class RouteTest {
           String way = from.name() + " nach " + target.name() + ": " + text;
           for (var place : route.wayTo(target.steps().getFirst(), sketch)) {
             compared++;
-            if (place.type().equals("wegpunkt")) Checks.check0(text.startsWith("Wegpunkt") || !text.startsWith("Von hier") && !text.startsWith("Portal") && !text.contains(from.name()), "Ring am Wegpunkt, " + way);
+            if (place.type().equals("wegpunkt")) Checks.check0(text.matches("(?s)(?:Falls freigeschaltet: )?Wegpunkt.*") || !text.startsWith("Von hier") && !text.startsWith("Portal") && !text.contains(from.name()), "Ring am Wegpunkt, " + way);
             else Checks.check0(text.contains(place.name().replaceFirst("^The ", "")), "Ring auf " + place.name() + ", " + way);
           }
         }

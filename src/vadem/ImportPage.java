@@ -62,7 +62,7 @@ final class ImportPage {
       int now = app.hero().level();
       board.text("Zuletzt auf Level " + app.own().takenAt() + " eingelesen." + (now > app.own().takenAt() ? " Jetzt bist du Level " + now + "." : ""), 14, true, Theme.TEXT);
       board.gap(3);
-      board.text("In Path of Building die Figur aktualisieren (oben links „Import/Export Build“, dann „Passive Tree and Jewels“ und „Items and Skills“), „Generate“ und „Copy“. Dann hier einfügen.", 13, false, Theme.TEXT);
+      board.text("In Path of Building die Figur aktualisieren, dann „Generate“ und „Copy“. Hier einfügen.", 13, false, Theme.TEXT);
       board.gap(9);
       board.buttons(0, List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter)));
       board.gap(4);
