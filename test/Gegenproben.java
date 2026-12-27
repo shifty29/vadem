@@ -333,7 +333,7 @@ public final class Gegenproben {
       var s = inseln();
       return je(s.dran().contains("drei Waffenteilen"), s.app.route().next() != null && !s.dranIn().equals("G4_town"), s.dran());
     });
-    probe("E02-b", "Nie besuchte Inseln stehen nicht unter „Schon geschafft? … Erledigt“.", () -> {
+    probe("E02-b", "Nie besuchte Inseln stehen nicht unter „Noch nicht abgehakt“.", () -> {
       var s = inseln();
       var texte = s.texte();
       int liste = ersteMit(texte, "Noch nicht abgehakt");
@@ -849,6 +849,8 @@ public final class Gegenproben {
     });
     probe("E20-b", "„Zurück“ führt an die Lesestelle, an der man war.", () -> {
       var s = figur("Ranger", 14);
+      // Ohne Kästen passt die Liste bei 100 % ganz ins Fenster. Mit größerer Schrift gibt es wieder etwas zu rollen.
+      s.app.setScale(150);
       s.app.guideWindow().show(GuideWindow.Tab.LOOKUP, "akt 2");
       var b = s.app.guideWindow().board();
       b.dispatchEvent(new MouseWheelEvent(b, MouseWheelEvent.MOUSE_WHEEL, 0, 0, 50, 300, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, 12));
