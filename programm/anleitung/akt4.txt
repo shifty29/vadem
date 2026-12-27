@@ -168,7 +168,7 @@ von: G4_2_1
   boss: Nach dem Geräusch kommt sein Geisteranker, ausweichen. Später Kanonenschüsse der Reihe nach im Halbkreis.
   ende: Das Verisium liegt im Inventar.
   quest: Dark Mists
-  fertig: Do not... believe his lies...
+  fertig: Captain Hartlin: Do not... believe his lies...
 - LOHNT | Freya befreien, Omniphobia töten
   tun: Mit den Verisium Spikes von Dannig die Totems anklicken, Boss töten, dann in der Stadt mit Tujen reden.
   lohn: Skill Gem (Level 13), danach +2 Punkte im Passivbaum
@@ -238,7 +238,7 @@ reise: Schiff in Kingsmarch, Makoru
   bonus: ja
   frage: Hast du in der Silent Hall gebetet und mit Navali geredet?
   ring: 9654 Eye of Hinekora
-  fertig: increased maximum Mana
+  fertig: kampagne increased maximum Mana
 - KANN | Truhe hinter dem Wasserfall
   karte: Shrouded Falls
   tun: Hinter den Wasserfall gehen und Truhe öffnen.
@@ -274,7 +274,7 @@ von: G4_4_1
   bonus: ja
   frage: Hast du Tasalio's Test geschafft und dein Tattoo gewählt?
   zusammen: Hast du alle drei Tests in den Halls of the Dead geschafft und je ein Tattoo gewählt?
-  zwischen: hier Hinekora: The sea holds many secrets
+  zwischen: hier Hinekora: The sea holds many secrets for those who seek.
   danach: Tattoo von Tasalio wählen
   dann: Tasalio's Test ist geschafft. Zur Wahl stehen 5 % Kälte-Resistenz oder 5 Attribut. | Tasalio's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
   rest: Von den drei Tests fehlt nur noch dieser.
@@ -321,7 +321,7 @@ wenn: gebiet G4_2_2
 - LOHNT | Verisium zu Dannig
   tun: Er macht Verisium Spikes daraus. Damit zurück nach Journey's End.
   quest: Dark Mists
-  fertig: Heh heh... thank you kindly || in G4_town You have received 2 Passive Skill Points
+  fertig: Freya: Heh heh... thank you kindly || in G4_town You have received 2 Passive Skill Points
 - LOHNT | Nach Omniphobia mit Tujen reden
   ziel: Omniphobia
   fund: Freya befreien, Omniphobia töten
@@ -364,7 +364,7 @@ reise: Schiff in Kingsmarch, Makoru
   weg: Halte dich an die obere Wand: Stadt, Klippe, wieder Stadt.
   boss: Lock seinen Steinwurf auf die zwei Priester über ihm. Sein Lichtstrahl macht viel Feuerschaden.
   quest: The Search
-  fertig: Utopia demands...
+  fertig: Cnaeus: Utopia demands...
 - LOHNT | Zwei Glocken läuten
   tun: Evening Bell und Morning Bell anklicken.
   weg: Beim Checkpoint an der Klippe, eine oben, eine unten.
@@ -430,7 +430,7 @@ von: G4_11_1b
   ende: Er sagt „What... what have I done?“
   quest: The Search
   tipp: Hol vorher die Truhen im Meeting House.
-  fertig: What... what have I done?
+  fertig: Tavakai: What... what have I done?
 
 == G4_town | Kingsmarch
 wenn: gebiet G4_11_2

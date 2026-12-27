@@ -15,6 +15,11 @@ import java.util.stream.Stream;
 record Guide(List<Section> sections, List<String> signals, List<Step> callers, List<String> bosses, List<String> people, Map<Step, Step> finds, Areas areas, Atlas atlas, Language language) {
   /** So heißt ein Gebiet, das weder in der Anleitung noch in den Daten steht, zum Beispiel nach einem Update des Spiels. Die Kennung daneben hilft niemandem weiter. */
   static final String UNKNOWN = "Unbekanntes Gebiet";
+  /** So begannen bis Version 1.14 gemerkte Sätze, deren Sprecher die Anleitung nicht nannte. */
+  private static final String UNNAMED = "?: ";
+  /** So schreibt das Spiel einen Erfolg ins Log. */
+  private static final String ACHIEVED = "Achivement stored: ";
+  private static final String STOPS = ".!?…,";
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
@@ -321,24 +326,31 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     return signals.stream().anyMatch(s -> says(text, s));
   }
 
-  /** Steht dieses Signal in der Zeile? Nennt es einen Sprecher („Name: Satz“), muss er es auch sein, vielleicht mit einem Beinamen dahinter. */
+  /**
+   * Steht dieses Signal in der Zeile? Nennt es einen Sprecher („Name: Satz“), muss er es auch sein, vielleicht mit einem Beinamen dahinter,
+   * und der Satz darf nach dem Signal nicht weitergehen. Was früher ohne Namen gespeichert wurde, gilt weiter. Ein Signal ohne Sprecher
+   * ist eine Meldung des Spiels und gilt nicht, wenn jemand es sagt.
+   */
   static boolean says(String text, String signal) {
     int name = signal.indexOf(": ");
-    if (name < 1) return text.contains(signal);
     int colon = text.indexOf(": ");
-    return colon > 0 && isNamed(text.substring(0, colon), signal.substring(0, name)) && text.substring(colon + 2).contains(signal.substring(name + 2));
+    if (name < 1) return signal.endsWith(":") ? text.startsWith(signal) : (colon < 1 || text.startsWith(ACHIEVED)) && text.contains(signal);
+    if (colon < 1) return false;
+    String words = text.substring(colon + 2);
+    String wanted = signal.substring(name + 2);
+    if (text.startsWith(UNNAMED)) return hasClause(wanted, words);
+    return isNamed(text.substring(0, colon), signal.substring(0, name)) && hasClause(words, wanted);
   }
 
-  /**
-   * Was von einer Zeile gemerkt wird. Kennt die Anleitung den Sprecher nicht, kann es ein Spieler sein. Dann bleibt nur
-   * der Satz des Spiels, nach dem sie fragt, ohne Namen und ohne alles Übrige.
-   */
-  String quote(String text) {
-    int colon = text.indexOf(": ");
-    if (colon < 1) return text;
-    String name = text.substring(0, colon).replaceFirst("^The ", "");
-    if (people.stream().anyMatch(p -> isNamed(name, p))) return text;
-    return signals.stream().filter(s -> says(text, s)).max(Comparator.comparingInt(String::length)).map(s -> "?: " + s).orElse(text);
+  /** Kommt der gesuchte Teil als ganzer Satz oder Satzteil vor? „endures…“ ist nicht „endures within…“. */
+  private static boolean hasClause(String words, String wanted) {
+    for (int at = words.indexOf(wanted); at >= 0; at = words.indexOf(wanted, at + 1)) {
+      int end = at + wanted.length();
+      boolean opens = at == 0 || at > 1 && words.charAt(at - 1) == ' ' && STOPS.indexOf(words.charAt(at - 2)) >= 0;
+      boolean closes = end == words.length() || wanted.isEmpty() || STOPS.indexOf(words.charAt(end)) >= 0 || STOPS.indexOf(words.charAt(end - 1)) >= 0 && words.charAt(end) == ' ';
+      if (opens && closes) return true;
+    }
+    return false;
   }
 
   /**
@@ -469,7 +481,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
 
   /** Die Sätze des Spiels in einem Signal, ohne betretene Gebiete, Stufen von Karten und andere Schritte. */
   private static Stream<String> spoken(String signals) {
-    return Stream.of(signals.split("\\|\\||&&|->")).map(s -> s.strip().replaceFirst("^(?:hier |in \\S+ )", "").replaceFirst("^\\d+x ", ""))
+    return Stream.of(signals.split("\\|\\||&&|->")).map(s -> s.strip().replaceFirst("^(?:hier |kampagne |in \\S+ )", "").replaceFirst("^\\d+x ", ""))
         .filter(s -> !s.isEmpty() && !s.startsWith("gebiet ") && !s.startsWith("stufe ") && !s.startsWith("geschafft "));
   }
 

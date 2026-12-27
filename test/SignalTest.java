@@ -24,6 +24,7 @@ public class SignalTest {
     EventQueue.invokeAndWait(() -> {
       try {
         ends();
+        parts();
         dreams();
         silent();
         king();
@@ -69,6 +70,33 @@ public class SignalTest {
       Checks.check(rig.app.progress().isDone(step), end[1] + ": Nach dem Satz ist er geschafft");
       Checks.check(again(rig).app.progress().isDone(step), end[1] + ": auch nach einem Neustart");
       for (var window : java.awt.Window.getWindows()) window.dispose();
+    }
+  }
+
+  /** Sätze, die mit demselben Wortlaut beginnen und etwas anderes meinen, und Werte, die es im Endgame noch einmal gibt. */
+  private static void parts() throws Exception {
+    System.out.println("-- Nur der ganze Satz zählt");
+    var rig = rig("G5_16", "G6_town", "G6_1", "G6_3");
+    var step = step(rig, "Doryani töten, Kokon öffnen");
+    rig.line("The Hooded One: The Thaumaturge endures within...");
+    Checks.check(!rig.app.progress().isDone(step), "Der Satz am Eingang von Doryani's Dream ist kein Sieg");
+    rig.app.refresh();
+    Checks.check(rig.lead().equals("Doryani töten, Kokon öffnen"), "Der Kampf steht weiter vorn: " + rig.lead());
+    rig.line("The Hooded One: The Thaumaturge endures...");
+    Checks.check(rig.app.progress().isDone(step), "Der Satz nach dem Kampf schon");
+    String one = "The Hooded One: He still lives";
+    Checks.check(Guide.says(one + ".", one) && Guide.says(one + "...", one) && Guide.says(one, one) && Guide.says("The Hooded One: Good. He still lives.", one), "Satzzeichen und ein Satz davor stören nicht");
+    Checks.check(!Guide.says(one + " within.", one) && !Guide.says(one + "!s", one + "s") && !Guide.says("The Hooded One: Maybe He still lives.", one) && !Guide.says("Alva: He still lives.", one), "Mehr Worte, andere Worte und andere Sprecher schon");
+    var guide = rig.app.guide();
+    for (String signal : guide.signals()) Checks.check0(signal.contains(": ") || signal.endsWith(":") || signal.matches("(You have received|has received|to \\[|increased |Recovery |FRGem|#).*"), "Ein Satz ohne Sprecher: " + signal);
+    // Medved's Boon aus der Expedition gibt dieselben Werte wie der Trank von Elwynian und das Eye of Hinekora.
+    for (String[] twin : new String[][] {{"G5_town", "Trank von Elwynian trinken", "5% increased maximum Life"}, {"G4_4_1", "In The Silent Hall beten", "5% increased maximum Mana"}}) {
+      rig = rig(twin[0], "G_Endgame_Town");
+      rig.line(": Alba has received " + twin[2] + ".");
+      Checks.check(!done(rig, twin[1]), "Im Endgame ist „" + twin[2] + "“ nicht: " + twin[1]);
+      rig = rig(twin[0]);
+      rig.line(": Alba has received " + twin[2] + ".");
+      Checks.check(done(rig, twin[1]), "In der Kampagne schon");
     }
   }
 

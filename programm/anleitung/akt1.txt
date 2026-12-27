@@ -41,7 +41,9 @@
 #     karte: Name, Name         Orte oder Zeichen auf der Kartenskizze, falls sie sich nicht aus dem Titel ergeben
 #     wenn / fertig:            Signale aus dem Log, mit || als "oder" und -> als "danach"
 #       gebiet G1_5   |   Text   |   2x Text   |   hier Text   |   in G1_town Text
-#       Steht in Text „Name: Satz“, muss dieser Name es auch gesagt haben. Er muss dafür in daten/namen.txt stehen.
+#       Sätze im Spiel stehen immer als „Name: Satz“: Nur dieser Sprecher zählt, ein Beiname dahinter ist erlaubt. Der Satz darf danach nicht
+#       weitergehen, höchstens nach einem Satzzeichen. „The Thaumaturge endures“ meint also nicht „The Thaumaturge endures within…“.
+#       kampagne Text       nur in den Gebieten von Akt 1 bis 6, wenn es dieselbe Meldung im Endgame noch einmal gibt
 #     zwischen: Signal          der Kampf ist gewonnen, ob die Belohnung genommen ist, meldet das Spiel aber nicht
 #     danach: Titel             so heißt der Schritt, sobald der Kampf gewonnen ist: nur noch das, was offen ist
 #     dann: Text | Frage        was dann darunter steht und wonach Vadem dann fragt. In der Story meint „frage“ bei so einem Schritt nur den Kampf.
@@ -63,7 +65,7 @@ wp: nein
   boss: Er holt weit mit der Axt aus. Zur Seite rollen, dann angreifen.
   ende: Eine Stimme am Tor sagt „Well done! Please come inside.“
   quest: Reaching Clearfell
-  fertig: Well done! Please come inside. || gebiet G1_town
+  fertig: Mortimer: Well done! Please come inside. || gebiet G1_town
 - STORY | Durch das Tor ins Lager
   tun: Hinter dem Müller durch das Tor. Das Clearfell Encampment ist deine Stadt für ganz Akt 1.
   fertig: gebiet G1_town
@@ -230,12 +232,12 @@ zaehlt: Una: Good. Now the others!
   ende: Una sagt „The way is open. Please, hurry.“
   quest: The Mysterious Shade
   tipp: Solange der Hooded One in The Grelwood noch nicht frei ist, lässt sich Una hier nicht rufen.
-  wenn: Una: Good. Now the others! || Una: The old magicks || gebiet G1_5 -> gebiet G1_6
+  wenn: Una: Good. Now the others! || Una: The old magicks still thrive! || gebiet G1_5 -> gebiet G1_6
   fertig: Una: The old magicks still thrive!
 - STORY | Ausgang zum Friedhof finden
   tun: Er heißt Cemetery of the Eternals.
   weg: Weg vom Eingang, dorthin, wo es offen wird. Die Särge am Rand weisen zum Friedhof. Bei den Pilzen kannst du auf Ervig treffen, ihn kannst du auslassen.
-  wenn: Una: Good. Now the others! || Una: The old magicks || gebiet G1_5 -> gebiet G1_6
+  wenn: Una: Good. Now the others! || Una: The old magicks still thrive! || gebiet G1_5 -> gebiet G1_6
   quest: The Mysterious Shade
 - LOHNT | Wegpunkt holen, dann zurück nach The Grelwood
   tun: Bis zur blauen Steinplatte laufen. Mehr brauchst du hier noch nicht, zuerst kommt The Red Vale.
@@ -276,21 +278,21 @@ weiter: G1_11
   quest: Sorrow Among Stones
   tipp: Wenn das Tor zu bleibt, hast du bei Draven oder Asinia ein Schlüsselteil liegen lassen.
   wenn: gebiet G1_8 || gebiet G1_9
-  fertig: At last! It's open!
+  fertig: Lachlann: At last! It's open!
 - STORY | Lachlann töten und Ring aufheben
   karte: Memorial Gate
   tun: Den Ring (Count Lachlann's Ring) unbedingt mitnehmen, Una braucht ihn.
   boss: Der große Kegel nach vorn kann dich sofort töten, immer zur Seite rollen. Weg vom Geist, bevor er aus dem Boden bricht.
   ende: Er sagt „Together... at last...“
   quest: Sorrow Among Stones
-  wenn: At last! It's open!
-  fertig: Together... at last...
+  wenn: Lachlann: At last! It's open!
+  fertig: Lachlann: Together... at last...
 - STORY | Weiter in die Hunting Grounds
   karte: Memorial Gate
   tun: Hast du den Ring von Lachlann (Count Lachlann's Ring) aufgehoben? Una braucht ihn. In den Hunting Grounds sofort den Wegpunkt holen, dann mit Portal in die Stadt zu ihr.
   weg: Der Ausgang liegt hinter dem Tor.
   quest: The Trail of Corruption
-  wenn: Together... at last...
+  wenn: Lachlann: Together... at last...
   fertig: gebiet G1_11
 - LIGA | Knight's Sword zum Knight's Grave bringen
   tun: Gegner hier lassen es fallen. Zur großen Steinplatte neben einem Checkpoint tragen.
@@ -363,7 +365,7 @@ seite: ja
   lohn: Support Gem (Level 1)
 
 == G1_town | Clearfell Encampment
-wenn: Together... at last...
+wenn: Lachlann: Together... at last...
 - STORY | Una den Ring von Lachlann geben
   tun: Für die Geschichte brauchst du Una: Gib ihr hier im Lager den Ring (Count Lachlann's Ring) und sieh kurz zu.
   ende: Der Hooded One steht wieder auf. Er kann dir jetzt Gegenstände identifizieren.
@@ -426,7 +428,7 @@ von: G1_11
   quest: Ominous Altars
   tipp: Wenn du den Schwarm verlierst, lauf eine Runde am Rand. Die Altäre stehen oft neben Checkpoints.
   zaehler: hier The King in the Mists:
-  fertig: hier You have your audience || hier Find me, Maji
+  fertig: hier The King in the Mists: You have your audience || hier The King in the Mists: Find me, Maji
 - LOHNT | The King in the Mists töten
   kurz: Lila Kugeln am Boden umgehen. Bei lila Zeichen auf dir weiterlaufen.
   tun: Flaschen auffüllen, dann den großen Altar anklicken. Danach den Schädel aufheben, den er fallen lässt.
@@ -600,7 +602,7 @@ weiter: G2_1
   weg: Lauf immer weg von der Seite, auf der du reingekommen bist. Das nächste Stockwerk geht in die Gegenrichtung.
   ende: Du bist im dritten Stockwerk und siehst den Aufzug.
   quest: The Mad Wolf of Ogham
-  fertig: hier Keep digging! || hier The beast hungers! || hier No noose this time
+  fertig: hier Count Geonor: Keep digging! || hier Count Geonor: The beast hungers! || hier Count Geonor: No noose this time
 - STORY | Count Geonor töten
   tun: Im dritten Stockwerk mit dem Aufzug nach unten. Vorher Flaschen auffüllen.
   boss: Bei halbem Leben heilt er sich ganz und kommt als Wolf wieder. Dann hüllt er dich in Nebel und sagt ein Gedicht auf: Nach jedem Satz springt er heraus, genau dann zur Seite rollen.
@@ -616,7 +618,7 @@ weiter: G2_1
   ende: Er fällt auch als Wolf um und der Hooded One spricht zu dir. Danach durch ein Portal in die Stadt.
   quest: The Mad Wolf of Ogham
   tipp: Im Nebel kommen normale Gegner dazu. Töte sie, das füllt deine Flaschen wieder auf. Heb dir eine Lebensflasche für das letzte Viertel auf, dann werden seine Strahlen gefährlicher.
-  fertig: Allow me to clear your mind
+  fertig: The Hooded One: Allow me to clear your mind
 - LOHNT | Candlemass im ersten Stock töten
   tun: Boss töten, Candlemass' Essence aufheben und im Inventar mit rechts anklicken.
   weg: Meist kurz hinter der ersten Brücke, an der oberen Wand.

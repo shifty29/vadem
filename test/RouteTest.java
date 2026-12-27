@@ -315,15 +315,17 @@ public class RouteTest {
   }
 
   private static void told() throws Exception {
-    for (String[] boss : new String[][] {{"G1_15", "Allow me to clear your mind.", "Mit dem Hooded One reden und abreisen"}, {"G2_3", "We will finish this, but not today.", "Zarka und Asala ansprechen"},
-        {"G2_4_3", "At last... death... Thank you...", "Essence of Water zu Zarka"}, {"G4_11_2", "What... what have I done?", "Hooded One, dann mit Makoru nach Oriath"}}) {
+    for (String[] boss : new String[][] {{"G1_15", "The Hooded One: Allow me to clear your mind, if only for a moment.", "Mit dem Hooded One reden und abreisen"}, {"G2_3", "Jamanra, the Risen King: We will finish this, but not today.", "Zarka und Asala ansprechen"},
+        {"G2_4_3", "The Water Goddess: At last... death... Thank you...", "Essence of Water zu Zarka"}, {"G4_11_2", "Tavakai: What... what have I done?", "Hooded One, dann mit Makoru nach Oriath"}}) {
       var player = new Player(false);
       player.playUntil(boss[0]);
       player.enter(boss[0]);
       var app = player.rig.app;
       if (boss[0].equals("G2_4_3")) player.rig.line("Azarian, the Forsaken Son: She didn't... want me...");
       Checks.check0(player.next().section().id().equals(boss[0]), "Vor dem Sieg: " + player.next().key());
-      player.rig.line((boss[0].equals("G2_3") ? "Jamanra, the Risen King" : "Jemand") + ": " + boss[1]);
+      player.rig.line("Jemand: " + boss[1].substring(boss[1].indexOf(": ") + 2));
+      Checks.check0(player.next().section().id().equals(boss[0]), "Schreibt ein Spieler den Satz, zählt er nicht: " + boss[1]);
+      player.rig.line(boss[1]);
       same(boss[2], player.next().title(), "Gleich nach dem Sieg in " + app.route().placeName());
       player.rig.has(true, "Portal in die Stadt, nach ");
       Checks.check0(app.route().unsure() == null, "Fragt trotz Meldung");

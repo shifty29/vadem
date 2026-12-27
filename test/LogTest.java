@@ -60,7 +60,7 @@ public class LogTest {
     rig.line("Tavakai, der Zweite: wer hilft mir?");
     rig.line("Kundin: Allow me to clear your mind. haha");
     Checks.check(!journal(rig).contains("Exalted") && !journal(rig).contains("verkaufe") && !journal(rig).contains("hilft"), "Wer nur wie ein Boss heißt, wird nicht gemerkt");
-    Checks.check(!journal(rig).contains("Kundin") && !journal(rig).contains("haha"), "Von einem unbekannten Sprecher bleibt höchstens der Satz des Spiels");
+    Checks.check(!journal(rig).contains("Kundin") && !journal(rig).contains("haha"), "Von einem unbekannten Sprecher bleibt nichts, auch wenn er einen Satz des Spiels schreibt");
     rig.line(": Freundin has joined the area.");
     rig.line("Freundin: We will meet again");
     rig.line("Talvi: Utopia demands...");
@@ -79,7 +79,7 @@ public class LogTest {
     Files.createDirectories(data);
     var lines = List.of("Generating level 1 area \"G1_1\" with seed 5", ": Talvi (Ranger) is now level 2", ": Talvi (Ranger) is now level 3", ": Unbekannte (Witch) is now level 23", "Magnus: schreib mir",
         "Generating level 15 area \"G1_town\" with seed 1", "Generating level 10 area \"G1_11\" with seed 9", ": You have received 2 Passive Skill Points.", "Nachbar: Desolation is so bad", ": Unbekannte has been slain.",
-        "Generating level 11 area \"G1_12\" with seed 9", "The King in the Mists: We will meet again...", "Kundin: We will meet again...");
+        "Generating level 11 area \"G1_12\" with seed 9", "The King in the Mists: We will meet again...", "Kundin: We will meet again...", "Generating level 45 area \"G4_8b\" with seed 9", "?: Utopia demands...");
     var old = new ArrayList<String>();
     for (int i = 0; i < lines.size(); i++) old.add("2026/12/20 18:%02d:00\t%s".formatted(i, lines.get(i)));
     Files.write(data.resolve("verlauf.txt"), old);
@@ -88,6 +88,7 @@ public class LogTest {
     var progress = rig.app.progress();
     same(4, progress.freePoints(), "Punkte zählen weiter");
     Checks.check(rig.app.guide().pages("G1_12").stream().filter(s -> s.title().equals("The King in the Mists töten")).allMatch(progress::isDone), "Der Sieg zählt weiter");
+    Checks.check(rig.app.guide().pages("G4_8b").stream().filter(s -> s.title().equals("Torvian, Hand of the Saviour töten")).allMatch(progress::isDone), "Auch ein Satz, der bis 1.14 ohne Namen gespeichert wurde");
     for (String gone : List.of("Unbekannte", "Magnus", "Nachbar", "Kundin", "Desolation")) Checks.check(!journal(rig).contains(gone), "Nicht mehr im Verlauf: " + gone);
     Checks.check(journal(rig).contains("The King in the Mists: We will meet again..."), "Der Satz des Bosses bleibt");
     String now = journal(rig);
@@ -102,7 +103,7 @@ public class LogTest {
     System.out.println("-- Verlauf und Log überschneiden sich");
     var data = folder.resolve("beides");
     Files.createDirectories(data);
-    var lines = List.of("Generating level 1 area \"G1_1\" with seed 5", ": Talvi (Ranger) is now level 2", "Generating level 10 area \"G1_11\" with seed 9", ": You have received 2 Passive Skill Points.", "Kundin: Well done! Please come inside.");
+    var lines = List.of("Generating level 1 area \"G1_1\" with seed 5", ": Talvi (Ranger) is now level 2", "Generating level 10 area \"G1_11\" with seed 9", ": You have received 2 Passive Skill Points.", "Mortimer: Well done! Please come inside.");
     var saved = new ArrayList<String>();
     var log = new ArrayList<String>();
     for (int i = 0; i < lines.size(); i++) {

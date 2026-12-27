@@ -257,20 +257,20 @@ gruppe: Horn
   tun: Dort wartet Azarian.
   weg: Folge dem ersten Gang vom Eingang. Nach jeder Brücke an der Außenwand entlang bis ans Ende.
   quest: The City of Seven Waters
-  fertig: Azarian, the Forsaken Son: || She didn't... want me...
+  fertig: Azarian, the Forsaken Son: || Azarian: She didn't... want me...
 - STORY | Azarian töten
   tun: Danach mit der Wassergöttin reden.
   boss: Feuer. Die vier großen Töpfe in den Ecken nicht zerschlagen, sonst brennt der Boden.
   ende: Er sagt „She didn't... want me...“
   quest: The City of Seven Waters
-  fertig: She didn't... want me...
+  fertig: Azarian: She didn't... want me...
   vorschnell: ja
 - STORY | Göttin anzünden, Essence of Water nehmen
   karte: Wassergöttin
   tun: Everburning Cinders nehmen, die Göttin damit anzünden, Essenz aufheben, Portal in die Stadt.
   ende: Sie sagt „At last... death... Thank you...“ Das ist richtig so, sie bittet dich darum.
   quest: The City of Seven Waters
-  fertig: At last... death... Thank you...
+  fertig: The Water Goddess: At last... death... Thank you...
 - LOHNT | Elemental Offering: Ring aussuchen
   tun: Eine von drei Truhen öffnen. Ruby (Feuer) hilft gleich bei Azarian, Topaz (Blitz) beim Endboss.
   weg: Raum mit Buch und Checkpoint.

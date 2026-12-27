@@ -184,7 +184,7 @@ von: G3_6_1
   ende: Alva sagt „The Soul Core is charged!“
   quest: Legacy of the Vaal
   tipp: Wenn du den zweiten Kern nicht findest, hol beim Generator den Checkpoint, drück Esc und starte dort neu. Oft liegt der Kern dann gleich daneben. Trag dabei keinen Kern mit dir herum.
-  fertig: The Soul Core is charged!
+  fertig: Alva: The Soul Core is charged!
 - STORY | Zicoatl töten, Large Soul Core nehmen
   tun: Zurück zum Start, großen Kern anklicken, Boss töten, Kern aufheben. Dann Wegpunkt zu den Jungle Ruins.
   boss: Blitz. Beim Dreieck-Schlag außen neben die Ecken stellen. Nicht zwischen leuchtenden Säulen stehen.
@@ -334,7 +334,7 @@ wp: nein
   punkt: Ein Riss im Boden? | Im zweiten Stock teilt er manchmal die Fläche. Kommst du hinüber, ist die Arena meist auf der anderen Seite. Sonst prüf die übrigen Ecken.
   quest: Legacy of the Vaal
   frage: Ist Ketzuli besiegt?
-  fertig: hier Alva: These runes... I can make out symbols
+  fertig: hier Alva: These runes... I can make out symbols for 'blood' and 'offering'...
 
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_12

@@ -74,7 +74,7 @@ wenn: gebiet G5_3_1
   frage: Hast du die Nester am Wasserrad zerstört und den Trank von Elwynian getrunken?
   ring: 48343 Mysterious Vial
   quest: Restoring the Supply
-  fertig: increased maximum Life
+  fertig: kampagne increased maximum Life
 
 == G5_5 | Plaza of Patrons
 level: 55
@@ -85,7 +85,7 @@ weiter: G5_7
   tun: Wegpunkt holen, Portal, Mysterious Vial trinken.
   lohn: +5 % Leben
   quest: Restoring the Supply
-  fertig: increased maximum Life
+  fertig: kampagne increased maximum Life
 - LOHNT | The Grand Arena finden
   tun: Am Tor Cedrus rufen, dann hinein.
   weg: Folge den Statuen.

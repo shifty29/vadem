@@ -176,7 +176,7 @@ final class Roster {
     }
     var area = Progress.AREA.matcher(text);
     if (area.find() && waiting) start(entry.time(), area.group(2), area.group(3));
-    return add(new Entry(entry.time(), guide.quote(text)));
+    return add(entry);
   }
 
   /** Sagt das ein Spieler, dessen Namen Vadem kennt? */
@@ -233,7 +233,7 @@ final class Roster {
       if (area.find()) zone = area.group(2);
       boolean known = named.stream().map(p -> p.matcher(text)).filter(Matcher::find).allMatch(m -> own.contains(m.group(1)));
       boolean spoken = !entry.isOwn() && text.indexOf(": ") > 0;
-      if (known && (!spoken || Progress.isRelevant(text, guide, zone) && !isPlayer(text))) out.add(spoken ? new Entry(entry.time(), guide.quote(text)) : entry);
+      if (known && (!spoken || Progress.isRelevant(text, guide, zone) && !isPlayer(text))) out.add(entry);
     }
     return out;
   }

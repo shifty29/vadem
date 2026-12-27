@@ -1111,6 +1111,11 @@ final class Progress {
     return signals.isEmpty() ? -1 : end(step.section().id(), signals, reopened.getOrDefault(step.key(), 0));
   }
 
+  private static boolean isCampaign(String zone) {
+    int act = Guide.actOf(zone);
+    return act > 0 && act < Atlas.ACT;
+  }
+
   /** Position hinter dem gesuchten Ereignis oder -1. */
   private int after(int from, String signal, String here) {
     if (signal.startsWith("geschafft ")) {
@@ -1118,9 +1123,13 @@ final class Progress {
       return at >= from ? at : -1;
     }
     String only = "";
+    boolean inCampaign = false;
     if (signal.startsWith("hier ")) {
       only = here;
       signal = signal.substring(5);
+    } else if (signal.startsWith("kampagne ")) {
+      inCampaign = true;
+      signal = signal.substring(9);
     } else if (signal.startsWith("in ")) {
       String[] parts = signal.split(" ", 3);
       only = parts[1];
@@ -1143,7 +1152,7 @@ final class Progress {
       var event = events.get(i);
       boolean hit = tier > 0 ? event.text().startsWith(OPENED) && Integer.parseInt(event.text().substring(OPENED.length())) >= tier
           : zones.isEmpty() ? Guide.says(event.text(), signal) : event.text().startsWith("@") && zones.contains(event.zone());
-      if (hit && (only.isEmpty() || event.zone().equals(only)) && --needed == 0) return i + 1;
+      if (hit && (only.isEmpty() || event.zone().equals(only)) && (!inCampaign || isCampaign(event.zone())) && --needed == 0) return i + 1;
     }
     return -1;
   }
