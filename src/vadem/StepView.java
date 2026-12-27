@@ -2,6 +2,7 @@ package vadem;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 /** Zeigt Schritte der Anleitung: den aktuellen groß, alle anderen als Karten zum Aufklappen. */
@@ -11,6 +12,15 @@ final class StepView {
   private static final int MOST_LINES = 2;
   /** Davor, woran man das Ende erkennt. Mit Fragezeichen, damit es nicht klingt, als wäre der Schritt schon getan. */
   private static final String FINISH = "Fertig?";
+
+  /**
+   * Der Knopf zum Abhaken. Er fehlt, wenn darüber schon eine Frage mit ihren Antworten steht. isDue heißt, der Schritt ist gerade
+   * dran. Sonst geht es bei einem Bonus darum, ob man ihn irgendwann schon geholt hat.
+   */
+  private record Tick(String name, boolean isShown, boolean isDue) {
+    static final Tick USUAL = new Tick("Erledigt", true, false);
+    static final Tick DUE = new Tick("Erledigt", true, true);
+  }
 
   private final App app;
   private final Board board;
@@ -50,11 +60,72 @@ final class StepView {
     board.gap(5);
   }
 
+  /**
+   * Der Schritt, der groß dasteht, mit allem, was dazugehört. Muss man für sein Ziel erst in ein anderes Gebiet, reicht der Weg
+   * dorthin und was dort zu tun ist. Die Einzelheiten kommen, wenn man da ist, oder unter „Mehr dazu“.
+   */
+  void lead(Lead lead, Runnable before) {
+    var step = lead.step();
+    if (lead.isMain()) {
+      focus(step, before);
+      return;
+    }
+    board.focus(lead.title());
+    if (lead.way() == Lead.Way.HERE) {
+      board.part("", (step.kind() == Guide.Kind.LIGA ? "Freiwillig, gehört zur Liga." : "Freiwillig.") + (lead.goal() == null || lead.goal().gain().isEmpty() ? "" : " Das gibt: " + lead.goal().gain() + "."));
+      body(step, before, false, true);
+    } else if (lead.way() == Lead.Way.CHECK) {
+      board.part("", "Du hast ein Buch mit 2 Punkten gelesen. Ob es dieses war, steht nicht im Log.");
+      board.part("Prüfen", lead.note());
+      board.gap(10);
+      buttons(step, true, Tick.USUAL);
+    } else if (lead.way() == Lead.Way.WAYPOINT) waypoint(lead);
+    else away(lead);
+    board.endPanel();
+    board.gap(5);
+  }
+
+  /** Hier gibt es kein „Erledigt“, denn abgehakt wäre damit das Ziel und nicht der Wegpunkt. */
+  private void waypoint(Lead lead) {
+    board.part("", "Er liegt gleich hinter dem Eingang. Geh nah heran, dann ist er freigeschaltet, und du kannst später direkt hierher.");
+    board.part("Danach", lead.note() + " " + app.route().travel(lead.step().section()));
+    board.gap(10);
+    board.buttons(12, List.of(new Board.Button("Habe ich", Board.Look.MAIN, () -> answer("wegpunkt " + app.progress().zone)), pursue(lead.goal())));
+  }
+
+  private void away(Lead lead) {
+    var step = lead.step();
+    var goal = lead.goal();
+    var route = app.route();
+    board.part("Hin", route.travel(step.section()));
+    boolean asks = route.asksForFind(goal);
+    if (asks) {
+      board.part("Stand", route.standing(goal));
+      board.part("", goal.get("dabei"));
+      board.gap(7);
+      board.buttons(12, List.of(new Board.Button("Ja, dabei", Board.Look.MAIN, () -> answer("haken " + app.guide().findOf(goal).key())), new Board.Button("Nein", Board.Look.SECOND, () -> answer("fehlt " + goal.key()))));
+    }
+    boolean isNamed = lead.title().equals(route.headline(step));
+    board.part("Dort", (isNamed ? "" : route.headline(step) + ". ") + step.get("tun"));
+    if (details.equals(step.key())) {
+      board.part("Weg", step.get("weg"));
+      boss(step);
+      details(step);
+    }
+    board.gap(10);
+    // Oben steht der Weg. Ein bloßes „Erledigt“ klänge, als wäre man wieder da, und hakte dabei das Ziel ab.
+    buttons(step, true, new Tick(isNamed ? "Erledigt" : step.equals(goal) ? app.guide().nameOf(goal) + " ist erledigt" : "Habe ich schon", !asks, true));
+  }
+
   /** Karten zum Aufklappen. Unter dem Titel steht, was es bringt, oder das Gebiet. */
   void rows(List<Guide.Step> steps, boolean withZone) {
+    rows(steps, step -> !step.section().isPlace() ? "" : withZone && !step.place().isEmpty() ? step.place() : step.get("lohn"));
+  }
+
+  void rows(List<Guide.Step> steps, Function<Guide.Step, String> below) {
     for (var step : steps) {
       boolean open = window.isOpen(step.key());
-      String sub = !step.section().isPlace() ? "" : withZone && !step.place().isEmpty() ? step.place() : step.get("lohn");
+      String sub = below.apply(step);
       if (app.progress().isHalfway(step)) sub = step.then();
       else if (app.progress().isLastOfGroup(step)) sub = step.get("rest");
       int tier = app.progress().isDone(step) ? 0 : Route.neededTier(step);
@@ -79,11 +150,19 @@ final class StepView {
     body(step, before, false);
   }
 
-  /** Was zu tun ist, wo es ist und was der Boss macht. Alles Weitere steht unter „Mehr dazu“. */
   private void body(Guide.Step step, Runnable before, boolean brief) {
+    body(step, before, brief, false);
+  }
+
+  /**
+   * Was zu tun ist, wo es ist und was der Boss macht. Alles Weitere steht unter „Mehr dazu“. isDue heißt, der Schritt ist gerade
+   * dran.
+   */
+  private void body(Guide.Step step, Runnable before, boolean brief, boolean isDue) {
     var section = step.section();
     boolean page = List.of(Guide.HELP, Guide.MANUAL).contains(section.id());
-    if (isElsewhere(step)) board.part("Hin", app.route().travel(section));
+    if (isElsewhere(step) && !Route.isAnywhere(step)) board.part("Hin", app.route().travel(section));
+    if (isElsewhere(step) && step.isChoice()) board.part("Stand", app.route().standing(step));
     boolean halfway = app.progress().isHalfway(step);
     board.part("", halfway ? step.then() : step.get("tun"));
     if (app.progress().isLastOfGroup(step)) board.part("", step.get("rest"));
@@ -107,10 +186,10 @@ final class StepView {
     }
     if (!halfway && section.isPlace() && step.get("fertig").isEmpty()) finish(step);
     before.run();
-    if (app.route().unclearBonuses().contains(step)) board.part("Prüfen", step.marks().isEmpty() ? app.route().lookUp(step) : "Such im Ring nach " + String.join(", ", step.marks().stream().map(m -> "„" + m.name() + "“").toList()) + ".");
+    if (!isDue && app.route().unclearBonuses().contains(step)) board.part("Prüfen", step.marks().isEmpty() ? app.route().lookUp(step) : "Such im Ring nach " + String.join(", ", step.marks().stream().map(m -> "„" + m.name() + "“").toList()) + ".");
     if (open && section.isPlace()) details(step);
     board.gap(10);
-    buttons(step, brief);
+    buttons(step, brief, isDue ? Tick.DUE : Tick.USUAL);
     if (reporting.equals(step.key())) report(step);
   }
 
@@ -148,10 +227,15 @@ final class StepView {
   /** Was unter „Mehr dazu“ steht. */
   private void details(Guide.Step step) {
     if (!step.get("fertig").isEmpty()) finish(step);
+    if (step.isChoice()) board.part("Muss ich?", app.route().must(step));
     board.part("Tipp", step.get("tipp"));
     if (!step.get("versuche").isEmpty() && !app.guide().atlas().chart(app.progress().zone).isSingleTry()) board.part("Versuche", step.get("versuche"));
     board.part("Warum", step.get("warum"));
     board.part("Quest", step.get("quest"));
+    for (String line : step.get("genau").split("\n")) if (!line.isEmpty()) {
+      String[] parts = line.split("\\|", 2);
+      board.point(parts[0].strip(), parts[1].strip());
+    }
     if (!app.progress().lastWords(step).isEmpty()) board.part("Tod", "Welcher Treffer dich getötet hat, meldet das Spiel nicht. Vadem kennt nur den letzten Satz davor.");
     if (step.cues().isEmpty()) return;
     board.part("Ansagen", "Er kündigt viele Angriffe mit einem Satz an. Das bedeuten sie:");
@@ -168,22 +252,26 @@ final class StepView {
     if (count > 0) board.part("Bisher", count + " gemeldet. Das Spiel meldet nicht jeden, zähl selbst mit.");
   }
 
-  private void buttons(Guide.Step step, boolean brief) {
+  private void buttons(Guide.Step step, boolean brief, Tick kind) {
     boolean done = app.progress().isDone(step);
     var buttons = new ArrayList<Board.Button>();
-    boolean unclear = app.route().unclearBonuses().contains(step);
+    boolean unclear = !kind.isDue() && app.route().unclearBonuses().contains(step);
     // Beim Nachschlagen in einem späteren Gebiet hakt sonst ein Fehlgriff etwas ab, das noch kommt.
     boolean preview = window.isLookup() && app.route().isAhead(step);
-    var tick = new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : "Erledigt", done ? Board.Look.SECOND : preview ? Board.Look.QUIET : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key()));
-    if (!preview) buttons.add(tick);
+    var tick = new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : kind.name(), done ? Board.Look.SECOND : preview ? Board.Look.QUIET : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key()));
+    if (!preview && kind.isShown()) buttons.add(tick);
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
     // Woran man das Ende erkennt, steht nur dann erst unter „Mehr dazu“, wenn Vadem es selbst merkt.
-    boolean more = Stream.of("tipp", "versuche", "warum", "quest", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || !step.get("ende").isEmpty() && !step.get("fertig").isEmpty()
+    boolean more = step.isChoice() || Stream.of("tipp", "versuche", "warum", "quest", "ansage").anyMatch(k -> !step.get(k).isEmpty()) || !step.get("ende").isEmpty() && !step.get("fertig").isEmpty()
         || brief && !step.get("boss").isEmpty() || !app.progress().lastWords(step).isEmpty();
     if (more && step.section().isPlace()) buttons.add(new Board.Button(details.equals(step.key()) ? "Weniger" : "Mehr dazu", Board.Look.SECOND, () -> {
       details = details.equals(step.key()) ? "" : step.key();
       app.refresh();
     }));
+    // Führt der Schritt gerade zum gewählten Ziel, geht es auf dem Knopf um dieses, auch wenn er noch zu etwas anderem gehört.
+    var aim = app.progress().aim();
+    var goal = aim != null && app.guide().chain(aim).contains(step) ? aim : app.guide().goalOf(step);
+    if (step.isChoice() && !done && (!unclear || goal.equals(aim))) buttons.add(pursue(goal));
     boolean reported = app.progress().isReported(step);
     buttons.add(new Board.Button(reported ? "Gemeldet" : "Stimmt nicht?", Board.Look.QUIET, () -> {
       if (reported) window.show(GuideWindow.Tab.LOOKUP, "meldungen");
@@ -194,6 +282,16 @@ final class StepView {
     }));
     if (preview) buttons.add(tick);
     board.buttons(12, buttons);
+  }
+
+  /** Eins nach dem anderen: Ein neues Ziel ersetzt das alte, und das steht auf dem Knopf. Lösen ändert nur die Anleitung, die Aufgabe bleibt offen. */
+  Board.Button pursue(Guide.Step goal) {
+    var aim = app.progress().aim();
+    boolean isAim = goal.equals(aim);
+    return new Board.Button(isAim ? "Ziel lösen" : aim == null ? "Verfolgen" : "Statt " + app.guide().nameOf(aim) + " verfolgen", Board.Look.SECOND, () -> {
+      if (!isAim) window.leave(GuideWindow.Tab.NOW, "");
+      answer(isAim ? "verfolgen-aus" : "verfolgen " + goal.key());
+    });
   }
 
   private void answer(String command) {

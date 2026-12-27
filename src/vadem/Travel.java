@@ -23,8 +23,10 @@ record Travel(Guide guide, Progress progress, String from) {
     if (isNextDoor(target)) return new Way("Von hier zu Fuß nach " + name + (tagged ? ", oder über den Wegpunkt." : "."), List.of(name));
     var before = guide.section(target.get("von"));
     if (!tagged) return firstTime(target, before);
-    String otherwise = before == null ? "" : isOnFoot(target) ? " Fehlt er dir, dann zu Fuß über " + before.name() + "." : " Fehlt er dir: " + firstTime(target, before).text();
-    return new Way("Wegpunkt „" + name + "“ auf der Weltkarte anklicken." + otherwise, before == null ? List.of(WAYPOINT) : List.of(WAYPOINT, before.name()));
+    // Dass man dort war, heißt nicht, dass man den Wegpunkt freigeschaltet hat. Das meldet das Spiel nicht.
+    String otherwise = before == null ? "" : isOnFoot(target) ? " Sonst zu Fuß über " + before.name() + "." : " Sonst: " + firstTime(target, before).text();
+    if (progress.hasWaypoint(target.id())) return new Way("Wegpunkt „" + name + "“ auf der Weltkarte anklicken.", List.of(WAYPOINT));
+    return new Way((before == null ? "Wegpunkt „" : "Falls freigeschaltet: Wegpunkt „") + name + "“ auf der Weltkarte anklicken." + otherwise, before == null ? List.of(WAYPOINT) : List.of(WAYPOINT, before.name()));
   }
 
   /** Ein Portal führt immer in die Stadt des Akts, in dem man steht. In jede andere geht es über den Wegpunkt. */

@@ -12,7 +12,11 @@ final class ItemPage {
   /** Ab mehr Unterschieden als diesen steht das Wichtigste vorweg in einem Satz. */
   private static final int MANY = 2;
 
-  private String copied = "";
+  private Copied copied = Copied.OTHER;
+  /** Beim letzten Druck lag noch genau derselbe Text dort wie beim Druck davor. */
+  private boolean isAgain;
+  /** Der letzte Gegenstand, auch wenn der Druck danach keinen fand. */
+  private String last = "";
   /** Die Erklärung zur anderen Waffenart ist aufgeklappt. */
   private boolean more;
 
@@ -22,33 +26,57 @@ final class ItemPage {
     this.window = window;
   }
 
-  /** Leer heißt, in der Zwischenablage lag kein Gegenstand. */
-  void set(String text) {
-    copied = text;
+  void set(Copied copied) {
+    boolean isItem = copied.kind() == Copied.Kind.ITEM;
+    isAgain = isItem && copied.text().equals(last);
+    if (isItem) last = Item.isForeign(copied.text()) ? "" : copied.text();
+    this.copied = copied;
     more = false;
   }
 
-  /** Was zuletzt kopiert wurde, damit man den Vergleich noch einmal ansehen kann. Gespeichert wird es nicht. Leer, wenn es kein Gegenstand war. */
+  /** Zeigt den letzten Gegenstand noch einmal, auch wenn danach etwas anderes in der Zwischenablage lag. Gelesen wird dafür nichts. */
+  void showLast() {
+    if (!last.isEmpty()) copied = new Copied(Copied.Kind.ITEM, last);
+    isAgain = false;
+  }
+
+  /** Was zuletzt kopiert wurde, damit man den Vergleich noch einmal ansehen kann. Gespeichert wird es nicht. Leer, wenn es noch keinen gab. */
   String last() {
-    return Item.isForeign(copied) ? "" : copied;
+    return last;
   }
 
   void build() {
     board.gap(5);
-    if (copied.isEmpty()) {
-      board.notice("In der Zwischenablage liegt kein Gegenstand. Halte im Spiel die Maus auf einen, drück Strg+C, " + app.keys().press("gegenstand") + ".", Theme.WARN, List.of());
+    String kept = app.own().knowsAnyPiece() ? " Was du trägst, bleibt gemerkt wie vorher." : "";
+    if (copied.kind() == Copied.Kind.LOCKED) {
+      board.notice("Zugriff gerade nicht möglich. Drück im Spiel noch einmal " + app.keys().name("gegenstand") + "." + kept, Theme.WARN, List.of());
       return;
     }
-    if (Item.isForeign(copied)) {
-      board.notice("Vadem versteht Gegenstände nur, wenn das Spiel auf Englisch läuft.", Theme.WARN, List.of());
+    if (copied.kind() != Copied.Kind.ITEM) {
+      board.notice("Kein Gegenstand erkannt. " + app.keys().howTo() + kept, Theme.WARN, List.of());
       return;
     }
-    var item = new Item(copied);
+    if (Item.isForeign(copied.text())) {
+      board.notice("Das ist ein Gegenstand, aber auf Deutsch. Vadem versteht Gegenstände nur, wenn das Spiel auf Englisch läuft." + kept, Theme.WARN, List.of());
+      return;
+    }
+    var item = new Item(copied.text());
     var base = app.gearCheck().bases().of(item);
+    if (base != null) state(item, base);
+    if (isAgain) board.text("Dort liegt noch derselbe Text wie eben. Für ein anderes Teil drück im Spiel erst wieder Strg+C.", 12.5, false, Theme.SOFT);
+    board.gap(3);
     if (base == null) thing(item);
     else piece(item, base);
     board.endPanel();
     window.askWhoPlays();
+  }
+
+  /** Erkannt heißt nicht gespeichert. Das steht deshalb über allem anderen, bis der Spieler auf „Trage ich“ klickt. */
+  private void state(Item item, Bases.Base base) {
+    var places = GearCheck.places(base);
+    boolean isWorn = places.stream().map(app.own()::worn).anyMatch(w -> w != null && w.text().equals(item.text()));
+    String kind = places.isEmpty() ? base.name() : places.size() > 1 ? "Ring" : places.getFirst().title;
+    board.text(kind + " erkannt · " + (item.isUnidentified() ? "Noch nicht identifiziert" : isWorn ? "Schon gemerkt" : "Noch nicht gespeichert"), 13, true, isWorn ? Theme.GOOD : Theme.GOLD);
   }
 
   /** 0, solange Vadem es nicht kennt. Aus dem Gebiet lässt es sich nicht ablesen. */
@@ -81,6 +109,7 @@ final class ItemPage {
     for (var place : places)
       buttons.add(new Board.Button(places.size() == 1 ? "Trage ich" : "Trage ich, " + place.title.toLowerCase().replace("ring ", ""), Board.Look.MAIN, () -> window.forHero(() -> {
         window.leave(GuideWindow.Tab.HERO, "teile");
+        app.messages().done(place.title + ": " + item.name() + ". Für " + (app.hero().name().isEmpty() ? "diese Figur" : app.hero().name()) + " als getragen gemerkt.");
         app.own().wear(place, item);
       })));
     if (!buttons.isEmpty()) board.buttons(12, buttons);
@@ -195,6 +224,10 @@ final class ItemPage {
     boolean gem = item.rarity().equals("Gem");
     var thing = app.gearCheck().bases().thing(item);
     board.card(new Board.Card(thing != null ? thing.icon() : gem ? "skill-gem" : "questgegenstand", item.name(), "", "", "", Theme.GOLD), true, null);
+    if (thing == null && !gem && item.isWearable()) {
+      board.part("", "Diesen Grundtyp kennt Vadem nicht, vielleicht kam er mit einem Update. Vergleichen und merken kann es das Teil deshalb nicht.");
+      return;
+    }
     if (thing == null) {
       board.part("", gem ? "Ein fertiger Skill oder Support. Zieh ihn im Skillfenster in einen Platz." : "Dazu gibt es hier noch keine Erklärung.");
       if (!item.description().isEmpty()) board.part("Im Spiel", item.description());

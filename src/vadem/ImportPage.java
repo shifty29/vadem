@@ -8,7 +8,10 @@ final class ImportPage {
   private final App app;
   private final Board board;
   private final GuideWindow window;
+  private static final String ALL_STEPS = "Alle Schritte anzeigen";
   private Snapshot offer;
+  /** Der eingefügte Text, aus dem offer kommt. */
+  private String code = "";
   private String trouble = "";
   /** Wissen beide etwas anderes: Gilt der Code oder was Vadem schon weiß? */
   private boolean codeWins;
@@ -23,13 +26,16 @@ final class ImportPage {
     this.window = window;
   }
 
-  /** Nimmt einen Code entgegen. Leer heißt, in der Zwischenablage lag keiner. */
-  void set(String code) {
+  /** Nimmt entgegen, was in der Zwischenablage lag. */
+  void set(Copied copied) {
     offer = null;
+    code = copied.text();
     trouble = "";
     wearsNothing = false;
     askedForeign = false;
-    if (code.isEmpty()) trouble = "In der Zwischenablage liegt kein Code aus Path of Building. Klick dort erst auf „Generate“, dann auf „Copy“.";
+    if (copied.kind() == Copied.Kind.LOCKED) trouble = "Zugriff gerade nicht möglich, ein anderes Programm hält die Zwischenablage fest. Klick noch einmal auf „Einfügen“.";
+    else if (copied.kind() == Copied.Kind.ITEM) trouble = "In der Zwischenablage liegt ein Gegenstand aus dem Spiel, kein Code aus Path of Building. Klick dort auf „Generate“, dann auf „Copy“.";
+    else if (copied.kind() != Copied.Kind.CODE) trouble = "In der Zwischenablage liegt kein Code aus Path of Building. Klick dort erst auf „Generate“, dann auf „Copy“.";
     else try {
       offer = Snapshot.read(code, app.gearCheck().bases());
       codeWins = app.importer().isLikelyNewer(offer);
@@ -49,15 +55,33 @@ final class ImportPage {
     else offer();
   }
 
+  /** Beim ersten Mal steht jeder Schritt da. Danach reicht der letzte Stand und eine Erinnerung, alles andere lässt sich aufklappen. */
   private void steps() {
-    if (app.importer().canUndo()) {
-      board.notice("Zuletzt auf Level " + app.own().takenAt() + " eingelesen. War es der falsche Code? Dann stellt Vadem den Stand davor wieder her. Was du oder das Spiel seitdem geändert haben, bleibt.", Theme.TEXT,
-          List.of(new Board.Button("Letztes Einlesen zurücknehmen", Board.Look.SECOND, () -> {
-            window.leave(GuideWindow.Tab.HERO, "");
-            app.importer().undo();
-          })));
+    if (app.own().takenAt() == 0) allSteps();
+    else {
+      int now = app.hero().level();
+      board.text("Zuletzt auf Level " + app.own().takenAt() + " eingelesen." + (now > app.own().takenAt() ? " Jetzt bist du Level " + now + "." : ""), 14, true, Theme.TEXT);
+      board.gap(3);
+      board.text("In Path of Building die Figur aktualisieren (oben links „Import/Export Build“, dann „Passive Tree and Jewels“ und „Items and Skills“), „Generate“ und „Copy“. Dann hier einfügen.", 13, false, Theme.TEXT);
+      board.gap(9);
+      board.buttons(0, List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter)));
       board.gap(4);
+      board.link(window.isUnfolded(ALL_STEPS) ? "Schritte ausblenden" : ALL_STEPS, 0, window.unfold(ALL_STEPS));
+      if (window.isUnfolded(ALL_STEPS)) {
+        board.gap(3);
+        allSteps();
+      }
     }
+    if (!app.importer().canUndo()) return;
+    board.gap(6);
+    board.notice("War es beim letzten Mal der falsche Code? Dann stellt Vadem den Stand davor wieder her. Was du oder das Spiel seitdem geändert haben, bleibt.", Theme.TEXT,
+        List.of(new Board.Button("Letztes Einlesen zurücknehmen", Board.Look.SECOND, () -> {
+          window.leave(GuideWindow.Tab.HERO, "");
+          app.importer().undo();
+        })));
+  }
+
+  private void allSteps() {
     board.text("Vadem übernimmt alles auf einmal: Ausrüstung, Skills, Passivbaum und welche dauerhaften Boni du schon hast. Dazu brauchst du das kostenlose Programm Path of Building für PoE2, Version 0.27 oder neuer. Die Version steht dort unten links, daneben aktualisierst du mit „Check for Update“.", 13, false, Theme.TEXT);
     board.part("1", "Öffne in Path of Building einen neuen Build und klick oben links auf „Import/Export Build“.");
     board.part("2", "Klick auf „Authorize with Path of Exile“, melde dich im Browser an und such dann deinen Charakter aus.");
@@ -84,7 +108,9 @@ final class ImportPage {
     if (offer.isAllEmpty()) allEmpty();
     if (choice) whichCounts(hero);
     var plan = app.importer().plan(offer, codeWins, wearsNothing);
-    if (plan.changes().isEmpty()) board.part("", "Vadem weiß schon alles, was im Code steht.");
+    // Derselbe Code sagt nichts über das Spiel, nur dass in Path of Building kein neuer entstanden ist.
+    if (app.own().isLastCode(code)) board.part("", "Das ist genau der Code vom letzten Einlesen. Hast du die Figur in Path of Building seitdem aktualisiert und auf „Generate“ und „Copy“ geklickt? Dann hat sich dort nichts geändert.");
+    if (plan.changes().isEmpty()) board.part("", "Vadem weiß schon alles, was im Code steht." + (app.own().isLastCode(code) ? "" : " Der Code ist neu, aber Teile, Skills und Punkte sind dieselben."));
     group("Neu", plan.texts(Importer.Kind.NEW));
     group("Ersetzt", plan.texts(Importer.Kind.REPLACED));
     group("Fällt weg", plan.texts(Importer.Kind.GONE));
@@ -104,7 +130,9 @@ final class ImportPage {
       offer = null;
       window.leave(GuideWindow.Tab.HERO, "");
       window.showResult(true);
-      app.importer().take(plan);
+      app.importer().take(plan, code);
+      app.messages().done("Eingelesen und für " + (hero.name().isEmpty() ? "diese Figur" : hero.name()) + " gespeichert.");
+      app.refresh();
     };
     boolean foreign = app.importer().isForeign(offer);
     if (foreign && askedForeign) {

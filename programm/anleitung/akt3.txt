@@ -79,6 +79,7 @@ wp: nein
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_4
 - LOHNT | Gift zu Servi: Bonus wählen
+  ziel: Servis Bonus
   fund: Schlangengift holen (Corpse-snake Venom)
   dabei: Hast du das Schlangengift dabei?
   tun: Eins von drei: 25 % Stun Threshold (schwerer zu betäuben), 30 % Elemental Ailment Threshold (schwerer zu verbrennen, schocken, einfrieren) oder 25 % Mana-Regeneration.
@@ -129,6 +130,7 @@ weiter: G3_6_1
 level: 38
 von: G3_5
 - LOHNT | Zweite Aufstiegsprüfung: Trial of Chaos
+  ziel: Trial of Chaos
   ort: The Trial of Chaos
   tun: Leg den Schlüssel von Xyclucian (Chimeral Inscribed Ultimatum) in das Temple Offering und schaff vier Runden.
   punkt: Vorher | Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.
@@ -208,6 +210,7 @@ von: G3_3
   quest: Legacy of the Vaal
   frage: Hast du den großen Hebel am Ende gezogen?
 - LOHNT | Eingang zu The Azak Bog finden
+  ziel: Ignagduk
   tun: Hineingehen, dort gibt es +30 Spirit.
   weg: Etwa auf halber Strecke beim Wegpunkt.
   lohn: dort +30 Spirit
@@ -282,6 +285,7 @@ von: G3_8
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_9
 - LOHNT | Oswald den Hammer geben
+  ziel: Forgemaster's Bench
   fund: Mektul, the Forgemaster töten
   dabei: Hast du den Hammer of Kamasa dabei?
   tun: Hammer of Kamasa abgeben. Danach steht bei ihm die Forgemaster's Bench.
@@ -371,6 +375,7 @@ weiter: G3_17
   weg: Folge dem Ruf „Atziri, Atziri“ zur Plattform. Nach dem Checkpoint ist eine Seite eine Sackgasse, nimm die andere.
   quest: Legacy of the Vaal
 - LOHNT | Herz opfern
+  ziel: Sacrificial Heart
   karte: Altar für das Herz
   tun: Sacrificial Heart auf den Altar legen und mit dem Dolch zustechen, Buch benutzen.
   weg: Meist oben rechts, hinter der zugesperrten Seite.

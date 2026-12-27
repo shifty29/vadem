@@ -120,6 +120,7 @@ weiter: G2_5_1
   quest: The Trail of Corruption
   warum: Die drei Wege gehen in jeder Reihenfolge. Jeder geschaffte macht die Gegner in den anderen stärker: erst Level 21, dann 24, zuletzt bis 26. Mastodon vor Keth bringt dir in Keth bessere Gems. Die Titanen kommen zuletzt, weil du dort die Relikte aus den beiden anderen Gebieten brauchst.
 - LOHNT | Aufstiegsprüfung: Trial of the Sekhemas
+  ziel: Trial of the Sekhemas
   ort: Trial of the Sekhemas
   tun: Schaff Etage 1 und wähl am Altar deine Aufstiegsklasse.
   weg: Mit dem Schlüssel aus Traitor's Passage auf der Desert Map vorn am Wagen hinreisen.
@@ -199,6 +200,7 @@ weiter: G2_4_2
   weg: Gegenüber vom Eingang. Wird der Sand zu rotem Stein, bist du nah dran.
   quest: The City of Seven Waters
 - LOHNT | Kabala, Constrictor Queen töten
+  ziel: Kabala
   tun: Buch aufheben und mit rechts anklicken.
   weg: Folge den Schlangen, die gibt es nur auf dem Weg zu ihr. Ihre Grube heißt Venom Pit.
   boss: Taucht sie ab, schließen sich Knochenwände bis auf eine Lücke. Raus durch die Lücke oder eine Wand zerschlagen.
@@ -291,6 +293,7 @@ weiter: G2_7
   frage: Ist der Eingang zu The Titan Grotto offen?
   quest: A Crown of Stone
 - LOHNT | Beide Relikte in den Altar legen
+  ziel: Charm-Platz
   tun: Sun Clan Relic und Kabala Clan Relic einsetzen, dann einen Bonus wählen.
   weg: Der Altar (Relic Altar) steht beim Wegpunkt, an einem Seitenweg zu einem der Siegel.
   lohn: +1 Charm-Platz
@@ -366,6 +369,7 @@ weiter: G2_9_1
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_8
 - LOHNT | Shambrin den Final Letter geben
+  ziel: Final Letter
   fund: Final Letter finden
   dabei: Hast du den Final Letter dabei?
   hiess: Final Letter dabei? Zu Shambrin

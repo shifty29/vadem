@@ -53,6 +53,7 @@ final class HeroTab {
   // ---------- Übersicht ----------
 
   private void overview() {
+    refreshButtons();
     var tips = app.advice().tips();
     var boss = tips.stream().filter(t -> t.topic() == Advice.Topic.BOSS).toList();
     var show = tips.stream().filter(t -> t.topic() == Advice.Topic.SHOW).toList();
@@ -96,6 +97,14 @@ final class HeroTab {
     link(GuideWindow.BUILD, "Build", build != null ? build.name() : app.builds().all().isEmpty() ? "Keiner geladen" : "Noch keiner für diesen Charakter");
   }
 
+  /** Die beiden Wege, Vadem etwas Neues zu zeigen, immer nebeneinander: der kurze für einen Fund und der gründliche für alles. */
+  private void refreshButtons() {
+    board.gap(4);
+    board.buttons(0, List.of(new Board.Button("Ein Teil prüfen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "teile")),
+        new Board.Button("Ganzen Charakter aktualisieren", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT))));
+    board.gap(2);
+  }
+
   /** Kennt Vadem alles, geht es hier weiter: So kommt ein neues Teil dazu. Es zählt nicht als Tipp. */
   private void newPiece() {
     int shown = own.shownAt();
@@ -104,7 +113,7 @@ final class HeroTab {
     board.card(new Board.Card("zweithand", old ? "Trägst du inzwischen etwas Neues?" : "Neues Teil gefunden?", old ? stale(shown) : "Mit deinem vergleichen", "", "", Theme.GOLD), open, () -> window.toggle("neues teil"));
     if (open) {
       if (app.settings().mayReadItems()) {
-        board.part("", "Halte im Spiel die Maus darauf, drück Strg+C, " + app.keys().press("gegenstand") + ". Vadem zeigt, was besser und was schlechter wird.");
+        board.part("", app.keys().howTo() + " Vadem zeigt, was besser und was schlechter wird.");
         board.part("Anziehen", "Klick auf „Trage ich“. Das neue Teil ersetzt das alte, und alle Tipps rechnen sofort damit.");
       } else board.part("", "Lies deinen Charakter noch einmal ein. Danach rechnen alle Tipps mit der neuen Ausrüstung.");
       board.gap(9);
@@ -220,6 +229,7 @@ final class HeroTab {
     if (!changes.isEmpty()) {
       board.gap(9);
       board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
+      permanent(changes.stream().filter(Build.Change::isNew).map(Build.Change::id).toList());
       gemSources(changes.stream().filter(c -> !c.isGone()).flatMap(c -> c.isNew() ? Stream.of(c.id()) : c.more().stream()).toList());
     }
     comingSkills(build);
@@ -248,10 +258,41 @@ final class HeroTab {
     if (!gaps.isEmpty()) {
       board.gap(9);
       board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
+      permanent(planned.stream().map(Build.Entry::id).filter(id -> gaps.stream().anyMatch(g -> g.isNew() && g.skill().equals(app.gems().name(id)))).toList());
       gemSources(gaps.stream().flatMap(g -> planned.stream().filter(s -> app.gems().name(s.id()).equals(g.skill())).flatMap(s ->
           g.isNew() ? Stream.of(s.id()) : s.supports().stream().map(Build.Entry::id).filter(id -> g.more().contains(app.gems().name(id))))).toList());
     }
     comingSkills(build);
+  }
+
+  /**
+   * Neue Skills, die dauerhaft laufen. Ihr Gem fällt am Anfang selten, deshalb steht da, wo es sicher eins gibt. Level, Attribute,
+   * freier Spirit und das Einschalten sind verschiedene Dinge, und Vadem kennt davon nur das Level.
+   */
+  private void permanent(List<String> ids) {
+    for (String id : ids.stream().filter(i -> app.gems().type(i).equals("Spirit")).distinct().toList()) {
+      var needs = app.gems().needs(id);
+      String name = app.gems().name(id);
+      board.heading(name + (needs == null ? "" : " · ab Level " + needs.level()));
+      String from = app.advice().whereFrom(id);
+      board.text(from.isEmpty() ? "Dafür brauchst du einen Uncut Spirit Gem." : from, 13, false, Theme.TEXT);
+      var source = app.advice().source(id);
+      var buttons = new ArrayList<Board.Button>();
+      if (source != null && !app.progress().isDone(source) && !app.route().unclearBonuses().contains(source)) buttons.add(steps.pursue(source));
+      if (needs != null) buttons.add(new Board.Button(window.isUnfolded(name) ? "Weniger" : "Mehr dazu", Board.Look.SECOND, window.unfold(name)));
+      board.gap(7);
+      if (!buttons.isEmpty()) board.buttons(0, buttons);
+      if (needs == null || !window.isUnfolded(name)) continue;
+      board.point("Level", "Die erste Stufe verlangt Level " + needs.level() + "." + (own.level() == 0 ? "" : " Du bist Level " + own.level() + "."));
+      if (!needs.attributes().isEmpty()) board.point("Attribute", inGerman(needs.attributes()) + ". Wie viel du hast, zeigt im Spiel die Taste C.");
+      board.point("Freier Spirit", "Er belegt " + needs.spirit() + " Spirit. Was andere Skills schon belegen, zählt nicht mit. Wie viel frei ist, steht im Spiel im Skillfenster.");
+      board.point("Einschalten", "Das Gem nur zu haben reicht nicht: Rechtsklick auf den Uncut Spirit Gem, " + name + " auswählen, einsetzen und im Skillfenster einschalten.");
+      board.point("Andere Wege", "Jeder Uncut Spirit Gem ab Level " + app.gems().tier(id) + " passt. Hast du schon einen, brauchst du dafür nirgends hin.");
+    }
+  }
+
+  private static String inGerman(String attributes) {
+    return attributes.replace("Str", "Stärke").replace("Dex", "Geschick").replace("Int", "Intelligenz").replace(", ", " und ");
   }
 
   private void comingSkills(Build build) {
@@ -312,13 +353,21 @@ final class HeroTab {
       gearQuestion();
       if (own.takenAt() == 0) return;
     } else {
-      board.text("So prüfst du ein Teil: im Spiel die Maus darauf halten, Strg+C, " + app.keys().press("gegenstand") + ".", 13, false, Theme.TEXT);
-      if (app.keys().isRefused()) board.text("Windows gibt eine deiner Tasten nicht frei. Wähl in den Einstellungen eine andere.", 12.5, false, Theme.WARN);
-      board.link("Oder alles auf einmal einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
+      board.text("Ein Teil prüfen", 13, true, Theme.TEXT);
+      board.text(app.keys().howTo(), 13, false, Theme.TEXT);
+      board.text("Anklicken musst du das Teil dafür nicht. Gespeichert wird erst, wenn du nach dem Vergleich auf „Trage ich“ klickst.", 12.5, false, Theme.SOFT);
+      String trouble = app.keys().trouble("gegenstand");
+      if (!trouble.isEmpty()) {
+        board.gap(4);
+        board.notice(trouble, Theme.WARN, List.of(new Board.Button("Taste wählen", Board.Look.MAIN, window::openSettings)));
+      }
+      board.gap(3);
+      board.link("Ganzen Charakter aktualisieren", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
     }
     if (app.settings().mayReadItems() && !window.lastItem().isEmpty()) {
       board.gap(5);
-      link(GuideWindow.ITEM, "Zuletzt gezeigt", new Item(window.lastItem()).name());
+      board.card(new Board.Card("", "Zuletzt gezeigt", new Item(window.lastItem()).name(), "", "", Theme.GOLD), false, window::showLastItem);
+      board.gap(5);
     }
     var worn = List.of(GearCheck.Place.values()).stream().filter(p -> own.worn(p) != null && app.gearCheck().bases().of(own.worn(p)) != null).toList();
     if (!worn.isEmpty()) board.heading("Das trägst du");
@@ -355,7 +404,7 @@ final class HeroTab {
 
   private void gearQuestion() {
     board.text("Vadem kann dir sagen, ob deine Ausrüstung noch zu deinem Level passt, was besser wäre und woher du es bekommst.", 13, false, Theme.TEXT);
-    board.part("Ablauf", "Du kopierst einen Gegenstand im Spiel mit Strg+C, " + app.keys().press("gegenstand") + ". Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage.");
+    board.part("Ablauf", app.keys().howTo() + " Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage.");
     board.part("Merkt", "sich nur Teile, bei denen du auf „Trage ich“ klickst, und nur auf deinem PC. Das zuletzt kopierte Teil kannst du noch einmal ansehen, bis du ein anderes kopierst oder Vadem beendest.");
     board.gap(8);
     board.buttons(0, List.of(new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowItems(true))));
@@ -457,8 +506,10 @@ final class HeroTab {
     board.text(unclear.isEmpty() ? got.size() + " von " + due.size() + " bis hierher geholt."
         : "Bis hierher " + got.size() + " bestätigt. Bei " + unclear.size() + " weiß Vadem nicht, ob du sie hast." + (open.isEmpty() ? "" : " " + open.size() + (open.size() == 1 ? " fehlt" : " fehlen") + " sicher."), 13, false, Theme.TEXT);
     board.bar(got.size(), due.size());
+    board.text("Hier siehst du alles, was für immer bleibt. Klapp eine Zeile auf und klick auf „Verfolgen“, dann führt Vadem dich hin.", 12.5, false, Theme.SOFT);
     if (!unclear.isEmpty()) {
       board.heading("Hast du die schon?");
+      board.text("Unklar: Du warst in der Nähe, aber das Spiel hat dazu nichts gemeldet.", 12.5, false, Theme.SOFT);
       if (!app.route().earlierBonuses().isEmpty()) {
         board.text("Vadem kennt deinen Charakter erst, seit er weiter war. Was davor war, steht nicht im Log.", 12.5, false, Theme.SOFT);
         board.gap(3);
@@ -488,12 +539,14 @@ final class HeroTab {
     if (strange > 0) board.text("Dazu " + (strange == 1 ? "ein Buch" : strange + " Bücher") + " mit 2 Punkten aus unbekannter Quelle.", 12.5, false, Theme.SOFT);
     if (!open.isEmpty()) {
       board.heading("Fehlt noch");
-      board.text("Alle lassen sich nachholen, auch aus früheren Akten: per Wegpunkt auf der Weltkarte (Taste U). Doch schon geholt? Aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);
+      board.text("Offen: Diese hast du sicher noch nicht. Alle lassen sich nachholen, auch aus früheren Akten: per Wegpunkt auf der Weltkarte (Taste U). Doch schon geholt? Aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);
       board.gap(5);
       bonusRows(open);
     }
     if (!got.isEmpty()) {
       board.heading("Hast du");
+      board.text("Geholt: Das Spiel hat es gemeldet, oder du hast es abgehakt.", 12.5, false, Theme.SOFT);
+      board.gap(5);
       bonusRows(got);
     }
     var later = app.route().bonuses().stream().filter(s -> !due.contains(s)).toList();
@@ -511,7 +564,9 @@ final class HeroTab {
       boolean open = window.isOpen(step.key());
       boolean done = app.progress().isDone(step);
       var todo = unclear.contains(step) ? step : app.route().todo(step);
-      board.card(new Board.Card("", step.get("lohn").isEmpty() ? step.title() : step.get("lohn"), app.route().headline(todo) + ", " + todo.section().name(), "", done ? "gut" : "", done ? Theme.SOFT : Theme.GOOD), open, () -> window.toggle(step.key()));
+      // Zwei verschiedene Bücher geben dasselbe. Erst der Name dahinter unterscheidet sie.
+      String name = app.guide().nameOf(step);
+      board.card(new Board.Card("", step.get("lohn").isEmpty() ? step.title() : step.get("lohn") + (name.startsWith("„") || step.get("lohn").contains(name) ? "" : " · " + name), app.route().headline(todo) + ", " + todo.section().name(), "", done ? "gut" : "", done ? Theme.SOFT : Theme.GOOD), open, () -> window.toggle(step.key()));
       if (open) {
         steps.body(todo, () -> { });
         board.endPanel();

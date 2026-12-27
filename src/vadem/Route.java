@@ -193,10 +193,136 @@ record Route(Guide guide, Progress progress) {
     return open.stream().allMatch(s -> bonusOf(s) == null) ? null : open.stream().filter(s -> s.kind() == Guide.Kind.LOHNT).min(Comparator.comparing(progress::isHalfway)).orElse(null);
   }
 
-  /** Der Schritt, der groß dasteht: der Bonus in einem Nebengebiet, sonst der nächste der Hauptquest. Null nach dem Ende der Kampagne. */
-  Guide.Step main() {
+  // ---------- Das eigene Ziel ----------
+
+  /**
+   * Was groß dasteht. Ohne eigenes Ziel ist es der Bonus in einem Nebengebiet, sonst der nächste Schritt der Hauptquest. Mit
+   * Ziel ist es der Weg dorthin, egal wohin man inzwischen gelaufen ist. Null nach dem Ende der Kampagne.
+   */
+  Lead lead() {
+    var goal = progress.aim();
+    if (goal == null) return withoutAim();
+    // Vielleicht hat er es schon. Dann schickt ihn niemand los, und abgehakt ist es deshalb auch nicht.
+    if (progress.isUndecided(goal)) return new Lead(Lead.Kind.AIM, goal, goal, guide.nameOf(goal) + ": erst nachsehen", goal.proof(), null, Lead.Way.CHECK);
+    var step = towards(goal);
+    // Eine Prüfung betritt niemand aus Versehen. Wer drin steht, bleibt dabei, und das Ziel wartet.
+    var trial = trial();
+    var detour = trial != null && !guide.chain(goal).contains(trial) ? trial : progress.detour();
+    if (detour != null) {
+      var next = towards(detour);
+      if (isHere(next) || !isHere(step)) return new Lead(Lead.Kind.DETOUR, next, detour, title(next, detour), way(next) == Lead.Way.HERE && !next.get("kurz").isEmpty() ? next.get("kurz") : guide.nameOf(goal) + " bleibt gemerkt.", null, way(next));
+    }
+    var story = next();
+    if (story != null && (step.isStory() || isBehindStory(step, story))) return new Lead(Lead.Kind.MAIN, story, goal, headline(story), "Das führt auch zu deinem Ziel: " + guide.nameOf(goal) + ".", null, way(story));
+    if (isPassingBy(step)) return new Lead(Lead.Kind.AIM, step, goal, "Wegpunkt mitnehmen", title(step, goal) + ".", null, Lead.Way.WAYPOINT);
+    var offer = offer(goal, step);
+    return new Lead(Lead.Kind.AIM, step, goal, title(step, goal), isHere(step) ? alongside(step, story, offer) : offer == null ? "" : opportunity(offer), offer, way(step));
+  }
+
+  private Lead withoutAim() {
     var side = side();
-    return side != null ? side : next();
+    var story = next();
+    if (side != null) return new Lead(Lead.Kind.SIDE, side, sideGoal(), headline(side), !side.get("kurz").isEmpty() ? side.get("kurz") : story == null ? "" : "Hauptweg: " + headline(story), null, Lead.Way.HERE);
+    if (story == null) return null;
+    // In einer Prüfung steht ein freiwilliger Schritt da.
+    return new Lead(story.isStory() ? Lead.Kind.MAIN : Lead.Kind.SIDE, story, story.isStory() ? null : story, headline(story), "", null, way(story));
+  }
+
+  /** Der Bonus, für den man in ein Nebengebiet geht, auch wenn davor noch etwas anderes dran ist. */
+  private Guide.Step sideGoal() {
+    return here(false).stream().map(this::bonusOf).filter(b -> b != null).findFirst().orElse(null);
+  }
+
+  private Lead.Way way(Guide.Step step) {
+    return isHere(step) || isAnywhere(step) || !step.section().isPlace() || step.section().isAnyMap() ? Lead.Way.HERE : Lead.Way.AWAY;
+  }
+
+  /** Geht das überall, zum Beispiel weil man nur etwas im Inventar anklickt? */
+  static boolean isAnywhere(Guide.Step step) {
+    return step.get("ueberall").equals("ja");
+  }
+
+  /** Womit es zu diesem Ziel weitergeht: der erste offene Schritt nach dem letzten geschafften. */
+  Guide.Step towards(Guide.Step goal) {
+    var chain = guide.chain(goal);
+    int last = -1;
+    for (int i = 0; i < chain.size(); i++) if (progress.isDone(chain.get(i))) last = i;
+    return chain.get(Math.min(last + 1, chain.size() - 1));
+  }
+
+  /** Was dafür jetzt zu tun ist. In ein anderes Gebiet muss man erst hin, dann nennt der Titel das Ziel, für das man geht. */
+  private String title(Guide.Step step, Guide.Step goal) {
+    var section = step.section();
+    if (way(step) == Lead.Way.HERE || section.isTown()) return headline(step);
+    String to = section.get("nach").isEmpty() ? "nach " + section.name() : section.get("nach");
+    return "Für " + guide.nameOf(goal) + (progress.wasVisited(section.id()) ? " zurück " : " ") + to;
+  }
+
+  /** Kommt man erst mit der Hauptquest dorthin? Dann ist sie dran, und das Ziel bleibt gemerkt. */
+  private boolean isBehindStory(Guide.Step step, Guide.Step story) {
+    var find = guide.findOf(step);
+    if (!progress.isVisible(step) && (find == null || !progress.isDone(find))) return true;
+    var section = step.section();
+    if (isHere(step) || !isAhead(section)) return false;
+    var before = guide.section(section.get("von"));
+    return before == null || !progress.wasVisited(before.id()) || story.section().get("weiter").equals(section.id());
+  }
+
+  /** Eben zum ersten Mal in einem Gebiet, dessen Wegpunkt gleich am Eingang liegt? Ihn mitzunehmen kostet nichts und spart später den Weg. */
+  private boolean isPassingBy(Guide.Step step) {
+    return way(step) == Lead.Way.AWAY && !step.section().isTown() && progress.visits(progress.zone) == 1 && !progress.hasWaypoint(progress.zone) && sectionsHere().anyMatch(s -> s.get("wp").equals("nah"));
+  }
+
+  /** Ein anderer dauerhafter Bonus gleich hier, oder null. Kommt er auf dem Weg zum Ziel von selbst mit, ist er kein Abstecher. */
+  private Guide.Step offer(Guide.Step goal, Guide.Step step) {
+    return isInTown() ? null : here(false).stream().map(this::bonusOf).filter(b -> b != null && !b.equals(goal) && !guide.chain(b).contains(step)).findFirst().orElse(null);
+  }
+
+  /** Warum sich das Mitnehmen lohnt, in einem Satz. */
+  String opportunity(Guide.Step offer) {
+    String own = sectionsHere().map(s -> s.get("abstecher")).filter(t -> !t.isEmpty()).findFirst().orElse("");
+    return !own.isEmpty() ? own : "Hier gibt es auch " + offer.gain() + ": " + guide.nameOf(offer) + ".";
+  }
+
+  /** Man ist beim Ziel. Die eine Zeile sagt, ob der Hauptweg hier auch weitergeht, sonst was man mitnehmen kann, sonst einen Rat. */
+  private String alongside(Guide.Step step, Guide.Step story, Guide.Step offer) {
+    if (story != null && !story.equals(step) && isHere(story)) return isWayOut(story) ? "Der Hauptweg führt hier auch nach " + guide.nameOf(story.section().get("weiter")) + "." : "Der Hauptweg geht hier auch weiter: " + headline(story) + ".";
+    return offer != null ? opportunity(offer) : step.get("kurz");
+  }
+
+  /** Dauerhafte Boni gleich hier, außer dem, was groß dasteht. In der Stadt zählt eine Abgabe erst, wenn der Fund im Inventar ist. */
+  List<Guide.Step> nearby(Lead lead) {
+    return here(false).stream().filter(s -> lead == null || !s.equals(lead.step())).filter(s -> !isInTown() || todo(s).equals(s)).map(this::bonusOf).filter(b -> b != null).distinct().toList();
+  }
+
+  /** Lohnt es sich, nach dem Fund zu fragen? Man war dort, aber niemand weiß, ob er im Inventar liegt, und davon hängt ab, wohin es geht. */
+  boolean asksForFind(Guide.Step goal) {
+    var find = guide.findOf(goal);
+    return find != null && !find.section().equals(goal.section()) && !goal.get("dabei").isEmpty() && !progress.isDone(find) && !progress.isDenied(goal) && !progress.isUndecided(goal)
+        && progress.wasVisited(find.section().id()) && !isHere(find);
+  }
+
+  /** Was Vadem darüber weiß, ob man hier schon war und es schon hat. Leer, wenn der Schritt selbst alles sagt. */
+  String standing(Guide.Step step) {
+    var goal = guide.goalOf(step);
+    var find = guide.findOf(goal);
+    var place = find == null ? goal.section() : find.section();
+    if (progress.isDone(goal) || progress.isUndecided(goal) || !place.isPlace() || place.isTown() || place.id().equals(progress.zone)) return "";
+    if (find != null && progress.isDone(find)) return "";
+    if (progress.wasVisited(place.id())) return find == null || find.section().equals(goal.section()) || progress.isDenied(goal) ? "" : "Du warst schon in " + place.name() + ". Ob du es dort geholt hast, weiß Vadem nicht. Sieh zuerst in deinem Inventar nach.";
+    if (!isAhead(place)) return "Einen Besuch in " + place.name() + " kennt Vadem nicht.";
+    return progress.isBeforeLog(place) ? "" : "Das liegt noch vor dir" + (place.get("von").isEmpty() ? "." : ", hinter " + guide.nameOf(place.get("von")) + ".");
+  }
+
+  /** Muss ich das machen? Wofür es ist, was fehlt, wenn man es auslässt, und wie man später zurückkommt. */
+  String must(Guide.Step step) {
+    if (step.isStory()) return "Ja, das ist die Hauptquest. Ohne diesen Schritt geht die Geschichte nicht weiter.";
+    if (step.kind() == Guide.Kind.LIGA) return "Nein, das gehört zur Liga" + (guide.league().isEmpty() ? "" : " „" + guide.league() + "“") + ". Für die Hauptgeschichte kannst du weitergehen.";
+    var goal = guide.goalOf(step);
+    String later = goal.section().isTown() && guide.findOf(goal) == null ? "" : " Du kannst jederzeit nach " + guide.placeOf(goal).name() + " zurück.";
+    if (goal.isBonus()) return "Nein, freiwillig. Dafür gibt es: " + goal.gain() + ". Das bleibt für immer. Lässt du es aus, fehlt dir nur das." + later;
+    if (step.kind() == Guide.Kind.LOHNT) return "Nein, freiwillig." + (step.get("lohn").isEmpty() ? " Es spart dir später Zeit oder Weg." : " Dafür gibt es: " + step.get("lohn") + ".") + " Die Hauptquest braucht es nicht.";
+    return "Nein. " + (step.get("lohn").isEmpty() ? "Das ist nur Beute." : "Dafür gibt es nur Beute: " + step.get("lohn") + ".") + " Du kannst es liegen lassen.";
   }
 
   /** Spielt dieser Schritt da, wo man gerade steht? */
@@ -267,10 +393,11 @@ record Route(Guide guide, Progress progress) {
     return passedBonuses().filter(progress::isMissing).toList();
   }
 
-  /** Ein Bonus, zu dem das Spiel nichts meldet und zu dem noch niemand gefragt wurde, oder null. */
+  /** Ein Bonus, zu dem das Spiel nichts meldet und zu dem noch niemand gefragt wurde, oder null. Was gerade groß dasteht, braucht keine Frage. */
   Guide.Step openQuestion() {
     var waiting = toDeliver();
-    var open = unclearBonuses().stream().filter(s -> !s.get("frage").isEmpty() && !waiting.contains(s) && !progress.isUndecided(s) && !progress.isBeforeLog(guide.placeOf(s))).toList();
+    var lead = progress.aim() == null ? null : lead();
+    var open = unclearBonuses().stream().filter(s -> !s.get("frage").isEmpty() && !waiting.contains(s) && (lead == null || !s.equals(lead.step())) && !progress.isUndecided(s) && !progress.isBeforeLog(guide.placeOf(s))).toList();
     // Was gegen den Endboss des Akts hilft, ist zuerst dran.
     var boss = boss();
     var elements = boss == null ? List.<String>of() : List.of(boss.get("check").split(", "));
@@ -415,7 +542,7 @@ record Route(Guide guide, Progress progress) {
   Set<Maps.Place> goals(Guide.Step step, Maps.Sketch sketch) {
     if (step == null || !isHere(step)) return wayTo(step, sketch);
     var found = targets(step, sketch);
-    return found.isEmpty() && step.equals(side()) ? wayTo(next(), sketch) : found;
+    return found.isEmpty() && progress.aim() == null && step.equals(side()) ? wayTo(next(), sketch) : found;
   }
 
   /** Orte auf der Kartenskizze, um die es in diesem Schritt geht. Nennt der Schritt keinen, bleibt es leer, denn ein geratenes Ziel schickt weg. */

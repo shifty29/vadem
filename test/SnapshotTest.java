@@ -129,7 +129,7 @@ public class SnapshotTest {
     var old = Snapshot.parse(Files.readString(Path.of("test/charakter.xml")).replace(",34570,", ",").replace(",46213,", ","), bases());
     same(0, app.importer().bonuses(old).size(), "Keine Boni im Code");
     var unclear = app.route().unclearBonuses().stream().map(Guide.Step::title).toList();
-    app.importer().take(app.importer().plan(old, true));
+    app.importer().take(app.importer().plan(old, true), "");
     Checks.check(app.progress().isDone(beira), "Der Haken beim Wolfskopf bleibt");
     same(unclear, app.route().unclearBonuses().stream().map(Guide.Step::title).toList(), "Was offen war, bleibt eine Frage");
   }
@@ -157,11 +157,11 @@ public class SnapshotTest {
     rig.click("Oder den Charakter einlesen");
     rig.has(true, "Klick hier auf „Einfügen“.");
     Shots.save0(rig.app, "einlesen");
-    rig.app.guideWindow().showCharacter("");
+    rig.app.guideWindow().showCharacter(Copied.of(""));
     rig.has(true, "liegt kein Code aus Path of Building");
-    rig.app.guideWindow().showCharacter("A".repeat(300));
+    rig.app.guideWindow().showCharacter(Copied.of("A".repeat(300)));
     rig.has(true, "Der Code lässt sich nicht lesen.");
-    rig.app.guideWindow().showCharacter(code());
+    rig.app.guideWindow().showCharacter(Copied.of(code()));
     rig.has(true, "Gefunden: Ranger, Level 14");
     rig.has(true, "Neu 9 Teile deiner Ausrüstung");
     rig.has(true, "Skills: Rapid Shot, Permafrost Bolts");
@@ -195,7 +195,7 @@ public class SnapshotTest {
     // Ein fremder Charakter fällt auf
     var other = start(folder, "fremd");
     other.line(": Talvi (Ranger) is now level 13");
-    other.app.guideWindow().showCharacter(code());
+    other.app.guideWindow().showCharacter(Copied.of(code()));
     other.has(true, "Der Code ist von Level 14, Talvi ist Level 13.");
   }
 
@@ -253,7 +253,7 @@ public class SnapshotTest {
     Checks.check(!window.isVisible(), "Danach gilt wieder das Übliche");
     rig.app.guideWindow().show(GuideWindow.Tab.HERO, GuideWindow.BUILD);
     Checks.check(window.isVisible(), "Beim Laden eines Builds bleibt sie auch stehen");
-    rig.app.guideWindow().showCharacter(code());
+    rig.app.guideWindow().showCharacter(Copied.of(code()));
     rig.click("Für deinen Charakter übernehmen");
     Checks.check(window.isVisible(), "Nach dem Übernehmen ist das Ergebnis noch zu sehen");
     rig.app.onFocus(true);
@@ -268,7 +268,7 @@ public class SnapshotTest {
     Files.writeString(builds.resolve("Probe.build"), AdviceTest.BUILD);
     var rig = start(folder, "bau");
     var app = rig.app;
-    app.guideWindow().showCharacter(code());
+    app.guideWindow().showCharacter(Copied.of(code()));
     rig.click("Für Talvi übernehmen");
     var gaps = app.advice().gaps();
     same(List.of("Fragmentation Rounds"), gaps.stream().map(Advice.Gap::skill).toList(), "Rapid Shot passt schon, der andere Skill fehlt");

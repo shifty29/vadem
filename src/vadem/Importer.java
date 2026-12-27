@@ -210,8 +210,8 @@ final class Importer {
 
   // ---------- Übernehmen ----------
 
-  void take(Plan plan) {
-    app.own().take(plan);
+  void take(Plan plan, String code) {
+    app.own().take(plan, code);
     app.remember("einlesen\t" + String.join("\t", plan.commands()));
     app.refresh();
   }

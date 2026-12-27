@@ -91,6 +91,7 @@ weiter: G6_6_1
   lohn: Buch für +2 Punkte im Passivbaum
   fertig: hier You have received 2 Passive Skill Points
 - LOHNT | Buch von Oriana benutzen
+  ziel: Orianas Buch
   fund: Oriana, the Fractured töten
   dabei: Hast du das Buch von Oriana?
   tun: Buch im Inventar mit rechts anklicken. Erst dann bekommst du die zwei Punkte.

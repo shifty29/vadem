@@ -4,6 +4,7 @@ import java.awt.EventQueue;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
 
@@ -152,14 +153,15 @@ public final class App {
   }
 
   void resetWindows() {
-    for (String key : List.of("anleitung.x", "anleitung.y", "karte.x", "karte.y")) settings.set(key, -1);
+    for (String key : List.of("anleitung.x", "anleitung.y", "anleitung2.x", "anleitung2.y", "karte.x", "karte.y")) settings.set(key, -1);
+    settings.set("platz", 1);
     guideWindow.placeAtStart();
     refresh();
   }
 
   void savePlace(String window, Overlay overlay) {
-    settings.set(window + ".x", overlay.bounds().x);
-    settings.set(window + ".y", overlay.bounds().y);
+    var bounds = overlay.bounds();
+    settings.change(Map.of(window + ".x", "" + bounds.x, window + ".y", "" + bounds.y));
     mapWindow.render();
   }
 
@@ -242,27 +244,23 @@ public final class App {
         guideOn = !guideOn;
         refresh();
       }
+      case "platz" -> guideWindow.swapPlace();
       default -> {
-        if (!settings.mayReadItems()) return;
-        String text = Clip.read();
-        if (Snapshot.isCode(text)) {
-          guideOn = true;
-          guideWindow.showCharacter(text);
-        } else showItem(text);
+        if (settings.mayReadItems()) showItem(Clip.read());
       }
     }
   }
 
-  /** Zeigt, was über einen kopierten Gegenstand zu sagen ist. Ein leerer Text heißt, dass keiner da war. */
-  void showItem(String text) {
+  /** Zeigt, was über das Kopierte zu sagen ist: ein Gegenstand, ein ganzer Charakter oder warum gerade nichts davon da ist. */
+  void showItem(Copied copied) {
     guideOn = true;
-    guideWindow.showItem(text);
+    if (copied.kind() == Copied.Kind.CODE) guideWindow.showCharacter(copied);
+    else guideWindow.showItem(copied);
   }
 
   /** Ein Klick auf „Einfügen“ liest die Zwischenablage genau einmal. */
   void pasteCharacter() {
-    String text = Clip.read();
-    guideWindow.showCharacter(Snapshot.isCode(text) ? text : "");
+    guideWindow.showCharacter(Clip.read());
   }
 
   // ---------- Zugriff für die Fenster ----------
@@ -349,6 +347,10 @@ public final class App {
 
   Names names() {
     return names;
+  }
+
+  Purpose purpose() {
+    return new Purpose(guide, names);
   }
 
   Maps maps() {

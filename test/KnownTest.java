@@ -86,26 +86,26 @@ public class KnownTest {
     var app = rig.app;
     rig.zone("G1_4", 5, 1);
     name(rig, 14);
-    app.guideWindow().showCharacter(code(true, true));
+    app.guideWindow().showCharacter(Copied.of(code(true, true)));
     rig.click("Für Talvi übernehmen");
     var boots = app.own().worn(GearCheck.Place.BOOTS).text();
     var skills = app.own().skills();
     int points = app.progress().passives().size();
     Checks.check(!skills.isEmpty() && points > 10, "Erst ist alles da: " + skills.size() + " Skills, " + points + " Punkte");
-    app.guideWindow().showCharacter(code(true, false));
+    app.guideWindow().showCharacter(Copied.of(code(true, false)));
     rig.has(true, "Items and Skills");
     rig.has(true, "bleiben");
     rig.click("Für Talvi übernehmen");
     Checks.check(app.own().worn(GearCheck.Place.BOOTS) != null && app.own().worn(GearCheck.Place.BOOTS).text().equals(boots), "Nur der Baum im Code: Die Stiefel sind noch da");
     same(skills, app.own().skills(), "und die Skills auch");
-    app.guideWindow().showCharacter(code(false, true));
+    app.guideWindow().showCharacter(Copied.of(code(false, true)));
     rig.has(true, "Passive Tree and Jewels");
     rig.click("Für Talvi übernehmen");
     same(points, app.progress().passives().size(), "Nur die Teile im Code: Der Baum bleibt");
     var fresh = rig(folder, "nurbaum");
     fresh.zone("G1_4", 5, 1);
     name(fresh, 14);
-    fresh.app.guideWindow().showCharacter(code(true, false));
+    fresh.app.guideWindow().showCharacter(Copied.of(code(true, false)));
     fresh.click("Für Talvi übernehmen");
     same(GearCheck.Place.values().length, fresh.app.advice().missing().size(), "Ohne Teile im Code bleibt jeder Platz unbekannt");
     same(0, fresh.app.advice().barePlaces().size(), "und keiner gilt als leer");
@@ -180,7 +180,7 @@ public class KnownTest {
     rig.has(false, "bereit für diesen Kampf");
     rig.has(true, "Resistenz gegen Kälte kennt Vadem noch nicht");
     Shots.save(Shots.shot(app, false), "wissen-endboss");
-    app.guideWindow().showCharacter(code(true, true));
+    app.guideWindow().showCharacter(Copied.of(code(true, true)));
     rig.click("Für Talvi übernehmen");
     rig.click("Jetzt");
     rig.has(false, "kennt Vadem noch nicht");
@@ -246,12 +246,12 @@ public class KnownTest {
     var rig = rig(folder, "level");
     var app = rig.app;
     rig.zone("G1_13_1", 12, 1);
-    app.guideWindow().showCharacter(code(true, true));
+    app.guideWindow().showCharacter(Copied.of(code(true, true)));
     rig.click("Für deinen Charakter übernehmen");
     same(0, app.hero().level(), "Das Log kennt kein Level");
     rig.has(true, "Level 14 beim Einlesen");
     app.allowItems(true);
-    app.showItem(GearTest.CROSSBOW);
+    app.showItem(Copied.of(GearTest.CROSSBOW));
     rig.has(false, "Tragen kannst du es ab Level");
     name(rig, 16);
     rig.has(false, "beim Einlesen");
@@ -262,7 +262,7 @@ public class KnownTest {
   private static void nameless(Path folder) throws Exception {
     var rig = rig(folder, "namenlos");
     rig.zone("G1_1", 1, 1);
-    rig.app.guideWindow().showCharacter(code(true, true));
+    rig.app.guideWindow().showCharacter(Copied.of(code(true, true)));
     rig.has(true, "Der Code ist von Level 14, dein Charakter ist Level 1.");
   }
 
@@ -290,7 +290,7 @@ public class KnownTest {
     rig.has(false, "F0");
     app.allowItems(false);
     rig.has(false, "F0");
-    app.showItem("");
+    app.showItem(Copied.of(""));
     rig.has(false, "F0");
   }
 

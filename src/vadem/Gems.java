@@ -9,7 +9,10 @@ import java.util.Map;
 /** Alle Skill und Support Gems mit Namen und Stufe. Build-Dateien nennen nur deren Kennung. */
 final class Gems {
   /** Name eines Gems, die Stufe, ab der ein Uncut Gem dafür reicht (0 heißt unbekannt), und dessen Art. */
-  private record Gem(String name, int tier, String type) {}
+  private record Gem(String name, int tier, String type, Needs needs) {}
+
+  /** Was die erste Stufe eines Spirit Gems verlangt: Level, Attribute wie „21 Str“ und so viel freien Spirit. */
+  record Needs(int level, String attributes, int spirit) {}
 
   private final Map<String, Gem> gems = new HashMap<>();
 
@@ -17,7 +20,8 @@ final class Gems {
     for (String line : Files.readAllLines(file)) {
       if (line.startsWith("#")) continue;
       String[] parts = line.split("\\|");
-      if (parts.length == 4) gems.put(parts[0], new Gem(parts[1], Integer.parseInt(parts[2]), parts[3]));
+      var needs = parts.length == 7 ? new Needs(Integer.parseInt(parts[4]), parts[5], Integer.parseInt(parts[6])) : null;
+      if (parts.length == 4 || needs != null) gems.put(parts[0], new Gem(parts[1], Integer.parseInt(parts[2]), parts[3], needs));
     }
   }
 
@@ -35,6 +39,12 @@ final class Gems {
   String type(String id) {
     var gem = gems.get(key(id));
     return gem == null ? "Skill" : gem.type();
+  }
+
+  /** Was die erste Stufe verlangt, oder null, wenn Vadem es nicht weiß. */
+  Needs needs(String id) {
+    var gem = gems.get(key(id));
+    return gem == null ? null : gem.needs();
   }
 
   private static String key(String id) {

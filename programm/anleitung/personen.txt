@@ -1,0 +1,13 @@
+# Zu wem oder welcher Quest es unter „Muss ich das machen?“ mehr zu sagen gibt als die Schritte, in denen sie vorkommen.
+# Der Titel ist der Name aus dem Spiel, „tun“ die kurze Antwort. Alle anderen Personen und Quests kommen von selbst dazu.
+#   liga: Name      die Liga, zu der alle Schritte der Art LIGA gehören. Nur hier steht sie. Beim Ligawechsel alle LIGA-Schritte
+#                   durchsehen (grep "LIGA |" programm/anleitung/akt*.txt): Was ins Grundspiel gewandert ist, wird LOHNT oder KANN, was es nicht mehr gibt, fällt weg.
+
+== PERSONEN | Personen und Quests
+- LOHNT | Una
+  tun: Es kommt darauf an, was sie will. Den Ring von Lachlann braucht die Hauptquest. Die Laute (The Lost Lute) ist freiwillig.
+- LOHNT | Finn
+  tun: Finn gehört zu den Altären in Freythorn, das ist freiwillig. Für Crowbells Buch brauchst du ihn nicht.
+- LIGA | Varric
+  tun: Varric gehört zur Liga. Für die Hauptgeschichte kannst du weitergehen, ohne ihm zu helfen.
+  liga: Conquerors of Wraeclast

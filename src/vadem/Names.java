@@ -19,6 +19,7 @@ final class Names {
   private static final Pattern DAMAGE = Pattern.compile("(?<fire>[Ff]euer)|(?<cold>Kälte|Eis)|(?<light>[Bb]litz)|(?<chaos>[Cc]haos|Gift)");
   private final Map<String, Color> colors = new HashMap<>();
   private final Pattern names;
+  private final List<String> people = new ArrayList<>();
 
   /** Beinamen stehen in der Datei als eigener Eintrag nach einem Komma: "Gerung, the Brambleghast". */
   Names(Path file, Guide guide) throws IOException {
@@ -33,11 +34,19 @@ final class Names {
         case "person" -> Theme.PERSON;
         default -> Theme.QUEST;
       };
-      for (String name : line.substring(line.indexOf(':') + 1).split(",(?! (?:the|Song|Hand|Pontifex) )")) colors.put(name.strip(), color);
+      for (String name : line.substring(line.indexOf(':') + 1).split(",(?! (?:the|Song|Hand|Pontifex) )")) {
+        colors.put(name.strip(), color);
+        if (line.startsWith("person:")) people.add(name.strip());
+      }
     }
     guide.atlas().bosses().forEach(name -> colors.put(name, Theme.BOSS));
     names = Pattern.compile(colors.keySet().stream().sorted(Comparator.comparingInt(String::length).reversed())
         .map(Pattern::quote).collect(Collectors.joining("|", "(?<![\\p{L}'])(?:", ")(?![\\p{L}])")));
+  }
+
+  /** Alle Personen der Story, wie sie in der Datei stehen, auch in anderen Fällen und mit Titel. */
+  List<String> people() {
+    return people;
   }
 
   List<Span> find(String text) {

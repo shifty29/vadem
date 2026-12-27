@@ -562,7 +562,7 @@ public final class Gegenproben {
       var s = figur("Warrior", 20);
       s.app.own().wear(GearCheck.Place.WEAPON, new Item(SCHWERT));
       s.app.own().wear(GearCheck.Place.OFFHAND, new Item(SCHILD));
-      s.app.showItem(ZWEIHAENDER);
+      s.app.showItem(Copied.of(ZWEIHAENDER));
       voraussetzung(s.steht("Gale Song"), "Vergleich offen");
       boolean nennt = passt(s.alles(), "Schild|Zweithand|zweite Hand|Doom Ward") && s.steht("18");
       return je(!nennt, nennt, s.seite());
@@ -570,27 +570,27 @@ public final class Gegenproben {
     probe("E04-b", "Ist der Schild unbekannt, sagt der Vergleich, dass dieser Verlust noch offen ist.", () -> {
       var s = figur("Warrior", 20);
       s.app.own().wear(GearCheck.Place.WEAPON, new Item(SCHWERT));
-      s.app.showItem(ZWEIHAENDER);
+      s.app.showItem(Copied.of(ZWEIHAENDER));
       boolean nennt = passt(s.alles(), "Schild|Zweithand|zweite Hand");
       return je(!nennt, nennt, s.seite());
     });
     probe("E04-c", "Die Anforderung (60 Stärke) steht da oder wird geprüft.", () -> {
       var s = figur("Sorceress", 20);
-      s.app.showItem(ZWEIHAENDER);
+      s.app.showItem(Copied.of(ZWEIHAENDER));
       boolean nennt = passt(s.alles(), "Stärke|\\bStr\\b|Anforderung|brauchst");
       return je(!nennt, nennt, s.seite());
     });
     probe("E05", "Eine fremde Waffenart heißt nicht einfach „besser“: Bogenschütze mit Zweihänder.", () -> {
       var s = figur("Ranger", 20);
       s.app.own().wear(GearCheck.Place.WEAPON, new Item(BOGEN));
-      s.app.showItem(ZWEIHAENDER);
+      s.app.showItem(Copied.of(ZWEIHAENDER));
       return je(s.steht("Besser als dein jetziges Teil"), passt(s.alles(), "Waffenart|andere Waffe|Skills|Bow"), s.seite());
     });
     probe("E06-a", "Ein Sceptre wird nicht an Zauberschaden gemessen, sein Spirit kommt vor.", () -> {
       var s = figur("Witch", 14);
       s.gebiet("G1_town", 15, 1);
       s.app.own().wear(GearCheck.Place.WEAPON, new Item(SCEPTRE));
-      s.app.showItem(SCEPTRE);
+      s.app.showItem(Copied.of(SCEPTRE));
       boolean ersetzen = s.app.advice().tips().stream().anyMatch(t -> t.title().contains("ersetzen"));
       return je(ersetzen || s.steht("stärkt deine Zauber nicht"), s.steht("Spirit"), s.seite() + ", Tipp „ersetzen“: " + ersetzen);
     });
@@ -601,7 +601,7 @@ public final class Gegenproben {
     });
     probe("E07", "„Unidentified (Tier 4)“ gilt als noch nicht identifiziert.", () -> {
       var s = figur("Ranger", 40);
-      s.app.showItem(UNBEKANNT_STUFE);
+      s.app.showItem(Copied.of(UNBEKANNT_STUFE));
       return je(!s.steht("noch nicht identifiziert"), s.steht("noch nicht identifiziert"), s.seite());
     });
     probe("E26", "Ein Waystone im Endgame bekommt mehr als „in die Truhe legen“.", () -> {
@@ -609,7 +609,7 @@ public final class Gegenproben {
       s.gebiet("G_Endgame_Town", 65, 1);
       s.gebiet("MapBluff", 65, 5);
       s.gebiet("G_Endgame_Town", 65, 1);
-      s.app.showItem(WAYSTONE);
+      s.app.showItem(Copied.of(WAYSTONE));
       boolean nutzt = passt(s.alles(), "Stufe 14|Tier 14|Gebietslevel 7\\d|Monster Level|2 Versuche|Versuche");
       return je(!nutzt, nutzt, s.seite());
     });
@@ -698,7 +698,7 @@ public final class Gegenproben {
       s.login(); s.gebiet("G1_1", 1, 11); s.level("Talvi", "Ranger", 2); s.gebiet("G1_town", 1, 1); s.gebiet("G1_2", 2, 12); s.level("Talvi", "Ranger", 3);
       s.login(); s.gebiet("G1_1", 1, 21); s.level("Korben", "Warrior", 2); s.gebiet("G1_town", 1, 1); s.gebiet("G1_2", 2, 22); s.level("Korben", "Warrior", 7); s.gebiet("G1_town", 1, 1);
       s.login(); s.gebiet("G1_town", 1, 1);
-      s.app.showItem(KAELTERING);
+      s.app.showItem(Copied.of(KAELTERING));
       boolean sagt = passt(s.alles(), "Bist du|gerade Korben|spielst du|unsicher|vermut|Andere Figur|falsche Figur");
       return je(!sagt, sagt, s.texte().stream().filter(t -> t.contains("Korben") || t.contains("Talvi")).toList() + ", Knopf: " + s.texte().stream().filter(t -> t.startsWith("Trage ich")).toList());
     });
@@ -718,7 +718,7 @@ public final class Gegenproben {
       voraussetzung(s.app.progress().isDone(candlemass), "Candlemass laut Log erledigt");
       for (int i = 1; i <= 17; i++) s.zeile("Successfully allocated passive skill id: projectiles" + i + ", name: Projectile Damage");
       s.app.own().wear(GearCheck.Place.AMULET, new Item(AMULETT));
-      s.app.guideWindow().showCharacter(code(xml(true, true)));
+      s.app.guideWindow().showCharacter(Copied.of(code(xml(true, true))));
       String vorschau = s.alles();
       s.klick("Für Talvi übernehmen");
       boolean bonusWeg = !s.app.progress().isDone(candlemass);
@@ -864,7 +864,7 @@ public final class Gegenproben {
     });
     probe("E20-d", "Der letzte Vergleich lässt sich nach einem Gebietswechsel wieder öffnen.", () -> {
       var s = figur("Ranger", 20);
-      s.app.showItem(ZWEIHAENDER);
+      s.app.showItem(Copied.of(ZWEIHAENDER));
       voraussetzung(s.steht("Gale Song"), "Vergleich offen");
       s.gebiet("G2_10_1", 17, 6);
       boolean gleich = s.steht("Gale Song");
@@ -1098,14 +1098,14 @@ public final class Gegenproben {
     });
     probe("S04-V01", "Halber Import: Was der Code nicht enthält, bleibt.", () -> {
       var s = figur("Ranger", 14);
-      s.app.guideWindow().showCharacter(code(xml(true, true)));
+      s.app.guideWindow().showCharacter(Copied.of(code(xml(true, true))));
       s.klick("Für Talvi übernehmen");
       int punkte = s.app.progress().passives().size();
-      s.app.guideWindow().showCharacter(code(xml(true, false)));
+      s.app.guideWindow().showCharacter(Copied.of(code(xml(true, false))));
       boolean gewarnt = s.steht("bleiben");
       s.klick("Für Talvi übernehmen");
       boolean stiefel = s.app.own().worn(GearCheck.Place.BOOTS) != null;
-      s.app.guideWindow().showCharacter(code(xml(false, true)));
+      s.app.guideWindow().showCharacter(Copied.of(code(xml(false, true))));
       s.klick("Für Talvi übernehmen");
       return schutz(gewarnt && stiefel && punkte > 0 && s.app.progress().passives().size() == punkte, "gewarnt: " + gewarnt + ", Stiefel da: " + stiefel + ", Punkte " + punkte + " zu " + s.app.progress().passives().size());
     });
@@ -1114,7 +1114,7 @@ public final class Gegenproben {
       s.app.own().wear(GearCheck.Place.WEAPON, new Item(SCHWERT));
       s.app.own().wear(GearCheck.Place.OFFHAND, new Item(SCHILD));
       int vorher = s.app.advice().resistance(GearCheck.ELEMENTS[0]);
-      s.app.showItem(ZWEIHAENDER);
+      s.app.showItem(Copied.of(ZWEIHAENDER));
       int angesehen = s.app.advice().resistance(GearCheck.ELEMENTS[0]);
       s.klick("Trage ich");
       int danach = s.app.advice().resistance(GearCheck.ELEMENTS[0]);
@@ -1131,7 +1131,7 @@ public final class Gegenproben {
       var s = figur("Warrior", 20);
       s.app.own().wear(GearCheck.Place.WEAPON, new Item(SCHWERT));
       s.app.own().wear(GearCheck.Place.OFFHAND, new Item(SCHILD));
-      s.app.showItem(SCHWERT2);
+      s.app.showItem(Copied.of(SCHWERT2));
       return schutz(!passt(s.alles(), "Schild ab|verlierst|Zweithand"), s.seite());
     });
     probe("S08-V04", "Ogham Village: erst The Executioner, dann Leitis bei ihm, dann The Manor Ramparts.", () -> {
@@ -1200,7 +1200,7 @@ public final class Gegenproben {
     });
     probe("S14", "Eine fremde Vorlage mit Level 92 wird vor dem Übernehmen angezweifelt.", () -> {
       var s = figur("Ranger", 14);
-      s.app.guideWindow().showCharacter(code(xml(true, true).replaceFirst("level=\"14\"", "level=\"92\"")));
+      s.app.guideWindow().showCharacter(Copied.of(code(xml(true, true).replaceFirst("level=\"14\"", "level=\"92\""))));
       return schutz(s.steht("92") && s.steht("14"), s.seite());
     });
     probe("S15", "Ein späteres Gebiet nachzuschlagen ändert weder Schritt noch Ring.", () -> {
@@ -1223,7 +1223,7 @@ public final class Gegenproben {
     });
     probe("S17", "„Unidentified“ ohne Stufe wird erkannt.", () -> {
       var s = figur("Ranger", 40);
-      s.app.showItem(UNBEKANNT_ALT);
+      s.app.showItem(Copied.of(UNBEKANNT_ALT));
       return schutz(s.steht("noch nicht identifiziert"), s.seite());
     });
     probe("S18", "Nach einem Tod erklärt Vadem die bekannte Ansage und sagt nur „kurz vor deinem Tod“.", () -> {
@@ -1234,7 +1234,7 @@ public final class Gegenproben {
       var s = figur("Ranger", 14);
       s.app.own().wear(GearCheck.Place.AMULET, new Item(AMULETT));
       s.zeile("Successfully allocated passive skill id: projectiles1, name: Projectile Damage");
-      s.app.guideWindow().showCharacter(code(xml(true, true)));
+      s.app.guideWindow().showCharacter(Copied.of(code(xml(true, true))));
       s.klick("Verwerfen");
       boolean gleich = s.app.progress().passives().size() == 1 && s.app.own().worn(GearCheck.Place.AMULET) != null && s.app.own().worn(GearCheck.Place.BOOTS) == null;
       return schutz(gleich, "Punkte " + s.app.progress().passives().size() + ", Amulett da: " + (s.app.own().worn(GearCheck.Place.AMULET) != null));

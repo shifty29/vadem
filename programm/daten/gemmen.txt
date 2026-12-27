@@ -1,4 +1,4 @@
-# Gems aus Path of Building (MIT, Daten von GGG): Kennung | Name | Stufe, ab der ein Uncut Gem dafür reicht | Art (Skill, Support, Spirit)
+# Gems aus Path of Building (MIT, Daten von GGG): Kennung | Name | Stufe, ab der ein Uncut Gem dafür reicht | Art (Skill, Support, Spirit). Bei Spirit Gems dahinter, was die erste Stufe verlangt: Level | Attribute | freier Spirit
 SkillGemAbidingHexSupport|Abiding Hex|2|Support
 SkillGemAbyssalPact|Abyssal Pact|0|Skill
 SkillGemAcrimonySupport|Acrimony|2|Support
@@ -16,7 +16,7 @@ SkillGemAftershockChanceSupport|Aftershock I|2|Support
 SkillGemAftershockChanceSupportTwo|Aftershock II|4|Support
 SkillGemAhnsCitadelSupport|Ahn's Citadel|0|Support
 SkillGemAilithLineageSupport|Ailith's Chimes|0|Support
-SkillGemAlchemistsBoon|Alchemist's Boon|4|Spirit
+SkillGemAlchemistsBoon|Alchemist's Boon|4|Spirit|10|21 Dex|30
 SkillGemAlignmentSupport|Alignment I|3|Support
 SkillGemAlignmentSupportThree|Alignment III|0|Support
 SkillGemAlignmentSupportTwo|Alignment II|4|Support
@@ -47,11 +47,11 @@ SkillGemArakaalisLustSupport|Arakaali's Lust|0|Support
 SkillGemArbitersIngitionSupport|Arbiter's Ignition|0|Support
 SkillGemArbitersReachSupport|Arbiter's Reach|0|Support
 SkillGemArc|Arc|5|Skill
-SkillGemArcaneParry|Arcane Parry|4|Spirit
+SkillGemArcaneParry|Arcane Parry|4|Spirit|10|13 Str, 13 Dex|30
 SkillGemArcaneSurgeSupport|Arcane Surge|1|Support
-SkillGemArchmage|Archmage|14|Spirit
+SkillGemArchmage|Archmage|14|Spirit|58|103 Int|100
 SkillGemArchonOfChayula|Archon of Chayula|0|Skill
-SkillGemArcticArmour|Arctic Armour|4|Spirit
+SkillGemArcticArmour|Arctic Armour|4|Spirit|10|21 Int|30
 SkillGemArcticCyclone|Arctic Cyclone|0|Skill
 SkillGemArcticTomb|Arctic Tomb|0|Spirit
 SkillGemArcticTombPlayer|Arctic Tomb|0|Spirit
@@ -132,7 +132,7 @@ SkillGemAssassinsMark|Assassin's Mark|0|Skill
 SkillGemAstralProjectionSupport|Astral Projection|3|Support
 SkillGemAtaluiBloodlettingSupport|Atalui's Bloodletting|0|Support
 SkillGemAtmosphericManaSupport|Atmospheric Mana|5|Support
-SkillGemAttrition|Attrition|4|Spirit
+SkillGemAttrition|Attrition|4|Spirit|10|13 Str, 13 Dex|30
 SkillGemAtzirisAllureSupport|Atziri's Allure|0|Support
 SkillGemAtzirisCommunionSupport|Atziri's Communion|0|Support
 SkillGemAtzirisImpatienceSupport|Atziri's Impatience|0|Support
@@ -143,9 +143,9 @@ SkillGemBallLightning|Ball Lightning|11|Skill
 SkillGemBarbsSupport|Barbs I|3|Support
 SkillGemBarbsSupportThree|Barbs III|0|Support
 SkillGemBarbsSupportTwo|Barbs II|5|Support
-SkillGemBarkskin|Barkskin|8|Spirit
+SkillGemBarkskin|Barkskin|8|Spirit|26|28 Str, 28 Int|30
 SkillGemBarrage|Barrage|5|Skill
-SkillGemBarrierInvocation|Barrier Invocation|8|Spirit
+SkillGemBarrierInvocation|Barrier Invocation|8|Spirit|26|28 Dex, 28 Int|30
 SkillGemBastionOfLight|Bastion of Light|0|Spirit
 SkillGemBattershoutSupport|Battershout|1|Support
 SkillGemBatwingBrume|Batwing Brume|0|Skill
@@ -156,7 +156,7 @@ SkillGemBeetleSwarm|Beetle Swarm|0|Spirit
 SkillGemBeguilingShadesSupport|Beguiling Shades|3|Support
 SkillGemBeheadSupport|Behead I|2|Support
 SkillGemBeheadSupportTwo|Behead II|3|Support
-SkillGemBerserk|Berserk|14|Spirit
+SkillGemBerserk|Berserk|14|Spirit|58|103 Str|30
 SkillGemBhatairsVengeanceSupport|Bhatair's Vengeance|0|Support
 SkillGemBiddingSupport|Bidding I|2|Support
 SkillGemBiddingSupportThree|Master's Will|5|Support
@@ -184,7 +184,7 @@ SkillGemBlindSupport|Surprise Attack|2|Support
 SkillGemBlindSupportTwo|Blinding Potency|5|Support
 SkillGemBlindsideSupport|Blindside|0|Support
 SkillGemBlink|Blink|8|Spirit
-SkillGemBlinkReservation|Blink|8|Spirit
+SkillGemBlinkReservation|Blink|8|Spirit|26|48 Int|60
 SkillGemBlinkSandPlayer|Sand Blink|0|Skill
 SkillGemBloodBoil|Blood Boil|0|Spirit
 SkillGemBloodCoatingSupport|Blood Reave|4|Support
@@ -220,7 +220,7 @@ SkillGemBranchingFissuresSupportTwo|Branching Fissures II|0|Support
 SkillGemBreachlordsAmalgamSupport|Breachlord's Amalgam|0|Support
 SkillGemBreachlordsRiftSupport|Breachlord's Rift|0|Support
 SkillGemBreakingPinSupport|Breaking Pin|1|Support
-SkillGemBriarpatch|Briarpatch|4|Spirit
+SkillGemBriarpatch|Briarpatch|4|Spirit|10|13 Str, 13 Int|30
 SkillGemBrinerotConduit|Conduit of the Stormy Seas|0|Skill
 SkillGemBrinkSupport|Brink I|1|Support
 SkillGemBrinkSupportTwo|Brink II|3|Support
@@ -248,12 +248,12 @@ SkillGemCastLightningSpellOnHit|Thundergod's Wrath|0|Spirit
 SkillGemCastOnBlock|Cast on Block|0|Spirit
 SkillGemCastOnCharmUse|Cast on Charm Use|0|Spirit
 SkillGemCastOnCritical|Cast on Critical|14|Spirit
-SkillGemCastOnCriticalStrike|Cast on Critical|14|Spirit
-SkillGemCastOnDodge|Cast on Dodge|14|Spirit
-SkillGemCastOnElementalAilment|Cast on Elemental Ailment|14|Spirit
+SkillGemCastOnCriticalStrike|Cast on Critical|14|Spirit|58|103 Int|100
+SkillGemCastOnDodge|Cast on Dodge|14|Spirit|58|57 Dex, 57 Int|100
+SkillGemCastOnElementalAilment|Cast on Elemental Ailment|14|Spirit|58|103 Int|100
 SkillGemCastOnMeleeKill|Cast on Melee Kill|0|Spirit
 SkillGemCastOnMeleeStun|Cast on Melee Stun|0|Spirit
-SkillGemCastOnMinionDeath|Cast on Minion Death|8|Spirit
+SkillGemCastOnMinionDeath|Cast on Minion Death|8|Spirit|26|48 Int|30
 SkillGemCatalysingElementsSupport|Catalysing Elements|5|Support
 SkillGemCathasBrillianceSupport|Catha's Brilliance|0|Support
 SkillGemChainReactionSupport|Chain Reaction|3|Support
@@ -269,7 +269,7 @@ SkillGemChargeInfusion|Charge Regulation|14|Spirit
 SkillGemChargeInhibitionSupport|Charge Inhibitor|2|Support
 SkillGemChargeProfusionSupport|Charge Profusion I|1|Support
 SkillGemChargeProfusionSupportTwo|Charge Profusion II|5|Support
-SkillGemChargeRegulation|Charge Regulation|14|Spirit
+SkillGemChargeRegulation|Charge Regulation|14|Spirit|58|57 Dex, 57 Int|30
 SkillGemChargedMarkSupport|Charged Mark|5|Support
 SkillGemChargedShotsSupport|Charged Shots I|3|Support
 SkillGemChargedShotsSupportTwo|Charged Shots II|5|Support
@@ -284,7 +284,7 @@ SkillGemCirelsCultivationSupport|Cirel's Cultivation|0|Support
 SkillGemClaritySupport|Clarity I|1|Support
 SkillGemClaritySupportTwo|Clarity II|4|Support
 SkillGemClashSupport|Clash|3|Support
-SkillGemCloakOfDarkness|Cloak of Darkness|14|Spirit
+SkillGemCloakOfDarkness|Cloak of Darkness|14|Spirit|58|57 Dex, 57 Int|60
 SkillGemCloseCombatSupport|Close Combat I|3|Support
 SkillGemCloseCombatSupportTwo|Close Combat II|5|Support
 SkillGemCloudOfVipersSupport|Cloud Of Vipers|3|Support
@@ -296,7 +296,7 @@ SkillGemColdExposureSupport|Cold Exposure|4|Support
 SkillGemColdInhibitionSupport|Cold Inhibitor|4|Support
 SkillGemColdMasterySupport|Cold Mastery|5|Support
 SkillGemColdSnap|Snap|3|Skill
-SkillGemCombatFrenzy|Combat Frenzy|8|Spirit
+SkillGemCombatFrenzy|Combat Frenzy|8|Spirit|26|48 Dex|30
 SkillGemCombatReloadSupport|Ratha's Assault|0|Support
 SkillGemComboFinisherSupport|Combo Finisher I|1|Support
 SkillGemComboFinisherSupportTwo|Combo Finisher II|3|Support
@@ -322,7 +322,7 @@ SkillGemContagion|Contagion|1|Skill
 SkillGemContingencyPlan|Contingency Plan|11|Skill
 SkillGemControlledDestructionSupport|Controlled Destruction|1|Support
 SkillGemControlledHazardSupport|Controlled Hazard|4|Support
-SkillGemConvalescence|Convalescence|4|Spirit
+SkillGemConvalescence|Convalescence|4|Spirit|10|21 Int|30
 SkillGemCoolHeadedSupport|Cool Headed|3|Support
 SkillGemCooldownRecoverySupport|Cooldown Recovery I|3|Support
 SkillGemCooldownRecoverySupportTwo|Cooldown Recovery II|4|Support
@@ -384,7 +384,7 @@ SkillGemDecayingHexSupport|Decaying Hex|3|Support
 SkillGemDeepCutsSupport|Deep Cuts I|3|Support
 SkillGemDeepCutsSupportTwo|Deep Cuts II|5|Support
 SkillGemDefensiveStanceSupport|Defensive Stance|2|Support
-SkillGemDefianceBanner|Defiance Banner|8|Spirit
+SkillGemDefianceBanner|Defiance Banner|8|Spirit|26|28 Str, 28 Dex|30
 SkillGemDefySupport|Defy I|2|Support
 SkillGemDefySupportTwo|Defy II|5|Support
 SkillGemDelayedGratificationSupport|Delayed Gratification|2|Support
@@ -412,7 +412,7 @@ SkillGemDoubleBarrelSupport|Double Barrel I|1|Support
 SkillGemDoubleBarrelSupportThree|Double Barrel III|5|Support
 SkillGemDoubleBarrelSupportTwo|Double Barrel II|2|Support
 SkillGemDrainedAilmentSupport|Drain Ailments|3|Support
-SkillGemDreadBanner|Dread Banner|14|Spirit
+SkillGemDreadBanner|Dread Banner|14|Spirit|58|57 Str, 57 Dex|30
 SkillGemDuplicity|Duplicity|9|Skill
 SkillGemDurabilitySupport|Durability I|2|Support
 SkillGemDurabilityTwoSupport|Durability II|4|Support
@@ -432,10 +432,10 @@ SkillGemElementalArmamentSupport|Elemental Armament I|1|Support
 SkillGemElementalArmamentSupportThree|Elemental Confluence|5|Support
 SkillGemElementalArmamentSupportTwo|Elemental Armament II|2|Support
 SkillGemElementalArmySupport|Elemental Army|1|Support
-SkillGemElementalConflux|Elemental Conflux|14|Spirit
+SkillGemElementalConflux|Elemental Conflux|14|Spirit|58|103 Int|60
 SkillGemElementalDischarge|Elemental Discharge|3|Support
 SkillGemElementalFocusSupport|Elemental Focus|3|Support
-SkillGemElementalInvocation|Elemental Invocation|8|Spirit
+SkillGemElementalInvocation|Elemental Invocation|8|Spirit|26|28 Dex, 28 Int|60
 SkillGemElementalPenetrationSupport|Elemental Penetration|2|Support
 SkillGemElementalSundering|Elemental Sundering|11|Skill
 SkillGemElementalWeakness|Elemental Weakness|7|Skill
@@ -471,7 +471,7 @@ SkillGemEssenceHarvestSupport|Essence Harvest|3|Support
 SkillGemEternalManaTempest|Mana Battery|0|Skill
 SkillGemEternalMarch|Eternal March|0|Skill
 SkillGemEternalMarkSupport|Eternal Mark|3|Support
-SkillGemEternalRage|Eternal Rage|14|Spirit
+SkillGemEternalRage|Eternal Rage|14|Spirit|58|103 Str|100
 SkillGemEternalScreams|Eternal Screams|0|Skill
 SkillGemEtherealKnives|Ethereal Knives|1|Skill
 SkillGemEviscerate|Eviscerate|11|Skill
@@ -506,7 +506,7 @@ SkillGemFarCombatSupportTwo|Longshot II|3|Support
 SkillGemFeastOfFlesh|Feast of Flesh|0|Skill
 SkillGemFeedingFrenzySupport|Feeding Frenzy I|3|Support
 SkillGemFeedingFrenzySupportTwo|Feeding Frenzy II|4|Support
-SkillGemFeralInvocation|Feral Invocation|14|Spirit
+SkillGemFeralInvocation|Feral Invocation|14|Spirit|58|57 Str, 57 Int|60
 SkillGemFerociousRoar|Ferocious Roar|7|Skill
 SkillGemFerocitySupport|Ferocity|0|Support
 SkillGemFieryDeathSupport|Fiery Death|2|Support
@@ -577,7 +577,7 @@ SkillGemGatheringStorm|Gathering Storm|13|Skill
 SkillGemGelidPalm|Gelid Palm|0|Spirit
 SkillGemGeminiSurge|Gemini Surge|0|Skill
 SkillGemGeyser|Geyser|0|Skill
-SkillGemGhostDance|Ghost Dance|4|Spirit
+SkillGemGhostDance|Ghost Dance|4|Spirit|10|13 Dex, 13 Int|30
 SkillGemGlacialBolt|Glacial Bolt|7|Skill
 SkillGemGlacialCascade|Glacial Cascade|1|Skill
 SkillGemGlacialClash|Soaring Midnight|0|Skill
@@ -588,8 +588,8 @@ SkillGemGloryOnKillSupport|Glorious Carnage|1|Support
 SkillGemGorgeSupport|Gorge|2|Support
 SkillGemGougeSupport|Gouge|2|Support
 SkillGemGravenStakes|Graven Stakes|0|Skill
-SkillGemGrimBargain|Grim Bargain|8|Spirit
-SkillGemGrimFeast|Grim Feast|4|Spirit
+SkillGemGrimBargain|Grim Bargain|8|Spirit|26|28 Dex, 28 Int|60
+SkillGemGrimFeast|Grim Feast|4|Spirit|10|21 Int|30
 SkillGemGrimPillars|Grim Pillars|0|Skill
 SkillGemGroundingRodSupport|Grounding Rod|3|Support
 SkillGemGrowingStormsSupport|Growing Storm|4|Support
@@ -615,12 +615,12 @@ SkillGemHeightenedAccuracySupportTwo|Heightened Accuracy II|3|Support
 SkillGemHeightenedChargesSupport|Heightened Charges|2|Support
 SkillGemHelbrymsHideSupport|Helbrym's Hide|0|Support
 SkillGemHerDeclarationSupport|Her Declaration|0|Support
-SkillGemHeraldOfAsh|Herald of Ash|4|Spirit
-SkillGemHeraldOfBlood|Herald of Blood|4|Spirit
+SkillGemHeraldOfAsh|Herald of Ash|4|Spirit|10|21 Str|30
+SkillGemHeraldOfBlood|Herald of Blood|4|Spirit|10|13 Str, 13 Dex|30
 SkillGemHeraldOfChayula|Herald of Chayula|0|Spirit
-SkillGemHeraldOfIce|Herald of Ice|4|Spirit
-SkillGemHeraldOfPlague|Herald of Plague|8|Spirit
-SkillGemHeraldOfThunder|Herald of Thunder|4|Spirit
+SkillGemHeraldOfIce|Herald of Ice|4|Spirit|10|13 Dex, 13 Int|30
+SkillGemHeraldOfPlague|Herald of Plague|8|Spirit|26|48 Dex|30
+SkillGemHeraldOfThunder|Herald of Thunder|4|Spirit|10|21 Dex|30
 SkillGemHerbalismSupport|Herbalism I|2|Support
 SkillGemHerbalismSupportTwo|Herbalism II|4|Support
 SkillGemHexBloomSupport|Hex Bloom|2|Support
@@ -688,9 +688,9 @@ SkillGemIntenseAgonySupport|Intense Agony|2|Support
 SkillGemIntimidate|Intimidate|3|Skill
 SkillGemIntoTheBreach|Into the Breach|0|Spirit
 SkillGemIntoTheShadows|Into The Shadows|0|Skill
-SkillGemIronWard|Iron Ward|4|Spirit
+SkillGemIronWard|Iron Ward|4|Spirit|10|21 Str|30
 SkillGemIzarosPrototype|Izaro's Prototype|0|Skill
-SkillGemJaggedEdge|Jagged Edge|4|Spirit
+SkillGemJaggedEdge|Jagged Edge|4|Spirit|10|13 Dex, 13 Int|30
 SkillGemJaggedGroundSupport|Jagged Ground|2|Support
 SkillGemJaggedGroundSupportTwo|Tectonic Ground|5|Support
 SkillGemJaggedGroundThreeSupport|Unstable Ground|1|Support
@@ -728,7 +728,7 @@ SkillGemLightningSpellOnHit|Thundergod's Wrath|0|Spirit
 SkillGemLightningWarp|Lightning Warp|9|Skill
 SkillGemLiguriumSelfSacrifice|Self Sacrifice|0|Skill
 SkillGemLiguriumSelfSacrificePlayer|Self Sacrifice|0|Skill
-SkillGemLingeringIllusion|Lingering Illusion|8|Spirit
+SkillGemLingeringIllusion|Lingering Illusion|8|Spirit|26|28 Dex, 28 Int|30
 SkillGemLivingBombPlayer|Living Bomb|3|Skill
 SkillGemLivingLightningSupport|Living Lightning I|2|Support
 SkillGemLivingLightningSupportTwo|Living Lightning II|4|Support
@@ -739,7 +739,7 @@ SkillGemLoyaltySupport|Loyalty|2|Support
 SkillGemLunarAssault|Lunar Assault|1|Skill
 SkillGemLunarBombardmentSupport|Lunar Bombardment|2|Support
 SkillGemLundarasGaleSupport|Lundara's Gale|0|Support
-SkillGemMagmaBarrier|Magma Barrier|4|Spirit
+SkillGemMagmaBarrier|Magma Barrier|4|Spirit|10|21 Str|30
 SkillGemMagneticRemnantsSupport|Magnetic Remnants|0|Support
 SkillGemMagneticSalvo|Magnetic Salvo|13|Skill
 SkillGemMagnifiedAreaSupport|Magnified Area I|1|Support
@@ -755,7 +755,7 @@ SkillGemManaFlaskSupport|Mana Bounty|0|Support
 SkillGemManaFountainSupport|Font of Mana|2|Support
 SkillGemManaLeechSupport|Mana Leech|2|Support
 SkillGemManaOnCullSupport|Soul Drain|3|Support
-SkillGemManaRemnants|Mana Remnants|4|Spirit
+SkillGemManaRemnants|Mana Remnants|4|Spirit|10|21 Int|30
 SkillGemManaTempest|Mana Tempest|7|Skill
 SkillGemManifestWeapon|Manifest Weapon|0|Spirit
 SkillGemMantraOfDestruction|Mantra of Destruction|9|Skill
@@ -777,7 +777,7 @@ SkillGemMinionMeleeSplashSupport|Minion Splash I|2|Support
 SkillGemMinionMeleeSplashSupportTwo|Minion Splash II|5|Support
 SkillGemMinionPactSupport|Minion Pact I|1|Support
 SkillGemMinionPactSupportTwo|Minion Pact II|4|Support
-SkillGemMirageArcher|Projected Mirage|8|Spirit
+SkillGemMirageArcher|Projected Mirage|8|Spirit|26|48 Dex|60
 SkillGemMirageDeadeye|Mirage Deadeye|0|Spirit
 SkillGemMirrorOfRefraction|Mirror of Refraction|0|Spirit
 SkillGemMistRaven|Mist Raven|0|Spirit
@@ -822,7 +822,7 @@ SkillGemOverchargeSupport|Overamplification|4|Support
 SkillGemOverextendSupport|Overextend|0|Support
 SkillGemOverpoweringFurySupport|Overpowering Fury|3|Support
 SkillGemOverreachSupport|Overreach|0|Support
-SkillGemOverwhelmingPresence|Overwhelming Presence|8|Spirit
+SkillGemOverwhelmingPresence|Overwhelming Presence|8|Spirit|26|48 Str|30
 SkillGemPainOffering|Pain Offering|5|Skill
 SkillGemParry|Parry|0|Skill
 SkillGemParryArmourBreakSupport|Shattering Parry|1|Support
@@ -855,7 +855,7 @@ SkillGemPinSupportTwo|Pin II|0|Support
 SkillGemPinnacleOfPower|Pinnacle of Power|0|Skill
 SkillGemPinnedSupport|Pinned|2|Support
 SkillGemPinpointCritical|Pinpoint Critical|0|Support
-SkillGemPlagueBearer|Plague Bearer|4|Spirit
+SkillGemPlagueBearer|Plague Bearer|4|Spirit|10|21 Dex|30
 SkillGemPlannedFuseSupport|Planned Fuse|5|Support
 SkillGemPlasmaBlast|Plasma Blast|13|Skill
 SkillGemPlayerDefault1HMace|Mace Strike|0|Skill
@@ -923,7 +923,7 @@ SkillGemRageSupportTwo|Rage II|4|Support
 SkillGemRageforgedSupport|Rageforged I|4|Support
 SkillGemRageforgedSupportTwo|Rageforged II|5|Support
 SkillGemRagingCrySupport|Raging Cry|2|Support
-SkillGemRagingSpirits|Raging Spirits|4|Spirit
+SkillGemRagingSpirits|Raging Spirits|4|Spirit|10|21 Int|30
 SkillGemRainOfArrows|Rain of Arrows|9|Skill
 SkillGemRainOfBlades|Rain of Blades|0|Skill
 SkillGemRainOfSteel|Rain of Steel|13|Skill
@@ -939,9 +939,9 @@ SkillGemRapidCastingSupport|Rapid Casting I|1|Support
 SkillGemRapidCastingSupportThree|Shifting Rapid Casting|5|Support
 SkillGemRapidCastingSupportTwo|Rapid Casting II|4|Support
 SkillGemRapidShot|Rapid Shot|5|Skill
-SkillGemRavenousSwarm|Ravenous Swarm|4|Spirit
+SkillGemRavenousSwarm|Ravenous Swarm|4|Spirit|10|21 Int|30
 SkillGemReap|Reap|0|Skill
-SkillGemReapersInvocation|Reaper's Invocation|14|Spirit
+SkillGemReapersInvocation|Reaper's Invocation|14|Spirit|58|57 Dex, 57 Int|30
 SkillGemRearmSupport|Rearm I|1|Support
 SkillGemRearmSupportTwo|Rearm II|5|Support
 SkillGemRedbladeForge|Forge of the Molten One|0|Skill
@@ -973,7 +973,7 @@ SkillGemRetreatSupport|Retreat I|1|Support
 SkillGemRetreatSupportThree|Retreat III|5|Support
 SkillGemRetreatSupportTwo|Retreat II|3|Support
 SkillGemReverberateSupport|Reverberate|0|Support
-SkillGemRhoaMount|Rhoa Mount|14|Spirit
+SkillGemRhoaMount|Rhoa Mount|14|Spirit|58|103 Dex|100
 SkillGemRighteousDescent|Righteous Descent|0|Skill
 SkillGemRigwaldsFerocitySupport|Rigwald's Ferocity|0|Support
 SkillGemRipSupport|Rip|3|Support
@@ -991,7 +991,7 @@ SkillGemRunicTempering|Runic Tempering|0|Skill
 SkillGemRuptureSupport|Compound Fracture|3|Support
 SkillGemRustedSpikesSupport|Rusted Spikes|0|Support
 SkillGemRuthlessSupport|Ruthless|0|Support
-SkillGemSacrifice|Sacrifice|14|Spirit
+SkillGemSacrifice|Sacrifice|14|Spirit|58|103 Int|60
 SkillGemSacrificialLambSupport|Sacrificial Lamb I|1|Support
 SkillGemSacrificialLambSupportTwo|Sacrificial Lamb II|3|Support
 SkillGemSacrificialOfferingSupport|Sacrificial Offering|3|Support
@@ -1001,15 +1001,15 @@ SkillGemSandScour|Sand Scour|1|Skill
 SkillGemSandblast|Sandblast|13|Skill
 SkillGemSandstormSupport|Sandstorm|2|Support
 SkillGemSanguineRevelry|Sanguine Revelry|0|Spirit
-SkillGemSavageFury|Savage Fury|4|Spirit
+SkillGemSavageFury|Savage Fury|4|Spirit|10|13 Str, 13 Int|30
 SkillGemScatteringCalamity|His Scattering Calamity|0|Skill
-SkillGemScavengedPlating|Scavenged Plating|4|Spirit
+SkillGemScavengedPlating|Scavenged Plating|4|Spirit|10|21 Str|30
 SkillGemScouringFlame|Scouring Flame|0|Support
-SkillGemScrapCollector|Scrap Collector|4|Spirit
+SkillGemScrapCollector|Scrap Collector|4|Spirit|10|13 Dex, 13 Int|30
 SkillGemSecondWindSupport|Second Wind I|2|Support
 SkillGemSecondWindSupportThree|Second Wind III|5|Support
 SkillGemSecondWindSupportTwo|Second Wind II|4|Support
-SkillGemSeethingMetal|Seething Metal|4|Spirit
+SkillGemSeethingMetal|Seething Metal|4|Spirit|10|13 Str, 13 Dex|30
 SkillGemSeismicCry|Seismic Cry|11|Skill
 SkillGemSelflessRemnantsSupport|Selfless Remnants|5|Support
 SkillGemSeraphsHeartSupport|Seraph's Heart|0|Support
@@ -1023,7 +1023,7 @@ SkillGemShadowIllusion|Shadow Illusion|0|Spirit
 SkillGemShadowstep|Shadowstep|0|Skill
 SkillGemShadowstepReservation|Shadowstep|0|Skill
 SkillGemShardOfWinter|Shard of Winter|0|Skill
-SkillGemShardScavenger|Shard Scavenger|8|Spirit
+SkillGemShardScavenger|Shard Scavenger|8|Spirit|26|28 Str, 28 Dex|30
 SkillGemSharpenedBladesSupport|Sharpened Blades|2|Support
 SkillGemShatteringPalm|Shattering Palm|11|Skill
 SkillGemShatteringSpite|Shattering Spite|0|Skill
@@ -1052,17 +1052,17 @@ SkillGemSiegeOfSands|Siege of Sands|0|Skill
 SkillGemSiegeOfTime|Siege of Time|0|Skill
 SkillGemSigilOfLife|Rite of Restoration|0|Skill
 SkillGemSigilOfPower|Sigil of Power|0|Skill
-SkillGemSiphonElements|Siphon Elements|8|Spirit
+SkillGemSiphonElements|Siphon Elements|8|Spirit|26|48 Int|30
 SkillGemSiphoningStrike|Siphoning Strike|7|Skill
 SkillGemSirensScales|Siren's Scales|0|Spirit
 SkillGemSittingDuckSupport|Sitting Duck|3|Support
-SkillGemSkeletalArsonist|Skeletal Arsonist|3|Spirit
-SkillGemSkeletalBrute|Skeletal Brute|13|Spirit
-SkillGemSkeletalCleric|Skeletal Cleric|13|Spirit
-SkillGemSkeletalFrostMage|Skeletal Frost Mage|5|Spirit
-SkillGemSkeletalReaver|Skeletal Reaver|9|Spirit
-SkillGemSkeletalSniper|Skeletal Sniper|1|Spirit
-SkillGemSkeletalStormMage|Skeletal Storm Mage|11|Spirit
+SkillGemSkeletalArsonist|Skeletal Arsonist|3|Spirit|6|14 Int|50
+SkillGemSkeletalBrute|Skeletal Brute|13|Spirit|52|92 Int|51
+SkillGemSkeletalCleric|Skeletal Cleric|13|Spirit|52|92 Int|21
+SkillGemSkeletalFrostMage|Skeletal Frost Mage|5|Spirit|14|28 Int|49
+SkillGemSkeletalReaver|Skeletal Reaver|9|Spirit|31|57 Int|35
+SkillGemSkeletalSniper|Skeletal Sniper|1|Spirit|0||90
+SkillGemSkeletalStormMage|Skeletal Storm Mage|11|Spirit|41|74 Int|42
 SkillGemSkeletalWarrior|Skeletal Warrior|0|Spirit
 SkillGemSkeletalWarriorWeaponSkill|Skeletal Warrior|0|Spirit
 SkillGemSkewer|Skewer|7|Skill
@@ -1098,7 +1098,7 @@ SkillGemSpellslinger|Spellslinger|0|Spirit
 SkillGemSpiralVolley|Spiral Volley|13|Skill
 SkillGemSpiralingConspiracy|Spiralling Conspiracy|0|Spirit
 SkillGemSpiritVessel|Spirit Vessel|0|Spirit
-SkillGemSpiritsOfSolerai|Spirits of Solerai|4|Spirit
+SkillGemSpiritsOfSolerai|Spirits of Solerai|4|Spirit|10|21 Int|30
 SkillGemSplinteringIceSupport|Splintering Ice|1|Support
 SkillGemSplinteringTotemSupport|Splinter Totem I|3|Support
 SkillGemSplinteringTotemSupportTwo|Splinter Totem II|5|Support
@@ -1171,7 +1171,7 @@ SkillGemThunderousImpact|Thunderous Impact|0|Skill
 SkillGemThunderousLeap|Thunderous Leap|9|Skill
 SkillGemThunderstorm|Thunderstorm|5|Skill
 SkillGemTimeFreeze|Time Freeze|0|Skill
-SkillGemTimeOfNeed|Time of Need|8|Spirit
+SkillGemTimeOfNeed|Time of Need|8|Spirit|26|38 Str, 17 Int|30
 SkillGemTimeSnap|Time Snap|0|Skill
 SkillGemTirelessSupport|Tireless|1|Support
 SkillGemTornado|Tornado|11|Skill
@@ -1179,7 +1179,7 @@ SkillGemTornadoShot|Tornado Shot|11|Skill
 SkillGemToxicDomain|Toxic Domain|13|Skill
 SkillGemToxicGrenade|Gas Grenade|5|Skill
 SkillGemToxicGrowth|Toxic Growth|5|Skill
-SkillGemTrailOfCaltrops|Trail of Caltrops|8|Spirit
+SkillGemTrailOfCaltrops|Trail of Caltrops|8|Spirit|26|48 Dex|30
 SkillGemTransience|Transience|0|Spirit
 SkillGemTrapConduit|Conduit|0|Skill
 SkillGemTrickstersShardSupport|Trickster's Shard|0|Support
@@ -1194,7 +1194,7 @@ SkillGemTriggeredSandDiskBloodGround|Blood Pool|0|Skill
 SkillGemTriggeredSkitteringStoneOnSlam|Skittering Stone|0|Skill
 SkillGemTriggeredThunderousImpact|Thunderous Impact|0|Skill
 SkillGemTriggeredToxicPustuleOnPoison|Toxic Pustules|0|Skill
-SkillGemTrinity|Trinity|14|Spirit
+SkillGemTrinity|Trinity|14|Spirit|58|57 Dex, 57 Int|100
 SkillGemTriskelionCascade|Triskelion Cascade|0|Skill
 SkillGemTulsAvalancheSupport|Tul's Avalanche|0|Support
 SkillGemTulsStillnessSupport|Tul's Stillness|0|Support
@@ -1259,7 +1259,7 @@ SkillGemVulnerability|Vulnerability|7|Skill
 SkillGemWalkingCalamity|Walking Calamity|13|Skill
 SkillGemWallFortress|Fortress I|1|Support
 SkillGemWallFortressTwo|Fortress II|3|Support
-SkillGemWarBanner|War Banner|4|Spirit
+SkillGemWarBanner|War Banner|4|Spirit|10|13 Str, 13 Dex|30
 SkillGemWardboundMinions|Wardbound Minions|0|Skill
 SkillGemWarmBloodedSupport|Warm Blooded|3|Support
 SkillGemWarmth|Warmth|0|Spirit
@@ -1283,18 +1283,18 @@ SkillGemWildshardsSupportThree|Sione's Temper|0|Support
 SkillGemWildshardsSupportTwo|Wildshards II|5|Support
 SkillGemWindBladesSupport|Wind Blades|5|Support
 SkillGemWindBlast|Wind Blast|3|Skill
-SkillGemWindDancer|Wind Dancer|4|Spirit
+SkillGemWindDancer|Wind Dancer|4|Spirit|10|21 Dex|30
 SkillGemWindSerpentsFury|Wind Serpent's Fury|13|Skill
 SkillGemWindowOfOpportunitySupport|Window of Opportunity I|1|Support
 SkillGemWindowOfOpportunitySupportTwo|Window of Opportunity II|5|Support
 SkillGemWingBlast|Wing Blast|3|Skill
 SkillGemWither|Wither|0|Skill
-SkillGemWitheringPresence|Withering Presence|4|Spirit
+SkillGemWitheringPresence|Withering Presence|4|Spirit|10|21 Int|30
 SkillGemWitheringTouchSupport|Withering Touch|1|Support
 SkillGemWolfArcticHowl|Arctic Howl|5|Skill
 SkillGemWolfCrossSlash|Cross Slash|7|Skill
 SkillGemWolfLunarBlessing|Lunar Blessing|13|Skill
-SkillGemWolfPack|Wolf Pack|8|Spirit
+SkillGemWolfPack|Wolf Pack|8|Spirit|26|28 Str, 28 Int|60
 SkillGemWolfPounce|Pounce|3|Skill
 SkillGemWolfShred|Shred|0|Skill
 SkillGemWorldcutter|Worldcutter|11|Skill

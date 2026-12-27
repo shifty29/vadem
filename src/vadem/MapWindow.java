@@ -29,7 +29,7 @@ final class MapWindow {
       new Sign("bonus", "Dauerhafter Bonus"), new Sign("gegner", "Starker Gegner"), new Sign("person", "Person"), new Sign("quest", "Questgegenstand"), new Sign("beute", "Truhe oder Beute"),
       new Sign("altar", "Altar, zum Beispiel Ritual"), new Sign("spalte", "Abyss: Risse im Boden, aus denen Gegner kommen"), new Sign("punkt", "Sonstiger Ort"));
   /** Was die Karte um die Zeichen herum zeichnet. */
-  static final List<Sign> MARKS = List.of(new Sign("ziel", "Goldener Ring: das Ziel des Schritts, der gerade dran ist"), new Sign("fertig", "Grüner Haken: hier ist alles erledigt"),
+  static final List<Sign> MARKS = List.of(new Sign("ziel", "Goldener Ring: das Ziel des Schritts, der gerade dran ist"), new Sign("verfolgt", "Doppelter Ring: der Weg zu dem Ziel, das du verfolgst"), new Sign("fertig", "Grüner Haken: hier ist alles erledigt"),
       new Sign("linie", "Gestrichelte Linie: So hängen die Orte ungefähr zusammen. Der genaue Weg sieht jedes Mal anders aus."), new Sign("eigen", "Weißer Ring: ein Zeichen, das du selbst gesetzt hast"));
   private static final List<String> OWN = List.of("eingang", "boss", "quest", "beute", "punkt");
   static final int SMALLEST = 220;
@@ -92,6 +92,12 @@ final class MapWindow {
     var route = app.route();
     var next = app.guideWindow().focus();
     return route.goals(next, sketch);
+  }
+
+  /** Zeigt der Ring gerade den Weg zu dem Ziel, das der Spieler selbst gewählt hat? */
+  private boolean isAim() {
+    var lead = app.route().lead();
+    return lead != null && lead.kind() == Lead.Kind.AIM && lead.step().equals(app.guideWindow().focus());
   }
 
   private Labels labels() {
@@ -205,6 +211,10 @@ final class MapWindow {
           g.setColor(Theme.GOLD);
           g.setStroke(new BasicStroke(2.2f));
           g.draw(new Ellipse2D.Double(spot.x - 15, spot.y - 15, 30, 30));
+          if (isAim()) {
+            g.setStroke(new BasicStroke(1.4f));
+            g.draw(new Ellipse2D.Double(spot.x - 19, spot.y - 19, 38, 38));
+          }
         }
         Icons.place(g, done ? "punkt" : place.type(), spot.x, spot.y, targets.contains(place) ? 20 : 17);
         if (done) Icons.control(g, "haken", spot.x, spot.y, 14, Theme.GOOD);

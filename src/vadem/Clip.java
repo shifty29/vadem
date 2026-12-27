@@ -13,13 +13,15 @@ import java.io.IOException;
 final class Clip {
   private Clip() {}
 
-  /** Der kopierte Gegenstand oder der Code aus Path of Building, leer wenn dort etwas anderes liegt. */
-  static String read() {
+  /** Liest genau einmal. Hält gerade ein anderes Programm die Zwischenablage fest, versucht es niemand von selbst noch einmal. */
+  static Copied read() {
     try {
-      String text = (String) Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor);
-      return Item.isItem(text) || Snapshot.isCode(text) ? text : "";
-    } catch (UnsupportedFlavorException | IOException | IllegalStateException e) {
-      return "";
+      return Copied.of((String) Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor));
+    } catch (UnsupportedFlavorException e) {
+      // Leer, oder dort liegt ein Bild oder eine Datei.
+      return Copied.OTHER;
+    } catch (IOException | IllegalStateException e) {
+      return Copied.LOCKED;
     }
   }
 }

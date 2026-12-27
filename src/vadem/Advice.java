@@ -148,6 +148,26 @@ final class Advice {
     return out;
   }
 
+  /** Der Schritt, der sicher ein Gem für diesen Skill mitbringt, in diesem Akt, ob geschafft oder nicht. Null, wenn Vadem keinen kennt. Andere Wege gibt es immer. */
+  Guide.Step source(String id) {
+    int tier = app.gems().tier(id);
+    return tier == 0 ? null : app.guide().sections().stream().filter(s -> s.act() == app.route().act()).flatMap(s -> s.steps().stream()).filter(s -> !s.get("quelle").isEmpty() && s.givesGem(app.gems().type(id), tier)).findFirst().orElse(null);
+  }
+
+  /** Wo es dieses Gem sicher gibt, je nachdem, wie weit man dort schon ist. Was im Inventar liegt, weiß Vadem nicht. */
+  String whereFrom(String id) {
+    var source = source(id);
+    if (source == null) return "";
+    if (app.progress().isDone(source)) return "Beim Schritt „" + source.title() + "“ gab es schon einen Uncut " + app.gems().type(id) + " Gem dazu. Sieh im Inventar und in der Truhe nach.";
+    return "Dir fehlt noch der " + app.gems().type(id) + " Gem? " + (app.route().towards(source).equals(source) ? source.get("tun") : source.get("quelle"));
+  }
+
+  private List<String> waysTo(String skill) {
+    var entry = app.build().skills().stream().filter(s -> s.isFor(level()) && app.gems().name(s.id()).equals(skill)).findFirst().orElse(null);
+    String from = entry == null ? "" : whereFrom(entry.id());
+    return from.isEmpty() ? List.of() : List.of(from);
+  }
+
   private void skills(List<Tip> out) {
     var build = app.build();
     int level = own.level();
@@ -157,7 +177,7 @@ final class Advice {
       if (gaps.isEmpty()) return;
       var first = gaps.stream().filter(Gap::isNew).findFirst().orElse(gaps.getFirst());
       out.add(new Tip(Topic.SKILLS, "skill-gem", first.isNew() ? first.skill() + " einbauen" : "Support Gems ergänzen",
-          first.isNew() ? "Aus einem Uncut Gem" : first.skill() + ": " + String.join(", ", first.more()), "Das sieht dein Build auf Level " + level + " vor, und du hast es noch nicht.", List.of(), 68, false, null));
+          first.isNew() ? "Aus einem Uncut Gem" : first.skill() + ": " + String.join(", ", first.more()), "Das sieht dein Build auf Level " + level + " vor, und du hast es noch nicht.", first.isNew() ? waysTo(first.skill()) : List.of(), 68, false, null));
       return;
     }
     var changes = build.changes(own.skillsSeen(), level);
@@ -165,7 +185,7 @@ final class Advice {
     var fresh = changes.stream().filter(Build.Change::isNew).findFirst().orElse(null);
     String where = fresh == null ? String.join(", ", changes.stream().map(c -> app.gems().name(c.id())).toList())
         : app.gems().name(fresh.id()) + ", aus einem Uncut " + app.gems().type(fresh.id()) + " Gem";
-    out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : "Neuen Skill einbauen", where, "Dein Build sieht das ab deinem Level vor.", List.of(), 68, false, null));
+    out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : "Neuen Skill einbauen", where, "Dein Build sieht das ab deinem Level vor.", fresh == null ? List.of() : waysTo(app.gems().name(fresh.id())), 68, false, null));
   }
 
   private void level(List<Tip> out) {

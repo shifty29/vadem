@@ -426,25 +426,15 @@ final class Board extends JComponent {
     y += size + px(8);
   }
 
+  /** Kopfzeile: Titel links, Bedienzeichen rechts. Ein langer Titel bekommt eine zweite Zeile. */
   void header(String title, Font font, Color color, List<Control> controls) {
-    header(title, font, color, "", controls);
-  }
-
-  /**
-   * Kopfzeile: Titel links, Bedienzeichen rechts. Ein langer Titel bekommt eine zweite Zeile, denn verkleinert steht
-   * nichts anderes da. Mit bonus steht der grüne Stern der Karte neben dem Titel: Hier ist noch ein dauerhafter offen.
-   */
-  void header(String title, Font font, Color color, String bonus, List<Control> controls) {
     int size = px(24);
-    int star = bonus.isEmpty() ? 0 : px(2);
-    int x = px(PAD) + star;
-    int free = inner() - controls.size() * size - star - px(4);
+    int x = px(PAD);
+    int free = inner() - controls.size() * size - px(4);
     var rich = RichText.plain(title, font, color, free);
     int h = Math.max(size, rich.height());
     int top = y;
     add(title, new Rectangle(x, y, free, h), (g, hot) -> rich.paint(g, x, top + (h - rich.height()) / 2f, outline()), null, null);
-    // Im Rand links ist Platz, so braucht der Titel deswegen keine zweite Zeile.
-    if (star > 0) add(bonus, new Rectangle(0, y, x, h), (g, hot) -> Icons.place(g, "bonus", px(9), top + h / 2.0, px(12)), null, null);
     for (int i = 0; i < controls.size(); i++) {
       var control = controls.get(i);
       int left = width - px(PAD) - (controls.size() - i) * size + px(3);
@@ -454,6 +444,20 @@ final class Board extends JComponent {
       }, control.click(), null);
     }
     y += h;
+  }
+
+  /** Eine Zeile mit dem grünen Stern der Karte davor: Hier ist noch ein dauerhafter Bonus offen. Ein Klick zeigt ihn. */
+  void star(String text, Runnable click) {
+    int left = px(PAD);
+    gap(2);
+    var plain = RichText.plain(text, Theme.text(12.5), Theme.SOFT, inner() - px(18));
+    var bright = RichText.plain(text, Theme.text(12.5), Theme.TEXT, inner() - px(18));
+    int top = y;
+    add(text, new Rectangle(left, y, inner(), plain.height()), (g, hot) -> {
+      Icons.place(g, "bonus", left + px(6), top + px(9), px(12));
+      (hot ? bright : plain).paint(g, left + px(18), top, outline());
+    }, click, null);
+    y += plain.height();
   }
 
   /** Etwas zum Auswählen. Mit news bekommt es einen Punkt: Dort hat sich etwas geändert. */

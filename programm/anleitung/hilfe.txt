@@ -17,15 +17,29 @@
   weg: Ein Checkpoint ist nur der Ort, an dem du nach dem Tod wieder aufwachst. Er schaltet sich im Vorbeilaufen ein und füllt dabei deine Flaschen.
   tipp: Klick auf der Karte im Spiel auf einen Checkpoint oder Wegpunkt im selben Gebiet, dann springst du zwischen ihnen hin und her.
 - LOHNT | Wie ist Vadem aufgebaut?
-  punkt: Jetzt | Der nächste Schritt, wie du hinkommst und was sich in diesem Gebiet noch lohnt. Ein Punkt am Reiter heißt: Du bist inzwischen in einem anderen Gebiet.
+  punkt: Jetzt | Was jetzt zu tun ist, wie du hinkommst und was sich in diesem Gebiet noch lohnt. Ein Punkt am Reiter heißt: Du bist inzwischen in einem anderen Gebiet.
   punkt: Charakter | Was dich stärker macht und woher du es bekommst. Darunter Passivbaum, Skills, Ausrüstung und Boni. Am Reiter steht, wie viele Tipps gerade offen sind.
-  punkt: Nachschlagen | Begriffe von A bis Z, alle Gebiete, das Handbuch und diese Hilfe.
-  punkt: Oben rechts | Vier Zeichen, von links: Karte ein- oder ausblenden, Einstellungen, verkleinern, beenden. Mit dem Kreuz ist Vadem ganz aus. Zurück kommt es über das Startmenü.
-  punkt: Verkleinert | Nur der nächste Schritt. Ein grüner Stern links daneben heißt: In diesem Gebiet ist noch ein dauerhafter Bonus offen, oder hier liegt etwas, das du für einen abgibst.
-  tipp: Was du aufgeschlagen hast, bleibt offen, auch wenn ein neues Gebiet lädt. Mit „Zurück“ kommst du an dieselbe Stelle.
+  punkt: Nachschlagen | „Muss ich das machen?“ für Personen und Quests, Begriffe von A bis Z, alle Gebiete, das Handbuch und diese Hilfe.
+  punkt: Oben rechts | Fünf Zeichen, von links: Karte ein- oder ausblenden, Fenster an den zweiten Platz stellen, Einstellungen, verkleinern, beenden. Mit dem Kreuz ist Vadem ganz aus. Zurück kommt es über das Startmenü.
+  punkt: Zwei Plätze | Schieb das Fenster an eine Stelle, klick auf die beiden Pfeile und schieb es an eine zweite. Danach springt es mit einem Klick hin und her, zum Beispiel wenn dein Inventar offen ist.
+  punkt: Verkleinert | Oben steht, wofür der Schritt ist, darunter der Schritt und höchstens eine Zeile dazu. Ein grüner Stern heißt: In diesem Gebiet ist noch ein dauerhafter Bonus offen, oder hier liegt etwas, das du für einen abgibst.
+  punkt: Was von selbst zuklappt | Eine Zeile, die du unter „Jetzt“ aufgeklappt hast, schließt sich, wenn du in ein anderes Gebiet gehst. Offen bleibt sie in der Stadt und dort, wo sie hingehört. Ein Ziel, das du verfolgst, bleibt immer.
+  tipp: Was du unter „Charakter“ oder „Nachschlagen“ aufgeschlagen hast, bleibt offen, auch wenn ein neues Gebiet lädt. Mit „Zurück“ kommst du an dieselbe Stelle.
 - LOHNT | Was brauche ich für die Story, was nicht?
-  tun: Unter „Als Nächstes“ steht immer die Hauptquest. Ohne sie geht es nicht weiter.
-  weg: „Lohnt sich hier“ gibt etwas Dauerhaftes oder spart dir später Weg. „Kann warten“ ist nur nette Beute oder gehört zur Saison mit Varric.
+  tun: Nur was unter „Hauptweg“ steht, gehört zur Hauptquest. Ohne diese Schritte geht die Geschichte nicht weiter. Alles andere ist freiwillig.
+  punkt: Hauptweg | Die Hauptquest. Vadem zeigt sie von selbst, solange du nichts anderes vorhast.
+  punkt: Dein Ziel | Etwas Freiwilliges, das du mit „Verfolgen“ gewählt hast. Es ist nie Pflicht, und du kannst es jederzeit lösen.
+  punkt: Abstecher | Du bist in einem Nebengebiet, in dem es einen dauerhaften Bonus gibt. Du kannst ihn mitnehmen oder wieder gehen.
+  punkt: Lohnt sich hier | Gibt etwas Dauerhaftes oder spart dir später Weg. Freiwillig.
+  punkt: Kann warten | Nur nette Beute, oder es gehört zur Liga mit Varric.
+  weg: Jemand hat ein Ausrufezeichen, und du weißt nicht, ob es wichtig ist? Unter „Nachschlagen“, „Muss ich das machen?“ steht es zu jeder Person und jeder Quest.
+- LOHNT | Wie behalte ich ein eigenes Ziel im Blick?
+  tun: Klapp eine Zeile auf, zum Beispiel The Crowbell, und klick auf „Verfolgen“. Alle dauerhaften Boni stehen auch unter „Charakter“, „Dauerhafte Boni“.
+  punkt: Unterwegs | Vadem zeigt dir dann immer den Weg zu deinem Ziel, auch nach einem Tod, in der Stadt, in einem falschen Gebiet und nach einem Neustart. Der Hauptweg steht in einer Zeile darunter.
+  punkt: Etwas mitnehmen | Gibt es dort, wo du gerade bist, einen anderen Bonus, steht das dabei. Nimmst du ihn mit, bleibt dein Ziel gemerkt.
+  punkt: Fertig | Ist das Ziel sicher geschafft, geht es von selbst auf dem Hauptweg weiter. Meldet das Spiel es nicht, klickst du auf „Erledigt“.
+  punkt: Doch nicht | „Ziel lösen“ ändert nur die Anzeige. Die Aufgabe bleibt offen, und dein Fortschritt bleibt, wie er ist. Es gibt immer nur ein Ziel. Wählst du ein neues, ersetzt es das alte.
+  tipp: Jede Figur hat ihr eigenes Ziel.
 - LOHNT | Warum fragt Vadem, ob ich etwas geholt habe?
   tun: Vadem kennt nur, was das Spiel in seine Logdatei schreibt, und manche Boni fehlen darin, zum Beispiel der Wolfskopf von Beira. Deshalb fragt Vadem einmal nach, wenn du das Gebiet verlassen hast.
   punkt: Du weißt es nicht mehr? | Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole für dauerhafte Boni. Halte die Maus darauf, dann steht da der Name. Findest du zum Beispiel „Head of the Winter Wolf“, hast du den Bonus von Beira. Punkte im Passivbaum haben dort kein Symbol.
@@ -45,11 +59,12 @@
 - LOHNT | Ich sterbe ständig
   tun: Nach dem zweiten Tod an derselben Stelle zeigt Vadem unter „Jetzt“, was dir am meisten hilft und woher du es bekommst.
   weg: Dein Level sollte höchstens drei unter dem Gebietslevel liegen. Beides zeigt Vadem ganz oben.
+  punkt: The King in the Mists | Der Boss am großen Altar in Freythorn. Lila Kugeln am Boden umgehen. Bei einem lila Zeichen auf dir weiterlaufen, bei einem roten stehen bleiben.
   punkt: Ansagen | Manche Bosse, zum Beispiel The Executioner, Count Geonor und Jamanra, kündigen viele Angriffe mit einem Satz an. Stirbst du kurz danach, sagt dir Vadem beim Boss, welcher Angriff es war und was dagegen hilft.
   tipp: Schwere freiwillige Bosse darfst du auslassen und später holen.
 - LOHNT | Woher kommen die Tipps unter „Charakter“?
   tun: Vadem vergleicht dein Level, freie Punkte, deine Skills, deine Ausrüstung, die Resistenz für den Endboss und offene Boni. Das Wichtigste steht oben.
-  weg: Am genauesten wird es, wenn du deinen Charakter einliest („Charakter“, „Charakter einlesen“). Dann kennt Vadem alle Teile, Skills und Boni. Einzelne Teile zeigst du so: im Spiel die Maus darauf halten, Strg+C, dann die Taste für Gegenstände. Das ist F6, wenn du sie nicht geändert hast.
+  weg: Am genauesten wird es, wenn du deinen Charakter einliest („Charakter“, „Charakter einlesen“). Dann kennt Vadem alle Teile, Skills und Boni. Einzelne Teile zeigst du so: im Spiel die Maus darauf halten, Strg+C drücken, Tasten loslassen, dann die Taste für Gegenstände. Das ist F6, wenn du sie nicht geändert hast.
   tipp: Das sind Faustregeln. Resistenzen sind geschätzt, den genauen Wert zeigt das Spiel mit Taste C.
 - LOHNT | Was bedeuten die Farben?
   punkt: Boss | Orange, zum Beispiel The Crowbell.
@@ -59,7 +74,7 @@
   punkt: Schaden | Feuer rot, Kälte blau, Blitz gelb, Chaos und Gift violett.
 - LOHNT | Wie lese ich die Karte?
   tun: Sie zeigt ungefähr, wo etwas liegt. Dein Gebiet kann gedreht oder gespiegelt sein. Such zuerst deinen Eingang.
-  weg: Der goldene Ring markiert das Ziel des Schritts, der gerade dran ist. Klappst du einen anderen Schritt in diesem Gebiet auf, zeigt er dessen Ziel. Ein grüner Stern ist ein dauerhafter Bonus.
+  weg: Der goldene Ring markiert, wohin der Schritt führt, der gerade dran ist. Verfolgst du ein eigenes Ziel, ist der Ring doppelt. Klappst du einen anderen Schritt in diesem Gebiet auf, zeigt er dessen Ziel. Ein grüner Stern ist ein dauerhafter Bonus.
   punkt: Nummern | Hat ein Name auf der Karte keinen Platz, steht dort eine Nummer und der Name darunter.
   punkt: Zeichen | Was sie bedeuten, zeigt dir ganz unten unter „Jetzt“ der Verweis „Was bedeuten die Zeichen?“.
   tipp: Passt die Karte gar nicht, blätter zur nächsten Fassung. In den Einstellungen setzt du über „Karte bearbeiten“ eigene Zeichen.

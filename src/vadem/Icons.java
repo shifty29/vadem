@@ -55,6 +55,13 @@ final class Icons {
         g.setStroke(new BasicStroke(2.2f));
         g.draw(new Ellipse2D.Double(-8, -8, 16, 16));
       }
+      case "verfolgt" -> {
+        g.setColor(Theme.GOLD);
+        g.setStroke(new BasicStroke(2.2f));
+        g.draw(new Ellipse2D.Double(-5.5, -5.5, 11, 11));
+        g.setStroke(new BasicStroke(1.4f));
+        g.draw(new Ellipse2D.Double(-9, -9, 18, 18));
+      }
       case "eigen" -> {
         g.setColor(Color.WHITE);
         g.setStroke(new BasicStroke(1.6f));
@@ -213,6 +220,12 @@ final class Icons {
           double knob = i == 0 ? 3 : -3;
           g.fill(new Ellipse2D.Double(knob - 2.6, i * 6 - 2.6, 5.2, 5.2));
         }
+      }
+      case "platz" -> {
+        g.draw(new Line2D.Double(-7, -3.5, 7, -3.5));
+        g.draw(new Line2D.Double(3.5, -7, 7, -3.5));
+        g.draw(new Line2D.Double(-7, 3.5, 7, 3.5));
+        g.draw(new Line2D.Double(-3.5, 7, -7, 3.5));
       }
       case "klein" -> g.draw(new Line2D.Double(-6, 0, 6, 0));
       case "gross" -> {

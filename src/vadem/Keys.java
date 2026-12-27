@@ -8,8 +8,9 @@ import java.util.function.Consumer;
 /** Welche F-Taste was auslöst. Bei Windows meldet sie {@link Native} an. */
 final class Keys {
   /** Die Aktionen in der Reihenfolge, in der sie bei Windows angemeldet sind, mit ihrer üblichen Taste. */
-  private static final List<String> ACTIONS = List.of("karte", "anleitung", "gegenstand");
-  private static final List<Integer> USUAL = List.of(7, 8, 6);
+  private static final List<String> ACTIONS = List.of("karte", "anleitung", "gegenstand", "platz");
+  /** Den zweiten Platz gibt es auch mit der Maus, deshalb hat er am Anfang keine Taste. */
+  private static final List<Integer> USUAL = List.of(7, 8, 6, 0);
 
   private final Settings settings;
   private final Native keyboard;
@@ -27,9 +28,21 @@ final class Keys {
     return settings.get("taste." + action, USUAL.get(ACTIONS.indexOf(action)));
   }
 
-  /** Die Taste mit einem Satzteil davor, zum Beispiel „dann F6“. Ohne Taste steht da, wo man eine auswählt. */
-  String press(String action) {
-    return number(action) == 0 ? "dann die Taste, die du dafür in den Einstellungen auswählst" : "dann F" + number(action);
+  /** So prüft man ein Teil, in einer Zeile, mit der Taste, die wirklich eingestellt ist. */
+  String howTo() {
+    return "Maus im Spiel aufs Teil halten → Strg+C → Tasten loslassen → " + name("gegenstand") + ".";
+  }
+
+  /** „F6“, oder was da steht, solange keine Taste ausgewählt ist. */
+  String name(String action) {
+    return number(action) == 0 ? "deine Taste dafür" : "F" + number(action);
+  }
+
+  /** Warum eine Taste gerade nichts tun kann, leer, wenn nichts dagegen spricht oder Vadem es nicht sicher weiß. */
+  String trouble(String action) {
+    if (number(action) == 0) return "Für diese Prüfung ist keine Taste ausgewählt.";
+    if (keyboard.isBroken()) return "Windows lässt Vadem gerade gar keine Taste anmelden. Starte Vadem neu.";
+    return keyboard.isRefused(ACTIONS.indexOf(action)) ? name(action) + " ist blockiert, ein anderes Programm benutzt sie schon." : "";
   }
 
   void change(String action, int step) {
@@ -45,7 +58,7 @@ final class Keys {
 
   /** Meldet die Tasten so an, wie sie jetzt eingestellt sind. */
   void apply() {
-    keyboard.setKeys(ACTIONS.stream().map(a -> a.equals("gegenstand") && !settings.mayReadItems() ? 0 : code(number(a))).toList());
+    keyboard.setKeys(ACTIONS.stream().map(a -> new Native.Hotkey(a.equals("gegenstand") && !settings.mayReadItems() ? 0 : code(number(a)), a.equals("gegenstand"))).toList());
   }
 
   /** Tasten gelten nur, solange das Spiel vorn ist. */
@@ -53,8 +66,9 @@ final class Keys {
     keyboard.setActive(active);
   }
 
-  boolean isRefused() {
-    return keyboard.isRefused();
+  /** Alle Tasten, die Windows sicher abgelehnt hat, zum Beispiel „F7“. */
+  List<String> refused() {
+    return ACTIONS.stream().filter(a -> number(a) != 0 && keyboard.isRefused(ACTIONS.indexOf(a))).map(this::name).toList();
   }
 
   private static int code(int number) {

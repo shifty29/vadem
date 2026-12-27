@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** Der Reiter „Jetzt“: der nächste Schritt immer zuoberst, darunter Hilfe, der Rest des Gebiets und Freiwilliges. */
+/** Der Reiter „Jetzt“: was jetzt zu tun ist und wofür, darunter Hilfe, der Rest des Gebiets und Freiwilliges. */
 final class NowTab {
   private static final int MOST_TIPS = 3;
 
@@ -54,16 +54,11 @@ final class NowTab {
     else if (fight != null) howDidItGo(fight);
     else whichBook();
     if (route.isInOrdinaryMap()) thisMap();
-    var side = route.side();
-    if (side != null) {
-      board.heading("Als Nächstes");
-      steps.focus(side, () -> board.part("Gibt", side.get("lohn")));
-      if (next != null) mainWay(next);
-    } else if (next == null) finished(route);
-    else {
-      board.heading(route.isInOrdinaryMap() ? "Hauptquest" : "Als Nächstes");
-      steps.focus(next, () -> readiness(next));
-    }
+    var lead = route.lead();
+    arrived();
+    if (lead == null) finished(route);
+    else lead(lead, next);
+    boolean isMain = lead == null || lead.isMain();
     leftBehind(route);
     beaten(route, next);
     var buys = route.isInTown() && !app.hero().isListClosed() ? app.advice().shopping().stream().limit(MOST_TIPS).toList() : List.<Advice.Tip>of();
@@ -73,28 +68,65 @@ final class NowTab {
       board.heading("Kurze Frage");
       question();
     }
-    var rest = story.stream().filter(s -> !s.equals(next)).toList();
+    // Wer ein eigenes Ziel verfolgt oder auf einem Abstecher ist, hat den Hauptweg in einer Zeile. Mehr davon lenkt nur ab.
+    var rest = isMain || !lead.isChosen() ? story.stream().filter(s -> !s.equals(next)).toList() : List.<Guide.Step>of();
     if (!rest.isEmpty()) {
       board.heading("Danach in diesem Gebiet");
       steps.rows(rest, false);
     }
-    var undone = next == null ? List.<Guide.Step>of() : elsewhere(route.elsewhere().stream().filter(s -> !s.equals(next)).toList(), next);
+    var undone = next == null || !isMain && lead.isChosen() ? List.<Guide.Step>of() : elsewhere(route.elsewhere().stream().filter(s -> !s.equals(next)).toList(), next);
     if (!undone.isEmpty() && isResting(route)) {
       board.heading("Noch nicht abgehakt");
       unticked(undone);
     }
-    optional(route.here(false).stream().filter(s -> !s.equals(side)).toList());
-    var waiting = isResting(route) ? route.toDeliver() : List.<Guide.Step>of();
+    optional(route.here(false).stream().filter(s -> lead == null || !s.equals(lead.step()) && !(lead.isChosen() && s.equals(lead.goal()) && !route.todo(s).equals(s))).toList());
+    var waiting = isResting(route) ? route.toDeliver().stream().filter(s -> lead == null || !s.equals(lead.step()) && !s.equals(lead.goal())).toList() : List.<Guide.Step>of();
     if (!waiting.isEmpty()) {
       board.heading("Noch abzugeben");
       steps.rows(waiting, true);
     }
     beside(route);
-    if (next != null && side == null && rest.isEmpty()) afterwards(route, story, next);
+    if (next != null && isMain && rest.isEmpty()) afterwards(route, story, next);
     footer(route, undone);
   }
 
-  /** In einem Nebengebiet mit offenem Bonus steht der oben. Wie die Story weitergeht, steht in einer Zeile darunter, mit einem Klick auch ganz. */
+  // ---------- Was groß dasteht ----------
+
+  /** Womit die Überschrift beginnt, damit niemand etwas Freiwilliges für Pflicht hält. In der kleinen Ansicht ohne den Namen des Ziels, denn der steht im Titel. */
+  static String label(Route route, Lead lead, boolean brief) {
+    return switch (lead.kind()) {
+      case MAIN -> route.isEndgame() ? "Hauptquest" : "Hauptweg";
+      case AIM -> "Dein Ziel" + (brief ? "" : ": " + route.guide().nameOf(lead.goal()));
+      case SIDE, DETOUR -> lead.goal() == null ? "Abstecher" : "Abstecher für " + lead.goal().gain();
+    };
+  }
+
+  /** Der eine Schritt, der jetzt dran ist. Darunter steht, was man hier mitnehmen kann, und immer der Hauptweg. */
+  private void lead(Lead lead, Guide.Step next) {
+    var progress = app.progress();
+    board.heading(label(app.route(), lead, false));
+    steps.lead(lead, () -> {
+      if (lead.isMain()) readiness(lead.step());
+    });
+    // Was der Hauptweg macht und worauf man beim Boss achtet, steht hier schon an seinem Platz. Nur das andere braucht noch eine Zeile.
+    String note = lead.kind() == Lead.Kind.DETOUR ? app.guide().nameOf(progress.aim()) + " bleibt gemerkt." : lead.offer() != null ? app.route().opportunity(lead.offer()) : lead.isMain() ? lead.note() : "";
+    if (!note.isEmpty()) board.text(note, 12.5, false, Theme.SOFT);
+    if (lead.offer() != null) board.link(lead.offer().gain() + " mitnehmen, " + app.guide().nameOf(progress.aim()) + " bleibt gemerkt", 0, window.then(() -> app.remember("abstecher " + lead.offer().key())));
+    if (lead.kind() == Lead.Kind.DETOUR && progress.detour() != null) board.link("Zurück zu " + app.guide().nameOf(progress.aim()), 0, window.then(() -> app.remember("abstecher-aus")));
+    if (lead.isMain() && lead.goal() != null) board.link("Ziel lösen", 0, window.then(() -> app.remember("verfolgen-aus")));
+    if (!lead.isMain() && next != null && !next.equals(lead.step())) mainWay(next);
+  }
+
+  /** Das Ziel ist geschafft. Das steht einmal da, bis zum nächsten Gebiet, denn ab jetzt führt Vadem wieder auf dem Hauptweg. */
+  private void arrived() {
+    var goal = app.progress().arrived();
+    if (goal == null) return;
+    board.gap(3);
+    board.fact("gut", "Ziel erreicht: " + app.guide().nameOf(goal) + ". Jetzt geht es auf dem Hauptweg weiter.", Theme.TEXT);
+    board.gap(3);
+  }
+
+  /** Steht gerade etwas anderes groß da, bleibt der Hauptweg in einer Zeile darunter, mit einem Klick auch ganz. */
   private void mainWay(Guide.Step next) {
     board.link("Hauptweg: " + app.route().headline(next), 0, window.unfold("Hauptweg"));
     if (window.isUnfolded("Hauptweg")) {
@@ -193,18 +225,40 @@ final class NowTab {
   }
 
   /**
-   * Verkleinert steht unter dem Schritt nur eine Frage, die den nächsten Schritt der Hauptquest bestimmt, in einer Zeile. Sonst
-   * bliebe dort ein Schritt stehen, der längst geschafft ist. Nach einem Buch fragt Vadem auch hier, denn nur jetzt weiß es der Spieler noch.
+   * Verkleinert steht unter dem Schritt höchstens noch eins: eine Frage, die den nächsten Schritt bestimmt, sonst ein Hinweis.
+   * Nach einem Buch fragt Vadem auch hier, denn nur jetzt weiß es der Spieler noch. own ist ein Schritt, den er selbst aufgeklappt
+   * hat, oder null, details der, bei dem er auch „Mehr dazu“ offen hat.
    */
-  void small() {
-    if (app.progress().zone.isEmpty()) return;
+  void small(Lead lead, Guide.Step own, String details) {
+    var route = app.route();
     var left = leftMap();
-    var fight = app.route().unsure();
+    var fight = route.unsure();
     if (left != null) board.question(asked(left), yes(left), notYet(left));
-    else if (fight != null) board.question(app.route().question(fight), won(fight), notYet(fight));
-    else whichBook();
-    var next = app.route().next();
-    if (app.route().side() != null && next != null) board.text("Hauptweg: " + app.route().headline(next), 12.5, false, Theme.SOFT);
+    else if (fight != null) board.question(route.question(fight), won(fight), notYet(fight));
+    else if (!app.progress().bookQuestion().isEmpty()) whichBook();
+    else if (own != null) board.text(own.get("weg").replaceFirst("(?<=[.?!]) .*", ""), 12.5, false, Theme.SOFT);
+    else if (lead == null) return;
+    else if (lead.isChosen() && route.asksForFind(lead.goal())) board.question(lead.goal().get("dabei"), hasFind(lead.goal()), hasNot(lead.goal()));
+    else if (lead.isChosen() && Route.isAnywhere(lead.step()) && !route.isHere(lead.step()) && !route.question(lead.step()).isEmpty()) board.question(route.question(lead.step()), yes(lead.step()), notYet(lead.step()));
+    // Wer sich den Weg aufgeklappt hat, sucht ihn gerade. Das geht einem Hinweis zum Hauptweg vor.
+    else if (lead.isChosen() && lead.way() == Lead.Way.HERE && details.equals(lead.step().key()) && !lead.step().get("weg").isEmpty()) board.text(lead.step().get("weg"), 12.5, false, Theme.SOFT);
+    else if (lead.offer() != null && lead.note().equals(route.opportunity(lead.offer()))) board.text(lead.note() + " Mitnehmen?", 12.5, false, Theme.SOFT, window.then(() -> app.remember("abstecher " + lead.offer().key())));
+    else if (!lead.note().isEmpty()) board.text(lead.note(), 12.5, false, Theme.SOFT);
+    else nearby(lead);
+  }
+
+  /** Ist auf dem Hauptweg im selben Gebiet noch ein dauerhafter Bonus offen, steht da, welcher. Das gilt auch für einen Fund, den man erst woanders abgibt. */
+  private void nearby(Lead lead) {
+    var near = lead.isMain() && lead.goal() == null ? app.route().nearby(lead) : List.<Guide.Step>of();
+    if (!near.isEmpty()) board.star("Freiwillig hier: " + String.join(", ", near.stream().map(b -> app.guide().nameOf(b) + " · " + b.gain()).toList()), window.then(() -> window.open(near.getFirst())));
+  }
+
+  private Board.Button hasFind(Guide.Step goal) {
+    return new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + app.guide().findOf(goal).key())));
+  }
+
+  private Board.Button hasNot(Guide.Step goal) {
+    return new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + goal.key())));
   }
 
   /** Die Karte der Hauptquest, aus der man gerade kommt, wenn der Spieler nicht „Später“ gesagt hat, sonst null. */
@@ -432,14 +486,18 @@ final class NowTab {
 
   private void optional(List<Guide.Step> open) {
     var good = open.stream().filter(s -> s.kind() == Guide.Kind.LOHNT).toList();
-    var minor = open.stream().filter(s -> s.kind() != Guide.Kind.LOHNT).toList();
+    boolean hidden = app.progress().isLeagueHidden();
+    var minor = open.stream().filter(s -> s.kind() != Guide.Kind.LOHNT && !(hidden && s.kind() == Guide.Kind.LIGA)).toList();
     if (!good.isEmpty()) {
       board.heading("Lohnt sich hier");
       steps.rows(good, false);
     }
     if (minor.isEmpty()) return;
     if (good.isEmpty()) board.gap(4);
-    fold("Kann warten", minor.size(), () -> steps.rows(minor, false));
+    fold("Kann warten", minor.size(), () -> {
+      steps.rows(minor, step -> step.kind() == Guide.Kind.LIGA ? "Liga, für die Hauptquest nicht nötig" + (step.get("lohn").isEmpty() ? "" : ". " + step.get("lohn")) : step.get("lohn"));
+      if (minor.stream().anyMatch(s -> s.kind() == Guide.Kind.LIGA)) board.link("Ligahinweise ausblenden", 0, window.then(() -> app.remember("liga-aus")));
+    });
   }
 
   /** Eine Zeile für alles, was gerade nicht dran ist. Ein Klick zeigt es darunter. */
@@ -470,7 +528,19 @@ final class NowTab {
       if (isAsking()) fold("Kurze Frage", 1, this::question);
     }
     if (!done.isEmpty()) fold("Erledigt", done.size(), () -> steps.rows(done, false));
+    if (route.isInTown() && !route.isEndgame()) board.link("Jemand hat ein Ausrufezeichen? Muss ich das machen?", 0, () -> window.show(GuideWindow.Tab.LOOKUP, "wozu"));
     map();
+    keys();
+  }
+
+  /** Mit welchen Tasten man beide Fenster aus dem Weg räumt. Man braucht sie genau dann, wenn eins gerade im Weg ist. */
+  private void keys() {
+    var out = new ArrayList<String>();
+    if (app.keys().number("anleitung") > 0) out.add(app.keys().name("anleitung") + " blendet dieses Fenster aus und ein");
+    if (app.keys().number("karte") > 0) out.add(app.keys().name("karte") + " die Karte");
+    if (out.isEmpty()) return;
+    board.gap(3);
+    board.text((out.size() == 1 && app.keys().number("anleitung") == 0 ? app.keys().name("karte") + " blendet die Karte aus und ein" : String.join(", ", out)) + ".", 12, false, Theme.SOFT);
   }
 
   /** Andere Fassung der Karte wählen, oder ein Hinweis, wenn es keine gibt. */

@@ -217,7 +217,7 @@ public class RosterTest {
     rig.zone("G1_town", 15, 1);
     rig.has(true, "Vermutlich Korben, Level 7");
     rig.app.own().setGoal("projectiles15");
-    rig.app.showItem(AMULET);
+    rig.app.showItem(Copied.of(AMULET));
     rig.click("Trage ich");
     rig.has(true, "Spielst du gerade Korben? Das Spiel nennt beim Einloggen keinen Namen, deshalb vermutet Vadem es nur.");
     Checks.check(rig.app.own().worn(GearCheck.Place.AMULET) == null, "Vor der Antwort ist nichts gespeichert");
@@ -255,7 +255,7 @@ public class RosterTest {
     alone.line(LOGIN);
     alone.zone("G2_town", 30, 1);
     alone.has(false, "Vermutlich");
-    alone.app.showItem(AMULET);
+    alone.app.showItem(Copied.of(AMULET));
     alone.click("Trage ich");
     Checks.check(alone.app.own().worn(GearCheck.Place.AMULET) != null, "Bei nur einer bekannten Figur fragt Vadem nicht");
   }
@@ -274,7 +274,7 @@ public class RosterTest {
     Thread.sleep(1100);
     rig.line(LOGIN);
     rig.zone("G1_town", 15, 1);
-    rig.app.showItem(GearTest.BOOTS);
+    rig.app.showItem(Copied.of(GearTest.BOOTS));
     rig.click("Trage ich");
     return rig;
   }
@@ -329,7 +329,7 @@ public class RosterTest {
 
     // Abgebrochen: angesehen, aber nicht bestätigt.
     var look = newBoots();
-    look.app.showItem(RosterTest.AMULET);
+    look.app.showItem(Copied.of(RosterTest.AMULET));
     look = again(look);
     look.line(": Beta (Monk) is now level 6");
     look.click("Ja");
@@ -454,7 +454,7 @@ public class RosterTest {
     System.out.println("-- Vorschau: neu, ersetzt, fällt weg, bleibt");
     var rig = known();
     var app = rig.app;
-    app.guideWindow().showCharacter(code(16));
+    app.guideWindow().showCharacter(Copied.of(code(16)));
     rig.has(true, "Seitdem kann sich etwas geändert haben. Was gilt, wo sich beide widersprechen?");
     rig.has(true, "Neu 9 Teile deiner Ausrüstung");
     rig.has(true, "Fällt weg Amulett: Brood Locket. Im Code ist der Platz leer.");
@@ -474,7 +474,7 @@ public class RosterTest {
 
     // Ein älterer Code füllt von selbst nur Lücken, ein neuerer gilt ohne Rückfrage.
     var older = known();
-    older.app.guideWindow().showCharacter(code(14));
+    older.app.guideWindow().showCharacter(Copied.of(code(14)));
     older.has(true, "Er ist von Level 14, du bist schon Level 16.");
     older.has(true, "Bleibt Amulett: Brood Locket");
     older.click("Der Code");
@@ -482,7 +482,7 @@ public class RosterTest {
     older.click("Verwerfen");
     Checks.check(older.app.own().worn(GearCheck.Place.AMULET) != null && older.app.own().takenAt() == 0 && older.app.progress().passives().size() == 17, "Verwerfen ändert nichts");
     var newer = known();
-    newer.app.guideWindow().showCharacter(code(18));
+    newer.app.guideWindow().showCharacter(Copied.of(code(18)));
     newer.has(false, "Was gilt, wo sich beide widersprechen?");
     newer.has(true, "Fällt weg Amulett: Brood Locket.");
     newer.click("Für Talvi übernehmen");
@@ -495,7 +495,7 @@ public class RosterTest {
     ticked.rise("Talvi", "Ranger", 2, 14);
     ticked.zone("G1_15", 15, 7);
     ticked.app.remember("haken " + bonus(ticked, "Candlemass").key());
-    ticked.app.guideWindow().showCharacter(code(14));
+    ticked.app.guideWindow().showCharacter(Copied.of(code(14)));
     ticked.has(true, "gilt wieder als offen. Im Code fehlt er.");
     ticked.click("Für Talvi übernehmen");
     Checks.check(ticked.app.progress().isOpen(bonus(ticked, "Candlemass")), "Danach ist er offen");
@@ -507,9 +507,9 @@ public class RosterTest {
     var same = rig();
     same.zone("G1_4", 5, 1);
     same.line(": Talvi (Ranger) is now level 14");
-    same.app.guideWindow().showCharacter(code(14));
+    same.app.guideWindow().showCharacter(Copied.of(code(14)));
     same.click("Für Talvi übernehmen");
-    same.app.guideWindow().showCharacter(code(14));
+    same.app.guideWindow().showCharacter(Copied.of(code(14)));
     same.has(true, "Vadem weiß schon alles, was im Code steht.");
     same.has(false, "Was gilt, wo sich beide widersprechen?");
   }
@@ -523,7 +523,7 @@ public class RosterTest {
     String weapon = app.own().weapon();
     app.guideWindow().show(GuideWindow.Tab.HERO, GuideWindow.IMPORT);
     rig.has(false, "zurücknehmen");
-    app.guideWindow().showCharacter(code(18));
+    app.guideWindow().showCharacter(Copied.of(code(18)));
     rig.click("Für Talvi übernehmen");
     Checks.check(app.progress().isDone(beira) && app.progress().passives().size() == 15 && !app.own().skills().isEmpty(), "Übernommen");
     // Danach zeigt der Spieler neue Stiefel und steigt auf. Beides muss bleiben.
@@ -575,17 +575,17 @@ public class RosterTest {
       var rig = rig();
       rig.zone("G1_1", 1, 5);
       rig.rise("Talvi", "Ranger", 2, 14);
-      rig.app.guideWindow().showCharacter(code(full));
+      rig.app.guideWindow().showCharacter(Copied.of(code(full)));
       rig.click("Für Talvi übernehmen");
       String worn = boots(rig).name();
       String before = Files.readString(rig.data.resolve("einstellungen.txt")) + journal(rig);
-      rig.app.guideWindow().showCharacter(code(one.xml()));
+      rig.app.guideWindow().showCharacter(Copied.of(code(one.xml())));
       rig.has(!one.line().isEmpty(), "Stiefel: " + worn + ". " + one.line());
       if (one.stays()) rig.has(false, "Im Code ist der Platz leer.");
       rig.has(one.what().startsWith("Verweis") || one.what().startsWith("Ohne"), "Im Code fehlt das Teil zu: Stiefel.");
       rig.click("Verwerfen");
       same(before, Files.readString(rig.data.resolve("einstellungen.txt")) + journal(rig), one.what() + ", Verwerfen ändert nichts");
-      rig.app.guideWindow().showCharacter(code(one.xml()));
+      rig.app.guideWindow().showCharacter(Copied.of(code(one.xml())));
       rig.click("Für Talvi übernehmen");
       for (var now : List.of(rig, again(rig))) Checks.check(one.stays() ? boots(now) != null && boots(now).name().equals(worn) && !now.app.own().isBare(GearCheck.Place.BOOTS) : boots(now) == null && now.app.own().isBare(GearCheck.Place.BOOTS), one.what() + ": Stiefel " + (one.stays() ? "bleiben" : "sind weg"));
       if (one.stays()) continue;
@@ -598,32 +598,32 @@ public class RosterTest {
     var rig = rig();
     rig.zone("G1_1", 1, 5);
     rig.rise("Talvi", "Ranger", 2, 14);
-    rig.app.guideWindow().showCharacter(code(full));
+    rig.app.guideWindow().showCharacter(Copied.of(code(full)));
     rig.click("Für Talvi übernehmen");
-    rig.app.guideWindow().showCharacter(code(change(full, gem, "nameSpec=\"\"")));
+    rig.app.guideWindow().showCharacter(Copied.of(code(change(full, gem, "nameSpec=\"\""))));
     rig.has(true, "Skills: Permafrost Bolts. Im Code ist ein Skill nicht lesbar, vielleicht dieser.");
     rig.has(false, "Fällt weg Skills");
     rig.click("Für Talvi übernehmen");
     Checks.check(again(rig).app.own().skills().keySet().equals(java.util.Set.of("Rapid Shot", "Permafrost Bolts")), "Ein unlesbarer Skill löscht keinen bekannten");
-    rig.app.guideWindow().showCharacter(code(change(full, gem, gem + " enabled=\"false\"").replaceFirst("enabled=\"true\"( gemId=\"Metadata/Items/Gem/SkillGemPermafrostBolts\")", "enabled=\"false\"$1")));
+    rig.app.guideWindow().showCharacter(Copied.of(code(change(full, gem, gem + " enabled=\"false\"").replaceFirst("enabled=\"true\"( gemId=\"Metadata/Items/Gem/SkillGemPermafrostBolts\")", "enabled=\"false\"$1"))));
     rig.has(true, "Fällt weg Skills: Permafrost Bolts");
     rig.click("Für Talvi übernehmen");
     Checks.check(again(rig).app.own().skills().keySet().equals(java.util.Set.of("Rapid Shot")), "Ein ausgeschalteter fällt weg, und das stand vorher da");
 
     // Passivbaum: Nummern, die Vadem nicht kennt
-    rig.app.guideWindow().showCharacter(code(change(full, "nodes=\"4313,", "nodes=\"999999,4313,")));
+    rig.app.guideWindow().showCharacter(Copied.of(code(change(full, "nodes=\"4313,", "nodes=\"999999,4313,"))));
     rig.has(true, "1 Punkt im Passivbaum des Codes kennt Vadem nicht. Er zählt nicht mit.");
     rig.click("Verwerfen");
 
     // Ein Haken geht nur weg, wenn die Vorschau es sagt
     var beira = bonus(rig, "Beira");
     Checks.check(rig.app.progress().isDone(beira), "Beira kam aus dem ersten Code");
-    rig.app.guideWindow().showCharacter(code(change(full, "34570,", "")));
+    rig.app.guideWindow().showCharacter(Copied.of(code(change(full, "34570,", ""))));
     rig.has(true, "gilt wieder als offen. Im Code fehlt er.");
     rig.click("Was Vadem weiß");
     rig.click("Für Talvi übernehmen");
     Checks.check(again(rig).app.progress().isDone(beira), "Mit „Was Vadem weiß“ bleibt er");
-    rig.app.guideWindow().showCharacter(code(change(full, "34570,", "")));
+    rig.app.guideWindow().showCharacter(Copied.of(code(change(full, "34570,", ""))));
     rig.click("Für Talvi übernehmen");
     Checks.check(!again(rig).app.progress().isDone(beira), "Mit „Der Code“ ist er offen, auch nach dem Neustart");
   }
@@ -635,14 +635,14 @@ public class RosterTest {
     var rig = rig();
     rig.zone("G1_1", 1, 5);
     rig.rise("Talvi", "Ranger", 2, 14);
-    rig.app.guideWindow().showCharacter(code(full));
+    rig.app.guideWindow().showCharacter(Copied.of(code(full)));
     rig.click("Für Talvi übernehmen");
-    rig.app.guideWindow().showCharacter(code(none));
+    rig.app.guideWindow().showCharacter(Copied.of(code(none)));
     rig.has(true, "Im Code ist jeder Platz leer. Meistens heißt das nur, dass „Items and Skills“ in Path of Building noch nicht angeklickt war.");
     rig.has(false, "Fällt weg");
     rig.click("Für Talvi übernehmen");
     Checks.check(boots(rig) != null && boots(again(rig)) != null, "Ohne Bestätigung bleibt alles");
-    rig.app.guideWindow().showCharacter(code(none));
+    rig.app.guideWindow().showCharacter(Copied.of(code(none)));
     rig.click("Ich trage nichts");
     rig.has(true, "Fällt weg");
     rig.click("Für Talvi übernehmen");
@@ -657,7 +657,7 @@ public class RosterTest {
     rig.zone("G1_1", 1, 5);
     rig.rise("Alba", "Ranger", 2, 14);
     String before = Files.readString(rig.data.resolve("einstellungen.txt")) + journal(rig);
-    rig.app.guideWindow().showCharacter(code(monk));
+    rig.app.guideWindow().showCharacter(Copied.of(code(monk)));
     rig.has(true, "Alba ist Ranger, der Code gehört zu Monk. Ist es der richtige Charakter?");
     rig.has(true, "Der Code ist älter: Er ist von Level 6, Alba ist schon Level 14.");
     rig.has(true, "Deine Ausrüstung und deine Skills fehlen im Code. Klick in Path of Building noch auf „Items and Skills“, dann auf „Generate“ und „Copy“.");
@@ -667,7 +667,7 @@ public class RosterTest {
     same(before, Files.readString(rig.data.resolve("einstellungen.txt")) + journal(rig), "Der erste Klick ändert noch nichts");
     rig.click("Nein, verwerfen");
     same(0, rig.app.progress().passives().size(), "Verworfen, Punkte");
-    rig.app.guideWindow().showCharacter(code(monk));
+    rig.app.guideWindow().showCharacter(Copied.of(code(monk)));
     rig.click("Für Alba übernehmen");
     rig.click("Ja, trotzdem übernehmen");
     same(15, rig.app.progress().passives().size(), "Nach der zweiten Antwort gilt er, Punkte");
@@ -675,7 +675,7 @@ public class RosterTest {
     var same = rig();
     same.zone("G1_1", 1, 5);
     same.rise("Alba", "Deadeye", 2, 14);
-    same.app.guideWindow().showCharacter(code(full));
+    same.app.guideWindow().showCharacter(Copied.of(code(full)));
     same.has(false, "Ist es der richtige Charakter?");
     same.click("Für Alba übernehmen");
     Checks.check(boots(same) != null, "Passt der Code, reicht ein Klick");
@@ -687,10 +687,10 @@ public class RosterTest {
     var rig = rig();
     rig.zone("G1_1", 1, 5);
     rig.rise("Talvi", "Ranger", 2, 14);
-    rig.app.showItem(GearTest.BOOTS + "--------\r\nNote: TESTNOTIZ ~b/o 5 exalted\r\n");
+    rig.app.showItem(Copied.of(GearTest.BOOTS + "--------\r\nNote: TESTNOTIZ ~b/o 5 exalted\r\n"));
     rig.click("Trage ich");
     Checks.check(boots(rig).speed() == 10 && boots(rig).life() == 22 && boots(rig).resistance("Cold") == 14, "Alle Werte sind da");
-    rig.app.guideWindow().showCharacter(code(Files.readString(Path.of("test/charakter.xml"))));
+    rig.app.guideWindow().showCharacter(Copied.of(code(Files.readString(Path.of("test/charakter.xml")))));
     rig.click("Für Talvi übernehmen");
     rig.app.importer().undo();
     for (var file : List.of("einstellungen.txt", "verlauf.txt")) Checks.check(!Files.readString(rig.data.resolve(file)).contains("TESTNOTIZ"), "Nicht in " + file);

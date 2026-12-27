@@ -65,6 +65,7 @@ weiter: G5_5
 == G5_town | The Hideaway
 wenn: gebiet G5_3_1
 - LOHNT | Trank von Elwynian trinken
+  ziel: Elwynians Trank
   fund: Nester am Wasserrad zerstören
   dabei: Dreht sich das Wasserrad wieder?
   tun: Mit Elwynian reden und das Mysterious Vial mit rechts anklicken.
@@ -114,6 +115,7 @@ von: G5_5
 == G5_town | The Hideaway
 wenn: gebiet G5_6
 - LOHNT | Cedrus die Figur Veronica geben
+  ziel: Veronica
   fund: Thrax töten, Veronica mitnehmen
   dabei: Hast du die Figur Veronica dabei?
   tun: Figur geben, Buch nehmen, Buch mit rechts anklicken.

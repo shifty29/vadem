@@ -169,7 +169,7 @@ public class BackTest {
     System.out.println("-- Der letzte Vergleich");
     var rig = rig(20, "G1_town", "G1_11");
     var app = rig.app;
-    app.showItem(MACE);
+    app.showItem(Copied.of(MACE));
     rig.has(true, "Gale Song");
     go(rig, "G1_13_1");
     rig.has(true, "Gale Song");
@@ -187,13 +187,13 @@ public class BackTest {
     rig.has(true, "Gale Song");
     rig.click("‹ Zurück");
     rig.has(true, "Zuletzt gezeigt Gale Song");
-    app.showItem(RING);
+    app.showItem(Copied.of(RING));
     rig.click("Trage ich, links");
     rig.has(true, "Zuletzt gezeigt Rune Loop");
     rig.has(true, "Sapphire Ring Ring links");
     rig.click("‹ Zurück");
     rig.has(false, "Trage ich, links");
-    app.showItem("");
+    app.showItem(Copied.of(""));
     rig.click("‹ Zurück");
     rig.has(false, "Zuletzt gezeigt");
     var saved = Files.readString(rig.data.resolve("einstellungen.txt")) + Files.readString(rig.data.resolve("verlauf.txt"));

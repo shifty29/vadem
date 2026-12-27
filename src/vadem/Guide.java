@@ -18,7 +18,9 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
-  private static final List<String> PAGES = List.of(HELP, MANUAL, ENDGAME);
+  /** Zu wem oder welcher Quest es mehr zu sagen gibt als die Schritte, in denen sie vorkommen. */
+  static final String PEOPLE = "PERSONEN";
+  private static final List<String> PAGES = List.of(HELP, MANUAL, ENDGAME, PEOPLE);
   private static final Pattern ZONES = Pattern.compile("gebiet ([\\w,]+)");
   /** Ein Uncut Gem als Belohnung, zum Beispiel „Skill Gem (Level 5)“. */
   private static final Pattern GEM = Pattern.compile("(Skill|Support|Spirit) Gem(?: \\(Level (\\d+)\\))?");
@@ -139,9 +141,19 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       return out;
     }
 
+    /** Lässt sich dieser Schritt verfolgen? Die Hauptquest braucht das nicht, sie ist der Weg, der sonst gilt. Ein bloßer Rat in der Stadt ist auch kein Ziel. */
+    boolean isChoice() {
+      return !isStory() && section.isPlace() && section.act() > 0 && section.act() < Atlas.ACT && !(section.isTown() && get("lohn").isEmpty() && get("ziel").isEmpty());
+    }
+
+    /** Was der Schritt bringt, so kurz, dass es in eine Zeile passt. */
+    String gain() {
+      return get("lohn").replaceFirst("^(?:Weg zu|danach|dort|später|führt zu) ", "").replace(" im Passivbaum", "").replace("Punkten", "Punkte");
+    }
+
     /** Gibt der Schritt sicher ein Uncut Gem dieser Sorte, das hoch genug ist? Steht kein Level dabei, zählt es als das kleinste. */
     boolean givesGem(String type, int level) {
-      return GEM.matcher(get("lohn")).results().anyMatch(m -> m.group(1).equals(type) && (m.group(2) == null ? 1 : Integer.parseInt(m.group(2))) >= level);
+      return GEM.matcher(get("lohn") + ", " + get("gem")).results().anyMatch(m -> m.group(1).equals(type) && (m.group(2) == null ? 1 : Integer.parseInt(m.group(2))) >= level);
     }
 
     /** So heißt dieses Buch mit Punkten, wenn Vadem fragt, woher ein gelesenes war. */
@@ -208,6 +220,38 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
   /** Wo man abgibt, was man in diesem Schritt holt, oder null. */
   Step deliveryOf(Step find) {
     return finds.entrySet().stream().filter(e -> e.getValue().equals(find)).map(Map.Entry::getKey).findFirst().orElse(null);
+  }
+
+  /** Was vor diesem Schritt dran ist (Felder „vorher“ und „fund“) und zuletzt er selbst. */
+  List<Step> chain(Step goal) {
+    var out = new ArrayList<Step>();
+    for (String title : goal.get("vorher").split(" \\| ")) if (!title.isEmpty()) out.add(titled(title, goal.section().act()));
+    if (finds.containsKey(goal)) out.add(finds.get(goal));
+    out.add(goal);
+    return out;
+  }
+
+  private Step titled(String title, int act) {
+    return sections.stream().filter(s -> s.act() == act).flatMap(s -> s.steps().stream()).filter(s -> s.title().equals(title)).findFirst().orElseThrow(() -> new IllegalStateException("Unbekannt unter „vorher“: " + title));
+  }
+
+  /** Worum es in diesem Schritt eigentlich geht: der Bonus oder die Abgabe, zu der er führt, sonst er selbst. */
+  Step goalOf(Step step) {
+    var delivery = deliveryOf(step);
+    if (delivery != null) return delivery;
+    return sections.stream().filter(s -> s.act() == step.section().act()).flatMap(s -> s.steps().stream()).filter(s -> s.isBonus() && !s.get("vorher").isEmpty() && chain(s).contains(step)).findFirst().orElse(step);
+  }
+
+  /** So heißt ein Ziel in einem Satz: das Feld „ziel“, sonst der Boss, sonst was es gibt, sonst der Titel in Anführungszeichen. */
+  String nameOf(Step goal) {
+    if (!goal.get("ziel").isEmpty()) return goal.get("ziel");
+    String boss = boss(goal);
+    return !boss.equals(goal.title()) ? boss : goal.gain().startsWith("+") ? goal.gain() : "„" + goal.title() + "“";
+  }
+
+  /** Die Liga, zu der alle Schritte der Art LIGA gehören, aus dem Feld „liga“. Beim Ligawechsel steht sie nur an dieser einen Stelle. */
+  String league() {
+    return pages(PEOPLE).stream().map(s -> s.get("liga")).filter(l -> !l.isEmpty()).findFirst().orElse("");
   }
 
   /** Steht unter „wenn“ auch ein Satz des Bosses, gilt der Kampf als gewonnen, solange man darin nicht gestorben ist. */

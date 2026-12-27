@@ -44,9 +44,11 @@ final class SettingsPage {
     key("Karte ein oder aus", "karte");
     key("Fenster ein oder aus", "anleitung");
     if (settings.mayReadItems()) key("Gegenstand prüfen", "gegenstand");
+    key("Fenster an den anderen Platz", "platz");
     board.gap(3);
-    board.text(app.keys().isRefused() ? "Windows gibt eine der Tasten nicht frei. Nimm eine andere."
-        : "Die Tasten gelten nur, solange das Spiel im Vordergrund ist. Benutzt das Spiel eine davon schon, nimm eine andere.", 12.5, false, app.keys().isRefused() ? Theme.WARN : Theme.SOFT);
+    var refused = app.keys().refused();
+    board.text(!refused.isEmpty() ? String.join(" und ", refused) + (refused.size() == 1 ? " ist blockiert, ein anderes Programm benutzt sie" : " sind blockiert, andere Programme benutzen sie") + " schon. Nimm eine andere."
+        : "Die Tasten gelten nur, solange das Spiel im Vordergrund ist. Benutzt das Spiel eine davon schon, nimm eine andere.", 12.5, false, refused.isEmpty() ? Theme.SOFT : Theme.WARN);
     board.heading("Programm");
     board.toggle("Gegenstände auf Tastendruck prüfen", settings.mayReadItems(), () -> app.allowItems(!settings.mayReadItems()));
     board.gap(3);

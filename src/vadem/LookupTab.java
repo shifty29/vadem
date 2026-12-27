@@ -1,5 +1,6 @@
 package vadem;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
@@ -21,6 +22,7 @@ final class LookupTab {
     String[] parts = page.split(" ");
     switch (parts[0]) {
       case "" -> {
+        link("wozu", "Muss ich das machen?", "Jemand hat ein Ausrufezeichen: Personen und Quests");
         link("begriffe", "Begriffe von A bis Z", "Such dir ein Wort heraus: Währung, Händler, Werte");
         link("gebiete", "Alle Gebiete", "Jeder Schritt von Akt 1 bis 6");
         link("handbuch", "Handbuch", "Händler, Währung, Skills, Resistenzen");
@@ -28,6 +30,8 @@ final class LookupTab {
         link("hilfe", "Hilfe", "Aufbau von Vadem, Farben, Zeichen auf der Karte");
         link("ueber", "Über Vadem", "Version, Regeln, Quellen, gemeldete Fehler");
       }
+      case "wozu" -> purposes(parts.length > 1 ? Integer.parseInt(parts[1]) : Math.clamp(app.route().act(), 1, Purpose.ACTS));
+      case "wer" -> purpose(app.purpose().all(Integer.parseInt(parts[1])).get(Integer.parseInt(parts[2])));
       case "gebiete" -> acts();
       case "akt" -> act(Integer.parseInt(parts[1]));
       case "gebiet" -> zone(app.guide().sections().get(Integer.parseInt(parts[1])));
@@ -54,6 +58,7 @@ final class LookupTab {
     String[] parts = page.split(" ");
     return switch (parts[0]) {
       case "akt" -> "gebiete";
+      case "wer" -> "wozu " + parts[1];
       case "gebiet" -> "akt " + app.guide().sections().get(Integer.parseInt(parts[1])).act();
       case "quest", "karten" -> "endgame";
       case "karte" -> "karten";
@@ -116,6 +121,48 @@ final class LookupTab {
       window.more(term.page(), 12);
     }
     board.endPanel();
+  }
+
+  // ---------- Muss ich das machen? ----------
+
+  /** Wer nur den Namen über dem Ausrufezeichen kennt, findet hier die Antwort. */
+  private void purposes(int act) {
+    board.heading("Muss ich das machen?");
+    board.text("Wer hat ein Ausrufezeichen, oder wie heißt die Quest rechts im Spiel? Klick auf den Namen.", 13, false, Theme.TEXT);
+    board.gap(6);
+    var acts = new ArrayList<Board.Choice>();
+    for (int i = 1; i <= Purpose.ACTS; i++) {
+      int number = i;
+      acts.add(new Board.Choice("Akt " + i, i == act, window.then(() -> window.leave(GuideWindow.Tab.LOOKUP, "wozu " + number))));
+    }
+    board.tabs(acts);
+    var all = app.purpose().all(act);
+    for (boolean person : new boolean[] {true, false}) {
+      board.heading(person ? "Personen" : "Quests");
+      board.index("", all.stream().filter(t -> t.isPerson() == person).map(t -> new Board.Choice(t.name(), false, () -> window.show(GuideWindow.Tab.LOOKUP, "wer " + act + " " + all.indexOf(t)))).toList());
+    }
+    league();
+  }
+
+  /** Erst die kurze Antwort, dann jede Aufgabe einzeln, denn dieselbe Person kann für beides zuständig sein. */
+  private void purpose(Purpose.Topic topic) {
+    board.heading(topic.name());
+    if (!topic.text().isEmpty()) {
+      board.text(topic.text(), 13, false, Theme.TEXT);
+      board.gap(4);
+    }
+    var open = topic.steps().stream().filter(s -> !app.progress().isDone(s)).toList();
+    steps.rows(open, app.purpose()::label);
+    group("Schon geschafft", topic.steps().stream().filter(app.progress()::isDone).toList());
+    if (topic.steps().stream().anyMatch(s -> s.kind() == Guide.Kind.LIGA)) league();
+  }
+
+  /** Gilt nur für diese Figur und nur für Empfehlungen. */
+  private void league() {
+    boolean hidden = app.progress().isLeagueHidden();
+    board.gap(4);
+    board.toggle("Hinweise zur Liga zeigen", !hidden, window.then(() -> app.remember(hidden ? "liga-an" : "liga-aus")));
+    board.text("Gilt für diese Figur und nur für Empfehlungen unter „Jetzt“. Nachschlagen und verfolgen kannst du alles weiter." + (app.guide().league().isEmpty() ? "" : " Die Liga heißt „" + app.guide().league() + "“, Stand Path of Exile 2 1.0. In welcher Liga du spielst, weiß Vadem nicht."), 12.5, false, Theme.SOFT);
   }
 
   private void pages(String title, String id) {
@@ -209,7 +256,8 @@ final class LookupTab {
 
   private void zone(Guide.Section section) {
     board.heading(section.name());
-    if (app.route().isAhead(section)) board.text(section.act() == app.route().act() ? "Vorschau, hier warst du noch nicht." : "Vorschau, du bist in Akt " + app.route().act() + ".", 12.5, true, Theme.GOLD);
+    // Beginnt das Log mitten in der Kampagne, weiß Vadem nicht, wo man schon überall war.
+    if (app.route().isAhead(section)) board.text(section.act() == app.route().act() ? app.progress().isFromStart() ? "Vorschau, hier warst du noch nicht." : "Vorschau, einen Besuch hier kennt Vadem nicht." : "Vorschau, du bist in Akt " + app.route().act() + ".", 12.5, true, Theme.GOLD);
     if (section.level() > 0) {
       board.text("Gebiet " + section.levelText() + (section.get("steigt").equals("ja") ? ". Es wird schwerer, je mehr der anderen Wege du hier schon geschafft hast." : ""), 12.5, false, Theme.SOFT);
       board.gap(5);

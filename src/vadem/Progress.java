@@ -2,6 +2,7 @@ package vadem;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -95,6 +96,15 @@ final class Progress {
   private final Set<String> missing = new HashSet<>();
   /** Boni, nach denen Vadem nach einem „Nein“ schon ein zweites Mal gefragt hat. */
   private final Set<String> askedAgain = new HashSet<>();
+  /** Der Schritt, den der Spieler verfolgt, leer ohne. Nur er selbst wählt ihn, und nur ein sicherer Abschluss beendet ihn. */
+  private String aim = "";
+  /** Der Bonus, den er unterwegs zu seinem Ziel mitnimmt, leer ohne. Es gibt höchstens einen, der Rückweg führt immer zum Ziel. */
+  private String detour = "";
+  /** Das Ziel, das in diesem Gebiet erreicht wurde. Im nächsten steht es nicht mehr da. */
+  private String arrived = "";
+  private boolean isLeagueHidden;
+  /** Gebiete, zu denen der Spieler gesagt hat, dass er ihren Wegpunkt hat. Das Spiel meldet es nicht. */
+  private final Set<String> waypoints = new HashSet<>();
   /** Alle gelesenen Bücher mit Punkten. Die Meldung nennt nicht, welches es war. */
   private final List<Read> reads = new ArrayList<>();
   /**
@@ -179,6 +189,7 @@ final class Progress {
   void accept(String time, String text, String ownName) {
     now = time;
     accept(text, ownName);
+    settleAim();
   }
 
   private void accept(String text, String ownName) {
@@ -196,6 +207,7 @@ final class Progress {
       if (events.isEmpty() && id.equals(FIRST_ZONE)) fromStart = true;
       if (!id.equals(zone)) leave(id);
       isDown = false;
+      arrived = "";
       zone = id;
       inHideout = false;
       lastWords = "";
@@ -281,6 +293,52 @@ final class Progress {
     events.add(new Event(zone, text));
     doneCache.clear();
     if (Guide.isBook(text)) readBook();
+  }
+
+  // ---------- Das eigene Ziel ----------
+
+  /** Ist das Ziel oder der Abstecher sicher geschafft, ist die Wahl erfüllt. Danach gilt wieder der Hauptweg. */
+  private void settleAim() {
+    if (!detour.isEmpty() && isClosed(detour)) detour = "";
+    if (aim.isEmpty() || !isClosed(aim)) return;
+    if (step(aim) != null) arrived = aim;
+    aim = "";
+    detour = "";
+  }
+
+  private boolean isClosed(String key) {
+    var step = step(key);
+    return step == null || isDone(step);
+  }
+
+  /** Was der Spieler verfolgt, oder null. */
+  Guide.Step aim() {
+    return step(aim);
+  }
+
+  /** Was er unterwegs mitnimmt, oder null. */
+  Guide.Step detour() {
+    return step(detour);
+  }
+
+  /** Das eben erreichte Ziel, oder null. */
+  Guide.Step arrived() {
+    return step(arrived);
+  }
+
+  /** Will diese Figur keine Empfehlungen zur Liga? Nachschlagen und verfolgen lässt sie sich trotzdem. */
+  boolean isLeagueHidden() {
+    return isLeagueHidden;
+  }
+
+  /** Hat der Spieler gesagt, dass er diesen Wegpunkt hat? Dort gewesen zu sein beweist es nicht. */
+  boolean hasWaypoint(String id) {
+    return waypoints.contains(id);
+  }
+
+  /** So oft kam man bisher in dieses Gebiet. */
+  int visits(String id) {
+    return Collections.frequency(events, new Event(id, "@" + id));
   }
 
   // ---------- Bücher ----------
@@ -683,7 +741,8 @@ final class Progress {
       return signals.isEmpty() && !section.get("weiter").isEmpty() && !section.get("weiter").endsWith("_town")
           && wasIn(section.get("weiter"), section);
     }
-    return signals.isEmpty() && section.isTown() && !step.isBonus() && visitedAndLeft(step);
+    // Ein Tipp in der Stadt gilt als gesehen, wenn man wieder losgezogen ist. Was der Spieler verfolgt, muss wirklich geschafft sein.
+    return signals.isEmpty() && section.isTown() && !step.isBonus() && !step.key().equals(aim) && visitedAndLeft(step);
   }
 
   /** Hat das Spiel diesen Schritt mit einem Satz gemeldet? Bei einem Pflichtschritt ist dann auch geschafft, was im selben Gebiet davor kommt. */
@@ -842,6 +901,22 @@ final class Progress {
         pointsUnclear = false;
       }
       case "aufstieg" -> ascend();
+      case "verfolgen" -> {
+        aim = guide.currentKeys(rest).getFirst();
+        detour = "";
+        arrived = "";
+        doneCache.clear();
+      }
+      case "verfolgen-aus" -> {
+        aim = "";
+        detour = "";
+        doneCache.clear();
+      }
+      case "abstecher" -> detour = aim.isEmpty() ? "" : guide.currentKeys(rest).getFirst();
+      case "abstecher-aus" -> detour = "";
+      case "wegpunkt" -> waypoints.add(words[0]);
+      case "liga-aus" -> isLeagueHidden = true;
+      case "liga-an" -> isLeagueHidden = false;
       case "hilfe-aus" -> deaths.remove(spot(rest));
       case "karte" -> mapChoice.put(words[0], Integer.parseInt(words[1]));
       case "marke" -> markersOf(words[0]).add(new Marker(words[1], Integer.parseInt(words[2]), Integer.parseInt(words[3])));

@@ -15,7 +15,7 @@ import java.util.stream.Stream;
  */
 final class Belongings {
   /** Womit alle Einträge beginnen, die zu einem Charakter gehören. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann ziehen sie um. */
-  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "gezeigt.", "build.", "vorher.");
+  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
   private static final Pattern OLD_NOTE = Pattern.compile(" ¶ \\s*Note:[^¶\t]*(?= ¶ |\t|$)");
@@ -183,8 +183,8 @@ final class Belongings {
 
   // ---------- Aus Path of Building ----------
 
-  /** Übernimmt, was der Plan nennt, und merkt sich, was vorher dastand. */
-  void take(Importer.Plan plan) {
+  /** Übernimmt, was der Plan nennt, und merkt sich, was vorher dastand. code ist der eingefügte Text, aus dem der Plan kommt. */
+  void take(Importer.Plan plan, String code) {
     int level = plan.code().level();
     var changes = new LinkedHashMap<String, String>();
     plan.gear().forEach((place, item) -> changes.put(key(place), line(item)));
@@ -195,6 +195,7 @@ final class Belongings {
     if (plan.codeWins()) for (var place : plan.code().gear().keySet()) changes.put(shownKey(place), "" + level);
     if (plan.skills() != null) changes.put("gems." + name(), line(plan.skills()));
     changes.put("eingelesen." + name(), "" + level);
+    changes.put("code." + name(), digest(code));
     var all = new LinkedHashMap<String, String>();
     for (String key : backups()) all.put(key, null);
     changes.forEach((key, value) -> all.put(before(key), mark(settings.get(key, null)) + "\t" + mark(value)));
@@ -230,6 +231,20 @@ final class Belongings {
       if (values.length == 2 && values[1].equals(mark(settings.get(target, null)))) changes.put(target, values[0].equals("-") ? null : values[0].substring(1));
     }
     settings.change(changes);
+  }
+
+  /** Kennt Vadem irgendein Teil, das der Charakter trägt? */
+  boolean knowsAnyPiece() {
+    return Stream.of(GearCheck.Place.values()).anyMatch(p -> worn(p) != null);
+  }
+
+  /** Ist das genau der Code vom letzten Einlesen? Gemerkt ist nur eine Prüfzahl, nicht der Code. */
+  boolean isLastCode(String code) {
+    return !code.isEmpty() && settings.get("code." + name(), "").equals(digest(code));
+  }
+
+  private static String digest(String code) {
+    return Integer.toHexString(code.strip().hashCode()) + "-" + code.strip().length();
   }
 
   /** Auf welchem Level der Charakter zuletzt eingelesen wurde, 0 wenn noch nie. */

@@ -400,7 +400,7 @@ public class EndgameTest {
     rig.has(true, "Braucht Waystone ab Stufe 15");
     Shots.save(Shots.shot(rig.app, false), "endgame-halls");
     rig.app.allowItems(true);
-    rig.app.showItem(GearTest.WAYSTONE);
+    rig.app.showItem(Copied.of(GearTest.WAYSTONE));
     rig.has(true, "Derelict Mansion, Sacred Reservoir, Sealed Vault, The Jade Isles, The Matriarch Halls, The Patriarch Halls");
   }
 
@@ -411,23 +411,23 @@ public class EndgameTest {
     rig.app.allowUpdates(false);
     town();
     rig.app.allowItems(true);
-    rig.app.showItem(GearTest.WAYSTONE);
+    rig.app.showItem(Copied.of(GearTest.WAYSTONE));
     rig.has(true, "Öffnet eine Karte der Stufe 14, das ist Gebietslevel 78.");
     rig.has(true, "Dein Level kennt Vadem noch nicht.");
     rig.has(false, "über dir");
     rig.has(false, "höchstens Stufe");
     rig.has(true, "2-mal wiederbeleben");
     Shots.save(Shots.shot(rig.app, false), "endgame-waystone-unbekannt");
-    rig.app.showItem(GearTest.CROSSBOW);
+    rig.app.showItem(Copied.of(GearTest.CROSSBOW));
     rig.has(false, "für dein Level");
     rig.has(true, "Dein Level kennt Vadem noch nicht.");
-    rig.app.showItem(GearTest.FLASK);
+    rig.app.showItem(Copied.of(GearTest.FLASK));
     rig.has(false, "für dein Level");
-    rig.app.showItem(GearTest.BOOTS);
+    rig.app.showItem(Copied.of(GearTest.BOOTS));
     rig.has(false, "deinem Level.");
     rig.has(true, "10 % Lauftempo");
     rig.line(": ICH (Deadeye) is now level 66");
-    rig.app.showItem(GearTest.WAYSTONE);
+    rig.app.showItem(Copied.of(GearTest.WAYSTONE));
     rig.has(true, "Das sind 12 Level über dir.");
     rig.has(false, "Dein Level kennt Vadem noch nicht.");
   }

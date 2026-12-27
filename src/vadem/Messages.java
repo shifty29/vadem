@@ -6,6 +6,7 @@ import java.io.IOException;
 final class Messages {
   private String problem = "";
   private String hint = "";
+  private String done = "";
 
   /** Eine Störung, die bleibt, bis sie vorbei ist, leer wenn es keine gibt. */
   String problem() {
@@ -27,5 +28,15 @@ final class Messages {
 
   void hint(String text) {
     hint = text;
+    done = "";
+  }
+
+  /** Was der letzte Klick bewirkt hat, wenn man es sonst nicht sicher sieht. Der nächste Klick räumt es weg. */
+  String done() {
+    return done;
+  }
+
+  void done(String text) {
+    done = text;
   }
 }

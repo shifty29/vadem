@@ -73,6 +73,11 @@ final class Item {
     return rarity;
   }
 
+  /** Hat das Spiel ihm eine Seltenheit gegeben, wie sie nur Ausrüstung hat? Währung, Gems und Questgegenstände heißen dort selbst so. */
+  boolean isWearable() {
+    return List.of("Magic", "Rare", "Unique").contains(rarity) || rarity.equals("Normal") && lines.stream().anyMatch(l -> l.startsWith("Item Level: ")) && !itemClass.matches("(?i).*(currency|map|waystone|gem|quest|tablet|key|relic).*");
+  }
+
   String name() {
     return name;
   }

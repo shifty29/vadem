@@ -242,6 +242,7 @@ level: 47
 steigt: ja
 von: G4_4_1
 - LOHNT | Tawhoa's Test schaffen, Tattoo wählen
+  ziel: Tawhoa's Test
   hiess: Drei Tests für Tattoos
   karte: Tawhoa's Test
   tun: Am Totem den Test schaffen und danach ein Tattoo wählen: 5 % Blitz-Resistenz oder 5 Attribut.
@@ -257,6 +258,7 @@ von: G4_4_1
   ring: 30762 Tattoo of Tawhoa
   tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
 - LOHNT | Tasalio's Test schaffen, Tattoo wählen
+  ziel: Tasalio's Test
   hiess: Drei Tests für Tattoos
   karte: Tasalio's Test
   tun: Am Totem den Test schaffen und danach ein Tattoo wählen: 5 % Kälte-Resistenz oder 5 Attribut.
@@ -272,6 +274,7 @@ von: G4_4_1
   ring: 61559 Tattoo of Tasalio
   tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
 - LOHNT | Ngamahu's Test schaffen, Tattoo wählen
+  ziel: Ngamahu's Test
   hiess: Drei Tests für Tattoos
   karte: Ngamahu's Test
   tun: Am Totem den Test schaffen und danach ein Tattoo wählen: 5 % Feuer-Resistenz oder 5 Attribut.
@@ -298,6 +301,7 @@ von: G4_4_1
 level: 51
 von: G4_4_2
 - LOHNT | Silver Coin zu Navali
+  ziel: Silver Coin
   tun: Münze geben, Buch mit rechts anklicken, zurück zum Schiff.
   lohn: +2 Punkte im Passivbaum
   herkunft: Navali, für die Silver Coin | Sprich Tujen in Kingsmarch an. Hat er noch ein Buch für dich, war das gelesene nicht von ihm.
@@ -312,6 +316,7 @@ wenn: gebiet G4_2_2
   quest: Dark Mists
   fertig: Heh heh... thank you kindly || in G4_town You have received 2 Passive Skill Points
 - LOHNT | Nach Omniphobia mit Tujen reden
+  ziel: Omniphobia
   fund: Freya befreien, Omniphobia töten
   dabei: Ist Omniphobia besiegt?
   hiess: Omniphobia besiegt? Mit Tujen reden
@@ -387,6 +392,7 @@ reise: Schiff in Kingsmarch, Rhodri
   weg: Am Zaun am Rand entlang.
   quest: The Search
 - LOHNT | Shark Fin zu Kaimana
+  ziel: Shark Fin
   fund: Great White One töten
   dabei: Hast du die Shark Fin dabei?
   tun: Sie steht hier. Nach dem Endboss findest du sie am Hafen in Kingsmarch.

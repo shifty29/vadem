@@ -3,7 +3,9 @@
 # So ist die Datei aufgebaut. Nach dem Ändern das Programm neu starten.
 #   == Gebiets-ID | Name        ein Abschnitt der Route, Reihenfolge = Reihenfolge der Story
 #     level: Level des Gebiets      steigt: ja = wird schwerer, je mehr der anderen Wege schon geschafft sind
-#     von: Gebiet davor    weiter: nächstes Hauptgebiet    wp: nein = kein Wegpunkt
+#     von: Gebiet davor    weiter: nächstes Hauptgebiet    wp: nein = kein Wegpunkt, nah = Wegpunkt gleich hinter dem Eingang
+#     nach: in die Hunting Grounds     so heißt der Weg dorthin in einem Satz, ohne dieses Feld „nach NAME“
+#     abstecher: Satz       wer eigentlich etwas anderes vorhat: warum sich dieses Gebiet trotzdem lohnt
 #     wenn: Abschnitt erst zeigen, wenn das im Log stand. Steht dort ein Gebiet, wartet ein Abschnitt in der Stadt
 #           außerdem, bis der letzte Pflichtschritt aus diesem Gebiet geschafft ist. Betreten allein ist kein Sieg.
 #           Steht daneben auch ein Satz des Bosses, wartet er nur, wenn man dort zuletzt gestorben ist.
@@ -24,6 +26,13 @@
 #     check: Kälte, Feuer       Endboss: diese Resistenzen zählen vorher
 #     mit: Titel                gilt als erledigt, sobald dieser andere Schritt erledigt ist
 #     fund: Titel               der Schritt, in dem man holt, was man hier abgibt. Der Bonus zählt erst mit der Abgabe.
+#     vorher: Titel | Titel     was vor diesem Schritt dran ist, wenn der Spieler ihn verfolgt. Der Fund gehört nicht dazu, er kommt von selbst.
+#     ziel: Name                so heißt der Schritt als Ziel in einem Satz, sonst zählt der Name des Bosses
+#     kurz: Satz                ein Rat für das kleine Fenster, wenn sonst nichts wichtiger ist
+#     ueberall: ja              geht an jedem Ort, zum Beispiel ein Klick im Inventar
+#     gem: Spirit Gem (Level 4) gibt es außer der Belohnung unter „lohn“ noch dazu
+#     quelle: Satz              wo man diesen Gem bekommt, für jemanden, dem er für seinen Build noch fehlt
+#     genau: Name | Text        Einzelheiten, nur unter „Mehr dazu“, beliebig oft
 #     ort: Name                 der Schritt spielt in einem Gebiet ohne eigenen Abschnitt. Steht man dort, ist er dran.
 #     dabei: Frage              so heißt die Abgabe, solange der Fund noch nicht abgehakt ist. Im selben Gebiet erscheint sie erst danach.
 #     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist. Mit einer „frage“ dabei fragt
@@ -82,17 +91,19 @@ weiter: G1_4
   ende: Der Kopf liegt nicht mehr im Inventar und deine Kälte-Resistenz ist 10 % höher.
   lohn: +10 % Kälte-Resistenz
   bonus: ja
+  ziel: Beira
   frage: Hast du den Wolfskopf von Beira im Inventar mit rechts angeklickt?
   ring: 34570 Head of the Winter Wolf
   warum: Bleibt für immer. Der Endboss von Akt 1 macht viel Kälteschaden.
   tipp: Zu schwer? Erst ein oder zwei Level machen. Per Wegpunkt kommst du jederzeit zurück.
   fertig: has received +10% to [Resistances|Cold Resistance]
 - LIGA | Varric befreien
+  ziel: Varric
   tun: Wachen am Gefangenenwagen töten, Wagen öffnen.
   ende: Varric steht danach in der Stadt.
   quest: A Call to Arms
   warum: Startet die Liga: Vorräte sammeln, Schlachten schlagen, Beute holen. Die Story braucht das nicht.
-  fertig: Varric: Stay the course.
+  fertig: Varric: Stay the course. || in G1_town Varric: A word, if you have a moment
 - KANN | The Devourer in der Höhle Mud Burrow töten
   hiess: Mud Burrow mit The Devourer
   tun: Boss töten, Belohnung bei Renly in der Stadt holen.
@@ -140,6 +151,7 @@ weiter: G1_5
   warum: Später reist du direkt hin und sparst dir den Weg.
   fertig: gebiet G1_6
 - LOHNT | Kessel in Areagne's Hut anklicken
+  ziel: Kessel
   karte: checkpoint
   tun: Kessel anklicken und wieder gehen. Dafür musst du nicht kämpfen.
   weg: Die Hexenhütte ist einer der vier wichtigen Orte. Neben ihr steht ein Checkpoint.
@@ -222,14 +234,16 @@ zaehlt: Una: Good. Now the others!
   fertig: Una: The old magicks still thrive!
 - STORY | Ausgang zum Friedhof finden
   tun: Er heißt Cemetery of the Eternals.
-  weg: Weg vom Eingang, dorthin, wo es offen wird. Folge den Särgen am Wegrand.
+  weg: Weg vom Eingang, dorthin, wo es offen wird. Die Särge am Rand weisen zum Friedhof. Bei den Pilzen kannst du auf Ervig treffen, ihn kannst du auslassen.
   wenn: Una: Good. Now the others! || Una: The old magicks || gebiet G1_5 -> gebiet G1_6
   quest: The Mysterious Shade
 - LOHNT | Wegpunkt holen, dann zurück nach The Grelwood
   tun: Bis zur blauen Steinplatte laufen. Mehr brauchst du hier noch nicht, zuerst kommt The Red Vale.
   warum: Später reist du direkt hierher.
   fertig: gebiet G1_6 -> gebiet G1_4
-- KANN | Nebenboss Ervig, the Rotted Druid
+- KANN | Nebenboss Ervig, the Rotten Druid
+  hiess: Nebenboss Ervig, the Rotted Druid
+  ziel: Ervig
   tun: Nur mitnehmen, wenn du vorbeikommst.
   weg: Folge den Pilzen statt den Särgen.
   boss: Er wirft Felsen und springt auf explodierende Pilze. Schaden unterbricht seine Ranken.
@@ -302,14 +316,28 @@ seite: ja
   quest: Sorrow Among Stones
   wenn: hier Draven, the Eternal Praetor:
 - LIGA | Forged in Blood
-  tun: Am Blutbecken (Blood Basin) Varric rufen, Gegner töten, Hammer mitnehmen und ihm in der Stadt geben.
-  lohn: Waffe, Werkbank
+  karte: -
+  tun: Am Blutbecken (Blood Basin) Varric rufen, Gegner töten und den Reforging Hammer mitnehmen. Er kommt danach zu Varric in die Stadt.
+  weg: Der Raum hat keine Tür. Ein Schalter an der Säule davor öffnet ihn. Auf der Karte steht dort „Rite of Blood“.
+  lohn: Varrics Werkbank, Waffe
+  quest: Forged in Blood
   warum: Die Liga-Quest mit dem meisten Nutzen beim Leveln.
+  tipp: Lässt sich Varric nicht rufen? Dann ist er noch nicht befreit. Das geht am Gefangenenwagen in Clearfell.
 - KANN | Forgotten Riches
   karte: Schatz
   tun: Schalter an einer Säule, die aufleuchtet, wenn du nah dran bist.
   weg: Hinter einem großen Sarkophag neben einem Checkpoint.
   lohn: Gold
+
+== G1_town | Clearfell Encampment
+wenn: geschafft Forged in Blood
+- LIGA | Reforging Hammer zu Varric bringen
+  vorher: Varric befreien | Forged in Blood
+  ziel: Varrics Werkbank
+  tun: Varric den Hammer geben. Er baut dir dann im Lager seine Werkbank auf.
+  lohn: Varrics Werkbank
+  quest: Forged in Blood
+  warum: An dieser Werkbank (Varric's Reforging Bench) verbesserst du Waffen.
 
 == G1_9 | Tomb of the Consort
 level: 8
@@ -334,7 +362,7 @@ seite: ja
 == G1_town | Clearfell Encampment
 wenn: Together... at last...
 - STORY | Una den Ring von Lachlann geben
-  tun: Una ansprechen, Ring geben, kurz zusehen.
+  tun: Für die Geschichte brauchst du Una: Gib ihr hier im Lager den Ring (Count Lachlann's Ring) und sieh kurz zu.
   ende: Der Hooded One steht wieder auf. Er kann dir jetzt Gegenstände identifizieren.
   quest: The Mysterious Shade
   warum: Ohne das geht die Hauptquest später nicht weiter.
@@ -343,12 +371,14 @@ wenn: Together... at last...
   bleibt: ja
   fertig: gebiet G1_14
 - LOHNT | Renly ansprechen: Finding the Forge
+  ziel: Salvage Bench
   tun: Er will sein Werkzeug aus Ogham Village zurück.
   lohn: später Salvage Bench
   tipp: Geht erst, wenn Una den Ring hat.
   fertig: gebiet G1_13_2
 
 == G1_11 | Hunting Grounds
+nach: in die Hunting Grounds
 level: 10
 von: G1_7
 weiter: G1_13_1
@@ -363,12 +393,14 @@ weiter: G1_13_1
   boss: Seine Schläge können dich sofort töten. Warte seine Kombo ab, dann angreifen. Mit wenig Leben flieht er.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   lohn: +2 Punkte im Passivbaum
+  ziel: Crowbell
+  kurz: Flieht er, folge ihm.
   herkunft: The Crowbell | Sprich Una im Clearfell Encampment an. Bietet sie The Lost Lute noch an, war das Buch nicht von ihr.
   bonus: ja
-  tipp: Im Chat steht auch etwas von zwei „Weapon Set Passive Skill Points“. Das sind keine weiteren Punkte. Was es damit auf sich hat, steht im Handbuch unter „Waffen-Sets und ihre Punkte“.
+  tipp: Es gibt in Akt 1 noch ein zweites Buch mit 2 Punkten, das von Una für die Laute. Im Chat steht auch etwas von zwei „Weapon Set Passive Skill Points“. Das gehört zu demselben Buch, es sind keine weiteren Punkte. Was es damit auf sich hat, steht im Handbuch unter „Waffen-Sets und ihre Punkte“.
   fertig: hier You have received 2 Passive Skill Points
 - LOHNT | Eingang zu Freythorn finden
-  tun: Mach das kleine Ritual hier im Gebiet. Danach fliegen Heuschrecken los und zeigen dir den Weg.
+  tun: Mach das kleine Ritual hier im Gebiet. Danach fliegen Heuschrecken los und zeigen dir den Weg. Steht am Altar „Summon Finn“, ruf ihn und nimm die Quest an.
   weg: Das Ritual liegt etwa in der Mitte, Freythorn am Rand.
   lohn: dort +30 Spirit
   quest: Ominous Altars
@@ -378,9 +410,11 @@ weiter: G1_13_1
   lohn: Support Gem (Level 1)
 
 == G1_12 | Freythorn
+abstecher: Die Altäre hier bringen Spirit.
 level: 11
 von: G1_11
 - LOHNT | Drei kleine Altäre erledigen
+  mit: The King in the Mists töten
   karte: kleiner Altar
   tun: Gegner drumherum töten, Altar anklicken, alle neuen Gegner töten. Dann fliegt ein Schwarm Heuschrecken zum nächsten Altar. Ihm nach.
   weg: Vom großen Altar zieht schwarzer Rauch zu jedem kleinen Altar, der noch fehlt. Folge dem Rauch.
@@ -391,13 +425,22 @@ von: G1_11
   zaehler: hier The King in the Mists:
   fertig: hier You have your audience || hier Find me, Maji
 - LOHNT | The King in the Mists töten
-  tun: Flaschen auffüllen, dann den großen Altar anklicken.
+  kurz: Lila Kugeln am Boden umgehen. Bei lila Zeichen auf dir weiterlaufen.
+  tun: Flaschen auffüllen, dann den großen Altar anklicken. Danach den Schädel aufheben, den er fallen lässt.
   weg: Der große Altar, von dem der Rauch kam. Oft gegenüber vom Eingang.
-  boss: Rotes Zeichen an dir: stehen bleiben. Lila Zeichen: weiterlaufen. Sonst hält er dich fest. Sein Totem sofort zerstören.
+  boss: Lila Kugeln am Boden umgehen. Lila Zeichen auf dir: weiterlaufen. Rotes Zeichen auf dir: stehen bleiben. Sein Totem sofort zerstören.
+  genau: Lila Kugeln am Boden | Sie bleiben liegen und explodieren, wenn jemand nah herankommt, auch deine Begleiter.
+  genau: Lila Wolken | In der zweiten Hälfte zieht Nebel über den Boden. Bleib nicht darin stehen.
+  genau: Er selbst leuchtet lila auf | Gleich schlagen Wurzeln rund um ihn aus dem Boden. Geh weg von ihm.
+  genau: Lila Zeichen auf dir | Bleib in Bewegung, bis es weg ist. Sonst hält er dich fest.
+  genau: Rotes Zeichen auf dir | Bleib stehen, bis es weg ist. Sonst hält er dich fest. Angreifen darfst du weiter.
+  genau: Rote Flächen am Boden | Sie bleiben liegen und machen Schaden. Lauf nicht hinein.
   ansage: Oblivion awaits; An dire ed; Sprout!; Grow! | Stoß mit dem Stab | Er holt aus und rammt den Stab in den Boden. Geh vorher weg von ihm, der Schaden kommt rund um ihn.
   ansage: Thorngrip; Lonnsaigh | Ranken im Fächer nach vorn | Geh zur Seite aus dem Fächer, nicht rückwärts.
   ansage: Keep running | lila Zeichen an dir | Bleib in Bewegung, bis es weg ist. Sonst hält er dich fest.
-  ansage: Traveler's bane | rotes Zeichen an dir | Bleib stehen, bis es weg ist. Angreifen darfst du weiter.
+  ansage: Traveller's bane; Traveler's bane | rotes Zeichen an dir | Bleib stehen, bis es weg ist. Angreifen darfst du weiter.
+  ansage: Gate to nothingness | lila Kugeln am Boden | Sie explodieren, wenn du nah herankommst. Halte Abstand und bleib in Bewegung.
+  ansage: Marked for death | rote Flächen am Boden | Sie bleiben liegen und machen Schaden. Lauf nicht hinein.
   ansage: Rith!; Slaogarn | Zeichen an dir | Achte auf die Farbe. Bei Lila weiterlaufen, bei Rot stehen bleiben, bis es weg ist.
   ende: Er lässt einen Schädel fallen. Oft sagt er dabei „We will meet again...“.
   lohn: Gembloom Skull für +30 Spirit
@@ -405,30 +448,44 @@ von: G1_11
   tipp: Angreifen darfst du auch bei Rot, nur nicht laufen. Stirbst du oft, komm ein Level später wieder.
   fertig: hier The King in the Mists: We will meet again || hier The King in the Mists: So long as you know me || hier The King in the Mists: This is not the end
 - LOHNT | Gembloom Skull benutzen
+  vorher: Eingang zu Freythorn finden | Drei kleine Altäre erledigen
   fund: The King in the Mists töten
+  ziel: Spirit
+  kurz: Das gibt +30 Spirit und einen Uncut Spirit Gem.
+  ueberall: ja
   dabei: Hast du den Gembloom Skull?
-  tun: Schädel im Inventar mit rechts anklicken. Erst dann bekommst du den Bonus.
+  tun: Schädel aufheben und im Inventar mit rechts anklicken. Erst dann bekommst du den Bonus, und dazu einen Uncut Spirit Gem (Level 4).
   ende: Dein Spirit ist 30 höher. Du siehst ihn im Charakterfenster (Taste C).
   lohn: +30 Spirit
+  gem: Spirit Gem (Level 4)
+  quelle: In Freythorn bekommst du ihn mit dem Schädel vom King in the Mists.
   bonus: ja
   frage: Hast du den Gembloom Skull vom King in the Mists im Inventar mit rechts angeklickt?
   ring: 46213 Gembloom Skull
   warum: Spirit brauchst du für Skills, die dauerhaft laufen, zum Beispiel Auren oder Begleiter.
+  tipp: Kein Schädel im Inventar? Dann sieh beim großen Altar in Freythorn nach.
   fertig: hier has received +30 to [Spirit|Spirit] || in G1_town has received +30 to [Spirit|Spirit] || FRGemSkull
 
 == G1_town | Clearfell Encampment
 wenn: geschafft The King in the Mists töten
 - LOHNT | Belohnung bei Finn holen
-  tun: Finn ansprechen und einen Charm aussuchen.
+  vorher: Eingang zu Freythorn finden | Drei kleine Altäre erledigen | The King in the Mists töten
+  ziel: Finns Charm
+  tun: Falls Finn dir noch einen Charm anbietet, such dir einen aus. Das ist die Belohnung für die Altäre in Freythorn.
   lohn: Charm
   quest: Ominous Altars
   warum: Der Sapphire Charm hilft gegen Kälte. Das ist gut für den Endboss von Akt 1.
 - LOHNT | Spirit Gem einsetzen
-  tun: Der Boss hat einen Uncut Spirit Gem fallen lassen. Rechtsklick, dauerhaften Skill aussuchen, einsetzen und einschalten.
-  warum: Mit 30 Spirit läuft jetzt dein erster dauerhafter Skill.
+  vorher: Eingang zu Freythorn finden | Drei kleine Altäre erledigen | The King in the Mists töten | Gembloom Skull benutzen
+  ziel: Spirit Gem
+  wenn: geschafft Gembloom Skull benutzen
+  tun: Beim Benutzen des Schädels gab es einen Uncut Spirit Gem (Level 4) dazu. Rechtsklick darauf, dauerhaften Skill aussuchen, einsetzen und einschalten.
+  warum: Mit den 30 Spirit läuft jetzt dein erster dauerhafter Skill.
 
 == G1_13_1 | Ogham Farmlands
+nach: in die Ogham Farmlands
 level: 12
+wp: nah
 von: G1_11
 weiter: G1_13_2
 - STORY | Eingang zu Ogham Village finden
@@ -438,7 +495,7 @@ weiter: G1_13_2
   quest: The Trail of Corruption
   tipp: Sackgasse? Zurück zu Una's Home, dort teilt sich der Weg. Nimm die andere Seite. Am Ende der Karte kein Ausgang? Dann an der Wand entlang.
 - LOHNT | Una's Lute holen
-  tun: Ins Haus gehen und „Una's Lute Box“ öffnen. Die Laute dann Una in der Stadt geben.
+  tun: Such das große runde Steinhaus und öffne drinnen die Kiste „Una's Lute Box“. Die Laute dann Una in der Stadt geben.
   weg: Großes rundes Haus mit einem Checkpoint vor der Tür, meist in der Mitte. Der Weg vom Eingang führt hin.
   ende: Auf der Karte steht „Una's Home“, wenn du da bist. Die Laute liegt danach im Inventar.
   lohn: danach +2 Punkte im Passivbaum
@@ -453,9 +510,11 @@ wenn: gebiet G1_13_1
 - LOHNT | Una die Laute geben
   fund: Una's Lute holen
   dabei: Hast du die Laute dabei?
+  ziel: Unas Laute
   hiess: Laute dabei? Zu Una
-  tun: Laute geben, Buch nehmen, Buch mit rechts anklicken.
+  tun: Laute geben, Buch nehmen (Book of Specialisation) und im Inventar mit rechts anklicken.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
+  tipp: Das ist ein anderes Buch als das von Crowbell. Im Chat steht auch etwas von zwei „Weapon Set Passive Skill Points“. Das gehört zu demselben Buch, es sind keine weiteren Punkte.
   lohn: +2 Punkte im Passivbaum
   herkunft: Una, für die Laute | Sprich Una im Clearfell Encampment an. Bietet sie The Lost Lute noch an, fehlt dir ihr Buch.
   bonus: ja
@@ -496,6 +555,7 @@ weiter: G1_14
 == G1_town | Clearfell Encampment
 wenn: gebiet G1_13_2
 - LOHNT | Renly das Werkzeug geben
+  ziel: Salvage Bench
   fund: Smithing Tools für Renly holen
   dabei: Hast du Renlys Werkzeug dabei?
   tun: Smithing Tools abgeben. Danach steht bei ihm die Salvage Bench.

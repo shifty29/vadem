@@ -1,9 +1,12 @@
 package vadem;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -66,7 +69,7 @@ final class GuideWindow {
 
   GuideWindow(App app) {
     this.app = app;
-    board = new Board(p -> window().moveTo(p), () -> app.savePlace("anleitung", window()));
+    board = new Board(p -> window().moveTo(p), () -> app.savePlace(place(), window()));
     window = new Overlay(App.NAME, board);
     steps = new StepView(app, board, this);
     nowTab = new NowTab(app, board, this, steps);
@@ -86,8 +89,22 @@ final class GuideWindow {
     return board;
   }
 
+  /** Unter welchem Namen der Platz gemerkt ist, an dem das Fenster gerade steht. Es gibt zwei, und beide verschiebt man wie immer mit der Maus. */
+  private String place() {
+    return app.settings().get("platz", 1) == 2 ? "anleitung2" : "anleitung";
+  }
+
+  /** Der zweite Platz ist am Anfang am rechten Rand. */
   void placeAtStart() {
-    window.place(app.settings().get("anleitung.x", -1), app.settings().get("anleitung.y", -1), START);
+    var start = place().equals("anleitung") ? START : new Point(window.screenRight() - Theme.px(WIDTH) - START.x, START.y);
+    window.place(app.settings().get(place() + ".x", -1), app.settings().get(place() + ".y", -1), start);
+  }
+
+  /** Stellt das Fenster an den anderen gemerkten Platz, zum Beispiel weil das Inventar darunter liegt. */
+  void swapPlace() {
+    app.settings().set("platz", 3 - app.settings().get("platz", 1));
+    placeAtStart();
+    app.refresh();
   }
 
   // ---------- Was gerade zu sehen ist ----------
@@ -174,15 +191,15 @@ final class GuideWindow {
     open(past.isEmpty() ? new View(tab, parent()) : past.removeLast());
   }
 
-  /** Ein Code aus Path of Building, leer wenn in der Zwischenablage keiner lag. */
-  void showCharacter(String code) {
+  /** Ein Code aus Path of Building, oder etwas anderes, das in der Zwischenablage lag. */
+  void showCharacter(Copied code) {
     importPage.set(code);
     show(Tab.HERO, IMPORT);
   }
 
-  /** Kommt von der Taste im Spiel. Leer heißt, in der Zwischenablage lag kein Gegenstand. */
-  void showItem(String text) {
-    itemPage.set(text);
+  /** Kommt von der Taste im Spiel. */
+  void showItem(Copied copied) {
+    itemPage.set(copied);
     show(Tab.HERO, ITEM);
   }
 
@@ -215,6 +232,12 @@ final class GuideWindow {
     openRow = "";
   }
 
+  /** Zeigt „Jetzt“ in voller Größe, mit diesem Schritt aufgeklappt, wenn er hier zu tun ist. */
+  void open(Guide.Step bonus) {
+    leave(Tab.NOW, "");
+    openRow = app.route().todo(bonus).key();
+  }
+
   boolean isUnfolded(String list) {
     return unfolded.contains(list);
   }
@@ -231,6 +254,16 @@ final class GuideWindow {
     return itemPage.last();
   }
 
+  /** Die Einstellungen, zum Beispiel weil eine Taste fehlt. Danach geht es an derselben Stelle weiter. */
+  void openSettings() {
+    cover(() -> settings = true).run();
+  }
+
+  void showLastItem() {
+    itemPage.showLast();
+    show(Tab.HERO, ITEM);
+  }
+
   /** Führt etwas aus und zeichnet danach neu. */
   Runnable then(Runnable change) {
     return () -> {
@@ -242,7 +275,14 @@ final class GuideWindow {
   /** Der aufgeklappte Schritt, wenn er hier zu tun ist, sonst der nächste. Danach richten sich die Karte und das verkleinerte Fenster. */
   Guide.Step focus() {
     var route = app.route();
-    return Stream.concat(route.here(true).stream(), route.here(false).stream()).filter(s -> isOpen(s.key())).findFirst().orElse(route.main());
+    var lead = route.lead();
+    return opened().orElse(lead == null ? null : lead.step());
+  }
+
+  /** Der Schritt aus diesem Gebiet, den der Spieler selbst aufgeklappt hat. */
+  private Optional<Guide.Step> opened() {
+    var route = app.route();
+    return Stream.concat(route.here(true).stream(), route.here(false).stream()).filter(s -> isOpen(s.key())).findFirst();
   }
 
   // ---------- Aufbau ----------
@@ -280,34 +320,36 @@ final class GuideWindow {
     });
   }
 
-  /** Verkleinert steht nur der nächste Schritt da, dazu eine offene Frage, wenn sie gleich beantwortet werden muss. */
+  /**
+   * Verkleinert steht nur da, was jetzt zu tun ist, und darüber, wofür: Hauptweg, dein Ziel oder ein Abstecher. Dazu kommt
+   * höchstens eine Zeile, und eine offene Frage geht jedem Hinweis vor.
+   */
   private void small() {
-    header();
-    nowTab.small();
+    var lead = app.route().lead();
+    var own = opened().filter(s -> lead == null || !s.equals(lead.step())).orElse(null);
+    String zone = app.progress().zone;
+    String kind = zone.isEmpty() || lead == null && own == null ? "" : own != null ? own.isStory() ? "Hauptweg" : "freiwillig" : NowTab.label(app.route(), lead, true);
+    header(zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName() + (kind.isEmpty() ? "" : "  ·  " + kind), Theme.bold(12), own == null && lead != null && lead.isMain() || kind.isEmpty() ? Theme.SOFT : Theme.GOLD);
+    if (zone.isEmpty()) return;
+    if (own != null) board.text(app.route().headline(own), 14, true, Theme.TEXT);
+    else if (lead != null) board.text(lead.title() + (lead.kind() == Lead.Kind.AIM && lead.way() == Lead.Way.HERE && !lead.goal().gain().isEmpty() ? " · " + lead.goal().gain() : ""), 14, true, Theme.TEXT);
+    nowTab.small(lead, own, steps.details());
   }
 
   private void header() {
-    var step = focus();
-    String zone = app.progress().zone;
-    String title = zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName();
-    if (collapsed && step != null) title = app.route().headline(step);
-    board.header(title, collapsed ? Theme.bold(13.5) : Theme.title(20), collapsed ? Theme.TEXT : Theme.GOLD, collapsed ? bonusNearby(step) : "", List.of(
+    header(app.progress().zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName(), Theme.title(20), Theme.GOLD);
+  }
+
+  private void header(String title, Font font, Color color) {
+    board.header(title, font, color, List.of(
         new Board.Control("karte", app.settings().isMapOn(), app::toggleMap),
+        new Board.Control("platz", false, this::swapPlace),
         new Board.Control("regler", settings, cover(() -> {
           settings = !settings;
           collapsed = false;
         })),
         new Board.Control(collapsed ? "gross" : "klein", false, cover(() -> collapsed = !collapsed)),
         CLOSE));
-  }
-
-  /**
-   * Verkleinert steht nur ein Schritt da. Ist im selben Gebiet noch ein dauerhafter Bonus offen, sagt es ein Stern daneben.
-   * Das gilt auch für einen Fund, den man erst woanders abgibt, und für den Bonus eines Nebengebiets, der dort selbst groß dasteht. Leer, wenn nicht.
-   */
-  private String bonusNearby(Guide.Step shown) {
-    var near = app.route().here(false).stream().filter(s -> !s.equals(shown) || s.equals(app.route().side())).map(app.route()::bonusOf).filter(b -> b != null).map(b -> b.get("lohn")).distinct().toList();
-    return near.isEmpty() ? "" : "Bonus hier: " + String.join(", ", near);
   }
 
   /** Mit wem gespielt wird. Ein Klick zeigt die anderen Charaktere. */
@@ -399,6 +441,11 @@ final class GuideWindow {
     if (!app.messages().hint().isEmpty()) {
       board.notice(app.messages().hint(), Theme.WARN, List.of());
       board.gap(4);
+    }
+    if (!app.messages().done().isEmpty()) {
+      board.gap(3);
+      board.fact("gut", app.messages().done(), Theme.GOOD);
+      board.gap(3);
     }
     var unknown = app.session().roster().unknown();
     if (unknown != null) unknownHero(unknown);
