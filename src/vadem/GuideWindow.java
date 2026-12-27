@@ -290,7 +290,7 @@ final class GuideWindow {
     var step = focus();
     String zone = app.progress().zone;
     String title = zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName();
-    if (collapsed && step != null) title = app.progress().isHalfway(step) ? step.then() : step.title();
+    if (collapsed && step != null) title = app.route().headline(step);
     board.header(title, collapsed ? Theme.bold(13.5) : Theme.title(20), collapsed ? Theme.TEXT : Theme.GOLD, collapsed ? bonusNearby(step) : "", List.of(
         new Board.Control("karte", app.settings().isMapOn(), app::toggleMap),
         new Board.Control("regler", settings, cover(() -> {

@@ -100,6 +100,16 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       return kind == Kind.STORY;
     }
 
+    /** So heißt der Schritt, wenn der Kampf gewonnen ist: nur noch das, was offen ist (Feld „danach“). */
+    String left() {
+      return get("danach");
+    }
+
+    /** Fragt Vadem hier erst nach dem Sieg und dann nach dem Rest? In der Story meint „frage“ nur den Kampf, bei einem Bonus gleich beides. */
+    boolean isWonFirst() {
+      return isStory() && !left().isEmpty();
+    }
+
     /** Was noch zu tun bleibt, wenn der Kampf gewonnen und die Belohnung noch nicht sicher ist (Feld „dann“). */
     String then() {
       return get("dann").split(" \\| ")[0];

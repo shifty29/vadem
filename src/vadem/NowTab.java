@@ -96,7 +96,7 @@ final class NowTab {
 
   /** In einem Nebengebiet mit offenem Bonus steht der oben. Wie die Story weitergeht, steht in einer Zeile darunter, mit einem Klick auch ganz. */
   private void mainWay(Guide.Step next) {
-    board.link("Hauptweg: " + next.title(), 0, window.unfold("Hauptweg"));
+    board.link("Hauptweg: " + app.route().headline(next), 0, window.unfold("Hauptweg"));
     if (window.isUnfolded("Hauptweg")) {
       board.gap(4);
       steps.focus(next, () -> { });
@@ -183,10 +183,12 @@ final class NowTab {
 
   /**
    * Nach einem Kampf der Kampagne, dessen Ausgang das Spiel nicht meldet. „Ja, weiter“ gilt für ihn und alles davor im
-   * selben Gebiet, nicht für das, was dort danach kommt. „Noch nicht“ gilt, bis man das Gebiet wieder betritt.
+   * selben Gebiet, nicht für das, was dort danach kommt. „Noch nicht“ gilt, bis man das Gebiet wieder betritt. Ist der Kampf
+   * schon gewonnen, geht es nur noch um das, was danach offen ist.
    */
   private void howDidItGo(Guide.Step fight) {
-    ask(fight.get("frage") + "\nDaran erkennst du es: " + app.route().finish(fight),
+    boolean isWon = app.progress().isHalfway(fight);
+    ask(app.route().question(fight) + (isWon ? "" : "\nDaran erkennst du es: " + app.route().finish(fight)),
         new Board.Button("Ja, weiter", Board.Look.MAIN, won(fight).click()), notYet(fight));
   }
 
@@ -199,10 +201,10 @@ final class NowTab {
     var left = leftMap();
     var fight = app.route().unsure();
     if (left != null) board.question(asked(left), yes(left), notYet(left));
-    else if (fight != null) board.question(fight.get("frage"), won(fight), notYet(fight));
+    else if (fight != null) board.question(app.route().question(fight), won(fight), notYet(fight));
     else whichBook();
     var next = app.route().next();
-    if (app.route().side() != null && next != null) board.text("Hauptweg: " + next.title(), 12.5, false, Theme.SOFT);
+    if (app.route().side() != null && next != null) board.text("Hauptweg: " + app.route().headline(next), 12.5, false, Theme.SOFT);
   }
 
   /** Die Karte der Hauptquest, aus der man gerade kommt, wenn der Spieler nicht „Später“ gesagt hat, sonst null. */
@@ -222,11 +224,15 @@ final class NowTab {
     return new Board.Button("Noch nicht", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key())));
   }
 
-  /** Gewonnen: Das gilt auch für alles, was im selben Gebiet davor kommt, nicht für das danach. */
+  /**
+   * Gewonnen: Das gilt auch für alles, was im selben Gebiet davor kommt, nicht für das danach. Gehört zu dem Schritt noch etwas
+   * nach dem Kampf, ist mit diesem „Ja“ nur der Kampf gemeint, und Vadem fragt nach dem Rest einzeln.
+   */
   private Board.Button won(Guide.Step fight) {
     var steps = fight.section().steps();
     var won = steps.subList(0, steps.indexOf(fight) + 1).stream().filter(s -> s.isStory() && app.progress().isOpen(s)).toList();
-    return new Board.Button("Ja", Board.Look.MAIN, window.then(() -> won.forEach(s -> app.remember("haken " + s.key()))));
+    boolean isRestOpen = fight.isWonFirst() && !app.progress().isHalfway(fight);
+    return new Board.Button("Ja", Board.Look.MAIN, window.then(() -> won.forEach(s -> app.remember((isRestOpen && s.equals(fight) ? "gewonnen " : "haken ") + s.key()))));
   }
 
   /**
@@ -317,7 +323,7 @@ final class NowTab {
       return;
     }
     String gain = step.get("lohn");
-    ask((app.progress().isHalfway(step) ? step.thenQuestion() : step.get("frage")) + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + app.route().lookUp(step) : ""),
+    ask(app.route().question(step) + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + app.route().lookUp(step) : ""),
         new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
         new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
         unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
@@ -353,7 +359,7 @@ final class NowTab {
   private void readiness(Guide.Step step) {
     var advice = app.advice();
     boolean stuck = app.route().stuck() != null;
-    if (step.get("check").isEmpty() || stuck && advice.knowsResistances()) return;
+    if (step.get("check").isEmpty() || app.progress().isHalfway(step) || stuck && advice.knowsResistances()) return;
     int count = advice.beforeBoss().size();
     var elements = List.of(step.get("check").split(", "));
     board.gap(7);
@@ -451,7 +457,7 @@ final class NowTab {
     var after = parent == null ? route.after(all) : null;
     if (parent == null && after == null) return;
     board.gap(3);
-    board.text("Danach: " + (parent != null ? "zurück nach " + parent.name() : after.title() + (after.place().isEmpty() || after.section().id().equals(next.section().id()) && !route.isTrialHere(next) ? "" : " (" + after.place() + ")")), 12.5, false, Theme.SOFT);
+    board.text("Danach: " + (parent != null ? "zurück nach " + parent.name() : route.headline(after) + (after.place().isEmpty() || after.section().id().equals(next.section().id()) && !route.isTrialHere(next) ? "" : " (" + after.place() + ")")), 12.5, false, Theme.SOFT);
   }
 
   // ---------- Unten ----------

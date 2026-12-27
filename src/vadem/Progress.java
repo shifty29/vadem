@@ -82,6 +82,8 @@ final class Progress {
   /** Abgehakte und wieder geöffnete Schritte und wie viele Meldungen es da schon gab. Was nach dem Öffnen kommt, zählt wieder. */
   private final Map<String, Integer> ticked = new HashMap<>();
   private final Map<String, Integer> reopened = new HashMap<>();
+  /** Kämpfe, zu denen der Spieler gesagt hat, dass sie gewonnen sind. Was danach zu holen oder zu bereden ist, hat er damit nicht gesagt. */
+  private final Set<String> won = new HashSet<>();
   private final Map<Guide.Step, Boolean> doneCache = new HashMap<>();
   /** Abschnitte der Hauptquest, in denen man war, und die Stelle im Verlauf, an der man zuletzt hineinging. */
   private final Map<Integer, Integer> entered = new HashMap<>();
@@ -701,7 +703,7 @@ final class Progress {
 
   /** Ist der Kampf gewonnen und nur noch offen, ob der Spieler die Belohnung genommen hat? Das meldet das Spiel nicht. */
   boolean isHalfway(Guide.Step step) {
-    return !step.get("zwischen").isEmpty() && !isDone(step) && matches(step.section().id(), step.get("zwischen"));
+    return !step.get("zwischen").isEmpty() && !isDone(step) && (won.contains(step.key()) || matches(step.section().id(), step.get("zwischen")));
   }
 
   /** Ist das die letzte offene von mehreren Prüfungen, die zusammengehören (Feld „rest“)? */
@@ -813,6 +815,10 @@ final class Progress {
     switch (space < 0 ? command : command.substring(0, space)) {
       case "haken" -> guide.currentKeys(rest).forEach(this::tick);
       case "offen" -> guide.currentKeys(rest).forEach(this::reopen);
+      case "gewonnen" -> {
+        won.addAll(guide.currentKeys(rest));
+        doneCache.clear();
+      }
       case "fehlt" -> {
         var keys = guide.currentKeys(rest);
         missing.addAll(keys);
@@ -904,6 +910,7 @@ final class Progress {
 
   private void reopen(String key) {
     ticked.remove(key);
+    won.remove(key);
     reopened.put(key, events.size());
     release(key);
     settle();

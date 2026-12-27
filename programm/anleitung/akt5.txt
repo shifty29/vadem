@@ -165,7 +165,8 @@ von: G5_8_1
   bonus: ja
   frage: Hast du das Heart of the Blight zerstört und den Gemcrust Skull mit rechts angeklickt?
   zwischen: hier Elwynian: Nice work!
-  dann: Das Herz ist zerstört. Klick jetzt den Gemcrust Skull im Inventar mit rechts an. | Das Heart of the Blight ist zerstört. Hast du auch den Gemcrust Skull mit rechts angeklickt?
+  danach: Gemcrust Skull benutzen
+  dann: Das Herz ist zerstört. Klick den Gemcrust Skull im Inventar mit rechts an. | Das Heart of the Blight ist zerstört. Hast du auch den Gemcrust Skull mit rechts angeklickt?
   ring: 55625 Gemcrust Skull
   tipp: Zwei Level schwerer als die Gebiete daneben. Zu hart? Wegpunkt holen und später wiederkommen.
   fertig: hier to [Spirit|Spirit]
@@ -280,7 +281,7 @@ weiter: G5_16
   tun: Erst die Rede am Sea Gate ansehen. Der Hebel öffnet das Tor.
   weg: Auf der Minikarte heißt der Ort Gatehouse. Es ist eine runde Plattform oben an einer Treppe.
   boss: Kälte. Runter vom leuchtenden Boden, aus seinem Wirbel herausrollen.
-  frage: Ist Magnus besiegt?
+  frage: Ist Magnus besiegt und der Hebel gezogen?
 - KANN | Drei Glocken
   tun: Alle drei anklicken.
   lohn: Währung

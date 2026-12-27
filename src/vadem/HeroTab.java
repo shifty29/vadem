@@ -511,7 +511,7 @@ final class HeroTab {
       boolean open = window.isOpen(step.key());
       boolean done = app.progress().isDone(step);
       var todo = unclear.contains(step) ? step : app.route().todo(step);
-      board.card(new Board.Card("", step.get("lohn").isEmpty() ? step.title() : step.get("lohn"), todo.title() + ", " + todo.section().name(), "", done ? "gut" : "", done ? Theme.SOFT : Theme.GOOD), open, () -> window.toggle(step.key()));
+      board.card(new Board.Card("", step.get("lohn").isEmpty() ? step.title() : step.get("lohn"), app.route().headline(todo) + ", " + todo.section().name(), "", done ? "gut" : "", done ? Theme.SOFT : Theme.GOOD), open, () -> window.toggle(step.key()));
       if (open) {
         steps.body(todo, () -> { });
         board.endPanel();

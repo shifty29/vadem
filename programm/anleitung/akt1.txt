@@ -34,7 +34,8 @@
 #       gebiet G1_5   |   Text   |   2x Text   |   hier Text   |   in G1_town Text
 #       Steht in Text „Name: Satz“, muss dieser Name es auch gesagt haben. Er muss dafür in daten/namen.txt stehen.
 #     zwischen: Signal          der Kampf ist gewonnen, ob die Belohnung genommen ist, meldet das Spiel aber nicht
-#     dann: Text | Frage        was danach noch zu tun ist und wonach Vadem dann fragt
+#     danach: Titel             so heißt der Schritt, sobald der Kampf gewonnen ist: nur noch das, was offen ist
+#     dann: Text | Frage        was dann darunter steht und wonach Vadem dann fragt. In der Story meint „frage“ bei so einem Schritt nur den Kampf.
 #     zusammen: Frage           Boni mit derselben Frage hier fragt Vadem erst einmal zusammen ab
 #     rest: Text                steht bei der letzten offenen von mehreren Prüfungen im selben Gebiet
 #     zaehler: Text             zeigt, wie oft das Signal schon kam

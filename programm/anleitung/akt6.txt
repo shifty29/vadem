@@ -128,7 +128,8 @@ weiter: G_Endgame_Town
   punkt: Gestorben? | Der Kampf fängt von vorn an. Auf der Weltkarte hat Nexus of Nightmare einen eigenen Wegpunkt, von der Stadt aus bist du schnell wieder da.
   frage: Ist The Beast besiegt?
   zwischen: hier The Hooded One: And so at last
-  dann: The Beast ist besiegt. Öffne jetzt The Beast's Loot und rede mit Doryani. | The Beast ist besiegt. Hast du danach mit Doryani geredet?
+  danach: The Beast's Loot öffnen und mit Doryani reden
+  dann: The Beast ist besiegt. Nur das ist noch offen. | Hast du The Beast's Loot geöffnet und mit Doryani geredet?
   check: Feuer, Kälte, Blitz
 - KANN | Strongboxes
   tun: Vor dem Kampf öffnen.

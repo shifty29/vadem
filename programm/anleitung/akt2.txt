@@ -168,7 +168,7 @@ gruppe: Horn
   weg: Durch den Knochenbogen und geradeaus bis zur gegenüberliegenden Wand.
   boss: Iktab zuerst. Er wirft Blitze und Meteore. Wer übrig bleibt, wird stärker.
   quest: A Theft of Ivory
-  frage: Sind Iktab und Ekbab besiegt?
+  frage: Hast du die Stoßzähne von Iktab und Ekbab?
 - LOHNT | Sun Clan Relic sammeln
   tun: Hyänen töten, bis das Relikt fällt. Die großen lassen es öfter fallen.
   ende: Sun Clan Relic liegt im Inventar.
@@ -313,7 +313,7 @@ gruppe: Horn
   weg: Enge Gänge. Lauf weg vom Eingang bis zur Wand gegenüber, dort führt eine Treppe zum Boss.
   boss: Triff seine Hand, wenn du den Körper nicht erreichst. Beim Strahl hinter dem Dolch verstecken. Fliegende Steine zerstören.
   quest: A Crown of Stone
-  frage: Ist Zalmarath besiegt?
+  frage: Hast du die Flame Ruby von Zalmarath?
 - KANN | Titan's Sword
   tun: Liegt abseits vom Weg. Wo ungefähr, zeigt die Karte.
   lohn: Lesser Rune

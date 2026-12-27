@@ -293,7 +293,17 @@ record Route(Guide guide, Progress progress) {
 
   /** Unter welchem Namen ein Schritt dasteht. Solange der Fund nicht abgehakt ist, fragt die Abgabe erst, ob man ihn dabeihat. */
   String titleOf(Guide.Step step) {
-    return todo(step).equals(step) ? step.title() : step.get("dabei");
+    return todo(step).equals(step) ? headline(step) : step.get("dabei");
+  }
+
+  /** Was in diesem Schritt jetzt zu tun ist. Ist der Kampf gewonnen, steht dort nur noch, was danach offen ist. */
+  String headline(Guide.Step step) {
+    return progress.isHalfway(step) ? step.left() : step.title();
+  }
+
+  /** Wonach Vadem bei diesem Schritt noch fragen muss: nach dem Kampf oder, wenn der gewonnen ist, nur nach dem Rest. */
+  String question(Guide.Step step) {
+    return progress.isHalfway(step) ? step.thenQuestion() : step.get("frage");
   }
 
   /** Was man gefunden und noch zu niemandem gebracht hat, obwohl man längst woanders ist. */
@@ -345,7 +355,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Der Endboss des Akts, solange er lebt, sonst null. */
   Guide.Step boss() {
-    return guide.sections().stream().filter(s -> s.act() == act()).flatMap(s -> s.steps().stream()).filter(s -> !s.get("check").isEmpty() && progress.isOpen(s)).findFirst().orElse(null);
+    return guide.sections().stream().filter(s -> s.act() == act()).flatMap(s -> s.steps().stream()).filter(s -> !s.get("check").isEmpty() && progress.isOpen(s) && !progress.isHalfway(s)).findFirst().orElse(null);
   }
 
   /** Liegt dieses Gebiet noch vor dem Spieler? */

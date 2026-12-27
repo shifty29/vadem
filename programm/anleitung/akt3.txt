@@ -300,7 +300,7 @@ von: G3_8
   boss: Bleib nah dran, sonst rollt sie über dich. Pilze früh überlaufen, bevor sie dich einschließen.
   punkt: Die Ecke ist leer? | Dann ist sie in der anderen. Lauf an der oberen Wand entlang hinüber.
   quest: Legacy of the Vaal
-  frage: Ist The Queen of Filth besiegt?
+  frage: Hast du das Idol von The Queen of Filth?
 - KANN | Cauldron Keeper
   tun: Drei Pilze finden und in den Kessel werfen.
   lohn: verbesserte Flaschen

@@ -251,7 +251,8 @@ von: G4_4_1
   frage: Hast du Tawhoa's Test geschafft und dein Tattoo gewählt?
   zusammen: Hast du alle drei Tests in den Halls of the Dead geschafft und je ein Tattoo gewählt?
   zwischen: hier Hinekora: The cycle of life continues
-  dann: Prüfung geschafft. Wähle jetzt dein Tattoo. | Tawhoa's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
+  danach: Tattoo von Tawhoa wählen
+  dann: Tawhoa's Test ist geschafft. Zur Wahl stehen 5 % Blitz-Resistenz oder 5 Attribut. | Tawhoa's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
   rest: Von den drei Tests fehlt nur noch dieser.
   ring: 30762 Tattoo of Tawhoa
   tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
@@ -265,7 +266,8 @@ von: G4_4_1
   frage: Hast du Tasalio's Test geschafft und dein Tattoo gewählt?
   zusammen: Hast du alle drei Tests in den Halls of the Dead geschafft und je ein Tattoo gewählt?
   zwischen: hier Hinekora: The sea holds many secrets
-  dann: Prüfung geschafft. Wähle jetzt dein Tattoo. | Tasalio's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
+  danach: Tattoo von Tasalio wählen
+  dann: Tasalio's Test ist geschafft. Zur Wahl stehen 5 % Kälte-Resistenz oder 5 Attribut. | Tasalio's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
   rest: Von den drei Tests fehlt nur noch dieser.
   ring: 61559 Tattoo of Tasalio
   tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
@@ -279,7 +281,8 @@ von: G4_4_1
   frage: Hast du Ngamahu's Test geschafft und dein Tattoo gewählt?
   zusammen: Hast du alle drei Tests in den Halls of the Dead geschafft und je ein Tattoo gewählt?
   zwischen: hier Hinekora: The warrior emerges from the caldera
-  dann: Prüfung geschafft. Wähle jetzt dein Tattoo. | Ngamahu's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
+  danach: Tattoo von Ngamahu wählen
+  dann: Ngamahu's Test ist geschafft. Zur Wahl stehen 5 % Feuer-Resistenz oder 5 Attribut. | Ngamahu's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
   rest: Von den drei Tests fehlt nur noch dieser.
   ring: 7855 Tattoo of Ngamahu
   tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.

@@ -12,6 +12,8 @@ public class SignalTest {
   private static final List<List<String>> TESTS = List.of(List.of("Tawhoa", "The cycle of life continues. The lone traveller journeys on."),
       List.of("Tasalio", "The sea holds many secrets for those who seek."), List.of("Ngamahu", "The warrior emerges from the caldera, born anew."));
   private static final int[][] ORDERS = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+  /** Was nach dem Sieg über The Beast noch offen ist. */
+  private static final String REST = "The Beast's Loot öffnen und mit Doryani reden";
   private static Path folder;
   private static int rigs;
 
@@ -53,6 +55,17 @@ public class SignalTest {
   private static void go(Rig rig, String zone) throws Exception {
     rig.pass(120);
     rig.zone(zone, 20, zone.endsWith("_town") ? 1 : 6);
+  }
+
+  /** Neu gestartet mit einer Kopie der Daten und demselben Log. */
+  private static Rig again(Rig rig) throws Exception {
+    var at = Files.createDirectories(folder.resolve("rig" + ++rigs));
+    for (String file : List.of("verlauf.txt", "einstellungen.txt")) Files.copy(rig.data.resolve(file), at.resolve(file));
+    var log = folder.resolve("rig" + rigs + ".txt");
+    Files.copy(rig.log, log);
+    var fresh = new Rig(at, log, true);
+    fresh.app.allowUpdates(false);
+    return fresh;
   }
 
   private static Guide.Step step(Rig rig, String title) {
@@ -182,15 +195,16 @@ public class SignalTest {
         Checks.check0(rig.app.progress().isHalfway(step(rig, test(name))) && !done(rig, test(name)), "Bestanden ist noch nicht bestätigt: " + name);
         rig.app.refresh();
         String text = String.join("\n", rig.texts());
-        Checks.check0(text.split("Prüfung geschafft. Wähle jetzt dein Tattoo.", -1).length - 1 == i + 1, "So viele stehen als geschafft da, erwartet " + (i + 1) + ": " + text);
+        Checks.check0(text.split("'s Test ist geschafft. Zur Wahl stehen", -1).length - 1 == i + 1, "So viele stehen als geschafft da, erwartet " + (i + 1) + ": " + text);
+        Checks.check0(text.contains("Tattoo von " + name + " wählen") && !text.contains(test(name)), "Offen ist nur noch das Tattoo von " + name + ": " + text);
         if (i == 1) {
           String last = TESTS.get(order[2]).get(0);
           Checks.check(rig.texts().get(rig.texts().indexOf("Als Nächstes") + 1).equals(test(last)) && text.contains("Von den drei Tests fehlt nur noch dieser."), "Es fehlt noch: " + last);
           if (order == ORDERS[0]) Shots.save0(rig.app, "drei-tests");
         }
       }
-      rig.click(test("Tasalio"));
-      rig.clickBelow(test("Tasalio"), "Erledigt");
+      if (!rig.texts().get(rig.texts().indexOf("Als Nächstes") + 1).equals("Tattoo von Tasalio wählen")) rig.click("Tattoo von Tasalio wählen");
+      rig.clickBelow("Tattoo von Tasalio wählen", "Erledigt");
       Checks.check0(done(rig, test("Tasalio")) && !done(rig, test("Tawhoa")), "Bestätigt gilt nur für diesen");
       go(rig, "G4_town");
       rig.has(true, "Hast du dort auch dein Tattoo gewählt?");
@@ -319,6 +333,8 @@ public class SignalTest {
     Checks.check(!rig.app.progress().isHalfway(step), "Es muss Elwynian sein");
     rig.line("Elwynian: Nice work!");
     Checks.check(rig.app.progress().isHalfway(step) && !rig.app.progress().isDone(step), "Der Kampf ist gewonnen, der Schädel noch offen");
+    next(rig, "Gemcrust Skull benutzen");
+    rig.has(false, "Heart of the Blight zerstören");
     go(rig, "G5_town");
     rig.has(true, "Hast du auch den Gemcrust Skull mit rechts angeklickt?");
     rig = rig("G5_town");
@@ -335,9 +351,53 @@ public class SignalTest {
     Checks.check(!rig.app.progress().isHalfway(step), "Anderer Sprecher, anderer Satz");
     rig.line("The Hooded One: And so at last... it is done!");
     Checks.check(rig.app.progress().isHalfway(step) && !rig.app.progress().isDone(step), "Der Kampf ist gewonnen, Beute und Doryani sind noch offen");
-    rig.has(true, "Öffne jetzt The Beast's Loot und rede mit Doryani.");
+    next(rig, REST);
+    rig.has(false, "The Beast töten");
+    rig.has(false, "Es zieht dich an");
+    // Zurück in der Stadt, bevor die Beute geholt ist: Nach dem Sieg fragt Vadem nicht noch einmal.
+    go(rig, "G6_town");
+    rig.has(false, "Ist The Beast besiegt?");
+    rig.has(true, "Hast du The Beast's Loot geöffnet und mit Doryani geredet?");
+    Shots.save0(rig.app, "beast-rest");
+    rig.click("Noch nicht");
+    next(rig, REST);
+    rig.has(true, "Nexus of Nightmare");
+    go(rig, "G6_6_2");
+    next(rig, REST);
+    go(rig, "G6_town");
+    rig.click("klein");
+    rig.has(true, "Hast du The Beast's Loot geöffnet und mit Doryani geredet?");
+    rig.click("Ja");
+    Checks.check(rig.app.progress().isDone(step), "Erst dieses Ja schließt den ganzen Schritt");
+    rig.click("gross");
+    // Ohne den Satz: Ein Ja zum Sieg sagt nichts über Beute und Gespräch, auch nicht nach einem Neustart.
+    for (boolean small : new boolean[] {false, true}) {
+      rig = rig("G6_town", "G6_6_1", "G6_6_2");
+      go(rig, "G6_town");
+      if (small) rig.click("klein");
+      rig.has(true, "Ist The Beast besiegt?");
+      rig.click(small ? "Ja" : "Ja, weiter");
+      Checks.check(rig.app.progress().isHalfway(step) && !rig.app.progress().isDone(step), "Nur der Kampf ist gewonnen");
+      rig.has(false, "Ist The Beast besiegt?");
+      rig.has(true, "Hast du The Beast's Loot geöffnet und mit Doryani geredet?");
+      rig.click("Noch nicht");
+      if (small) rig.click("gross");
+      next(rig, REST);
+      rig = again(rig);
+      next(rig, REST);
+      Checks.check(rig.app.progress().isHalfway(step), "Auch nach dem Neustart");
+    }
+    // Weiter ins Endgame ist der Beweis für alles davor.
+    rig = rig("G6_town", "G6_6_1", "G6_6_2");
+    rig.line("The Hooded One: And so at last... it is done!");
     go(rig, "G_Endgame_Town");
     Checks.check(!rig.app.route().next().title().contains("The Beast töten"), "In der Endgame-Stadt ist es vorbei wie bisher");
+    // Der Sieg fehlt noch: Dann bleibt es beim Kampf.
+    rig = rig("G6_town", "G6_6_1", "G6_6_2");
+    next(rig, "The Beast töten");
+    go(rig, "G6_town");
+    rig.click("Noch nicht");
+    next(rig, "The Beast töten");
     rig = rig("G6_town");
     rig.line("The Hooded One: And so at last... it is done!");
     Checks.check(!rig.app.progress().isHalfway(step(rig, "The Beast töten")), "Woanders sagt derselbe Satz nichts");

@@ -44,7 +44,7 @@ final class StepView {
    * Weg dorthin. Was der Boss macht, steht da, sobald man bei ihm ist, und vorher unter „Mehr dazu“.
    */
   void focus(Guide.Step step, Runnable before) {
-    board.focus(step.title());
+    board.focus(app.route().headline(step));
     body(step, before, isElsewhere(step));
     board.endPanel();
     board.gap(5);
@@ -91,7 +91,7 @@ final class StepView {
     if (!find.equals(step)) board.part("Sonst", find.title() + ", " + find.section().name() + ".");
     // In der Prüfung selbst ist der Weg dorthin schon geschafft.
     if (!halfway && !app.route().isTrialHere(step)) board.part(page ? "" : "Weg", step.get("weg"));
-    for (String line : step.get("punkt").split("\n")) if (!line.isEmpty()) {
+    if (!halfway) for (String line : step.get("punkt").split("\n")) if (!line.isEmpty()) {
       String[] parts = line.split("\\|", 2);
       board.point(parts[0].strip(), parts[1].strip());
     }
@@ -105,7 +105,7 @@ final class StepView {
       board.part("Warum", step.get("warum"));
       if (page) return;
     }
-    if (section.isPlace() && step.get("fertig").isEmpty()) finish(step);
+    if (!halfway && section.isPlace() && step.get("fertig").isEmpty()) finish(step);
     before.run();
     if (app.route().unclearBonuses().contains(step)) board.part("Prüfen", step.marks().isEmpty() ? app.route().lookUp(step) : "Such im Ring nach " + String.join(", ", step.marks().stream().map(m -> "„" + m.name() + "“").toList()) + ".");
     if (open && section.isPlace()) details(step);
