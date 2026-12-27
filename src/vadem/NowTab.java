@@ -237,9 +237,11 @@ final class NowTab {
     var progress = app.progress();
     var from = progress.bookQuestion();
     if (from.isEmpty()) return;
+    // Bis zum Klick kann ein weiteres Buch gelesen sein. Die Antwort gilt trotzdem für das, nach dem hier gefragt wurde.
+    String asked = progress.askedBook();
     var answers = new ArrayList<Board.Button>();
-    for (var book : from) answers.add(new Board.Button(book.origin(), Board.Look.SECOND, window.then(() -> app.remember("haken " + book.key()))));
-    answers.add(new Board.Button("Weiß ich nicht", Board.Look.QUIET, window.then(() -> app.remember("buch-unklar"))));
+    for (var book : from) answers.add(new Board.Button(book.origin(), Board.Look.SECOND, window.then(() -> app.remember("buch " + asked + " " + book.key()))));
+    answers.add(new Board.Button("Weiß ich nicht", Board.Look.QUIET, window.then(() -> app.remember("buch-unklar " + asked))));
     ask(progress.bookOccasion() + " Woher war das Buch?", answers.toArray(Board.Button[]::new));
   }
 

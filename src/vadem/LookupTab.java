@@ -239,6 +239,10 @@ final class LookupTab {
       String[] parts = report.split(" \\| ");
       if (parts.length > 2) board.part("", parts[1] + ": " + parts[2].replace("/", ", "));
     }
+    if (app.session().hasOldReports()) {
+      board.gap(6);
+      board.notice("Ältere Einträge in der Datei „stimmt-nicht.txt“ können Namen von Figuren enthalten. Sieh sie durch, bevor du die Datei weitergibst.", Theme.TEXT, List.of());
+    }
     board.gap(8);
     board.buttons(0, List.of(new Board.Button("Auf GitHub eintragen", Board.Look.MAIN, () -> app.opener().page(App.REPORTS)),
         new Board.Button("Ordner öffnen", Board.Look.SECOND, app.opener()::ownFolder)));

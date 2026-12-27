@@ -282,6 +282,19 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     return signals.stream().filter(s -> says(text, s)).max(Comparator.comparingInt(String::length)).map(s -> "?: " + s).orElse(text);
   }
 
+  /**
+   * Was eine Zeile sagt, nur mit Worten aus der Anleitung: wer von der Story sprach und nach welchem Satz sie fragt. Namen von
+   * Spielern und alles, was Vadem nicht kennt, kommen darin nicht vor.
+   */
+  String outline(String text) {
+    if (text.startsWith("#")) return text;
+    String known = signals.stream().filter(s -> says(text, s)).max(Comparator.comparingInt(String::length)).orElse("andere Meldung");
+    int colon = text.indexOf(": ");
+    if (colon < 1 || known.contains(": ")) return known;
+    String name = text.substring(0, colon).replaceFirst("^The ", "");
+    return people.stream().filter(p -> isNamed(name, p)).max(Comparator.comparingInt(String::length)).map(p -> p + ": ").orElse("") + known;
+  }
+
   /** Der heutige Schlüssel eines Schritts, auch wenn er beim Abhaken noch anders hieß (Feld „hiess“). Wurden aus einem Schritt mehrere, gilt der Klick für alle. */
   List<String> currentKeys(String key) {
     var out = sections.stream().filter(s -> key.startsWith(s.id() + "/")).flatMap(s -> s.steps().stream()).filter(s -> key.equals(s.section().id() + "/" + s.get("hiess"))).map(Step::key).toList();

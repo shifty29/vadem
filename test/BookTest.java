@@ -15,6 +15,7 @@ public class BookTest {
   private static final String ASK = "Du hast gerade 2 Punkte bekommen. Woher war das Buch?";
   private static final String CROWBELL = "The Crowbell töten";
   private static final String UNA = "Una die Laute geben";
+  private static final String KABALA = "Kabala, Constrictor Queen töten";
   private static Path folder;
   private static int rigs;
   /** So viele Bücher stehen im Log dieses Laufs. */
@@ -32,6 +33,7 @@ public class BookTest {
         unsure();
         restart();
         clicks();
+        whichOne();
         nowhere();
         last();
         older();
@@ -241,6 +243,88 @@ public class BookTest {
     rig.app.remember("haken G1_11/" + CROWBELL);
     rig.app.remember("haken G1_town/" + UNA);
     Checks.check(done(rig).size() == 2 && rig.app.progress().undecidedBooks() == 0 && rig.app.progress().strangeBooks() == 0, "Beide selbst abgehakt");
+  }
+
+  /** Zwei Fragen sind offen. Das erste Buch kann The Crowbell oder Una sein, das zweite auch Kabala. Gefragt wird nach dem zweiten. */
+  private static Rig two() throws Exception {
+    var rig = between();
+    rig.zone("G2_4_1", 20, 9);
+    rig.zone("G2_town", 21, 1);
+    book(rig);
+    rig.has(true, ASK);
+    return rig;
+  }
+
+  /** Die Antwort gilt für das Buch, nach dem gefragt wurde, auch nach einem Neustart. */
+  private static void whichOne() throws Exception {
+    System.out.println("-- Zwei offene Bücher");
+    var rig = two();
+    rig.click("Una, für die Laute");
+    for (int run = 0; run < 3; run++) {
+      balanced(rig);
+      state(rig, UNA, "geholt");
+      state(rig, CROWBELL, "geholt");
+      state(rig, KABALA, "fehlt");
+      rig.has(false, "Woher war das Buch?");
+      rig = again(rig, run == 0, false);
+    }
+    // Als zweite Antwort Kabala: Danach geht es um das erste Buch, und Kabala steht nicht mehr zur Wahl.
+    rig = two();
+    rig.click("Kabala");
+    balanced(rig);
+    state(rig, KABALA, "geholt");
+    rig.has(true, "In Clearfell Encampment hast du 2 Punkte bekommen. Woher war das Buch?");
+    Checks.check(rig.app.progress().bookQuestion().stream().map(Guide.Step::title).toList().equals(List.of(CROWBELL, UNA)), "Zur Wahl: " + rig.app.progress().bookQuestion());
+    rig = again(rig, true, false);
+    rig.click("Una, für die Laute");
+    state(rig, UNA, "geholt");
+    state(rig, CROWBELL, "fehlt");
+    // „Weiß ich nicht“ gilt auch nur für dieses Buch.
+    rig = two();
+    rig.click("Weiß ich nicht");
+    rig.has(true, "In Clearfell Encampment hast du 2 Punkte bekommen. Woher war das Buch?");
+    rig = again(rig, false, false);
+    rig.click("The Crowbell");
+    balanced(rig);
+    state(rig, CROWBELL, "geholt");
+    state(rig, UNA, "ungeklärt");
+    state(rig, KABALA, "ungeklärt");
+    // Zurückgenommen: Das zweite Buch ist wieder offen, das erste bleibt.
+    rig = two();
+    rig.click("Una, für die Laute");
+    rig.app.remember("offen G1_town/" + UNA);
+    rig.app.refresh();
+    balanced(rig);
+    state(rig, CROWBELL, "geholt");
+    state(rig, UNA, "ungeklärt");
+    state(rig, KABALA, "ungeklärt");
+    // Ein Haken im Nachschlagewerk oder aus einer älteren Fassung sagt nicht, welches der beiden es war. Vadem fragt dann weiter und behauptet nichts über das andere.
+    rig = two();
+    rig.app.remember("haken G1_town/" + UNA);
+    rig.app.refresh();
+    for (int run = 0; run < 2; run++) {
+      balanced(rig);
+      state(rig, UNA, "geholt");
+      state(rig, CROWBELL, "ungeklärt");
+      state(rig, KABALA, "ungeklärt");
+      Checks.check(rig.app.progress().undecidedBooks() == 1, "Eins ist noch ungeklärt");
+      rig = again(rig, true, false);
+    }
+    rig.click("Kabala");
+    balanced(rig);
+    Checks.check(done(rig).equals(new TreeSet<>(List.of(UNA, KABALA))), "Dann war das erste die Laute: " + done(rig));
+    // Beide Bücher in derselben Sekunde gelesen: Die Antwort trifft trotzdem das richtige.
+    rig = two();
+    String asked = rig.app.progress().askedBook();
+    book(rig);
+    rig.app.remember("buch " + asked + " G2_4_1/" + KABALA);
+    rig = again(rig, true, false);
+    Checks.check(done(rig).size() == 3, "Drei Bücher, alle drei geholt: " + done(rig));
+    // Eine Antwort auf ein Buch, das der Verlauf nicht mehr kennt, bleibt ein Haken.
+    rig = rig("G1_town", "G1_11");
+    rig.app.remember("buch 2020/01/01_10:00:00#1 G1_11/" + CROWBELL);
+    rig.app.remember("buch kaputt");
+    Checks.check(done(rig).size() == 1 && rig.app.progress().strangeBooks() == 0, "Ohne das Buch bleibt der Haken");
   }
 
   /** Kein Buch kommt infrage: gemerkt, aber nichts abgehakt. */

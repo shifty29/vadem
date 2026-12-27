@@ -54,6 +54,8 @@ final class Progress {
   /** Ein gelesenes Buch: an welcher Stelle im Verlauf, woher es sein kann und woher es war, null, solange das offen ist. */
   private static final class Read {
     final int at;
+    /** Woran eine Antwort dieses Buch wiedererkennt, auch nach dem erneuten Einlesen: der Zeitpunkt der Meldung und das wievielte Buch in dieser Sekunde. */
+    final String id;
     /** Da las noch eine ältere Fassung mit. */
     final boolean isOld;
     /** Eine ältere Fassung hat dafür etwas anderes abgehakt. Das ändert Vadem nicht still, der Spieler sagt es. */
@@ -63,8 +65,9 @@ final class Progress {
     /** Der Spieler wusste es nicht. Vadem fragt nicht noch einmal. */
     boolean isWaved;
 
-    Read(int at, List<Guide.Step> from, boolean isOld, boolean isDisputed) {
+    Read(int at, String id, List<Guide.Step> from, boolean isOld, boolean isDisputed) {
       this.at = at;
+      this.id = id;
       this.isOld = isOld;
       this.from = from;
       this.isDisputed = isDisputed;
@@ -92,8 +95,15 @@ final class Progress {
   private final Set<String> askedAgain = new HashSet<>();
   /** Alle gelesenen Bücher mit Punkten. Die Meldung nennt nicht, welches es war. */
   private final List<Read> reads = new ArrayList<>();
+  /**
+   * Bücher, die der Spieler im Nachschlagewerk abgehakt hat, solange mehrere gelesene Bücher dafür infrage kamen. Dass er sie hat, steht
+   * fest. Welches der gelesenen es war, hat er nicht gesagt, also legt Vadem es auch nicht fest.
+   */
+  private final Set<String> somewhere = new HashSet<>();
   /** Was davor im Verlauf steht, hat noch eine Fassung gesehen, die jedes Buch dem Ort zuschrieb, an dem man gerade stand. */
   private final String booksSince;
+  /** Boni mit einem Namen aus der Zeit, als noch nicht feststand, wie die Figur heißt. Sie können einem Mitspieler gehören und zählen deshalb nicht. */
+  private final List<Event> nameless = new ArrayList<>();
   private boolean fromStart;
   private int questPoints;
   private int ascendancyPoints;
@@ -242,7 +252,10 @@ final class Progress {
       return;
     }
     var received = RECEIVED.matcher(text);
-    if (received.find() && !ownName.isEmpty() && !received.group(1).equals(ownName)) return;
+    if (received.find() && !received.group(1).equals(ownName)) {
+      if (ownName.isEmpty()) nameless.add(new Event(zone, text));
+      return;
+    }
     var points = POINTS.matcher(text);
     if (points.find()) questPoints += Integer.parseInt(points.group(1));
     String boss = guide.speaker(text, zone);
@@ -281,7 +294,9 @@ final class Progress {
     var from = isFound ? here : open.stream().filter(this::canHave).toList();
     boolean isOld = now.compareTo(booksSince) < 0;
     boolean isDisputed = isOld && !from.containsAll(here);
-    reads.add(new Read(events.size(), isDisputed ? Stream.concat(from.stream(), here.stream()).toList() : from, isOld, isDisputed));
+    String second = now.replace(' ', '_') + "#";
+    String id = second + (reads.stream().filter(r -> r.id.startsWith(second)).count() + 1);
+    reads.add(new Read(events.size(), id, isDisputed ? Stream.concat(from.stream(), here.stream()).toList() : from, isOld, isDisputed));
     settle();
   }
 
@@ -293,7 +308,7 @@ final class Progress {
 
   /** Woher dieses Buch jetzt noch sein kann. Bleibt nur übrig, was der Spieler danach selbst wieder geöffnet hat, war es das nicht. */
   private List<Guide.Step> options(Read read) {
-    var left = read.from.stream().filter(b -> !isDone(b)).toList();
+    var left = read.from.stream().filter(b -> !isDone(b) || somewhere.contains(b.key())).toList();
     return left.stream().allMatch(b -> isReopened(b, read)) ? List.of() : left;
   }
 
@@ -304,14 +319,17 @@ final class Progress {
   /** Bleiben für ein Buch nur noch so viele Herkünfte, wie Bücher dafür gelesen sind, stehen alle fest. Was der Spieler wieder geöffnet hat, bleibt offen. */
   private void settle() {
     for (boolean again = true; again;) {
-      again = false;
+      again = place();
       doneCache.clear();
       var open = reads.stream().filter(r -> r.book == null).toList();
       for (var read : open) {
         var options = options(read);
         var same = open.stream().filter(r -> !options(r).isEmpty() && options.containsAll(options(r))).toList();
         if (options.isEmpty() || same.size() < options.size() || options.size() == 1 && same.stream().allMatch(r -> r.isDisputed) || options.stream().anyMatch(b -> isReopened(b, read))) continue;
-        for (int i = 0; i < options.size(); i++) same.get(i).book = options.get(i);
+        for (int i = 0; i < options.size(); i++) {
+          same.get(i).book = options.get(i);
+          somewhere.remove(options.get(i).key());
+        }
         again = true;
         break;
       }
@@ -319,14 +337,45 @@ final class Progress {
     doneCache.clear();
   }
 
-  /** Der Spieler sagt, dass er dieses Buch hat. Dann war es eins von denen, deren Herkunft offen ist, falls es dort infrage kommt. */
+  /** Kommt für ein abgehaktes Buch nur noch ein gelesenes infrage, war es das. Kommt keins mehr infrage, hatte der Spieler es anders. */
+  private boolean place() {
+    for (String key : List.copyOf(somewhere)) {
+      var fits = fitting(key);
+      if (fits.size() > 1) continue;
+      somewhere.remove(key);
+      if (fits.isEmpty()) continue;
+      fits.getFirst().book = step(key);
+      return true;
+    }
+    return false;
+  }
+
+  /** Die gelesenen Bücher ohne Herkunft, die dieses gewesen sein können. */
+  private List<Read> fitting(String key) {
+    return reads.stream().filter(r -> r.book == null && options(r).stream().anyMatch(b -> b.key().equals(key))).toList();
+  }
+
+  /** Der Spieler sagt irgendwo, dass er dieses Buch hat. Kommt genau ein gelesenes infrage, war es das. Sind es mehrere, bleibt offen, welches. */
   private void claim(String key) {
-    reads.stream().filter(r -> r.book == null && options(r).stream().anyMatch(b -> b.key().equals(key))).min(Comparator.comparingInt(r -> options(r).size()))
-        .ifPresent(r -> r.book = step(key));
+    boolean isKnown = reads.stream().anyMatch(r -> r.book != null && r.book.key().equals(key));
+    if (!isKnown && !fitting(key).isEmpty()) somewhere.add(key);
+  }
+
+  /**
+   * Der Spieler antwortet auf die Frage nach einem bestimmten Buch. Die Antwort gilt nur dafür. Steht es nicht mehr im Verlauf
+   * oder ist seine Herkunft schon klar, bleibt sie ein Haken.
+   */
+  private void answer(String id, String key) {
+    reads.stream().filter(r -> r.id.equals(id) && r.book == null && options(r).stream().anyMatch(b -> b.key().equals(key))).findFirst().ifPresent(r -> {
+      r.book = step(key);
+      somewhere.remove(key);
+    });
+    tick(key);
   }
 
   /** Der Spieler sagt, dass er dieses Buch doch nicht hat. Dann ist wieder offen, woher die Punkte kamen. */
   private void release(String key) {
+    somewhere.remove(key);
     for (var read : reads) if (read.book != null && read.book.key().equals(key)) {
       read.book = null;
       read.isWaved = false;
@@ -341,7 +390,13 @@ final class Progress {
 
   /** Das zuletzt gelesene Buch, nach dem Vadem noch fragen muss, oder null. */
   private Read asked() {
-    return reads.reversed().stream().filter(r -> r.book == null && !r.isWaved && !options(r).isEmpty()).findFirst().orElse(null);
+    return reads.reversed().stream().filter(r -> r.book == null && !r.isWaved && options(r).stream().anyMatch(b -> !isDone(b))).findFirst().orElse(null);
+  }
+
+  /** Welches gelesene Buch die Frage gerade meint. Gehört zur Antwort, damit sie nicht bei einem anderen landet. Leer, wenn es nichts zu fragen gibt. */
+  String askedBook() {
+    var read = asked();
+    return read == null ? "" : read.id;
   }
 
   /** Woher das Buch sein kann, nach dem Vadem gerade fragt, leer, wenn es nichts zu fragen gibt. */
@@ -362,12 +417,12 @@ final class Progress {
 
   /** Kann eins der gelesenen Bücher dieses gewesen sein? Dann fehlt es nicht sicher, und geholt ist es auch nicht sicher. */
   boolean isUndecided(Guide.Step book) {
-    return reads.stream().anyMatch(r -> r.book == null && options(r).contains(book));
+    return !somewhere.contains(book.key()) && reads.stream().anyMatch(r -> r.book == null && options(r).contains(book));
   }
 
   /** So viele gelesene Bücher, bei denen offen ist, welches es war. */
   int undecidedBooks() {
-    return (int) reads.stream().filter(r -> r.book == null && !options(r).isEmpty()).count();
+    return Math.max(0, (int) reads.stream().filter(r -> r.book == null && !options(r).isEmpty()).count() - somewhere.size());
   }
 
   /** So viele gelesene Bücher, zu denen die Anleitung keine Herkunft kennt. */
@@ -764,8 +819,10 @@ final class Progress {
         for (var read : reads) if (read.book == null) read.from = read.from.stream().filter(b -> !keys.contains(b.key())).toList();
         settle();
       }
+      case "buch" -> answer(words[0], guide.currentKeys(rest.substring(words[0].length() + 1)).getFirst());
       case "buch-unklar" -> {
-        if (asked() != null) asked().isWaved = true;
+        if (space > 0) reads.stream().filter(r -> r.id.equals(words[0])).forEach(r -> r.isWaved = true);
+        else if (asked() != null) asked().isWaved = true;
       }
       case "gemeldet" -> reported.addAll(guide.currentKeys(rest));
       case "punkte" -> {
@@ -807,6 +864,11 @@ final class Progress {
     return !isDone(step) && (missing.contains(step.key()) || isStillPlain(step) || !isBeforeLog(place) && (told || !wasWhere(step)));
   }
 
+  /** Stehen Boni im Verlauf, bei denen offen ist, ob sie dieser Figur gehören? */
+  boolean hasNameless() {
+    return !nameless.isEmpty();
+  }
+
   /** Nannte das Spiel beim letzten Levelaufstieg noch die Grundklasse, und war man seitdem in keiner Prüfung? Dann fehlt die Aufstiegsklasse sicher. */
   private boolean isStillPlain(Guide.Step step) {
     return plainSince >= 0 && step.get("fertig").equals(ASCENDED) && !isAscended() && guide.areas().ids(step.get("ort")).stream().noneMatch(id -> lastVisit(id) >= plainSince);
@@ -834,8 +896,8 @@ final class Progress {
   }
 
   private void tick(String key) {
-    claim(key);
     reopened.remove(key);
+    claim(key);
     ticked.put(key, events.size());
     settle();
   }
@@ -856,10 +918,14 @@ final class Progress {
     return reached;
   }
 
-  /** Die letzten Meldungen, damit sich ein gemeldeter Fehler nachvollziehen lässt. */
+  /**
+   * Die letzten Meldungen, damit sich ein gemeldeter Fehler nachvollziehen lässt. Wer die Datei weitergibt, soll keinen Namen
+   * mitgeben, auch keinen, den Vadem nicht kennt. Deshalb steht hier nie die Zeile selbst, sondern nur, was die Anleitung davon kennt.
+   */
   String recent(int count) {
     var tail = events.subList(Math.max(0, events.size() - count), events.size());
-    return String.join(" / ", tail.stream().map(e -> e.text().startsWith("@") ? e.text() : e.zone() + ": " + e.text()).toList());
+    String out = String.join(" / ", tail.stream().map(e -> e.text().startsWith("@") ? e.text() : e.zone() + ": " + guide.outline(e.text())).toList());
+    return nameless.isEmpty() ? out : out + " / Boni ohne klare Figur: " + nameless.size();
   }
 
   Set<String> passives() {

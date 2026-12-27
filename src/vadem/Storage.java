@@ -27,6 +27,7 @@ import java.util.stream.Stream;
 final class Storage {
   private static final Pattern GAME = Pattern.compile("path\\s*of\\s*exile", Pattern.CASE_INSENSITIVE);
   private static final String BUILD = ".build";
+  private static final String CLEAN = "# Ab hier schreibt Vadem keine Namen von Figuren auf.";
   private final Path folder;
   private final Path journal;
   private final Path reports;
@@ -167,8 +168,18 @@ final class Storage {
 
   // ---------- Gemeldete Fehler ----------
 
+  /** Vor der ersten Meldung ohne Namen steht, dass es ab hier keine mehr gibt. Was ältere Versionen schrieben, bleibt darüber stehen. */
   void report(String line) throws IOException {
-    append(reports, List.of(line));
+    var lines = new ArrayList<String>();
+    if (readReports().stream().noneMatch(l -> l.startsWith(CLEAN))) lines.add(CLEAN + (hasOldReports() ? " Die Zeilen darüber können Namen von Figuren enthalten. Sieh sie durch, bevor du die Datei weitergibst." : ""));
+    lines.add(line);
+    append(reports, lines);
+  }
+
+  /** Stehen Meldungen in der Datei, die noch Namen enthalten können? */
+  boolean hasOldReports() throws IOException {
+    var lines = readReports();
+    return lines.stream().takeWhile(l -> !l.startsWith(CLEAN)).anyMatch(l -> !l.isBlank());
   }
 
   List<String> readReports() throws IOException {

@@ -31,6 +31,8 @@ final class Hero {
   private final List<Entry> entries = new ArrayList<>();
   private final Map<String, Rank> names = new LinkedHashMap<>();
   private final Set<String> seeds = new HashSet<>();
+  /** Der Name, der erst weiter hinten im Verlauf steht. Beim erneuten Durchgehen gilt er von Anfang an. */
+  private String later = "";
   private Progress progress;
   private String lastTime = "";
   private String pause = "";
@@ -68,8 +70,11 @@ final class Hero {
       undoImport();
       return;
     }
+    boolean wasNameless = name().isEmpty();
     entries.add(entry);
     apply(entry);
+    // Jetzt steht fest, wem die Boni gehören, bei denen das Spiel einen Namen nannte.
+    if (wasNameless && !name().isEmpty() && progress.hasNameless()) refresh();
   }
 
   private void apply(Entry entry) {
@@ -88,7 +93,7 @@ final class Hero {
     if (text.equals("!eingekauft")) listClosed = level();
     if (travels && !area.group(3).equals("1")) seeds.add(area.group(2) + area.group(3));
     rank(entry);
-    progress.accept(entry.time(), text, name());
+    progress.accept(entry.time(), text, name().isEmpty() ? later : name());
     progress.level = level();
   }
 
@@ -152,6 +157,9 @@ final class Hero {
 
   /** Bestimmt alles neu, zum Beispiel weil sich ein Name als der eines Mitspielers herausgestellt hat. */
   void refresh() {
+    names.clear();
+    entries.forEach(this::rank);
+    later = name();
     names.clear();
     seeds.clear();
     lastTime = "";

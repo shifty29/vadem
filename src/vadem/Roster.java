@@ -29,6 +29,8 @@ final class Roster {
   /** Bis dahin hat eine Fassung mitgelesen, die Bücher noch anders zuordnete. Leer, wenn es keine gab. */
   private final String booksSince;
   private final List<Hero> heroes = new ArrayList<>();
+  /** Boni mit einem Namen, der noch zu keiner eigenen Figur gehört. Sie bleiben im Arbeitsspeicher, bis feststeht, wem sie gehören. */
+  private final List<Entry> held = new ArrayList<>();
   /** Was seit dem letzten Abholen in den eigenen Verlauf gehört. */
   private final List<Entry> fresh = new ArrayList<>();
   private Hero current;
@@ -157,10 +159,15 @@ final class Roster {
     if (up.find()) return level(entry, up.group(1), up.group(2), Integer.parseInt(up.group(3)));
     var slain = Progress.SLAIN.matcher(text);
     if (slain.find()) return slain(entry, slain.group(1));
+    if (!Progress.isRelevant(text, guide, current.progress().zone) || isPlayer(text)) return false;
     // Den Bonus, den ein Mitspieler bekommt, schreibt das Spiel mit dessen Namen dazu.
     var received = Progress.RECEIVED.matcher(text);
-    if (received.find() && (strangers.contains(received.group(1)) || denied.contains(received.group(1)))) return false;
-    if (!Progress.isRelevant(text, guide, current.progress().zone) || isPlayer(text)) return false;
+    if (received.find() && find(received.group(1)) == null) {
+      if (strangers.contains(received.group(1)) || denied.contains(received.group(1)) || sure && !current.name().isEmpty()) return false;
+      current.add(entry);
+      held.add(entry);
+      return false;
+    }
     var area = Progress.AREA.matcher(text);
     if (area.find() && waiting) start(entry.time(), area.group(2), area.group(3));
     return add(new Entry(entry.time(), guide.quote(text)));
@@ -176,6 +183,10 @@ final class Roster {
 
   private boolean add(Entry entry) {
     current.add(entry);
+    if (sure && !current.name().isEmpty()) {
+      for (var bonus : held) if (bonus.text().startsWith(": " + current.name() + " ")) fresh.add(bonus);
+      held.clear();
+    }
     return keep(entry);
   }
 
@@ -202,17 +213,19 @@ final class Roster {
 
   /**
    * Dieselben Einträge ohne alles, was andere Spieler verrät. Wer aufsteigt oder stirbt und kein eigener Charakter ist,
-   * kommt darin nicht vor, und Gesprochenes nur, wenn es heute noch zählt.
+   * kommt darin nicht vor, und Gesprochenes nur, wenn es heute noch zählt. Einen Bonus mit fremdem Namen behält Vadem nur,
+   * solange noch eine eigene Figur ohne Namen da ist, der er gehören kann.
    */
   List<Entry> withoutStrangers(List<Entry> entries) {
     var own = heroes.stream().map(Hero::name).collect(Collectors.toSet());
+    var named = heroes.stream().noneMatch(h -> h.name().isEmpty()) ? Stream.of(Progress.LEVEL, Progress.SLAIN, STRANGER, Progress.RECEIVED).toList() : List.of(Progress.LEVEL, Progress.SLAIN, STRANGER);
     var out = new ArrayList<Entry>();
     String zone = "";
     for (var entry : entries) {
       String text = entry.text();
       var area = Progress.AREA.matcher(text);
       if (area.find()) zone = area.group(2);
-      boolean known = Stream.of(Progress.LEVEL, Progress.SLAIN, STRANGER).map(p -> p.matcher(text)).filter(Matcher::find).allMatch(m -> own.contains(m.group(1)));
+      boolean known = named.stream().map(p -> p.matcher(text)).filter(Matcher::find).allMatch(m -> own.contains(m.group(1)));
       boolean spoken = !entry.isOwn() && text.indexOf(": ") > 0;
       if (known && (!spoken || Progress.isRelevant(text, guide, zone) && !isPlayer(text))) out.add(spoken ? new Entry(entry.time(), guide.quote(text)) : entry);
     }
