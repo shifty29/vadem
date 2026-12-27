@@ -264,7 +264,7 @@ final class GearCheck {
   static String summary(List<Change> changes) {
     var gain = first(changes, true);
     var loss = first(changes, false);
-    return gain == null || loss == null ? "" : "Vor allem mehr: " + gain.text() + ". Dafür weniger: " + loss.text() + ".";
+    return gain == null || loss == null ? "" : "Dafür spricht vor allem: " + gain.text() + ". Dagegen: " + loss.text() + ".";
   }
 
   /** Das Wichtigste zuerst. Beim Gewinn ist das der Schaden, beim Verlust sind es Leben und Resistenzen, denn daran stirbt man. */

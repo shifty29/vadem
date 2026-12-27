@@ -70,6 +70,9 @@ public final class Checks {
         if (keys.put(x.key(), "") != null) bad.add("doppelt " + x.key());
         if (x.get("fund").isEmpty() ? !x.get("dabei").isEmpty() : !x.isBonus() || !x.get("dabei").endsWith("?") || g.findOf(x).isBonus()) bad.add("Abgabe " + x.key());
         for (var f : x.fields().values()) if (f.contains("—") || f.contains("–")) bad.add("Strich " + x.key());
+        // „Kurze Frage? Dann …“ und „hakt sich selbst ab“ waren Angewohnheiten, die überall gleich klangen. In ganzen Sätzen steht mehr.
+        for (String field : List.of("tun", "weg", "tipp", "boss", "warum", "ende", "lohn"))
+          if (x.get(field).matches("(?s).*(^|[.!:] )[^.!?:„]{3,45}\\? [A-ZÄÖÜ].*") || x.get(field).contains("hakt sich selbst ab")) bad.add("Kurzfrage " + x.key() + ": " + x.get(field));
         for (var sig : (x.get("fertig") + " || " + x.get("wenn") + " || " + s.get("wenn") + " || " + s.get("zaehlt")).split("\\|\\||&&|->"))
           if (sig.contains("gebiet ")) for (var id : sig.strip().replaceFirst("^.*gebiet ", "").split(","))
             if (!ids.contains(id) && !areas.contains(id) && !id.equals("hideout") && !charts.contains(id)) bad.add(x.key() + " Gebiet " + id);

@@ -20,13 +20,14 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `GameLog`, `LogTail`, `Entry` | Logdatei finden, neue Zeilen lesen, Chat verwerfen |
 | `Roster`, `Hero`, `Progress` | Charaktere auseinanderhalten, Stand aus den Meldungen ableiten |
 | `Guide`, `Route`, `Lead` | Anleitung einlesen, nächsten Schritt bestimmen, und was davon groß dasteht: Hauptweg, eigenes Ziel oder Abstecher |
-| `Purpose` | „Muss ich das machen?“: welche Schritte zu einer Person oder Quest gehören |
+| `Purpose` | „Personen und Quests“: welche Schritte zu einer Person oder Quest gehören |
 | `Travel` | der Weg in ein anderes Gebiet: der Satz unter „Hin“ und der goldene Ring aus derselben Regel |
 | `Language` | übersetzt Meldungen eines Spiels auf Deutsch in den englischen Wortlaut, danach kennt das Programm nur noch den (`programm/daten/spielsprachen.txt`) |
 | `Areas`, `Terms` | Gebiete ohne eigene Schritte, Begriffe von A bis Z |
 | `Atlas` | die Karten im Endgame: Name, Boss, Stufe, Besonderheiten |
 | `Maps`, `MapWindow`, `Labels` | Kartenskizzen, Kartenfenster und Namen, die sich nicht verdecken |
-| `Board`, `RichText`, `Names`, `Icons`, `Theme` | Zeichnen, Farben, Symbole |
+| `Board`, `RichText`, `Names`, `Icons`, `Theme` | Zeichnen, Farben, Symbole. `Board` ist ein Blatt mit Randspalte: Links steht der Weg mit seinen Abzweigen, rechts davon der Text, Kästen gibt es keine |
+| `Terrain` | Höhenlinien in der Kopfzeile, für jedes Gebiet eigene. Nur Zierde, mit dem Gelände im Spiel haben sie nichts zu tun |
 | `GuideWindow` | das Hauptfenster: Kopfzeile, Reiter, welche Karte offen ist |
 | `NowTab`, `HeroTab`, `LookupTab` | Inhalt der Reiter „Jetzt“, „Charakter“ und „Nachschlagen“ |
 | `StepView`, `ItemPage`, `SettingsPage` | ein Schritt der Anleitung, ein kopierter Gegenstand, die Einstellungen |
@@ -71,7 +72,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)
 ./test.sh AdviceTest     # Tipps mit Bezugsquelle, Fragen zu Boni, neue Skills (Ordner bilder muss da sein)
 ./test.sh KnownTest      # Unbekanntes steht nie als leer, passend oder geschafft da (Ordner bilder muss da sein)
-./test.sh AimTest        # eigenes Ziel, Abstecher, zwei Bücher, Skill mit Quelle, Teile prüfen, „Muss ich das machen?“, ein echter Abend. Mit "zeigen" steht der Text jeder Station da (Ordner bilder muss da sein)
+./test.sh AimTest        # eigenes Ziel, Abstecher, zwei Bücher, Skill mit Quelle, Teile prüfen, „Personen und Quests“, ein echter Abend. Mit "zeigen" steht der Text jeder Station da (Ordner bilder muss da sein)
 ./test.sh SnapshotTest   # Charakter einlesen, Ansagen vor dem Tod (Ordner bilder muss da sein)
 ./test.sh EndgameTest    # Karten, Hideout, Hauptquest nach der Kampagne, Tausende Karten im Verlauf
 ./test.sh BuildTest      # eigener Build je Charakter, unbekannte Sätze vor einem Tod

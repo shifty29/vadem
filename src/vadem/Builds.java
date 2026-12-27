@@ -129,7 +129,7 @@ final class Builds {
     var hero = this.hero.get();
     if (!fresh.type().isEmpty()) settings.set("klassenbuild." + fresh.type(), file);
     if (fits(fresh)) settings.set(ownKey(), file);
-    else messages.hint("„" + fresh.name() + "“ ist gespeichert, aber für " + fresh.type() + ". " + hero.name() + " ist " + hero.type() + ". Spielst du einen Charakter dieser Klasse, nimmt Vadem den Build von selbst.");
+    else messages.hint("„" + fresh.name() + "“ ist gespeichert, aber für " + fresh.type() + ". " + hero.name() + " ist " + hero.type() + ". Spielst du einen Charakter dieser Klasse, nimmt Vadem den Build automatisch.");
     boolean again = before != null && !before.file().getFileName().equals(file) && before.name().equals(fresh.name()) && before.type().equals(fresh.type()) && fits(fresh);
     older = again ? before : null;
     read();

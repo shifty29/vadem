@@ -18,7 +18,7 @@ wenn: gebiet G_Endgame_Town
   quest: Legacy of the Precursors
   warum: Karten sind das Endgame. Ein Waystone Stufe 1 öffnet eine Karte mit Gebietslevel 65, jede Stufe ist ein Level mehr.
   tipp: Ein Waystone muss identifiziert sein, sonst nimmt ihn das Map Device nicht. Das macht der Hooded One hier umsonst.
-  ende: Du stehst in der Karte. Das hakt sich selbst ab.
+  ende: Du stehst in der Karte, mehr braucht es nicht.
   fertig: stufe 1
 - LOHNT | Resistenzen auf 75 % bringen
   tun: In Karten fehlen dir 60 % auf Feuer, Kälte und Blitz. Gleich das mit Ringen und Ausrüstung aus, bevor du höhere Stufen spielst.
@@ -98,8 +98,8 @@ wenn: gebiet MapUberBoss_Monolith
 - STORY | Karten bis Stufe 5 spielen
   tun: Western und Eastern Gateway öffnen sich erst mit einem Waystone ab Stufe 5.
   weg: Spiel deinen höchsten Waystone dort, wo auf dem Atlas ein Powerful Boss wartet. Oder mach an der Forgemaster's Bench aus drei gleichen einen höheren.
-  tipp: Keine Waystones mehr? Doryani verkauft welche, eine Stufe unter deiner besten Karte. Nach einem Levelaufstieg hat er neue.
-  ende: Du warst in einer Karte mit Stufe 5. Das hakt sich selbst ab.
+  tipp: Wenn dir die Waystones ausgehen, kauf welche bei Doryani, eine Stufe unter deiner besten Karte. Nach jedem Levelaufstieg hat er neue.
+  ende: Vadem merkt es, sobald du in einer Karte mit Stufe 5 stehst.
   fertig: stufe 5
 
 == MapUniqueReactor_01 | Western Gateway
@@ -134,7 +134,7 @@ wenn: gebiet MapUniqueReactor_01 && gebiet MapUniqueReactor_03
   tun: Die beiden Enigma Chambers brauchen einen Waystone ab Stufe 10. Spiel dich in Ruhe hoch.
   weg: Wieder über Powerful Bosse oder die Forgemaster's Bench. Im Atlas-Baum sind nach einem Gateway neue Punkte offen, die ab Stufe 6 wirken.
   tipp: Wird es zu schwer, such dir erst eine Mechanik für bessere Ausrüstung. Welche es gibt, steht unter Nachschlagen, „Nach der Kampagne“.
-  ende: Du warst in einer Karte mit Stufe 10. Das hakt sich selbst ab.
+  ende: Vadem merkt es, sobald du in einer Karte mit Stufe 10 stehst.
   fertig: stufe 10
 
 == MapUberBoss_IronCitadel_Quest | Western Enigma Chamber
@@ -211,7 +211,7 @@ wenn: gebiet MapUberBoss_Divinity
   tun: Patriarch Halls und Matriarch Halls brauchen einen Waystone ab Stufe 15. Lauf nicht direkt dorthin.
   weg: Bleib eine Weile bei Stufe 11. Das ist Gebietslevel 75, dort fällt schon fast alles, was dein Charakter braucht. Wird das leicht, geh höher.
   tipp: Bring auch die Chaosresistenz hoch. Rund 40 % sind ab Stufe 6 gut, 75 % ab Stufe 11.
-  ende: Du warst in einer Karte mit Stufe 15. Das hakt sich selbst ab.
+  ende: Vadem merkt es, sobald du in einer Karte mit Stufe 15 stehst.
   fertig: stufe 15
 
 == MapMothersoul_Male_Quest | The Patriarch Halls

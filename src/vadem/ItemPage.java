@@ -76,7 +76,7 @@ final class ItemPage {
     var places = GearCheck.places(base);
     boolean isWorn = places.stream().map(app.own()::worn).anyMatch(w -> w != null && w.text().equals(item.text()));
     String kind = places.isEmpty() ? base.name() : places.size() > 1 ? "Ring" : places.getFirst().title;
-    board.text(kind + " erkannt · " + (item.isUnidentified() ? "Noch nicht identifiziert" : isWorn ? "Schon gemerkt" : "Noch nicht gespeichert"), 13, true, isWorn ? Theme.GOOD : Theme.GOLD);
+    board.text(kind + " erkannt, " + (item.isUnidentified() ? "noch nicht identifiziert" : isWorn ? "schon gemerkt" : "noch nicht gespeichert"), 13, true, isWorn ? Theme.GOOD : Theme.GOLD);
   }
 
   /** 0, solange Vadem es nicht kennt. Aus dem Gebiet lässt es sich nicht ablesen. */
@@ -103,7 +103,7 @@ final class ItemPage {
     for (var place : places) compare(item, place, places.size() > 1, usable);
     if (window.isAsking()) return;
     board.gap(5);
-    if (!places.isEmpty()) window.more(Advice.pageFor(places.getFirst().icon), 12);
+    if (!places.isEmpty()) window.more(Advice.pageFor(places.getFirst().icon));
     board.gap(6);
     var buttons = new ArrayList<Board.Button>();
     for (var place : places)
@@ -112,7 +112,7 @@ final class ItemPage {
         app.messages().done(place.title + ": " + item.name() + ". Für " + (app.hero().name().isEmpty() ? "diese Figur" : app.hero().name()) + " als getragen gemerkt.");
         app.own().wear(place, item);
       })));
-    if (!buttons.isEmpty()) board.buttons(12, buttons);
+    if (!buttons.isEmpty()) board.buttons(buttons);
   }
 
   // ---------- Waffenart und Anforderungen ----------
@@ -134,7 +134,7 @@ final class ItemPage {
     board.part("", "Andere Waffenart: " + base.kind() + (worn ? " statt " + ownKind() + "." : ". Zu deinem Charakter passt sonst " + ownKind() + ".")
         + " Viele Angriffe gehen nur mit ihrer eigenen Waffe. Sieh vorher im Skillfenster nach, ob deine Skills damit gehen.");
     if (more) board.part("Warum", "Angriffe rechnen mit dem Schaden der Waffe. Zauber bringen ihren eigenen Schaden mit, für sie zählen „+ Level aller Skills“ und mehr Zauberschaden.");
-    board.link(more ? "Weniger" : "Warum ist das wichtig?", 12, window.then(() -> more = !more));
+    board.link(more ? "Weniger" : "Warum ist das wichtig?", window.then(() -> more = !more));
   }
 
   /** Stärke, Geschick und Intelligenz stehen nicht im Log. */

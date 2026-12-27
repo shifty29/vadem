@@ -83,7 +83,7 @@ weiter: G1_4
   tun: Siehst du den Wegpunkt, nimm ihn mit: Geh nah an die blau leuchtende Steinplatte, dann ist er freigeschaltet.
   weg: Lauf nach oben. Der Ausgang liegt meistens oben rechts, hinter einer Brücke.
   quest: Secrets in the Dark
-  tipp: Roter Nebel versperrt dir am Anfang den Weg? Benutz einmal einen Skill.
+  tipp: Wenn dir am Anfang roter Nebel den Weg versperrt, benutz einmal einen Skill. Dann geht er weg.
 - LOHNT | Beira töten und ihren Kopf benutzen
   tun: Kopf aufheben (Head of the Winter Wolf), im Inventar mit rechts anklicken.
   weg: Sie ist immer ganz oben auf der Karte.
@@ -95,7 +95,7 @@ weiter: G1_4
   frage: Hast du den Wolfskopf von Beira im Inventar mit rechts angeklickt?
   ring: 34570 Head of the Winter Wolf
   warum: Bleibt für immer. Der Endboss von Akt 1 macht viel Kälteschaden.
-  tipp: Zu schwer? Erst ein oder zwei Level machen. Per Wegpunkt kommst du jederzeit zurück.
+  tipp: Wenn sie dich dauernd umhaut, mach erst ein oder zwei Level und komm per Wegpunkt wieder.
   fertig: has received +10% to [Resistances|Cold Resistance]
 - LIGA | Varric befreien
   ziel: Varric
@@ -208,7 +208,7 @@ wenn: The Rust King: -> gebiet G1_town && gebiet G1_5
   weg: Leuchtenden Wurzeln folgen oder per Wegpunkt direkt hin.
   ende: Der Hooded One fällt vom Baum. Nach dem ersten Siegel sagt Una „Now the others!“
   quest: Secrets in the Dark
-  tipp: Lässt sich nichts anklicken? Dann hast du die Stacheln noch nicht bei Renly geholt.
+  tipp: Wenn sich dort nichts anklicken lässt, liegen die Stacheln noch bei Renly.
   frage: Sind alle drei Siegel am Tree of Souls zerstört?
   fertig: Una: Good. Now the others! -> gebiet G1_6 || Una: The old magicks still thrive!
 - STORY | Weiter zu The Grim Tangle
@@ -229,7 +229,7 @@ zaehlt: Una: Good. Now the others!
   weg: Die Wurzeln versperren dir gleich am Anfang den Weg.
   ende: Una sagt „The way is open. Please, hurry.“
   quest: The Mysterious Shade
-  tipp: Una lässt sich nicht rufen? Dann ist der Hooded One in The Grelwood noch nicht frei.
+  tipp: Solange der Hooded One in The Grelwood noch nicht frei ist, lässt sich Una hier nicht rufen.
   wenn: Una: Good. Now the others! || Una: The old magicks || gebiet G1_5 -> gebiet G1_6
   fertig: Una: The old magicks still thrive!
 - STORY | Ausgang zum Friedhof finden
@@ -272,9 +272,9 @@ weiter: G1_11
   fertig: gebiet G1_9
 - STORY | Memorial Gate öffnen
   tun: Mit beiden Schlüsselteilen das große Tor beim Wegpunkt anklicken.
-  ende: Lachlann sagt „At last! It's open!“ und läuft voraus. Ihm nach.
+  ende: Lachlann sagt „At last! It's open!“ und läuft voraus. Lauf ihm hinterher.
   quest: Sorrow Among Stones
-  tipp: Tor bleibt zu? Dann liegt noch ein Schlüsselteil bei Draven oder Asinia am Boden.
+  tipp: Wenn das Tor zu bleibt, hast du bei Draven oder Asinia ein Schlüsselteil liegen lassen.
   wenn: gebiet G1_8 || gebiet G1_9
   fertig: At last! It's open!
 - STORY | Lachlann töten und Ring aufheben
@@ -310,7 +310,7 @@ seite: ja
   tun: Quer durch die Gruft.
   weg: Vom Eingang gerade durch den runden Raum in der Mitte, dann bis ans andere Ende.
   quest: Sorrow Among Stones
-  tipp: Dort nicht? Dann lauf an der langen Wand entlang, an der auch der Eingang liegt.
+  tipp: Wenn du ihn dort nicht findest, lauf an der langen Wand entlang, an der auch der Eingang liegt.
   fertig: hier Draven, the Eternal Praetor:
 - STORY | Draven töten, Schlüsselteil aufheben
   tun: Danach zurück zum Friedhof.
@@ -324,7 +324,7 @@ seite: ja
   lohn: Varrics Werkbank, Waffe
   quest: Forged in Blood
   warum: Die Liga-Quest mit dem meisten Nutzen beim Leveln.
-  tipp: Lässt sich Varric nicht rufen? Dann ist er noch nicht befreit. Das geht am Gefangenenwagen in Clearfell.
+  tipp: Varric kommt erst, wenn du ihn befreit hast. Das geht am Gefangenenwagen in Clearfell.
 - KANN | Forgotten Riches
   karte: Schatz
   tun: Schalter an einer Säule, die aufleuchtet, wenn du nah dran bist.
@@ -369,7 +369,7 @@ wenn: Together... at last...
   ende: Der Hooded One steht wieder auf. Er kann dir jetzt Gegenstände identifizieren.
   quest: The Mysterious Shade
   warum: Ohne das geht die Hauptquest später nicht weiter.
-  tipp: Ring nicht da? Er lag bei Lachlann auf dem Friedhof.
+  tipp: Falls du den Ring nicht hast: Er lag bei Lachlann auf dem Friedhof.
   frage: Hat Una den Ring von Lachlann schon?
   bleibt: ja
   fertig: gebiet G1_14
@@ -419,12 +419,12 @@ von: G1_11
 - LOHNT | Drei kleine Altäre erledigen
   mit: The King in the Mists töten
   karte: kleiner Altar
-  tun: Gegner drumherum töten, Altar anklicken, alle neuen Gegner töten. Dann fliegt ein Schwarm Heuschrecken zum nächsten Altar. Ihm nach.
+  tun: Gegner drumherum töten, Altar anklicken, alle neuen Gegner töten. Dann fliegt ein Schwarm Heuschrecken zum nächsten Altar, und du läufst hinterher.
   weg: Vom großen Altar zieht schwarzer Rauch zu jedem kleinen Altar, der noch fehlt. Folge dem Rauch.
   ende: Kein Rauch und kein Schwarm mehr. In der Questliste steht jetzt der King in the Mists.
   lohn: Weg zu +30 Spirit
   quest: Ominous Altars
-  tipp: Schwarm verloren? Lauf eine Runde am Rand. Die Altäre stehen oft neben Checkpoints.
+  tipp: Wenn du den Schwarm verlierst, lauf eine Runde am Rand. Die Altäre stehen oft neben Checkpoints.
   zaehler: hier The King in the Mists:
   fertig: hier You have your audience || hier Find me, Maji
 - LOHNT | The King in the Mists töten
@@ -468,7 +468,7 @@ von: G1_11
   frage: Hast du den Gembloom Skull vom King in the Mists im Inventar mit rechts angeklickt?
   ring: 46213 Gembloom Skull
   warum: Spirit brauchst du für Skills, die dauerhaft laufen, zum Beispiel Auren oder Begleiter.
-  tipp: Kein Schädel im Inventar? Dann sieh beim großen Altar in Freythorn nach.
+  tipp: Wenn der Schädel nicht im Inventar ist, sieh beim großen Altar in Freythorn nach.
   fertig: hier has received +30 to [Spirit|Spirit] || in G1_town has received +30 to [Spirit|Spirit] || FRGemSkull
 
 == G1_town | Clearfell Encampment
@@ -498,7 +498,7 @@ weiter: G1_13_2
   weg: Der Ausgang liegt an der Wand gegenüber vom Eingang. Welche Ecke, zeigt meist die Weltkarte (Taste U): Lauf dahin, wo dort Ogham Village liegt.
   ende: Du stehst an einer Kreuzung zwischen Kornfeldern. Dahinter geht es ins Dorf.
   quest: The Trail of Corruption
-  tipp: Sackgasse? Zurück zu Una's Home, dort teilt sich der Weg. Nimm die andere Seite. Am Ende der Karte kein Ausgang? Dann an der Wand entlang.
+  tipp: Landest du in einer Sackgasse, geh zurück zu Una's Home und nimm die andere Seite, dort teilt sich der Weg. Kommt am Ende der Karte kein Ausgang, lauf an der Wand entlang.
 - LOHNT | Una's Lute holen
   tun: Such das große runde Steinhaus und öffne drinnen die Kiste „Una's Lute Box“. Die Laute dann Una in der Stadt geben.
   weg: Großes rundes Haus mit einem Checkpoint vor der Tür. Wo es liegt, wechselt, oft ist es in der Mitte.

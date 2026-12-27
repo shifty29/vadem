@@ -22,7 +22,7 @@ final class LookupTab {
     String[] parts = page.split(" ");
     switch (parts[0]) {
       case "" -> {
-        link("wozu", "Muss ich das machen?", "Jemand hat ein Ausrufezeichen: Personen und Quests");
+        link("wozu", "Personen und Quests", "Wer ein Ausrufezeichen hat und ob du hin musst");
         link("begriffe", "Begriffe von A bis Z", "Such dir ein Wort heraus: Währung, Händler, Werte");
         link("gebiete", "Alle Gebiete", "Jeder Schritt von Akt 1 bis 6");
         link("handbuch", "Handbuch", "Händler, Währung, Skills, Resistenzen");
@@ -118,17 +118,17 @@ final class LookupTab {
     }
     if (!term.page().isEmpty()) {
       board.gap(5);
-      window.more(term.page(), 12);
+      window.more(term.page());
     }
     board.endPanel();
   }
 
-  // ---------- Muss ich das machen? ----------
+  // ---------- Personen und Quests ----------
 
   /** Wer nur den Namen über dem Ausrufezeichen kennt, findet hier die Antwort. */
   private void purposes(int act) {
-    board.heading("Muss ich das machen?");
-    board.text("Wer hat ein Ausrufezeichen, oder wie heißt die Quest rechts im Spiel? Klick auf den Namen.", 13, false, Theme.TEXT);
+    board.heading("Personen und Quests");
+    board.text("Such dir die Person mit dem Ausrufezeichen heraus oder den Namen der Quest, wie er rechts im Spiel steht.", 13, false, Theme.TEXT);
     board.gap(6);
     var acts = new ArrayList<Board.Choice>();
     for (int i = 1; i <= Purpose.ACTS; i++) {
@@ -208,7 +208,7 @@ final class LookupTab {
     else board.part("Versuche", "So viele, wie auf dem Waystone unter „Revives Available“ stehen, und einer dazu.");
     if (chart.hasBeacon()) board.part("Danach", "Aktiviere den Precursor Beacon. Er deckt ein Stück vom Atlas auf.");
     board.gap(5);
-    window.more("Waystones: Stufe, Zeilen und Versuche", 12);
+    window.more("Waystones: Stufe, Zeilen und Versuche");
     board.endPanel();
   }
 
@@ -292,7 +292,7 @@ final class LookupTab {
       board.notice("Ältere Einträge in der Datei „stimmt-nicht.txt“ können Namen von Figuren enthalten. Sieh sie durch, bevor du die Datei weitergibst.", Theme.TEXT, List.of());
     }
     board.gap(8);
-    board.buttons(0, List.of(new Board.Button("Auf GitHub eintragen", Board.Look.MAIN, () -> app.opener().page(App.REPORTS)),
+    board.buttons(List.of(new Board.Button("Auf GitHub eintragen", Board.Look.MAIN, () -> app.opener().page(App.REPORTS)),
         new Board.Button("Ordner öffnen", Board.Look.SECOND, app.opener()::ownFolder)));
   }
 
@@ -310,7 +310,7 @@ final class LookupTab {
     board.gap(8);
     link("meldungen", "Gemeldete Fehler", app.session().reports().isEmpty() ? "Noch keine" : "" + app.session().reports().size());
     board.gap(3);
-    board.buttons(0, List.of(new Board.Button("Meine Daten", Board.Look.SECOND, app.opener()::ownFolder),
+    board.buttons(List.of(new Board.Button("Meine Daten", Board.Look.SECOND, app.opener()::ownFolder),
         new Board.Button("Website", Board.Look.SECOND, () -> app.opener().page(App.WEBSITE)),
         new Board.Button("Lizenzen", Board.Look.QUIET, app.opener()::licenses)));
   }

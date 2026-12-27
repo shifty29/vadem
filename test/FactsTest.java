@@ -112,10 +112,10 @@ public class FactsTest {
       String text = route.finish(step);
       if (!text.startsWith("Sobald du in ")) continue;
       compared++;
-      if (!text.startsWith("Sobald du in " + guide.nameOf(section.get("weiter")) + " bist.")) bad.add(step.key() + ": " + text);
+      if (!text.startsWith("Sobald du in " + guide.nameOf(section.get("weiter")) + " ankommst,")) bad.add(step.key() + ": " + text);
     }
     Checks.check(compared > 30, compared + " Ausgänge");
-    none(bad, "„Fertig?“ nennt an jedem Ausgang das nächste Gebiet");
+    none(bad, "„Fertig“ nennt an jedem Ausgang das nächste Gebiet");
   }
 
   /** Die Website nennt die Tasten, die ohne eigene Wahl gelten. */

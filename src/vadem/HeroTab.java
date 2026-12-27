@@ -42,7 +42,7 @@ final class HeroTab {
       case "baum" -> {
         treePage();
         board.gap(6);
-        window.more("Waffen-Sets und ihre Punkte", 0);
+        window.more("Waffen-Sets und ihre Punkte");
       }
       case "skills" -> skillsPage();
       case "teile" -> gearPage();
@@ -80,7 +80,7 @@ final class HeroTab {
       board.gap(5);
     }
     window.tips(rest.subList(0, most));
-    if (most < rest.size()) board.link((rest.size() - most) + " weitere anzeigen", 0, window.unfold(ALL_TIPS));
+    if (most < rest.size()) board.link((rest.size() - most) + " weitere anzeigen", window.unfold(ALL_TIPS));
     board.gap(2);
     board.heading(show.isEmpty() ? "Ausrüstung aktuell halten" : "Ausrüstung vervollständigen");
     window.tips(show);
@@ -109,7 +109,7 @@ final class HeroTab {
   /** Die beiden Wege, Vadem etwas Neues zu zeigen, immer nebeneinander: der kurze für einen Fund und der gründliche für alles. */
   private void refreshButtons() {
     board.gap(4);
-    board.buttons(0, List.of(new Board.Button("Ein Teil prüfen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "teile")),
+    board.buttons(List.of(new Board.Button("Ein Teil prüfen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "teile")),
         new Board.Button("Ganzen Charakter aktualisieren", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT))));
     board.gap(2);
   }
@@ -126,7 +126,7 @@ final class HeroTab {
         board.part("Anziehen", "Klick auf „Trage ich“. Das neue Teil ersetzt das alte, und alle Tipps rechnen sofort damit.");
       } else board.part("", "Lies deinen Charakter noch einmal ein. Danach rechnen alle Tipps mit der neuen Ausrüstung.");
       board.gap(9);
-      board.buttons(12, List.of(app.settings().mayReadItems() ? new Board.Button("Meine Ausrüstung", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "teile"))
+      board.buttons(List.of(app.settings().mayReadItems() ? new Board.Button("Meine Ausrüstung", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "teile"))
           : new Board.Button("Charakter einlesen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT))));
       board.endPanel();
     }
@@ -189,7 +189,7 @@ final class HeroTab {
     board.text("Der Schaden gilt für den Skill, der in Path of Building ausgewählt war." + (level() > level ? " Du bist jetzt Level " + level() + ". Lies deinen Charakter neu ein, dann stimmen die Zahlen wieder." : ""), 12.5, false, Theme.SOFT);
     resistances();
     board.gap(6);
-    board.buttons(0, List.of(new Board.Button("Charakter einlesen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT))));
+    board.buttons(List.of(new Board.Button("Charakter einlesen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT))));
   }
 
   private void link(String page, String title, String sub) {
@@ -241,7 +241,7 @@ final class HeroTab {
     if (!extra.isEmpty()) {
       board.gap(6);
       board.text("Nicht aus deinem Build: " + String.join(", ", extra) + ". Der Hooded One in der Stadt nimmt solche Punkte gegen Gold zurück.", 12.5, false, Theme.SOFT);
-      window.more("Wann darf ich vom Build abweichen?", 0);
+      window.more("Wann darf ich vom Build abweichen?");
     }
     var others = paths.stream().filter(p -> p != path).limit(MOST_GOALS).toList();
     if (others.isEmpty()) return;
@@ -290,7 +290,7 @@ final class HeroTab {
     for (var change : changes) if (change.isGone()) board.point(app.gems().name(change.id()) + " (fällt weg)", "Brauchst du nicht mehr.");
     if (!changes.isEmpty()) {
       board.gap(9);
-      board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
+      board.buttons(List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
       permanent(changes.stream().filter(Build.Change::isNew).map(Build.Change::id).toList());
       gemSources(changes.stream().filter(c -> !c.isGone()).flatMap(c -> c.isNew() ? Stream.of(c.id()) : c.more().stream()).toList());
     }
@@ -315,11 +315,11 @@ final class HeroTab {
     if (!extra.isEmpty()) {
       board.gap(7);
       board.text("Nicht aus deinem Build: " + String.join(", ", extra) + ".", 12.5, false, Theme.SOFT);
-      window.more("Wann darf ich vom Build abweichen?", 0);
+      window.more("Wann darf ich vom Build abweichen?");
     }
     if (!gaps.isEmpty()) {
       board.gap(9);
-      board.buttons(12, List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
+      board.buttons(List.of(new Board.Button("Habe ich umgestellt", Board.Look.MAIN, () -> own.seeSkills(app.advice().gaps()))));
       permanent(planned.stream().map(Build.Entry::id).filter(id -> gaps.stream().anyMatch(g -> g.isNew() && g.skill().equals(app.gems().name(id)))).toList());
       gemSources(gaps.stream().flatMap(g -> planned.stream().filter(s -> app.gems().name(s.id()).equals(g.skill())).flatMap(s ->
           g.isNew() ? Stream.of(s.id()) : s.supports().stream().map(Build.Entry::id).filter(id -> g.more().contains(app.gems().name(id))))).toList());
@@ -343,7 +343,7 @@ final class HeroTab {
       if (source != null && !app.progress().isDone(source) && !app.route().unclearBonuses().contains(source)) buttons.add(steps.pursue(source));
       if (needs != null) buttons.add(new Board.Button(window.isUnfolded(name) ? "Weniger" : "Mehr dazu", Board.Look.SECOND, window.unfold(name)));
       board.gap(7);
-      if (!buttons.isEmpty()) board.buttons(0, buttons);
+      if (!buttons.isEmpty()) board.buttons(buttons);
       if (needs == null || !window.isUnfolded(name)) continue;
       board.point("Level", "Die erste Stufe verlangt Level " + needs.level() + "." + (own.level() == 0 ? "" : " Du bist Level " + own.level() + "."));
       if (!needs.attributes().isEmpty()) board.point("Attribute", inGerman(needs.attributes()) + ". Wie viel du hast, zeigt im Spiel die Taste C.");
@@ -434,7 +434,7 @@ final class HeroTab {
         board.notice(trouble, Theme.WARN, List.of(new Board.Button("Taste wählen", Board.Look.MAIN, window::openSettings)));
       }
       board.gap(3);
-      board.link("Ganzen Charakter aktualisieren", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
+      board.link("Ganzen Charakter aktualisieren", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
     }
     if (app.settings().mayReadItems() && !window.lastItem().isEmpty()) {
       board.gap(5);
@@ -482,7 +482,7 @@ final class HeroTab {
     board.gap(3);
     board.text(text, 12, false, Theme.SOFT);
     board.gap(6);
-    board.buttons(0, List.of(new Board.Button("Kopieren", Board.Look.MAIN, () -> app.copySearch(text))));
+    board.buttons(List.of(new Board.Button("Kopieren", Board.Look.MAIN, () -> app.copySearch(text))));
   }
 
   private void section(String key, String title, Runnable body) {
@@ -500,7 +500,7 @@ final class HeroTab {
     board.part("Ablauf", app.keys().howTo() + " Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage.");
     board.part("Merkt", "sich nur Teile, bei denen du auf „Trage ich“ klickst, und nur auf deinem PC. Das zuletzt kopierte Teil kannst du noch einmal ansehen, bis du ein anderes kopierst oder Vadem beendest.");
     board.gap(8);
-    board.buttons(0, List.of(new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowItems(true))));
+    board.buttons(List.of(new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowItems(true))));
   }
 
   private void wornCard(GearCheck.Place place) {
@@ -512,7 +512,7 @@ final class HeroTab {
     if (open) {
       findings(result);
       board.gap(9);
-      board.buttons(12, List.of(new Board.Button("Trage ich nicht mehr", Board.Look.SECOND, () -> own.wear(place, null))));
+      board.buttons(List.of(new Board.Button("Trage ich nicht mehr", Board.Look.SECOND, () -> own.wear(place, null))));
       board.endPanel();
     }
     board.gap(4);
@@ -547,7 +547,7 @@ final class HeroTab {
     var act = tiers.act(app.route().act());
     if (!own.weapon().isEmpty()) {
       board.gap(5);
-      board.stepper("Deine Waffe", own.weapon(), 12, () -> own.changeWeapon(-1), () -> own.changeWeapon(1));
+      board.stepper("Deine Waffe", own.weapon(), () -> own.changeWeapon(-1), () -> own.changeWeapon(1));
       board.part("Waffe", "Bei Angriffen zählt der Schaden pro Sekunde, bei Zaubern „+ Level aller Skills“ und Zauberschaden. " + tiers.weapon(own.weapon(), level()));
     }
     board.part("Flaschen", tiers.flask(level()));
@@ -625,12 +625,12 @@ final class HeroTab {
       if (ring) board.part("Ring", Route.IN_RING + "Halte die Maus darauf, dann steht da der Name.");
       if (map) board.part(ring ? "Punkte" : "Karte", (ring ? "Punkte im Passivbaum haben dort kein Symbol. " : "") + Route.ON_MAP + "Ist es grau, hast du ihn.");
       board.gap(3);
-      board.link("Oder den Charakter einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
+      board.link("Oder den Charakter einlesen", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
       board.gap(5);
       bonusRows(unclear);
       if (unclear.size() > 1) {
         board.gap(3);
-        board.buttons(0, List.of(new Board.Button("Ich habe alle " + unclear.size(), Board.Look.SECOND, window.then(() -> unclear.forEach(s -> app.remember("haken " + s.key()))))));
+        board.buttons(List.of(new Board.Button("Ich habe alle " + unclear.size(), Board.Look.SECOND, window.then(() -> unclear.forEach(s -> app.remember("haken " + s.key()))))));
         board.gap(3);
       }
     }
@@ -638,7 +638,7 @@ final class HeroTab {
     if (strange > 0) board.text("Dazu " + (strange == 1 ? "ein Buch" : strange + " Bücher") + " mit 2 Punkten aus unbekannter Quelle.", 12.5, false, Theme.SOFT);
     if (!open.isEmpty()) {
       board.heading("Fehlt noch");
-      board.text("Offen: Diese hast du sicher noch nicht. Alle lassen sich nachholen, auch aus früheren Akten: per Wegpunkt auf der Weltkarte (Taste U). Doch schon geholt? Aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);
+      board.text("Offen: Diese hast du sicher noch nicht. Alle lassen sich nachholen, auch aus früheren Akten: per Wegpunkt auf der Weltkarte (Taste U). Wenn du doch einen davon hast, klapp ihn auf und klick auf „Erledigt“.", 12.5, false, Theme.SOFT);
       board.gap(5);
       bonusRows(open);
     }
@@ -651,7 +651,7 @@ final class HeroTab {
     var later = app.route().bonuses().stream().filter(s -> !due.contains(s)).toList();
     if (later.isEmpty()) return;
     boolean unfolded = window.isUnfolded(LATER);
-    board.link("Spätere Gebiete: " + later.size() + (unfolded ? " ausblenden" : " anzeigen"), 0, window.unfold(LATER));
+    board.link("Spätere Gebiete: " + later.size() + (unfolded ? " ausblenden" : " anzeigen"), window.unfold(LATER));
     if (!unfolded) return;
     board.gap(4);
     bonusRows(later);
@@ -680,7 +680,7 @@ final class HeroTab {
   private void noBuild() {
     board.text("Dafür braucht Vadem einen Build. Dann siehst du hier, welcher Punkt und welcher Skill als Nächstes kommt.", 13, false, Theme.TEXT);
     board.gap(8);
-    board.buttons(0, List.of(new Board.Button("Build laden", Board.Look.MAIN, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.BUILD))));
+    board.buttons(List.of(new Board.Button("Build laden", Board.Look.MAIN, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.BUILD))));
   }
 
   private void buildPage() {
@@ -700,7 +700,7 @@ final class HeroTab {
         board.gap(6);
         section("beschreibung", "Beschreibung", () -> board.part("", build.description()));
       }
-      if (!build.link().isEmpty()) board.link("Seite zum Build öffnen (" + build.site() + ")", 0, () -> app.opener().page(build.link()));
+      if (!build.link().isEmpty()) board.link("Seite zum Build öffnen (" + build.site() + ")", () -> app.opener().page(build.link()));
     } else board.text(app.builds().all().isEmpty() ? "Es ist noch keiner geladen." : "Für " + (app.hero().type().isEmpty() ? "diesen Charakter" : app.hero().type()) + " ist noch keiner geladen.", 13, false, Theme.TEXT);
     var others = app.builds().all().stream().filter(b -> b != build).toList();
     if (!others.isEmpty()) {
@@ -717,11 +717,11 @@ final class HeroTab {
     board.part("1", "Lade eine Datei mit der Endung .build herunter. Auf mobalytics.gg heißt der Knopf „Build Planner Export“.");
     board.part("2", "Wähl sie hier aus.");
     board.gap(6);
-    board.buttons(12, List.of(new Board.Button("Datei auswählen", Board.Look.MAIN, app::chooseBuild)));
+    board.buttons(List.of(new Board.Button("Datei auswählen", Board.Look.MAIN, app::chooseBuild)));
     board.heading("Auch im Spiel anzeigen");
     board.part("1", "Leg dieselbe Datei in den Ordner des Spiels.");
     board.gap(6);
-    board.buttons(12, List.of(new Board.Button("Ordner öffnen", Board.Look.SECOND, app.opener()::gameBuilds)));
+    board.buttons(List.of(new Board.Button("Ordner öffnen", Board.Look.SECOND, app.opener()::gameBuilds)));
     board.part("2", "Drück im Spiel P, klick oben links auf das blaue Symbol und wähl den Build.");
   }
 }

@@ -39,7 +39,7 @@ final class SettingsPage {
     board.text("Klicks gehen durch die Karte hindurch ins Spiel. Willst du sie verschieben oder eigene Zeichen setzen, klick hier:", 12.5, false, Theme.SOFT);
     board.gap(5);
     boolean editing = app.mapWindow().isEditing();
-    board.buttons(0, List.of(new Board.Button(editing ? "Fertig" : "Karte bearbeiten", editing ? Board.Look.MAIN : Board.Look.SECOND, window.then(() -> app.mapWindow().setEditing(!editing)))));
+    board.buttons(List.of(new Board.Button(editing ? "Fertig" : "Karte bearbeiten", editing ? Board.Look.MAIN : Board.Look.SECOND, window.then(() -> app.mapWindow().setEditing(!editing)))));
     board.heading("Tasten im Spiel");
     key("Karte ein oder aus", "karte");
     key("Fenster ein oder aus", "anleitung");
@@ -53,7 +53,7 @@ final class SettingsPage {
     board.toggle("Zur Seite rücken, wenn du sie öffnest", settings.makesRoom(), () -> app.toggleKeys("platzmachen"));
     if (settings.makesRoom()) {
       board.gap(3);
-      board.text("Stell hier dieselben Tasten ein wie im Spiel. Mit der Maus geschlossen? Dann rückt Vadem bei Esc oder im nächsten Gebiet zurück.", 12.5, false, Theme.SOFT);
+      board.text("Stell hier dieselben Tasten ein wie im Spiel. Schließt du eins mit der Maus, rückt Vadem bei Esc oder im nächsten Gebiet zurück.", 12.5, false, Theme.SOFT);
       board.gap(3);
       for (var panel : Panels.ALL) {
         int letter = app.keys().letter(panel);
@@ -75,7 +75,7 @@ final class SettingsPage {
     board.gap(4);
     board.text("Log: " + (app.session().logFile() == null ? "nicht gefunden" : app.session().logFile()), 12, false, Theme.SOFT);
     board.gap(6);
-    board.buttons(0, List.of(new Board.Button("Fenster zurücksetzen", Board.Look.SECOND, app::resetWindows),
+    board.buttons(List.of(new Board.Button("Fenster zurücksetzen", Board.Look.SECOND, app::resetWindows),
         new Board.Button("Andere Logdatei", Board.Look.QUIET, app::chooseLog)));
   }
 

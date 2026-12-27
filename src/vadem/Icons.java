@@ -267,6 +267,48 @@ final class Icons {
     g.dispose();
   }
 
+  /** Ein Halt auf dem Weg: gefüllt, wo es jetzt weitergeht, sonst leer. */
+  static void stop(Graphics2D g, double x, double y, double size, boolean isNow) {
+    double half = size / 2;
+    var shape = corners(x, y - half, x + half, y, x, y + half, x - half, y);
+    g.setColor(isNow ? Theme.GOLD : Theme.BACK);
+    g.fill(shape);
+    g.setColor(isNow ? Theme.BACK : Theme.SOFT);
+    g.setStroke(new BasicStroke(isNow ? 1f : 1.6f));
+    g.draw(shape);
+  }
+
+  /** Das Zeichen vor einer Zeile. Die Form sagt dasselbe wie die Farbe: Hauptweg, lohnt sich, zur Liga, kann warten. */
+  static void bullet(Graphics2D g, Color color, double x, double y, double size) {
+    double half = size / 2;
+    if (color == Theme.GOOD) place(g, "bonus", x, y, size * 1.05);
+    else if (color == Theme.LEAGUE) {
+      g.setColor(color);
+      g.fill(corners(x, y - half * 0.85, x + half * 0.9, y + half * 0.7, x - half * 0.9, y + half * 0.7));
+    } else {
+      var shape = corners(x, y - half * 0.8, x + half * 0.8, y, x, y + half * 0.8, x - half * 0.8, y);
+      g.setColor(color);
+      if (color != Theme.SOFT) g.fill(shape);
+      g.setStroke(new BasicStroke(1.4f));
+      g.draw(shape);
+    }
+  }
+
+  /** Das Programmzeichen klein in der Kopfzeile, Mittelpunkt x y: Raute und Stern, ohne den Weg darin. */
+  static void emblem(Graphics2D graphics, double x, double y, double size) {
+    var g = (Graphics2D) graphics.create();
+    g.translate(x - size / 2, y - size / 2);
+    g.scale(size / 100, size / 100);
+    small(g);
+    g.dispose();
+  }
+
+  private static void small(Graphics2D g) {
+    g.setColor(LOGO);
+    g.fill(corners(5, 48, 48, 5, 61, 18, 53, 26, 48, 21, 22, 48, 49, 75, 78, 48, 87, 56, 49, 94));
+    g.fill(corners(73, 10, 79, 25, 95, 31, 79, 37, 73, 52, 67, 37, 51, 31, 67, 25));
+  }
+
   /** Das Programmzeichen auf dunklem Grund. Klein ist es vereinfacht, sonst verschwimmt der Weg. */
   static BufferedImage logo(int size) {
     var image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
@@ -275,12 +317,9 @@ final class Icons {
     g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
     g.scale(size / 100.0, size / 100.0);
     g.setColor(LOGO_BACK);
-    g.fill(new RoundRectangle2D.Double(0, 0, 100, 100, 38, 38));
-    if (size < 40) {
-      g.setColor(LOGO);
-      g.fill(corners(5, 48, 48, 5, 61, 18, 53, 26, 48, 21, 22, 48, 49, 75, 78, 48, 87, 56, 49, 94));
-      g.fill(corners(73, 10, 79, 25, 95, 31, 79, 37, 73, 52, 67, 37, 51, 31, 67, 25));
-    } else mark(g, 12, 11, 76);
+    g.fill(new RoundRectangle2D.Double(0, 0, 100, 100, 12, 12));
+    if (size < 40) small(g);
+    else mark(g, 12, 11, 76);
     g.dispose();
     return image;
   }

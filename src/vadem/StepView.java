@@ -11,7 +11,7 @@ final class StepView {
 
   private static final int MOST_LINES = 2;
   /** Davor, woran man das Ende erkennt. Mit Fragezeichen, damit es nicht klingt, als wäre der Schritt schon getan. */
-  private static final String FINISH = "Fertig?";
+  private static final String FINISH = "Fertig";
 
   /**
    * Der Knopf zum Abhaken. Er fehlt, wenn darüber schon eine Frage mit ihren Antworten steht. isDue heißt, der Schritt ist gerade
@@ -61,7 +61,7 @@ final class StepView {
    * Weg dorthin. Was der Boss macht, steht da, sobald man bei ihm ist, und vorher unter „Mehr dazu“.
    */
   void focus(Guide.Step step, Runnable before) {
-    board.focus(app.route().headline(step));
+    board.focus(app.route().headline(step), false);
     body(step, before, isElsewhere(step));
     board.endPanel();
     board.gap(5);
@@ -77,7 +77,7 @@ final class StepView {
       focus(step, before);
       return;
     }
-    board.focus(lead.title());
+    board.focus(lead.title(), GuideWindow.isDetour(lead));
     if (lead.way() == Lead.Way.HERE) {
       board.part("", (step.kind() == Guide.Kind.LIGA ? "Freiwillig, gehört zur Liga." : "Freiwillig.") + (lead.goal() == null || lead.goal().gain().isEmpty() ? "" : " Das gibt: " + lead.goal().gain() + "."));
       body(step, before, false, true);
@@ -98,7 +98,7 @@ final class StepView {
     board.part("", "Er liegt gleich hinter dem Eingang. Geh nah heran, dann ist er freigeschaltet, und du kannst später direkt hierher.");
     board.part("Danach", lead.note() + " " + app.route().travel(lead.step().section()));
     board.gap(10);
-    board.buttons(12, List.of(new Board.Button("Habe ich", Board.Look.MAIN, () -> answer("wegpunkt " + app.progress().zone)), pursue(lead.goal())));
+    board.buttons(List.of(new Board.Button("Habe ich", Board.Look.MAIN, () -> answer("wegpunkt " + app.progress().zone)), pursue(lead.goal())));
   }
 
   /** Erst die Antwort, dann der Weg. Hat er das Fundstück schon, wäre der Weg zum Fundort umsonst, deshalb steht er nur unter „Mehr dazu“. */
@@ -107,9 +107,9 @@ final class StepView {
     var goal = lead.goal();
     board.part("", app.route().standing(goal));
     // Mit „Nein“ ginge es zurück zum Fundort. Wer das Stück schon abgegeben hat, braucht nur noch die Belohnung.
-    if (Route.isCarried(goal)) board.part("", "Schon abgegeben? Dann klick auch auf „Ja“.");
+    if (Route.isCarried(goal)) board.part("", "Wenn du es schon abgegeben hast, klick auch auf „Ja“.");
     board.gap(10);
-    board.buttons(12, List.of(new Board.Button("Ja", Board.Look.MAIN, () -> answer("haken " + app.guide().findOf(goal).key())), new Board.Button("Nein", Board.Look.SECOND, () -> answer("fehlt " + goal.key()))));
+    board.buttons(List.of(new Board.Button("Ja", Board.Look.MAIN, () -> answer("haken " + app.guide().findOf(goal).key())), new Board.Button("Nein", Board.Look.SECOND, () -> answer("fehlt " + goal.key()))));
     if (details.equals(step.key())) {
       board.part("Hin", app.route().travel(step.section()));
       there(step, false);
@@ -150,7 +150,7 @@ final class StepView {
       else if (app.progress().isLastOfGroup(step)) sub = step.get("rest");
       int tier = app.progress().isDone(step) ? 0 : Route.neededTier(step);
       if (tier > 1) sub += (sub.isEmpty() ? "" : ". ") + "Braucht Waystone ab Stufe " + tier;
-      board.card(new Board.Card("", app.route().titleOf(step), sub, "", "", Theme.kind(step.kind())), open, () -> {
+      board.card(new Board.Card("", app.route().titleOf(step), sub, "", "", step.section().isPlace() ? Theme.kind(step.kind()) : Theme.GOLD), open, () -> {
         reset();
         window.toggle(step.key());
       });
@@ -302,7 +302,7 @@ final class StepView {
       }
     }));
     if (preview || kind.isShown() && kind.isLast()) buttons.add(tick);
-    board.buttons(12, buttons);
+    board.buttons(buttons);
   }
 
   /** Eins nach dem anderen: Ein neues Ziel ersetzt das alte, und das steht auf dem Knopf. Lösen ändert nur die Anleitung, die Aufgabe bleibt offen. */
@@ -326,7 +326,7 @@ final class StepView {
     board.gap(6);
     board.part("", "Was stimmt hier nicht?");
     board.gap(6);
-    board.buttons(12, REASONS.stream().map(reason -> new Board.Button(reason, Board.Look.SECOND, () -> {
+    board.buttons(REASONS.stream().map(reason -> new Board.Button(reason, Board.Look.SECOND, () -> {
       app.session().report(step, reason);
       reporting = "";
       if (reason.equals(REASONS.getFirst())) app.remember("haken " + step.key());

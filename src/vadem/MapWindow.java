@@ -165,7 +165,7 @@ final class MapWindow {
       double size = 14;
       while (size > 10 && RichText.width(name, Theme.title(size)) > getWidth() - 24) size -= 0.5;
       var font = Theme.title(size);
-      var title = RichText.plain(RichText.clip(name, font, getWidth() - 16), font, Theme.GOLD, getWidth());
+      var title = RichText.plain(RichText.clip(name, font, getWidth() - 16), font, Theme.TEXT, getWidth());
       title.paint(g, (getWidth() - title.widest()) / 2, 7, 1);
       var sketch = current();
       if (sketch != null) sketch(g, sketch);
@@ -228,17 +228,17 @@ final class MapWindow {
       for (int i = 0; i < OWN.size(); i++) {
         var area = toolArea(i);
         g.setColor(OWN.get(i).equals(tool) ? Theme.CARD_OPEN : Theme.CARD);
-        g.fill(new RoundRectangle2D.Double(area.x, area.y, area.width, area.height, 9, 9));
+        g.fill(new RoundRectangle2D.Double(area.x, area.y, area.width, area.height, 6, 6));
         if (OWN.get(i).equals(tool)) {
           g.setColor(Theme.GOLD);
           g.setStroke(new BasicStroke(1.2f));
-          g.draw(new RoundRectangle2D.Double(area.x, area.y, area.width, area.height, 9, 9));
+          g.draw(new RoundRectangle2D.Double(area.x, area.y, area.width, area.height, 6, 6));
         }
         Icons.place(g, OWN.get(i), area.getCenterX(), area.getCenterY(), 16);
       }
       var done = doneArea();
-      g.setColor(Theme.TEXT);
-      g.fill(new RoundRectangle2D.Double(done.x, done.y, done.width, done.height, done.height, done.height));
+      g.setColor(Theme.GOLD);
+      g.fill(new RoundRectangle2D.Double(done.x, done.y, done.width, done.height, 6, 6));
       var label = RichText.plain("Fertig", Theme.bold(12), Theme.BACK, 100);
       label.paint(g, (float) (done.getCenterX() - label.widest() / 2), done.y + (done.height - label.height()) / 2f, 0);
       var help = RichText.plain(getWidth() < 250 ? "Klick setzt oder entfernt." : "Klick setzt das Zeichen, Klick auf ein eigenes entfernt es. Oben anfassen und schieben.",

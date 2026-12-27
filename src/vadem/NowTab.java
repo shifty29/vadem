@@ -60,6 +60,15 @@ final class NowTab {
     if (lead == null) finished(route);
     else lead(lead, next);
     boolean isMain = lead == null || lead.isMain();
+    // Wer ein eigenes Ziel verfolgt oder auf einem Abstecher ist, hat den Hauptweg in einer Zeile. Mehr davon lenkt nur ab.
+    var rest = isMain || !lead.isChosen() ? story.stream().filter(s -> !s.equals(next)).toList() : List.<Guide.Step>of();
+    if (!rest.isEmpty()) {
+      board.gap(4);
+      board.then();
+      board.heading("Danach in diesem Gebiet");
+      steps.rows(rest, false);
+    }
+    if (next != null && isMain && rest.isEmpty()) afterwards(route, story, next);
     leftBehind(route);
     beaten(route, next);
     var buys = route.isInTown() && !app.hero().isListClosed() ? app.advice().shopping().stream().limit(MOST_TIPS).toList() : List.<Advice.Tip>of();
@@ -68,12 +77,6 @@ final class NowTab {
     if (isAsking() && isResting(route) && fight == null && left == null) {
       board.heading("Kurze Frage");
       question();
-    }
-    // Wer ein eigenes Ziel verfolgt oder auf einem Abstecher ist, hat den Hauptweg in einer Zeile. Mehr davon lenkt nur ab.
-    var rest = isMain || !lead.isChosen() ? story.stream().filter(s -> !s.equals(next)).toList() : List.<Guide.Step>of();
-    if (!rest.isEmpty()) {
-      board.heading("Danach in diesem Gebiet");
-      steps.rows(rest, false);
     }
     var undone = next == null || !isMain && lead.isChosen() ? List.<Guide.Step>of() : elsewhere(route.elsewhere().stream().filter(s -> !s.equals(next)).toList(), next);
     if (!undone.isEmpty() && isResting(route)) {
@@ -87,7 +90,6 @@ final class NowTab {
       steps.rows(waiting, true);
     }
     beside(route);
-    if (next != null && isMain && rest.isEmpty()) afterwards(route, story, next);
     footer(route, undone);
   }
 
@@ -112,9 +114,9 @@ final class NowTab {
     // Was der Hauptweg macht und worauf man beim Boss achtet, steht hier schon an seinem Platz. Nur das andere braucht noch eine Zeile.
     String note = lead.kind() == Lead.Kind.DETOUR ? app.guide().nameOf(progress.aim()) + " bleibt gemerkt." : lead.offer() != null ? app.route().opportunity(lead.offer()) : lead.isMain() ? lead.note() : "";
     if (!note.isEmpty()) board.text(note, 12.5, false, Theme.SOFT);
-    if (lead.offer() != null) board.link(lead.offer().gain() + " mitnehmen, " + app.guide().nameOf(progress.aim()) + " bleibt gemerkt", 0, window.then(() -> app.remember("abstecher " + lead.offer().key())));
-    if (lead.kind() == Lead.Kind.DETOUR && progress.detour() != null) board.link("Zurück zu " + app.guide().nameOf(progress.aim()), 0, window.then(() -> app.remember("abstecher-aus")));
-    if (lead.isMain() && lead.goal() != null) board.link("Ziel lösen", 0, window.then(() -> app.remember("verfolgen-aus")));
+    if (lead.offer() != null) board.link(lead.offer().gain() + " mitnehmen, " + app.guide().nameOf(progress.aim()) + " bleibt gemerkt", window.then(() -> app.remember("abstecher " + lead.offer().key())));
+    if (lead.kind() == Lead.Kind.DETOUR && progress.detour() != null) board.link("Zurück zu " + app.guide().nameOf(progress.aim()), window.then(() -> app.remember("abstecher-aus")));
+    if (lead.isMain() && lead.goal() != null) board.link("Ziel lösen", window.then(() -> app.remember("verfolgen-aus")));
     if (!lead.isMain() && next != null && !next.equals(lead.step())) mainWay(next);
   }
 
@@ -129,7 +131,8 @@ final class NowTab {
 
   /** Steht gerade etwas anderes groß da, bleibt der Hauptweg in einer Zeile darunter, mit einem Klick auch ganz. */
   private void mainWay(Guide.Step next) {
-    board.link("Hauptweg: " + app.route().headline(next), 0, window.unfold("Hauptweg"));
+    board.then();
+    board.link("Hauptweg: " + app.route().headline(next), window.unfold("Hauptweg"));
     if (window.isUnfolded("Hauptweg")) {
       board.gap(4);
       steps.focus(next, () -> { });
@@ -161,8 +164,8 @@ final class NowTab {
     if (app.session().logFile() == null) {
       board.text("Vadem findet Path of Exile 2 nicht. Wähl die Datei „Client.txt“ aus. Sie liegt im Ordner des Spiels unter „logs“.", 13.5, false, Theme.TEXT);
       board.gap(8);
-      board.buttons(0, List.of(new Board.Button("Client.txt auswählen", Board.Look.MAIN, app::chooseLog)));
-    } else board.text("Starte Path of Exile 2 und lade deinen Charakter. Danach geht es hier von selbst los.", 13.5, false, Theme.TEXT);
+      board.buttons(List.of(new Board.Button("Client.txt auswählen", Board.Look.MAIN, app::chooseLog)));
+    } else board.text("Starte Path of Exile 2 und lade deinen Charakter. Danach geht es hier los.", 13.5, false, Theme.TEXT);
   }
 
   private void finished(Route route) {
@@ -245,7 +248,7 @@ final class NowTab {
     else if (lead.isChosen() && Route.isAnywhere(lead.step()) && !route.isHere(lead.step()) && !route.question(lead.step()).isEmpty()) board.question(route.question(lead.step()), yes(lead.step()), notYet(lead.step()));
     // Wer sich den Weg aufgeklappt hat, sucht ihn gerade. Das geht einem Hinweis zum Hauptweg vor.
     else if (lead.isChosen() && lead.way() == Lead.Way.HERE && details.equals(lead.step().key()) && !lead.step().get("weg").isEmpty()) board.text(lead.step().get("weg"), 12.5, false, Theme.SOFT);
-    else if (lead.offer() != null && lead.note().equals(route.opportunity(lead.offer()))) board.link(lead.note() + " Mitnehmen?", 0, window.then(() -> app.remember("abstecher " + lead.offer().key())));
+    else if (lead.offer() != null && lead.note().equals(route.opportunity(lead.offer()))) board.link(lead.note() + " Mitnehmen?", window.then(() -> app.remember("abstecher " + lead.offer().key())));
     else if (!lead.note().isEmpty()) board.text(lead.note(), 12.5, false, Theme.SOFT);
     else nearby(lead);
   }
@@ -312,7 +315,7 @@ final class NowTab {
   private void leftBehind(Route route) {
     int missed = route.missedBonuses().size();
     if (missed == 0 || !route.isEndgame() || !route.isInTown() || app.progress().mapsOpened() > 0) return;
-    board.link(missed == 1 ? "Dir fehlt noch 1 dauerhafter Bonus aus der Kampagne" : "Dir fehlen noch " + missed + " dauerhafte Boni aus der Kampagne", 0, () -> window.show(GuideWindow.Tab.HERO, "boni"));
+    board.link(missed == 1 ? "Dir fehlt noch 1 dauerhafter Bonus aus der Kampagne" : "Dir fehlen noch " + missed + " dauerhafte Boni aus der Kampagne", () -> window.show(GuideWindow.Tab.HERO, "boni"));
     board.gap(3);
   }
 
@@ -342,7 +345,7 @@ final class NowTab {
           new Board.Button("Ja", Board.Look.MAIN, () -> app.allowUpdates(true)), new Board.Button("Nein", Board.Look.SECOND, () -> app.allowUpdates(false)));
     } else if (app.hero().isForeign() && app.settings().get("sprachhinweis", 1) == 1) {
       ask(app.hero().isTranslated() ? "Dein Spiel läuft nicht auf Englisch. Gebiete, Level und Tode erkennt Vadem trotzdem. Bei Quests und Bossen fragt es dich, dort versteht es bisher nur die englische Fassung."
-              : "Vadem sieht dein Level nicht. Läuft das Spiel auf Deutsch? Level, Punkte und Bosse erkennt es nur in der englischen Fassung. Die Gebiete stimmen trotzdem.",
+              : "Vadem sieht dein Level nicht. Vermutlich läuft das Spiel auf Deutsch: Level, Punkte und Bosse erkennt Vadem nur in der englischen Fassung. Die Gebiete stimmen trotzdem.",
           new Board.Button("Verstanden", Board.Look.SECOND, window.then(() -> app.settings().set("sprachhinweis", 0))));
     } else if (app.settings().isKeyQuestionOpen() && app.hero().level() > 1 && app.route().isInTown()) {
       ask("Vadem kann Platz machen, wenn du im Spiel das Inventar oder die Skills öffnest, und dir ein Teil gleich nach Strg+C zeigen. Dafür sieht es nach, ob du gerade " + letters()
@@ -370,7 +373,7 @@ final class NowTab {
         new Board.Button("Ja, alle", Board.Look.MAIN, window.then(() -> bonuses.forEach(s -> app.remember("haken " + s.key())))),
         new Board.Button("Einzeln durchgehen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "boni")),
         new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true)));
-    board.link("Oder den Charakter einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
+    board.link("Oder den Charakter einlesen", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
   }
 
   private void question() {
@@ -395,7 +398,7 @@ final class NowTab {
         new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
         unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
             : new Board.Button("Weiß ich nicht", Board.Look.SECOND, window.then(() -> unsure = true)));
-    if (unsure) board.link("Oder den Charakter einlesen", 0, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
+    if (unsure) board.link("Oder den Charakter einlesen", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
   }
 
   private void ask(String text, Board.Button... answers) {
@@ -441,7 +444,7 @@ final class NowTab {
     // Nach mehreren Toden stehen dieselben Tipps gleich darunter.
     if (count == 0 || stuck) return;
     if (!advice.knowsResistances()) board.gap(3);
-    board.link(count == 1 ? "1 Tipp macht diesen Kampf leichter" : count + " Tipps machen diesen Kampf leichter", 12, () -> window.show(GuideWindow.Tab.HERO, ""));
+    board.link(count == 1 ? "1 Tipp macht diesen Kampf leichter" : count + " Tipps machen diesen Kampf leichter", () -> window.show(GuideWindow.Tab.HERO, ""));
   }
 
   private static String together(List<String> names) {
@@ -460,7 +463,7 @@ final class NowTab {
     var links = new ArrayList<Board.Choice>();
     if (tips.size() > MOST_TIPS) links.add(new Board.Choice("Alle Tipps", false, () -> window.show(GuideWindow.Tab.HERO, "")));
     links.add(new Board.Choice("Hilfe ausblenden", false, window.then(() -> app.remember("hilfe-aus " + place.id()))));
-    board.links(0, links);
+    board.links(links);
     board.gap(3);
   }
 
@@ -468,7 +471,7 @@ final class NowTab {
     board.heading("Hier einkaufen");
     window.tips(list);
     window.searchLink();
-    board.link("Schon eingekauft", 0, window.then(() -> app.remember("eingekauft")));
+    board.link("Schon eingekauft", window.then(() -> app.remember("eingekauft")));
     board.gap(3);
   }
 
@@ -493,7 +496,7 @@ final class NowTab {
   }
 
   private void unticked(List<Guide.Step> left) {
-    board.text("Schon geschafft? Aufklappen und auf „Erledigt“ klicken.", 12.5, false, Theme.SOFT);
+    board.text("Was du schon geschafft hast, klappst du auf und klickst auf „Erledigt“.", 12.5, false, Theme.SOFT);
     board.gap(5);
     steps.rows(left, true);
   }
@@ -511,14 +514,14 @@ final class NowTab {
     if (good.isEmpty()) board.gap(4);
     fold("Kann warten", minor.size(), () -> {
       steps.rows(minor, step -> step.kind() == Guide.Kind.LIGA ? "Liga, für die Hauptquest nicht nötig" + (step.get("lohn").isEmpty() ? "" : ". " + step.get("lohn")) : step.get("lohn"));
-      if (minor.stream().anyMatch(s -> s.kind() == Guide.Kind.LIGA)) board.link("Ligahinweise ausblenden", 0, window.then(() -> app.remember("liga-aus")));
+      if (minor.stream().anyMatch(s -> s.kind() == Guide.Kind.LIGA)) board.link("Ligahinweise ausblenden", window.then(() -> app.remember("liga-aus")));
     });
   }
 
   /** Eine Zeile für alles, was gerade nicht dran ist. Ein Klick zeigt es darunter. */
   private void fold(String name, int count, Runnable body) {
     boolean open = window.isUnfolded(name);
-    board.link(name + ": " + count + (open ? " ausblenden" : " anzeigen"), 0, window.unfold(name));
+    board.link(name + ": " + count + (open ? " ausblenden" : " anzeigen"), window.unfold(name));
     if (!open) return;
     board.gap(4);
     body.run();
@@ -529,7 +532,7 @@ final class NowTab {
     var all = Stream.concat(story.stream(), route.elsewhere().stream()).toList();
     var after = parent == null ? route.after(all) : null;
     if (parent == null && after == null) return;
-    board.gap(3);
+    board.then();
     board.text("Danach: " + (parent != null ? "zurück nach " + parent.name() : route.headline(after) + (after.place().isEmpty() || after.section().id().equals(next.section().id()) && !route.isTrialHere(next) ? "" : " (" + after.place() + ")")), 12.5, false, Theme.SOFT);
   }
 
@@ -543,7 +546,7 @@ final class NowTab {
       if (isAsking()) fold("Kurze Frage", 1, this::question);
     }
     if (!done.isEmpty()) fold("Erledigt", done.size(), () -> steps.rows(done, false));
-    if (route.isInTown() && !route.isEndgame()) board.link("Jemand hat ein Ausrufezeichen? Muss ich das machen?", 0, () -> window.show(GuideWindow.Tab.LOOKUP, "wozu"));
+    if (route.isInTown() && !route.isEndgame()) board.link("Wer ein Ausrufezeichen hat und ob du hin musst", () -> window.show(GuideWindow.Tab.LOOKUP, "wozu"));
     map();
     keys();
   }
@@ -564,14 +567,14 @@ final class NowTab {
     if (!app.settings().isMapOn() || app.route().isInTown()) return;
     int count = app.maps().of(progress.zone).size();
     if (count == 0 && !Atlas.isMap(progress.zone) && progress.markersOf(progress.zone).isEmpty() && !app.mapWindow().isEditing())
-      board.link("Keine Karte für dieses Gebiet. Eigene anlegen", 0, window.then(() -> app.mapWindow().setEditing(true)));
+      board.link("Keine Karte für dieses Gebiet. Eigene anlegen", window.then(() -> app.mapWindow().setEditing(true)));
     if (count == 0) return;
     int now = Math.min(progress.mapChoice(progress.zone), count - 1);
     String note = app.maps().of(progress.zone).get(now).note();
     if (!note.isEmpty()) board.text("Zur Karte: " + note, 12.5, false, Theme.SOFT);
     var links = new ArrayList<Board.Choice>();
-    if (count > 1) links.add(new Board.Choice("Karte passt nicht? Nächste zeigen (" + (now + 1) + " von " + count + ")", false, window.then(() -> app.remember("karte " + progress.zone + " " + (now + 1) % count))));
-    links.add(new Board.Choice("Was bedeuten die Zeichen?", false, () -> window.show(GuideWindow.Tab.LOOKUP, "zeichen")));
-    board.links(0, links);
+    if (count > 1) links.add(new Board.Choice("Andere Skizze zeigen (" + (now + 1) + " von " + count + ")", false, window.then(() -> app.remember("karte " + progress.zone + " " + (now + 1) % count))));
+    links.add(new Board.Choice("Zeichen auf der Karte erklären", false, () -> window.show(GuideWindow.Tab.LOOKUP, "zeichen")));
+    board.links(links);
   }
 }

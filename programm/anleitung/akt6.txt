@@ -2,12 +2,12 @@
 
 == G6_town | All That Remains
 von: G5_16
-erstmals: Nach dem Sieg über Lumerius kommst du von selbst hin.
+erstmals: Nach dem Sieg über Lumerius bringt dich das Spiel hin.
 weiter: G6_1
 - STORY | Mit dem Hooded One reden
   tun: Öffne auch die Truhe Lumerius's Loot, darin liegt die Beute vom letzten Boss.
 - LOHNT | Resistenzen prüfen
-  tun: Dir fehlen jetzt 50 % auf alles. Für den letzten Boss brauchst du Feuer, Kälte und Blitz.
+  tun: Dir fehlen jetzt 50 % auf Feuer, Kälte und Blitz. Für den letzten Boss brauchst du alle drei.
   fertig: gebiet G6_6_1
 
 == G6_1 | Corrupted Expanse
@@ -78,7 +78,7 @@ weiter: G6_5
 - STORY | Nach allen drei Träumen: Oriana's Dream
   tun: Mit dem Hooded One reden, dann hinein.
   weg: Direkt neben dem Wegpunkt.
-  ende: Sobald du in Oriana's Dream bist. Das hakt sich selbst ab.
+  ende: Sobald du in Oriana's Dream ankommst, geht es hier weiter.
 
 == G6_5 | Oriana's Dream
 level: 63
@@ -111,8 +111,8 @@ weiter: G6_6_2
 - STORY | Bis zum Nexus of Nightmare
   tun: Durchlaufen und am Ende die Loose Membrane öffnen.
   weg: Am anderen Ende des Gebiets, meist im Westen, eine rot leuchtende Öffnung in der Höhlenwand.
-  ende: Sobald du in Nexus of Nightmare bist. Das hakt sich selbst ab.
-  tipp: Seltene Gegner hier haben extrem viel Leben. Lauf vorbei.
+  ende: Sobald du in Nexus of Nightmare ankommst, geht es hier weiter.
+  tipp: Seltene Gegner hier haben extrem viel Leben. Lauf lieber an ihnen vorbei.
 
 == G6_6_2 | Nexus of Nightmare
 level: 64

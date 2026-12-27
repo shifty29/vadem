@@ -156,7 +156,7 @@ public class GearTest {
     same(List.of("Füllt pro Schluck 150 Leben auf statt 100", "Tempo: 15 Leben pro Sekunde statt 25", "Ein Schluck kostet 20 Ladungen statt 10", "Voll reicht sie für 3 Schlucke statt 6"),
         texts(now, flask("Life", 150, 10, 20, 60, "")), "Mehr, aber langsamer und teurer");
     same(List.of(true, false, false, false), GearCheck.compare(now, new Item(flask("Life", 150, 10, 20, 60, ""))).stream().map(GearCheck.Change::better).toList(), "Drei Nachteile zählen als Nachteile");
-    same("Vor allem mehr: Füllt pro Schluck 150 Leben auf statt 100. Dafür weniger: Tempo: 15 Leben pro Sekunde statt 25.", GearCheck.summary(GearCheck.compare(now, new Item(flask("Life", 150, 10, 20, 60, "")))), "In einem Satz");
+    same("Dafür spricht vor allem: Füllt pro Schluck 150 Leben auf statt 100. Dagegen: Tempo: 15 Leben pro Sekunde statt 25.", GearCheck.summary(GearCheck.compare(now, new Item(flask("Life", 150, 10, 20, 60, "")))), "In einem Satz");
     same(List.of(), texts(now, flask("Life", 100, 4, 10, 60, "")), "Gleiche Flasche, kein Unterschied");
     same(List.of(), GearCheck.open(List.of(now), new Item(flask("Life", 100, 4, 10, 60, "")), true), "Und nichts offen");
     same(List.of(), texts(now, flask("Mana", 900, 1, 1, 60, "")), "Leben gegen Mana wird nicht verglichen");

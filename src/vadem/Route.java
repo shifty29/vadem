@@ -229,7 +229,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Erst die Frage nach dem Fundstück. Mit „Ja“ geht es zur Abgabe, mit „Nein“ zum Fundort. */
   private Lead ask(Lead.Kind kind, Guide.Step step, Guide.Step goal) {
-    return new Lead(kind, step, goal, goal.get("dabei"), isCarried(goal) ? "Unsicher? Sieh im Inventar nach." : "Unsicher? Sieh rechts in der Questliste nach.", null, Lead.Way.ASK);
+    return new Lead(kind, step, goal, goal.get("dabei"), isCarried(goal) ? "Wenn du es nicht mehr weißt, sieh im Inventar nach." : "Wenn du es nicht mehr weißt, sieh rechts in der Questliste nach.", null, Lead.Way.ASK);
   }
 
   /** Müsste man dafür woandershin, ohne dass feststeht, ob man das Fundstück nicht längst hat? */
@@ -571,7 +571,7 @@ record Route(Guide guide, Progress progress) {
   /** Woran man merkt, dass der Schritt fertig ist. */
   String finish(Guide.Step step) {
     if (!step.get("ende").isEmpty()) return step.get("ende");
-    if (isWayOut(step)) return "Sobald du in " + guide.nameOf(step.section().get("weiter")) + " bist. Das hakt sich selbst ab.";
+    if (isWayOut(step)) return "Sobald du in " + guide.nameOf(step.section().get("weiter")) + " ankommst, geht es hier weiter.";
     if (!step.get("quest").isEmpty()) return "Rechts in der Questliste steht bei „" + step.get("quest") + "“ ein neuer Satz.";
     return step.isStory() ? "Rechts in der Questliste steht ein neuer Satz." : "";
   }

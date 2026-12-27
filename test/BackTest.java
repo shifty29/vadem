@@ -381,7 +381,7 @@ public class BackTest {
     System.out.println("-- Von der Karte zur Legende und zurück");
     var rig = rig(15, "G1_town", "G1_14", "G1_15");
     rig.has(true, "Zur Karte: Drei Stockwerke hintereinander gezeichnet.");
-    rig.click("Was bedeuten die Zeichen?");
+    rig.click("Zeichen auf der Karte erklären");
     rig.has(true, "Treppe zum nächsten Stockwerk");
     rig.has(true, "Gestrichelte Linie: So hängen die Orte ungefähr zusammen.");
     picture(rig, "legende");

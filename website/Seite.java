@@ -269,7 +269,7 @@ public final class Seite {
     if (place) parts.put(text("feld.weg"), step.get("weg"));
     parts.put(text("feld.boss"), step.get("boss"));
     if (place) parts.put(text("feld.versuche"), Atlas.isMap(step.section().id()) ? guide.atlas().chart(step.section().id()).tries() : "");
-    if (!step.section().id().equals(Guide.MANUAL) && !step.section().id().equals(Guide.HELP)) parts.put(text("feld.fertig"), place ? tickable ? neutral.finish(step).replace(" Das hakt sich selbst ab.", "") : neutral.finish(step) : step.get("ende"));
+    if (!step.section().id().equals(Guide.MANUAL) && !step.section().id().equals(Guide.HELP)) parts.put(text("feld.fertig"), place ? tickable ? neutral.finish(step).replace(" ankommst, geht es hier weiter.", " bist.") : neutral.finish(step) : step.get("ende"));
     if (!place) parts.put(text("feld.tipp"), step.get("tipp"));
     if (!place) parts.put(text("feld.warum"), step.get("warum"));
     if (!step.get("tun").isEmpty()) out.append("<p>").append(rich(step.get("tun"))).append("</p>\n");

@@ -1,4 +1,10 @@
-Vadem macht im Spiel Platz, zeigt dir kopierte Teile gleich und kennt jetzt deine echten Werte.
+Vadem sieht neu aus, macht im Spiel Platz, zeigt dir kopierte Teile gleich und kennt jetzt deine echten Werte.
+
+**Neues Aussehen**
+
+- **Dein Weg steht am Rand:** Eine Linie führt vom Schritt, an dem du bist, zum nächsten. Verfolgst du ein eigenes Ziel oder machst einen Abstecher, zweigt sie ab, und unten siehst du, wo es zurück auf den Hauptweg geht
+- **Weniger Kästen:** Text und Zeichen stehen auf einem Blatt, die Kopfzeile hat für jedes Gebiet eigene Höhenlinien
+- **Texte überarbeitet:** Viele Tipps und Hinweise sind neu geschrieben. „Muss ich das machen?“ heißt jetzt „Personen und Quests“
 
 **Im Spiel**
 

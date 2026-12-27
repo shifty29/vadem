@@ -51,9 +51,9 @@ weiter: G3_2_1
   bonus: ja
   fertig: hier You have received 2 Passive Skill Points
 - LOHNT | The Venom Crypts: Schlangengift holen
-  tun: Hineingehen, siehe dort.
+  tun: Geh hinein und hol drinnen das Gift für Servi.
   weg: Direkt neben dem Wegpunkt. Folge den Schlangen am Boden.
-  lohn: dauerhafter Bonus nach Wahl
+  lohn: dauerhafter Bonus zum Aussuchen
   quest: The Slithering Dead
   fertig: gebiet G3_4
 - KANN | Händlerin Gwendolyn Albright
@@ -70,7 +70,7 @@ wp: nein
   tun: Leiche anklicken, Gift nehmen, Portal in die Stadt, Servi geben.
   weg: Folge den menschlichen Gegnern bis zum Raum „Den of the Serpent Priestess“.
   punkt: Nur noch Tiere, keine Menschen? | Dann bist du im falschen Gang. Geh zur letzten Abzweigung zurück und dorthin, wo wieder Menschen stehen.
-  lohn: danach ein dauerhafter Bonus nach Wahl
+  lohn: danach ein dauerhafter Bonus zum Aussuchen
   quest: The Slithering Dead
 - KANN | Abyss
   tun: Lauf an den Rissen im Boden entlang und töte alles, was herauskommt. Ist ein Riss leer, schließt er sich.
@@ -83,7 +83,7 @@ wenn: gebiet G3_4
   fund: Schlangengift holen (Corpse-snake Venom)
   dabei: Hast du das Schlangengift dabei?
   tun: Eins von drei: 25 % Stun Threshold (schwerer zu betäuben), 30 % Elemental Ailment Threshold (schwerer zu verbrennen, schocken, einfrieren) oder 25 % Mana-Regeneration.
-  lohn: dauerhafter Bonus nach Wahl
+  lohn: dauerhafter Bonus zum Aussuchen
   bonus: ja
   frage: Hast du Servi das Schlangengift gebracht?
   ring: 52660 Venom Draught
@@ -141,7 +141,7 @@ von: G3_5
   punkt: Vorher | Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.
   punkt: Vor jeder Runde | Du wählst eine von drei Erschwernissen, und sie sammeln sich an. Nimm, was deinem Charakter am wenigsten schadet.
   punkt: Nur ein Leben | Stirbst du, ist der Lauf vorbei. Der Schlüssel aus der Quest kommt zurück, du kannst es beliebig oft versuchen. „Honour“ wie in Akt 2 gibt es hier nicht.
-  ende: Nach der vierten Runde bekommst du die Punkte. Sind beide verteilt, hakt sich das selbst ab.
+  ende: Nach der vierten Runde bekommst du die Punkte. Sind beide verteilt, ist der Schritt erledigt.
   lohn: +2 Punkte in der Aufstiegsklasse
   bonus: ja
   frage: Hast du die Trial of Chaos in Akt 3 geschafft?
@@ -158,7 +158,7 @@ weiter: G3_6_2
   tun: Kleinen Seelenkern finden, zum Steinaltar bei Alva tragen.
   weg: Er liegt in einem der zwei Räume links und rechts vom Altar.
   quest: Legacy of the Vaal
-  tipp: Kern verloren? Am Checkpoint neu starten (Esc), dann liegt er wieder da.
+  tipp: Hast du den Kern verloren, starte am Checkpoint neu (Esc). Dann liegt er wieder da.
 - STORY | Tür zu Jiquani's Sanctum öffnen
   tun: Weitere kleine Kerne aus den Seitenräumen holen und einsetzen.
   weg: Den großen Gang geradeaus bis ans Ende, der roten Linie nach.
@@ -183,7 +183,7 @@ von: G3_6_1
   weg: Zwei Hälften wie ein U. Die Generatoren stehen jeweils ganz hinten.
   ende: Alva sagt „The Soul Core is charged!“
   quest: Legacy of the Vaal
-  tipp: Zweiter Kern fehlt? Beim Generator den Checkpoint holen, dann Esc und neu starten. Der Kern liegt oft gleich daneben. Vorher keinen Kern tragen.
+  tipp: Wenn du den zweiten Kern nicht findest, hol beim Generator den Checkpoint, drück Esc und starte dort neu. Oft liegt der Kern dann gleich daneben. Trag dabei keinen Kern mit dir herum.
   fertig: The Soul Core is charged!
 - STORY | Zicoatl töten, Large Soul Core nehmen
   tun: Zurück zum Start, großen Kern anklicken, Boss töten, Kern aufheben. Dann Wegpunkt zu den Jungle Ruins.
@@ -201,7 +201,7 @@ weiter: G3_2_2
   ende: Der Eingang zu The Matlan Waterways ist offen.
   frage: Ist der Eingang zu The Matlan Waterways offen?
   quest: Legacy of the Vaal
-  tipp: Noch kein Large Soul Core? Den lässt Zicoatl in Jiquani's Sanctum fallen. Kein Altar beim Wegpunkt? Dann rechts in der Questliste nachsehen, welches Gebiet genannt wird.
+  tipp: Den Large Soul Core lässt Zicoatl in Jiquani's Sanctum fallen. Steht beim Wegpunkt kein Altar, sieh rechts in der Questliste nach, welches Gebiet sie nennt.
 
 == G3_2_2 | The Matlan Waterways
 level: 39
@@ -275,7 +275,7 @@ weiter: G3_11
   lohn: Forgemaster's Bench
   fertig: gebiet G3_9
 - KANN | Foul Quarters
-  tun: Liegt abseits vom Weg. Wo ungefähr, zeigt die Karte.
+  tun: Liegt abseits vom Weg. Die Karte zeigt dir ungefähr, wo.
   lohn: Gold
 
 == G3_9 | The Molten Vault
@@ -388,7 +388,7 @@ weiter: G3_17
   lohn: +2 Punkte im Passivbaum
   herkunft: Altar in Aggorat | Zähl im Passivbaum (Taste P) deine Punkte, verteilte und freie. Es sind 1 weniger als dein Level und dazu 2 für jedes Buch, das du gelesen hast.
   bonus: ja
-  tipp: Kein Herz? Die großen Krieger lassen es auch hier fallen.
+  tipp: Falls dir das Herz noch fehlt: Die großen Krieger lassen es auch hier fallen.
   fertig: hier You have received 2 Passive Skill Points
 
 == G3_17 | The Black Chambers

@@ -358,9 +358,9 @@ public final class AimTest {
         "Ogham Farmlands  ·  Dein Ziel", "Una's Lute holen · +2 Punkte", "Der Hauptweg führt hier auch nach Ogham Village.");
     rig.zone("G1_town", 1, 1);
     station(rig, "Im Lager, ob er die Laute hat, ist unklar", "Dein Ziel: Unas Laute", "Hast du Unas Laute dabei?",
-        "Clearfell Encampment  ·  Dein Ziel", "Hast du Unas Laute dabei?", "Unsicher? Sieh im Inventar nach.", "Ja", "Nein");
+        "Clearfell Encampment  ·  Dein Ziel", "Hast du Unas Laute dabei?", "Wenn du es nicht mehr weißt, sieh im Inventar nach.", "Ja", "Nein");
     rig.has(false, "Ogham Farmlands“");
-    rig.has(true, "Schon abgegeben? Dann klick auch auf „Ja“.");
+    rig.has(true, "Wenn du es schon abgegeben hast, klick auch auf „Ja“.");
     is(rig.app.guideWindow().focus() == null, "Vor der Antwort hat auch die Karte keinen Ring");
     var has = again(rig);
     has.click("Ja");
@@ -421,7 +421,7 @@ public final class AimTest {
     is(marked(rig, "G1_13_1").contains("Una's Lute"), "Die Karte zeigt die Hütte");
     rig.zone("G1_town", 1, 1);
     station(rig, "Im Lager, noch kein Buch", "Abstecher für +2 Punkte", "Hast du Unas Laute dabei?",
-        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Hast du Unas Laute dabei?", "Unsicher? Sieh im Inventar nach.", "Ja", "Nein");
+        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Hast du Unas Laute dabei?", "Wenn du es nicht mehr weißt, sieh im Inventar nach.", "Ja", "Nein");
     nextSecond();
     book(rig);
     is(rig.app.progress().isUndecided(step(rig, LUTE)) && !done(rig, LUTE) && !done(rig, CROWBELL), "Woher das Buch war, ist offen");
@@ -454,7 +454,7 @@ public final class AimTest {
     crowbell.click("The Crowbell");
     is(!done(crowbell, LUTE) && done(crowbell, CROWBELL) && crowbell.app.progress().detour().key().equals(LUTE), "Von Crowbell: Die Laute bleibt offen und der Abstecher gemerkt");
     station(crowbell, "Von Crowbell", "Abstecher für +2 Punkte", "Hast du Unas Laute dabei?",
-        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Hast du Unas Laute dabei?", "Unsicher? Sieh im Inventar nach.", "Ja", "Nein");
+        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Hast du Unas Laute dabei?", "Wenn du es nicht mehr weißt, sieh im Inventar nach.", "Ja", "Nein");
     crowbell.click("Nein");
     station(crowbell, "Nicht dabei", "Abstecher für +2 Punkte", "Für Unas Laute zurück in die Ogham Farmlands",
         "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Für Unas Laute zurück in die Ogham Farmlands", "Varrics Werkbank bleibt gemerkt.");
@@ -565,7 +565,7 @@ public final class AimTest {
     is(rig.app.hero().name().equals("Probe") && aim(rig).equals(CROWBELL) && rig.app.progress().detour() != null, "Zurück bei der ersten: Ziel und Abstecher wie vorher");
     rig.app.refresh();
     rig.click("Nachschlagen");
-    rig.click("Muss ich das machen?");
+    rig.click("Personen und Quests");
     rig.click("Finn");
     is(aim(rig).equals(CROWBELL), "Nachschlagen ändert das Ziel nicht");
     rig.click("Belohnung bei Finn holen");
@@ -660,7 +660,7 @@ public final class AimTest {
     rig.has(true, "Maus im Spiel aufs Teil halten › Strg+C › Tasten loslassen › F6.");
     app.showItem(Copied.of(GearTest.BOOTS));
     show(rig, "Erstes Teil kopiert");
-    rig.has(true, "Stiefel erkannt · Noch nicht gespeichert");
+    rig.has(true, "Stiefel erkannt, noch nicht gespeichert");
     is(app.own().worn(GearCheck.Place.BOOTS) == null, "Erkannt ist nicht gespeichert");
     Shots.save(Shots.shot(app, false), "ziel-teil");
     rig.click("Trage ich");
@@ -676,7 +676,7 @@ public final class AimTest {
     rig.has(true, "Zugriff gerade nicht möglich. Drück im Spiel noch einmal F6.");
     is(app.own().worn(GearCheck.Place.BOOTS) != null, "Ein Fehlschlag ändert nichts an der Ausrüstung");
     app.showItem(Copied.of(GearTest.RING));
-    rig.has(true, "Ring erkannt · Noch nicht gespeichert");
+    rig.has(true, "Ring erkannt, noch nicht gespeichert");
     app.showItem(Copied.of(GearTest.RING));
     show(rig, "Derselbe Ring noch einmal");
     rig.has(true, "Dort liegt noch derselbe Text wie eben. Für ein anderes Teil drück im Spiel erst wieder Strg+C.");
@@ -765,7 +765,7 @@ public final class AimTest {
     rig.has(true, "Hin Falls freigeschaltet: Wegpunkt „Ogham Farmlands“ auf der Weltkarte anklicken. Sonst zu Fuß über Hunting Grounds.");
     ask(rig, "Una", "", "Hast du Unas Laute dabei? Freiwillig: +2 Punkte", "Weiter in die Hunting Grounds\nUna den Ring von Lachlann geben");
     rig.click("Nachschlagen");
-    rig.click("Muss ich das machen?");
+    rig.click("Personen und Quests");
     rig.click("Varric");
     rig.click("Forged in Blood");
     rig.click("Verfolgen");
@@ -788,7 +788,7 @@ public final class AimTest {
   /** Öffnet die Seite zu diesem Namen und sieht nach, was dort steht. */
   private static void ask(Rig rig, String name, String... texts) {
     rig.click("Nachschlagen");
-    rig.click("Muss ich das machen?");
+    rig.click("Personen und Quests");
     rig.click(name);
     show(rig, "Nachgeschlagen: " + name);
     for (String text : texts) if (!text.isEmpty()) rig.has(true, text);

@@ -64,9 +64,9 @@ final class ImportPage {
       board.gap(3);
       board.text("In Path of Building die Figur aktualisieren, dann „Generate“ und „Copy“. Hier einfügen.", 13, false, Theme.TEXT);
       board.gap(9);
-      board.buttons(0, List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter)));
+      board.buttons(List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter)));
       board.gap(4);
-      board.link(window.isUnfolded(ALL_STEPS) ? "Schritte ausblenden" : ALL_STEPS, 0, window.unfold(ALL_STEPS));
+      board.link(window.isUnfolded(ALL_STEPS) ? "Schritte ausblenden" : ALL_STEPS, window.unfold(ALL_STEPS));
       if (window.isUnfolded(ALL_STEPS)) {
         board.gap(3);
         allSteps();
@@ -74,7 +74,7 @@ final class ImportPage {
     }
     if (!app.importer().canUndo()) return;
     board.gap(6);
-    board.notice("War es beim letzten Mal der falsche Code? Dann stellt Vadem den Stand davor wieder her. Was du oder das Spiel seitdem geändert haben, bleibt.", Theme.TEXT,
+    board.notice("Wenn es beim letzten Mal der falsche Code war, stellt Vadem den Stand davor wieder her. Was du oder das Spiel seitdem geändert haben, bleibt.", Theme.TEXT,
         List.of(new Board.Button("Letztes Einlesen zurücknehmen", Board.Look.SECOND, () -> {
           window.leave(GuideWindow.Tab.HERO, "");
           app.importer().undo();
@@ -89,7 +89,7 @@ final class ImportPage {
     board.part("4", "Klick weiter unten auf „Generate“ und dann auf „Copy“.");
     board.part("5", "Klick hier auf „Einfügen“. Diese Seite bleibt offen, während du in Path of Building bist.");
     board.gap(9);
-    board.buttons(12, List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter),
+    board.buttons(List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter),
         new Board.Button("Path of Building laden", Board.Look.SECOND, () -> app.opener().page(App.PATH_OF_BUILDING))));
     board.gap(8);
     board.text("Bei diesem Klick sieht Vadem einmal in die Zwischenablage. Dein Passwort sieht es nie: Angemeldet wird im Browser bei GGG. Alles bleibt auf deinem PC.", 12.5, false, Theme.SOFT);
@@ -140,7 +140,7 @@ final class ImportPage {
           List.of(new Board.Button("Nein, verwerfen", Board.Look.MAIN, drop.click()), new Board.Button("Ja, trotzdem übernehmen", Board.Look.SECOND, take)));
       return;
     }
-    board.buttons(12, List.of(new Board.Button("Für " + (hero.name().isEmpty() ? "deinen Charakter" : hero.name()) + " übernehmen", foreign ? Board.Look.SECOND : Board.Look.MAIN, foreign ? window.then(() -> askedForeign = true) : take), drop));
+    board.buttons(List.of(new Board.Button("Für " + (hero.name().isEmpty() ? "deinen Charakter" : hero.name()) + " übernehmen", foreign ? Board.Look.SECOND : Board.Look.MAIN, foreign ? window.then(() -> askedForeign = true) : take), drop));
   }
 
   /** Lauter leere Plätze schreibt Path of Building auch dann, wenn dort nie Ausrüstung geladen wurde. */

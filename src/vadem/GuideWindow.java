@@ -180,8 +180,8 @@ final class GuideWindow {
   }
 
   /** Ein kleiner Verweis auf die Seite, die mehr dazu sagt. */
-  void more(String title, int indent) {
-    if (!title.isEmpty()) board.link(title, indent, () -> explain(title));
+  void more(String title) {
+    if (!title.isEmpty()) board.link(title, () -> explain(title));
   }
 
   /** Blättert weiter, wenn die jetzige Seite erledigt ist und niemand mehr zu ihr zurückwill. */
@@ -209,7 +209,7 @@ final class GuideWindow {
 
   /** Zum Suchtext für den Händler. Die Suche im Spiel vergleicht mit dem Text der Teile, und den kennt Vadem nur auf Englisch. */
   void searchLink() {
-    if (!app.hero().isTranslated()) board.link("Suchtext für den Händler", 0, () -> show(Tab.HERO, SEARCH));
+    if (!app.hero().isTranslated()) board.link("Suchtext für den Händler", () -> show(Tab.HERO, SEARCH));
   }
 
   boolean isOpen(String key) {
@@ -309,11 +309,11 @@ final class GuideWindow {
     else {
       header();
       heroLine();
-      board.gap(3);
-      board.divider();
-      board.gap(4);
+      board.gap(5);
       if (settings) {
+        board.endHead(app.progress().zone);
         board.startScrolling();
+        board.gap(3);
         settingsPage.build();
       } else content();
     }
@@ -344,7 +344,11 @@ final class GuideWindow {
     String zone = app.progress().zone;
     String kind = zone.isEmpty() || lead == null && own == null ? "" : own != null ? own.isStory() ? "Hauptweg" : "freiwillig" : NowTab.label(app.route(), lead, true);
     header(zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName() + (kind.isEmpty() ? "" : "  ·  " + kind), Theme.bold(12), own == null && lead != null && lead.isMain() || kind.isEmpty() ? Theme.SOFT : Theme.GOLD);
+    board.gap(3);
+    board.endHead(zone);
+    board.gap(3);
     if (zone.isEmpty()) return;
+    if (own != null || lead != null) board.stop(own == null && isDetour(lead));
     if (own != null) board.text(app.route().headline(own), 14, true, Theme.TEXT);
     else if (lead != null) {
       board.text(app.route().briefTitle(lead) + (lead.kind() == Lead.Kind.AIM && lead.way() == Lead.Way.HERE && !lead.goal().gain().isEmpty() ? " · " + lead.goal().gain() : ""), 14, true, Theme.TEXT);
@@ -354,8 +358,13 @@ final class GuideWindow {
     nowTab.small(lead, own, steps.details());
   }
 
+  /** Führt der Schritt gerade vom Hauptweg weg? */
+  static boolean isDetour(Lead lead) {
+    return !lead.isMain();
+  }
+
   private void header() {
-    header(app.progress().zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName(), Theme.title(20), Theme.GOLD);
+    header(app.progress().zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName(), Theme.title(23), Theme.TEXT);
   }
 
   private void header(String title, Font font, Color color) {
@@ -383,12 +392,12 @@ final class GuideWindow {
     if (!showHeroes) return;
     if (guess) {
       board.gap(4);
-      board.link("Ja, ich spiele " + hero.name(), 0, then(() -> plays(hero)));
+      board.link("Ja, ich spiele " + hero.name(), then(() -> plays(hero)));
     }
     var others = app.session().roster().named().stream().filter(h -> h != hero).toList();
     board.gap(4);
     board.text(others.isEmpty() ? "Andere Charaktere erscheinen hier, sobald sie ein Level aufsteigen."
-        : "Falscher Charakter? Klick auf den richtigen.", 12.5, false, Theme.SOFT);
+        : "Wenn das der falsche Charakter ist, klick auf den richtigen.", 12.5, false, Theme.SOFT);
     for (var other : others) {
       board.gap(4);
       board.card(new Board.Card("", other.name() + ", Level " + other.level(), app.guide().nameOf(other.progress().zone), "", "", Theme.SOFT), false, then(() -> plays(other)));
@@ -448,10 +457,14 @@ final class GuideWindow {
     if (tab == Tab.NOW) news = false;
     long tips = app.advice().tips().stream().filter(t -> t.topic() != Advice.Topic.SHOW).count();
     board.tabs(List.of(new Board.Choice("Jetzt", tab == Tab.NOW, news, () -> show(Tab.NOW, "")), tab("Charakter" + (tips > 0 ? ": " + tips + (tips == 1 ? " Tipp" : " Tipps") : ""), Tab.HERO), tab("Nachschlagen", Tab.LOOKUP)));
-    board.gap(6);
+    board.endHead(app.progress().zone);
     // Der Rückweg rollt nicht mit, sonst müsste man auf langen Seiten erst wieder nach oben.
-    if (!page.isEmpty() || !past.isEmpty() && !past.getLast().page().isEmpty()) board.back(this::back);
+    if (!page.isEmpty() || !past.isEmpty() && !past.getLast().page().isEmpty()) {
+      board.gap(5);
+      board.back(this::back);
+    }
     board.startScrolling();
+    board.gap(4);
     if (!app.messages().problem().isEmpty()) {
       board.notice(app.messages().problem(), Theme.WARN, List.of());
       board.gap(4);
@@ -523,7 +536,7 @@ final class GuideWindow {
       return;
     }
     board.gap(4);
-    more(tip.page(), 12);
+    more(tip.page());
     String target = switch (tip.topic()) {
       case TREE -> "baum";
       case SKILLS -> "skills";
@@ -532,7 +545,7 @@ final class GuideWindow {
     };
     if (target.isEmpty()) return;
     board.gap(9);
-    board.buttons(12, List.of(new Board.Button(switch (target) {
+    board.buttons(List.of(new Board.Button(switch (target) {
       case "baum" -> "Welcher Punkt?";
       case "skills" -> "Was genau?";
       default -> tip.topic() == Advice.Topic.SHOW ? "So geht das" : "Meine Ausrüstung";
@@ -543,16 +556,18 @@ final class GuideWindow {
 
   private void reading() {
     board.mark();
-    board.header(App.NAME, Theme.title(22), Theme.TEXT, List.of(CLOSE));
-    board.divider();
+    board.header(App.NAME, Theme.title(26), Theme.TEXT, List.of(CLOSE));
+    board.gap(5);
+    board.endHead(App.NAME);
     board.gap(6);
     board.text("Vadem liest das Log von Path of Exile 2. Es ist groß, deshalb dauert das einen Moment.", 13.5, false, Theme.TEXT);
   }
 
   private void welcome() {
     board.mark();
-    board.header(App.NAME, Theme.title(22), Theme.TEXT, List.of(CLOSE));
-    board.divider();
+    board.header(App.NAME, Theme.title(26), Theme.TEXT, List.of(CLOSE));
+    board.gap(5);
+    board.endHead(App.NAME);
     board.gap(6);
     board.text("Bevor es losgeht", 14.5, true, Theme.TEXT);
     board.part("Liest", "die Logdatei von Path of Exile 2 (Client.txt). Darin steht, welches Gebiet du betrittst, dein Level, Quests und verteilte Punkte. Auch Chat steht darin, der wird sofort verworfen.");
@@ -565,6 +580,6 @@ final class GuideWindow {
       board.text("Vadem hat die Logdatei nicht gefunden. Du kannst sie gleich selbst auswählen.", 12.5, false, Theme.WARN);
     }
     board.gap(10);
-    board.buttons(0, List.of(new Board.Button("Einverstanden", Board.Look.MAIN, app::agree), new Board.Button("Beenden", Board.Look.QUIET, App::quit)));
+    board.buttons(List.of(new Board.Button("Einverstanden", Board.Look.MAIN, app::agree), new Board.Button("Beenden", Board.Look.QUIET, App::quit)));
   }
 }

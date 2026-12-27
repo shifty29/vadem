@@ -45,7 +45,7 @@ Quellen und Lizenzen
   Kartenskizzen: Qutm von Vyary (Apache-Lizenz 2.0), umgewandelt, berichtigt und übersetzt.
   Passivbaum, Gems, Gegenstandsstufen, Gebietsnamen, Karten im Endgame: Path of Building Community (MIT).
   Fakten im Handbuch und zum Endgame: PoE2-Wiki (CC BY-NC-SA 3.0) und PoE2DB, in eigenen Worten.
-  Schriften: Atkinson Hyperlegible Next und Cormorant SC (SIL Open Font License 1.1).
+  Schriften: Atkinson Hyperlegible Next und Grenze (SIL Open Font License 1.1).
   Symbole und Programmzeichen: selbst gezeichnet. Es sind keine Bilder oder Schriften von
   Grinding Gear Games enthalten.
   Path of Exile ist eine Marke von Grinding Gear Games.

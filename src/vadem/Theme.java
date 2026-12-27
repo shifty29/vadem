@@ -14,9 +14,12 @@ import java.util.Map;
 /** Farben, Schriften und Größe an einer Stelle. */
 final class Theme {
   static final Color BACK = new Color(0x152321);
-  static final Color CARD = new Color(0x20332F);
-  static final Color CARD_OPEN = new Color(0x2A413C);
-  static final Color EDGE = new Color(0x74694A);
+  /** Der Streifen hinter der Kopfzeile und die Höhenlinien darauf. */
+  static final Color HEAD = new Color(0x1E332E);
+  static final Color LINES = new Color(0x3F6055);
+  static final Color CARD = new Color(0x22372F);
+  static final Color CARD_OPEN = new Color(0x2E4A41);
+  static final Color EDGE = new Color(0x47685C);
   static final Color TEXT = new Color(0xEEE4CF);
   static final Color SOFT = new Color(0xB4C8BD);
   static final Color GOLD = new Color(0xE5C17C);

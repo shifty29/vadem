@@ -92,6 +92,18 @@ final class RichText {
     return (int) Math.ceil(lines.size() * size * LINE_HEIGHT);
   }
 
+  /** Höhe einer Zeile. */
+  double line() {
+    return size * LINE_HEIGHT;
+  }
+
+  /** Wo die letzte Zeile aufhört. */
+  float end() {
+    if (lines.getLast().isEmpty()) return 0;
+    var last = lines.getLast().getLast();
+    return last.x() + width(last.text(), last.font());
+  }
+
   float widest() {
     return widest;
   }

@@ -14,7 +14,7 @@ Vadem is in German for now and reads the English version of the game. An English
 ## Was es kann
 
 - **Der nächste Schritt steht immer oben**, und darüber, wofür er gut ist: Hauptweg, dein Ziel oder ein Abstecher. Darunter, was sich im selben Gebiet noch lohnt. Nette Beute und alles aus der Liga bleiben zugeklappt.
-- **Behält dein eigenes Ziel im Blick.** Wähl einen Boss, einen Bonus oder eine Quest, und Vadem führt dich hin, auch nach Tod, Umweg und Neustart. Nachschlagen kannst du auch: „Muss ich das machen?“
+- **Behält dein eigenes Ziel im Blick.** Wähl einen Boss, einen Bonus oder eine Quest, und Vadem führt dich hin, auch nach Tod, Umweg und Neustart. Nachschlagen kannst du auch: „Personen und Quests“
 - **Liest deinen Charakter auf einmal ein.** Mit einem kopierten Code aus [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) kennt Vadem Ausrüstung, Skills, Passivbaum und alle Boni der Kampagne. Es sagt dir dann genau, was noch fehlt.
 - **Prüft deine Ausrüstung.** Gegenstand im Spiel mit Strg+C kopieren, auf Wunsch reicht das schon, sonst danach F6: Vadem sagt, was er macht, ob er zu deinem Level passt, ob er besser ist als das, was du trägst, und was dich der Wechsel kostet.
 - **Sagt dir, was dich stärker macht und woher du es bekommst.** Freie Punkte, bessere Waffe, Flaschen, die Resistenz für den Endboss, vergessene Boni, neue Skills aus deinem Build. Stirbst du zweimal an derselben Stelle, stehen die drei wichtigsten Tipps gleich beim Schritt, in der Stadt die besten Käufe.
@@ -59,6 +59,6 @@ Eigener Code: [MIT](LICENSE). Übernommen und angepasst:
 | Kartenskizzen | [Vyary/qutm](https://github.com/Vyary/qutm), umgewandelt, berichtigt, übersetzt | Apache 2.0 |
 | Passivbaum, Gems, Gegenstandsstufen, Gebietsnamen, Karten und Bosse im Endgame | [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) | MIT |
 | Fakten im Handbuch und zum Endgame | [PoE2DB](https://poe2db.tw), [PoE2-Wiki](https://www.poe2wiki.net), in eigenen Worten | |
-| Schriften | Atkinson Hyperlegible Next, Cormorant SC | OFL 1.1 |
+| Schriften | Atkinson Hyperlegible Next, Grenze | OFL 1.1 |
 
 Alle Symbole sind selbst gezeichnet. Es sind keine Bilder oder Schriften von Grinding Gear Games enthalten.

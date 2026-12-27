@@ -54,7 +54,7 @@ gruppe: Inseln
   tun: Shark Fin nehmen und später Kaimana geben. Sie steht in Ngakanu, nach Akt 4 am Hafen in Kingsmarch.
   weg: Shark Pit.
   boss: Er hinterlässt Becken mit Piranhas und wirft Wirbel aus Haien.
-  lohn: später ein dauerhafter Bonus nach Wahl
+  lohn: später ein dauerhafter Bonus zum Aussuchen
   quest: Tribal Medicine
 - LOHNT | Kartenstück beim Petrified Pirate
   tun: Anklicken und mitnehmen.
@@ -215,7 +215,7 @@ von: G4_1_1
   lohn: öffnet Eye of Hinekora
   fertig: gebiet G4_4_1
 - KANN | Volcanic Nest
-  tun: Zwei Golems töten. Zuerst den Blitz-Golem gibt einen Ruby Ring, zuerst den Feuer-Golem einen Topaz Ring.
+  tun: Zwei Golems töten. Stirbt der Blitz-Golem zuerst, bekommst du einen Ruby Ring, stirbt der Feuer-Golem zuerst, einen Topaz Ring.
   lohn: Resistenz-Ring
 
 == G4_4_1 | Eye of Hinekora
@@ -228,7 +228,7 @@ reise: Schiff in Kingsmarch, Makoru
   tun: Matiki am Brunnen ansprechen, in den Brunnen schauen, drei Räume mit Gegnern schaffen.
   weg: Immer geradeaus.
   quest: Trial of the Ancestors
-  tipp: Insel lässt sich nicht ansteuern? Dann sitzt Matiki noch im Käfig in den Volcanic Warrens.
+  tipp: Lässt sich die Insel nicht ansteuern, sitzt Matiki noch im Käfig in den Volcanic Warrens.
   fertig: gebiet G4_4_2
 - LOHNT | In The Silent Hall beten
   hiess: The Silent Hall
@@ -299,7 +299,7 @@ von: G4_4_1
 - LOHNT | Yama the White besiegen
   tun: Silbermünze (Silver Coin) aufheben, dann weiter zum Trial of the Ancestors.
   weg: Am Rand des Gebiets entlang.
-  boss: Löst seine Klone auf, indem du hinläufst. Hält er die Zeit an, such die Kopie mit der sicheren Zone.
+  boss: Seine Klone verschwinden, wenn du zu ihnen hinläufst. Hält er die Zeit an, such die Kopie mit der sicheren Zone.
   lohn: führt zu +2 Punkten
   quest: Trial of the Ancestors
   fertig: gebiet G4_4_3
@@ -342,7 +342,7 @@ weiter: G4_8b
   tun: Mit dem Hooded One reden, danach fährt Makoru dich nach Arastas.
   ende: Die Questliste sagt „Travel to Arastas“.
   quest: The Search
-  tipp: Arastas fehlt auf der Karte? Dann fehlt noch ein Waffenteil. Die Questliste zählt mit.
+  tipp: Solange Arastas auf der Karte fehlt, fehlt dir noch ein Waffenteil. Die Questliste zählt mit.
 
 == G4_town | Kingsmarch
 wenn: gebiet G4_3_1 && gebiet G4_7 && gebiet G4_2_1 && gebiet G4_1_1
@@ -404,7 +404,7 @@ reise: Schiff in Kingsmarch, Rhodri
   fund: Great White One töten
   dabei: Hast du die Shark Fin dabei?
   tun: Sie steht hier. Nach dem Endboss findest du sie am Hafen in Kingsmarch.
-  lohn: dauerhafter Bonus nach Wahl
+  lohn: dauerhafter Bonus zum Aussuchen
   bonus: ja
   frage: Hast du den Great White One besiegt und Kaimana die Shark Fin gebracht?
   ring: 61963 Karui Lesson
@@ -425,7 +425,7 @@ von: G4_11_1b
 - STORY | Tavakai, the Chieftain töten
   tun: Endboss von Akt 4. Danach mit ihm reden und Portal.
   weg: Nach Norden. Checkpoints an den Seiten sind Sackgassen.
-  boss: Drei Phasen mit fünf Elementen. Leuchtet Kitavas Zeichen, nicht mitschlagen, sonst heilt er sich. Hakenwurf ausweichen.
+  boss: Drei Phasen mit fünf Elementen. Leuchtet Kitavas Zeichen, nicht mitschlagen, sonst heilt er sich. Seinem Hakenwurf ausweichen.
   check: Feuer, Kälte, Blitz
   ende: Er sagt „What... what have I done?“
   quest: The Search

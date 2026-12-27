@@ -72,7 +72,7 @@ weiter: G2_2
 - STORY | Risu und Asala ansprechen
   tun: Dann auf der Desert Map nach Traitor's Passage reisen.
   quest: The Trail of Corruption
-  tipp: Nur The Halani Gates auf der Karte? Dann fahr kurz hin und rede am Tor mit Asala. Es ist zu, das gehört so. Danach hier noch einmal Risu und Asala ansprechen.
+  tipp: Wenn auf der Karte nur The Halani Gates steht, fahr kurz hin und rede am Tor mit Asala. Dass es zu ist, gehört so. Danach sprichst du hier Risu und Asala noch einmal an.
 
 == G2_2 | Traitor's Passage
 level: 19
@@ -89,7 +89,7 @@ weiter: G2_3
   boss: Sie taucht hinter dir auf und wirft brennende Dolche. Raus aus dem Giftgas.
   lohn: Zugang zur Aufstiegsklasse
   quest: Ascent to Power
-  tipp: Zu schwer? Lass sie aus. In Deshar bekommst du einfacher einen besseren Schlüssel.
+  tipp: Ist sie dir zu schwer, lass sie aus. In Deshar kommst du leichter an einen besseren Schlüssel.
 - KANN | Bell Chest
   tun: Truhe in einer Sackgasse öffnen.
   lohn: Skill Gem (Level 6)
@@ -103,7 +103,7 @@ von: G2_2
   weg: Immer geradeaus, das Gebiet ist ein Schlauch.
   ende: Beim ersten Tor sagt sie „Hold them back while I open the gate!“
   quest: The Trail of Corruption
-  tipp: Asala hängt fest? Am Checkpoint neu starten (Esc), dann steht sie wieder bei dir.
+  tipp: Wenn Asala festhängt, starte am Checkpoint neu (Esc). Dann steht sie wieder bei dir.
   fertig: hier Jamanra: We will finish this, but not today.
 - STORY | Jamanra, the Risen King besiegen
   tun: Mit wenig Leben flieht er in den Sandsturm. Das gehört so.
@@ -130,7 +130,7 @@ weiter: G2_5_1
   punkt: Honour | Treffer kosten Honour, und Flaschen füllen sie nicht auf. Ist sie weg, ist der Lauf vorbei, auch wenn du noch Leben hast.
   punkt: Den nächsten Raum wählen | Meide Räume mit lila Rahmen, die machen den Rest des Laufs schwerer. Plan unterwegs einen Schrein ein, der Honour auffüllt.
   boss: Rattlecage steht am Ende der Etage. Spiel vorsichtig, jeder Treffer kostet Honour.
-  ende: Du hast eine Klasse gewählt. Sobald du ihren ersten Punkt verteilst, hakt sich das selbst ab.
+  ende: Du hast eine Klasse gewählt. Sobald du ihren ersten Punkt verteilst, ist der Schritt erledigt.
   lohn: Aufstiegsklasse und 2 Punkte
   bonus: ja
   frage: Hast du die Trial of the Sekhemas geschafft und deine Aufstiegsklasse gewählt?
@@ -222,7 +222,7 @@ weiter: G2_4_2
   quest: Ancient Vows
   fertig: gebiet G2_7
 - KANN | The Shrine of Hotak
-  tun: Liegt abseits vom Weg. Wo ungefähr, zeigt die Karte.
+  tun: Liegt abseits vom Weg. Die Karte zeigt dir ungefähr, wo.
   lohn: blaues Amulett
 - KANN | Abandoned Prayer
   tun: Kleiner Nebenraum mit einer Truhe. Lohnt nur, wenn dir ein gutes Amulett fehlt.
@@ -311,7 +311,7 @@ weiter: G2_7
   frage: Hast du beide Relikte im Valley of the Titans in den Altar gelegt?
   ring: 22820 Clan Relics
   quest: Ancient Vows
-  tipp: Fehlt dir eins? Das Sun Clan Relic lassen Hyänen in The Bone Pits fallen, das Kabala Clan Relic Schlangen in Keth. Den gewählten Zusatzbonus kannst du später im Passivbaum (Taste P) wieder ändern.
+  tipp: Falls dir eins fehlt: Das Sun Clan Relic lassen Hyänen in The Bone Pits fallen, das Kabala Clan Relic Schlangen in Keth. Den gewählten Zusatzbonus kannst du später im Passivbaum (Taste P) wieder ändern.
   fertig: increased [Charm]
 - KANN | Abyss
   tun: Lauf an den Rissen im Boden entlang und töte alles, was herauskommt. Ist ein Riss leer, schließt er sich.
@@ -329,7 +329,7 @@ gruppe: Horn
   quest: A Crown of Stone
   frage: Hast du die Flame Ruby von Zalmarath?
 - KANN | Titan's Sword
-  tun: Liegt abseits vom Weg. Wo ungefähr, zeigt die Karte.
+  tun: Liegt abseits vom Weg. Die Karte zeigt dir ungefähr, wo.
   lohn: Lesser Rune
 
 == G2_town | The Ardura Caravan
