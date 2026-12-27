@@ -315,7 +315,8 @@ public final class Gegenproben {
       s.gebiet("G2_12", 31, 900);
       s.gebiet("G2_town", 30, 1);
       s.klick("klein");
-      String klein = s.klein();
+      // Der Kampf liegt in einem anderen Gebiet. Klein steht deshalb erst der Weg dorthin und darunter, was dort zu tun ist.
+      String klein = s.alles();
       return je(klein.contains("Hooded One im Schrein"), klein.contains("Jamanra"), klein);
     });
     probe("E01-frage", "Nach einem Kampf, dessen Sieg das Spiel nicht meldet, fragt Vadem in der Stadt einmal danach.", () -> {

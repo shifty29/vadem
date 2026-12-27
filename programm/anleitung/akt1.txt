@@ -432,7 +432,7 @@ von: G1_11
   tun: Flaschen auffüllen, dann den großen Altar anklicken. Danach den Schädel aufheben, den er fallen lässt.
   weg: Der große Altar, von dem der Rauch kam. Oft gegenüber vom Eingang.
   boss: Der großen lila Kugel zur Seite ausweichen, die kleinen am Boden umgehen. Lila Zeichen auf dir: weiterlaufen. Rotes Zeichen auf dir: stehen bleiben. Sein Totem sofort zerstören.
-  genau: Große lila Kugel | In der zweiten Hälfte schießt er sie dorthin, wo du gerade stehst. Davor ruft er „The end of meaning is nigh!“ oder „Gate to nothingness!“. Geh sofort zur Seite.
+  genau: Große lila Kugel | In der zweiten Hälfte schießt er sie dorthin, wo du gerade stehst. Davor ruft er meist etwas, zum Beispiel „Gate to nothingness!“ oder „The end of meaning is nigh!“. Geh sofort zur Seite.
   genau: Kleine lila Kugeln am Boden | Sie bleiben liegen und explodieren, wenn jemand nah herankommt, auch deine Begleiter.
   genau: Lila Wolken | In der zweiten Hälfte zieht Nebel über den Boden. Bleib nicht darin stehen.
   genau: Er selbst leuchtet lila auf | Gleich schlagen Wurzeln rund um ihn aus dem Boden. Geh weg von ihm.
@@ -443,7 +443,8 @@ von: G1_11
   ansage: Thorngrip; Lonnsaigh | Ranken im Fächer nach vorn | Geh zur Seite aus dem Fächer, nicht rückwärts.
   ansage: Keep running | lila Zeichen an dir | Bleib in Bewegung, bis es weg ist. Sonst hält er dich fest.
   ansage: Traveller's bane; Traveler's bane | rotes Zeichen an dir | Bleib stehen, bis es weg ist. Angreifen darfst du weiter.
-  ansage: The end of meaning is nigh; Gate to nothingness | große lila Kugel | Er schießt sie dorthin, wo du gerade stehst. Geh sofort zur Seite. Danach liegen kleine lila Kugeln am Boden, um die gehst du herum.
+  ansage: Gate to nothingness | große lila Kugel | Er schießt sie dorthin, wo du gerade stehst. Geh sofort zur Seite. Danach liegen kleine lila Kugeln am Boden, um die gehst du herum.
+  ansage: The end of meaning is nigh | wahrscheinlich die große lila Kugel | Oft schießt er sie danach dorthin, wo du gerade stehst. Geh sofort zur Seite. Danach liegen kleine lila Kugeln am Boden, um die gehst du herum.
   ansage: Dark effigy | sein Totem | Zerstör es sofort.
   ansage: Rith!; Slaogarn | Zeichen an dir | Achte auf die Farbe. Bei Lila weiterlaufen, bei Rot stehen bleiben, bis es weg ist.
   ende: Er lässt einen Schädel fallen. Oft sagt er dabei „We will meet again...“.
@@ -513,7 +514,7 @@ weiter: G1_13_2
 wenn: gebiet G1_13_1
 - LOHNT | Una die Laute geben
   fund: Una's Lute holen
-  dabei: Hast du die Laute dabei?
+  dabei: Hast du Unas Laute dabei?
   ziel: Unas Laute
   hiess: Laute dabei? Zu Una
   tun: Laute geben, Buch nehmen (Book of Specialisation) und im Inventar mit rechts anklicken.

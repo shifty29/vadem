@@ -156,6 +156,11 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       return GEM.matcher(get("lohn") + ", " + get("gem")).results().anyMatch(m -> m.group(1).equals(type) && (m.group(2) == null ? 1 : Integer.parseInt(m.group(2))) >= level);
     }
 
+    /** Gibt es für diesen Schritt ein Buch mit Punkten? Geschafft ist er erst, wenn es gelesen ist. */
+    boolean isBook() {
+      return isBonus() && Guide.isBook(get("fertig"));
+    }
+
     /** So heißt dieses Buch mit Punkten, wenn Vadem fragt, woher ein gelesenes war. */
     String origin() {
       return get("herkunft").split(" \\| ")[0];
@@ -308,7 +313,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
 
   /** Alle Bücher mit Punkten im Passivbaum. */
   Stream<Step> books() {
-    return sections.stream().flatMap(s -> s.steps().stream()).filter(s -> s.isBonus() && isBook(s.get("fertig")));
+    return sections.stream().flatMap(s -> s.steps().stream()).filter(Step::isBook);
   }
 
   /** Fragt die Anleitung nach diesem Satz? */

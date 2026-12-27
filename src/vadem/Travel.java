@@ -11,29 +11,33 @@ record Travel(Guide guide, Progress progress, String from) {
   /** Kein Ort mit Namen, sondern der Wegpunkt auf der Skizze. */
   static final String WAYPOINT = "wegpunkt";
 
-  /** Der Satz und die Stellen, an denen es losgeht. Es zählt die erste, die auf der Skizze steht. Steht keine darauf, gibt es keinen Ring. */
-  record Way(String text, List<String> starts) {}
+  /**
+   * Der Satz und die Stellen, an denen es losgeht. Es zählt die erste, die auf der Skizze steht. Steht keine darauf, gibt es keinen Ring.
+   * brief ist derselbe Weg in wenigen Worten, leer, wenn es gleich nebenan liegt.
+   */
+  record Way(String text, List<String> starts, String brief) {}
 
   Way to(Guide.Section target) {
     String name = target.name();
-    if (!target.get("hin").isEmpty()) return new Way(target.get("hin"), List.of());
+    if (!target.get("hin").isEmpty()) return new Way(target.get("hin"), List.of(), target.get("hin"));
     boolean known = progress.wasVisited(target.id()) || target.isTown() && target.index() < progress.reached();
     if (known && target.isTown()) return toTown(target);
     boolean tagged = known && hasWaypoint(target);
-    if (isNextDoor(target)) return new Way("Von hier zu Fuß nach " + name + (tagged ? ", oder über den Wegpunkt." : "."), List.of(name));
+    if (isNextDoor(target)) return new Way("Von hier zu Fuß nach " + name + (tagged ? ", oder über den Wegpunkt." : "."), List.of(name), "");
     var before = guide.section(target.get("von"));
     if (!tagged) return firstTime(target, before);
     // Dass man dort war, heißt nicht, dass man den Wegpunkt freigeschaltet hat. Das meldet das Spiel nicht.
     String otherwise = before == null ? "" : isOnFoot(target) ? " Sonst zu Fuß über " + before.name() + "." : " Sonst: " + firstTime(target, before).text();
-    if (progress.hasWaypoint(target.id())) return new Way("Wegpunkt „" + name + "“ auf der Weltkarte anklicken.", List.of(WAYPOINT));
-    return new Way((before == null ? "Wegpunkt „" : "Falls freigeschaltet: Wegpunkt „") + name + "“ auf der Weltkarte anklicken." + otherwise, before == null ? List.of(WAYPOINT) : List.of(WAYPOINT, before.name()));
+    if (progress.hasWaypoint(target.id())) return new Way("Wegpunkt „" + name + "“ auf der Weltkarte anklicken.", List.of(WAYPOINT), "Über den Wegpunkt.");
+    String brief = before == null ? "Über den Wegpunkt." : isOnFoot(target) ? "Über den Wegpunkt oder " + before.name() + "." : "Über den Wegpunkt, falls freigeschaltet.";
+    return new Way((before == null ? "Wegpunkt „" : "Falls freigeschaltet: Wegpunkt „") + name + "“ auf der Weltkarte anklicken." + otherwise, before == null ? List.of(WAYPOINT) : List.of(WAYPOINT, before.name()), brief);
   }
 
   /** Ein Portal führt immer in die Stadt des Akts, in dem man steht. In jede andere geht es über den Wegpunkt. */
   private Way toTown(Guide.Section town) {
-    if (town.act() == progress.act()) return new Way("Portal in die Stadt, nach " + town.name() + ".", List.of());
-    return Progress.isTown(from) ? new Way("Wegpunkt „" + town.name() + "“ auf der Weltkarte anklicken.", List.of(WAYPOINT))
-        : new Way("Portal in die Stadt, dort über den Wegpunkt nach " + town.name() + ".", List.of());
+    if (town.act() == progress.act()) return new Way("Portal in die Stadt, nach " + town.name() + ".", List.of(), "Mit einem Portal.");
+    return Progress.isTown(from) ? new Way("Wegpunkt „" + town.name() + "“ auf der Weltkarte anklicken.", List.of(WAYPOINT), "Über den Wegpunkt.")
+        : new Way("Portal in die Stadt, dort über den Wegpunkt nach " + town.name() + ".", List.of(), "Mit einem Portal, dann über den Wegpunkt.");
   }
 
   /** Ohne eigenen Wegpunkt: Jemand bringt einen hin, mit Karte oder Schiff, oder zu Fuß aus dem Gebiet davor. */
@@ -43,12 +47,12 @@ record Travel(Guide guide, Progress progress, String from) {
       String text = target.get("erstmals").isEmpty() ? target.get("reise") + ", Ziel " + name + "." : target.get("erstmals");
       String here = guide.nameOf(from);
       // Steht man schon dort, wo es losgeht, führt der Wegpunkt nur weg. Der Name dieses Orts ist dann auch kein Ausgang.
-      return new Way(text, text.contains(here) ? List.of(text.replace(here, "")) : List.of(text, WAYPOINT));
+      return new Way(text, text.contains(here) ? List.of(text.replace(here, "")) : List.of(text, WAYPOINT), text);
     }
-    if (before == null) return new Way("Nach " + name + ".", List.of(name, WAYPOINT));
-    if (isNextDoor(before)) return new Way("Von hier zu Fuß über " + before.name() + " nach " + name + ".", List.of(before.name()));
-    if (hasWaypoint(before)) return new Way("Wegpunkt „" + before.name() + "“, von dort zu Fuß nach " + name + ".", List.of(WAYPOINT, before.name()));
-    return new Way("Zu Fuß über " + before.name() + " nach " + name + ".", List.of(before.name(), WAYPOINT));
+    if (before == null) return new Way("Nach " + name + ".", List.of(name, WAYPOINT), "");
+    if (isNextDoor(before)) return new Way("Von hier zu Fuß über " + before.name() + " nach " + name + ".", List.of(before.name()), "Über " + before.name() + ".");
+    if (hasWaypoint(before)) return new Way("Wegpunkt „" + before.name() + "“, von dort zu Fuß nach " + name + ".", List.of(WAYPOINT, before.name()), "Über den Wegpunkt „" + before.name() + "“.");
+    return new Way("Zu Fuß über " + before.name() + " nach " + name + ".", List.of(before.name(), WAYPOINT), "Über " + before.name() + ".");
   }
 
   /** Liegt es gleich nebenan, mit einem Ausgang von hier oder hierher? */

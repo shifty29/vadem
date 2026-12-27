@@ -56,7 +56,7 @@ public class Campaign {
     var after = route.sideParent() == null ? route.after(shown) : null;
     var text = new StringBuilder("Jetzt: " + (next == null ? "nichts" : next.title()));
     if (next != null && !next.section().id().equals(rig.app.progress().zone)) text.append(" | Hin: ").append(route.travel(next.section()));
-    text.append(" | Story: ").append(titles(shown)).append(" | Lohnt sich: ").append(titles(route.here(false)));
+    text.append(" | Story: ").append(titles(shown)).append(" | Lohnt sich: ").append(titles(route.here(false).stream().filter(s -> !rig.app.progress().isSeen(s)).toList()));
     if (after != null) text.append(" | Danach: ").append(after.title());
     var sketches = rig.app.maps().of(rig.app.progress().zone);
     if (!sketches.isEmpty()) {

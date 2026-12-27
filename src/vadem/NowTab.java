@@ -233,7 +233,9 @@ final class NowTab {
     var route = app.route();
     var left = leftMap();
     var fight = route.unsure();
-    if (left != null) board.question(asked(left), yes(left), notYet(left));
+    // Steht die Frage nach dem Fundstück schon groß da, gehören ihre Antworten direkt darunter, sonst gälten sie für eine andere.
+    if (lead != null && lead.way() == Lead.Way.ASK) board.question(lead.note(), hasFind(lead.goal()), hasNot(lead.goal()));
+    else if (left != null) board.question(asked(left), yes(left), notYet(left));
     else if (fight != null) board.question(route.question(fight), won(fight), notYet(fight));
     else if (!app.progress().bookQuestion().isEmpty()) whichBook();
     else if (own != null) board.text(own.get("weg").replaceFirst("(?<=[.?!]) .*", ""), 12.5, false, Theme.SOFT);
@@ -484,10 +486,11 @@ final class NowTab {
     steps.rows(left, true);
   }
 
+  /** Vorn steht, was sich lohnt und in der Stadt noch nicht dran war. Was dort schon einmal dastand, wartet darunter in einer Zeile, bis der Spieler es abhakt. */
   private void optional(List<Guide.Step> open) {
-    var good = open.stream().filter(s -> s.kind() == Guide.Kind.LOHNT).toList();
+    var good = open.stream().filter(s -> s.kind() == Guide.Kind.LOHNT && !app.progress().isSeen(s)).toList();
     boolean hidden = app.progress().isLeagueHidden();
-    var minor = open.stream().filter(s -> s.kind() != Guide.Kind.LOHNT && !(hidden && s.kind() == Guide.Kind.LIGA)).toList();
+    var minor = open.stream().filter(s -> !good.contains(s) && !(hidden && s.kind() == Guide.Kind.LIGA)).toList();
     if (!good.isEmpty()) {
       board.heading("Lohnt sich hier");
       steps.rows(good, false);

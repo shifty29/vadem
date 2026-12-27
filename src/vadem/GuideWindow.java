@@ -272,11 +272,15 @@ final class GuideWindow {
     };
   }
 
-  /** Der aufgeklappte Schritt, wenn er hier zu tun ist, sonst der nächste. Danach richten sich die Karte und das verkleinerte Fenster. */
+  /** Der aufgeklappte Schritt, wenn er hier zu tun ist, sonst der nächste. Danach richtet sich die Karte. Null, solange von einer Antwort abhängt, wohin es geht. */
   Guide.Step focus() {
-    var route = app.route();
-    var lead = route.lead();
-    return opened().orElse(lead == null ? null : lead.step());
+    var lead = app.route().lead();
+    return preview().orElse(lead == null || lead.isWayOpen() ? null : lead.step());
+  }
+
+  /** Aufgeklappt darf groß alles sein. Verfolgt der Spieler etwas, führen das verkleinerte Fenster und die Karte daneben trotzdem dorthin, denn das hat er gewählt. */
+  private Optional<Guide.Step> preview() {
+    return collapsed && app.progress().aim() != null ? Optional.empty() : opened();
   }
 
   /** Der Schritt aus diesem Gebiet, den der Spieler selbst aufgeklappt hat. */
@@ -321,18 +325,23 @@ final class GuideWindow {
   }
 
   /**
-   * Verkleinert steht nur da, was jetzt zu tun ist, und darüber, wofür: Hauptweg, dein Ziel oder ein Abstecher. Dazu kommt
-   * höchstens eine Zeile, und eine offene Frage geht jedem Hinweis vor.
+   * Verkleinert steht nur da, was jetzt zu tun ist, und darüber, wofür: Hauptweg, dein Ziel oder ein Abstecher. Geht der Hauptweg in einem
+   * anderen Gebiet weiter, gehören das Gebiet und was dort zu tun ist zusammen. Dazu kommt höchstens eine Zeile, und eine offene Frage geht
+   * jedem Hinweis vor.
    */
   private void small() {
     var lead = app.route().lead();
-    var own = opened().filter(s -> lead == null || !s.equals(lead.step())).orElse(null);
+    var own = preview().filter(s -> lead == null || !s.equals(lead.step())).orElse(null);
     String zone = app.progress().zone;
     String kind = zone.isEmpty() || lead == null && own == null ? "" : own != null ? own.isStory() ? "Hauptweg" : "freiwillig" : NowTab.label(app.route(), lead, true);
     header(zone.isEmpty() ? "Warte auf das Spiel" : app.route().placeName() + (kind.isEmpty() ? "" : "  ·  " + kind), Theme.bold(12), own == null && lead != null && lead.isMain() || kind.isEmpty() ? Theme.SOFT : Theme.GOLD);
     if (zone.isEmpty()) return;
     if (own != null) board.text(app.route().headline(own), 14, true, Theme.TEXT);
-    else if (lead != null) board.text(lead.title() + (lead.kind() == Lead.Kind.AIM && lead.way() == Lead.Way.HERE && !lead.goal().gain().isEmpty() ? " · " + lead.goal().gain() : ""), 14, true, Theme.TEXT);
+    else if (lead != null) {
+      board.text(app.route().briefTitle(lead) + (lead.kind() == Lead.Kind.AIM && lead.way() == Lead.Way.HERE && !lead.goal().gain().isEmpty() ? " · " + lead.goal().gain() : ""), 14, true, Theme.TEXT);
+      String way = app.route().briefWay(lead);
+      if (!way.isEmpty()) board.text(way, 12.5, false, Theme.SOFT);
+    }
     nowTab.small(lead, own, steps.details());
   }
 

@@ -74,8 +74,8 @@ public class BonusTest {
     go(rig, "G1_13_1");
     rig.has(true, "Una's Lute holen\ndanach +2 Punkte im Passivbaum".replace("\n", " "));
     go(rig, "G1_town");
-    rig.has(true, "Hast du die Laute dabei?");
-    rig.click("Hast du die Laute dabei?");
+    rig.has(true, "Hast du Unas Laute dabei?");
+    rig.click("Hast du Unas Laute dabei?");
     rig.has(true, "Sonst Una's Lute holen, Ogham Farmlands.");
     Shots.save(Shots.shot(rig.app, false), "laute-frage");
     go(rig, "G1_13_1");
@@ -84,7 +84,7 @@ public class BonusTest {
     same(List.of("The King in the Mists töten"), missed(rig), "Gefunden und noch im selben Gebiet drängt niemand, nur Freythorn ist ausgelassen");
     go(rig, "G1_town");
     rig.has(true, "Una die Laute geben");
-    rig.has(false, "Hast du die Laute dabei?");
+    rig.has(false, "Hast du Unas Laute dabei?");
     for (String zone : List.of("G1_12", "G1_13_2", "G1_14", "G1_15")) go(rig, zone);
     Checks.check(missed(rig).contains("The King in the Mists töten"), "Ein ausgelassener Boss mit eigener Siegmeldung fehlt sicher, ohne Frage: " + missed(rig));
     rig.app.remember("haken " + step(rig, "The King in the Mists töten").key());

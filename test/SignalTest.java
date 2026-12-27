@@ -79,12 +79,18 @@ public class SignalTest {
 
   /** Der nächste Schritt, so wie er im großen und im kleinen Fenster steht. */
   private static void next(Rig rig, String wanted) {
+    next(rig, wanted, wanted);
+  }
+
+  /** Geht es in einem anderen Gebiet weiter, steht klein zuerst das Gebiet und darunter, was dort zu tun ist. */
+  private static void next(Rig rig, String wanted, String brief) {
     rig.app.refresh();
     String found = rig.lead();
     rig.click("klein");
     String small = rig.brief();
+    boolean isNamed = brief.equals(wanted) || rig.texts().contains("Dort: " + wanted);
     rig.click("gross");
-    Checks.check(found.equals(wanted) && small.equals(wanted), "Groß und klein: " + found + (small.equals(found) ? "" : ", klein aber " + small));
+    Checks.check(found.equals(wanted) && small.equals(brief) && isNamed, "Groß und klein: " + found + (small.equals(found) ? "" : ", klein aber " + small));
   }
 
   private static void dreams() throws Exception {
@@ -105,7 +111,7 @@ public class SignalTest {
         rig.line("The Hooded One: " + dream.get(second));
         Checks.check0(done(rig, title), "Der Satz zählt nicht: " + title);
         String wanted = i == 2 ? "Nach allen drei Träumen: Oriana's Dream" : DREAMS.get(java.util.stream.IntStream.range(i + 1, 3).map(k -> order[k]).min().orElseThrow()).get(0) + "'s Dream machen";
-        next(rig, wanted);
+        next(rig, wanted, "Zurück nach Corrupted Expanse");
         go(rig, "G6_1");
         next(rig, wanted);
         Checks.check0(rig.app.route().unsure() == null, "Fragt trotzdem noch: " + rig.app.route().unsure());
@@ -366,7 +372,7 @@ public class SignalTest {
         next(rig, "Zarka und Asala ansprechen");
       } else {
         rig.click("Noch nicht");
-        next(rig, gate);
+        next(rig, gate, "Zurück nach The Halani Gates");
       }
     }
     var rig = rig("G2_1", "G2_town", "G2_2");
@@ -392,7 +398,7 @@ public class SignalTest {
     rig.has(true, "Hast du The Beast's Loot geöffnet und mit Doryani geredet?");
     Shots.save0(rig.app, "beast-rest");
     rig.click("Noch nicht");
-    next(rig, REST);
+    next(rig, REST, "Zurück nach Nexus of Nightmare");
     rig.has(true, "Nexus of Nightmare");
     go(rig, "G6_6_2");
     next(rig, REST);
@@ -414,9 +420,11 @@ public class SignalTest {
       rig.has(true, "Hast du The Beast's Loot geöffnet und mit Doryani geredet?");
       rig.click("Noch nicht");
       if (small) rig.click("gross");
-      next(rig, REST);
+      next(rig, REST, "Zurück nach Nexus of Nightmare");
+      // Im Test geht die Uhr des Spiels vor. Beim Neustart liegt die Antwort deshalb vor dem Betreten der Stadt, und die Frage ist wieder offen. Dann steht auch klein noch kein Weg.
       rig = again(rig);
       next(rig, REST);
+      rig.has(true, "Hast du The Beast's Loot geöffnet und mit Doryani geredet?");
       Checks.check(rig.app.progress().isHalfway(step), "Auch nach dem Neustart");
     }
     // Weiter ins Endgame ist der Beweis für alles davor.
@@ -429,7 +437,7 @@ public class SignalTest {
     next(rig, "The Beast töten");
     go(rig, "G6_town");
     rig.click("Noch nicht");
-    next(rig, "The Beast töten");
+    next(rig, "The Beast töten", "Zurück nach Nexus of Nightmare");
     rig = rig("G6_town");
     rig.line("The Hooded One: And so at last... it is done!");
     Checks.check(!rig.app.progress().isHalfway(step(rig, "The Beast töten")), "Woanders sagt derselbe Satz nichts");

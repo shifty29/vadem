@@ -200,7 +200,7 @@ public class ReplayTest {
     System.out.println("-- Akt 1 bis 6");
     var lute = live("R01");
     Checks.check(!isDone(lute, "Una's Lute holen") && !isDone(lute, "Una die Laute geben"), "R01: Durchlaufen ist weder Fund noch Abgabe");
-    lute.has(true, "Hast du die Laute dabei?");
+    lute.has(true, "Hast du Unas Laute dabei?");
     var early = play(empty(), raw("R01").subList(0, 2), 0);
     early.click("karte");
     early.click("klein");

@@ -741,8 +741,16 @@ final class Progress {
       return signals.isEmpty() && !section.get("weiter").isEmpty() && !section.get("weiter").endsWith("_town")
           && wasIn(section.get("weiter"), section);
     }
-    // Ein Tipp in der Stadt gilt als gesehen, wenn man wieder losgezogen ist. Was der Spieler verfolgt, muss wirklich geschafft sein.
-    return signals.isEmpty() && section.isTown() && !step.isBonus() && !step.key().equals(aim) && visitedAndLeft(step);
+    // Alles Freiwillige ohne eigene Meldung hakt nur der Spieler ab. Dort gewesen zu sein beweist nichts.
+    return false;
+  }
+
+  /**
+   * Stand dieser freiwillige Schritt in der Stadt schon einmal da? Dann muss er nicht bei jedem Besuch wieder vorn stehen. Geschafft ist er
+   * damit nicht, denn das Spiel meldet ihn nicht. Nach dem Wieder-Öffnen steht er noch einmal da.
+   */
+  boolean isSeen(Guide.Step step) {
+    return !step.isStory() && !step.isBonus() && step.section().isTown() && step.get("fertig").isEmpty() && !isDone(step) && visitedAndLeft(step, reopened.getOrDefault(step.key(), 0));
   }
 
   /** Hat das Spiel diesen Schritt mit einem Satz gemeldet? Bei einem Pflichtschritt ist dann auch geschafft, was im selben Gebiet davor kommt. */
@@ -786,13 +794,18 @@ final class Progress {
     return from >= 0 && after(from, "gebiet " + id, section.id()) >= 0;
   }
 
-  /** War man hier, seit der Schritt dran ist, und danach wieder woanders? Tipps in der Stadt gelten damit als gesehen. */
+  /** War man hier, seit der Schritt dran ist, und danach wieder woanders? */
   boolean visitedAndLeft(Guide.Step step) {
+    return visitedAndLeft(step, 0);
+  }
+
+  /** Ebenso, aber erst ab dieser Stelle im Verlauf. */
+  private boolean visitedAndLeft(Guide.Step step, int since) {
     int from = start(step.section());
     if (from >= 0 && !step.get("wenn").isEmpty()) from = end(step.section().id(), step.get("wenn"));
     if (from < 0) return false;
     boolean there = false;
-    for (int i = Math.max(0, from - 1); i < events.size(); i++) {
+    for (int i = Math.max(0, Math.max(from, since) - 1); i < events.size(); i++) {
       var event = events.get(i);
       if (event.zone().equals(step.section().id())) there = true;
       else if (there) return true;

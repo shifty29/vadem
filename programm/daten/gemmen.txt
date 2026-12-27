@@ -1,4 +1,4 @@
-# Gems aus Path of Building (MIT, Daten von GGG): Kennung | Name | Stufe, ab der ein Uncut Gem dafür reicht | Art (Skill, Support, Spirit). Bei Spirit Gems dahinter, was die erste Stufe verlangt: Level | Attribute | freier Spirit
+# Gems aus Path of Building (MIT, Daten von GGG): Kennung | Name | Stufe, ab der ein Uncut Gem dafür reicht | Art (Skill, Support, Spirit). Bei Spirit Gems dahinter, was die erste Stufe verlangt: Level | Attribute | freier Spirit | Waffe, wenn das Gem eine bestimmte braucht
 SkillGemAbidingHexSupport|Abiding Hex|2|Support
 SkillGemAbyssalPact|Abyssal Pact|0|Skill
 SkillGemAcrimonySupport|Acrimony|2|Support
@@ -615,12 +615,12 @@ SkillGemHeightenedAccuracySupportTwo|Heightened Accuracy II|3|Support
 SkillGemHeightenedChargesSupport|Heightened Charges|2|Support
 SkillGemHelbrymsHideSupport|Helbrym's Hide|0|Support
 SkillGemHerDeclarationSupport|Her Declaration|0|Support
-SkillGemHeraldOfAsh|Herald of Ash|4|Spirit|10|21 Str|30
-SkillGemHeraldOfBlood|Herald of Blood|4|Spirit|10|13 Str, 13 Dex|30
+SkillGemHeraldOfAsh|Herald of Ash|4|Spirit|10|21 Str|30|Martial Weapon
+SkillGemHeraldOfBlood|Herald of Blood|4|Spirit|10|13 Str, 13 Dex|30|Martial Weapon
 SkillGemHeraldOfChayula|Herald of Chayula|0|Spirit
-SkillGemHeraldOfIce|Herald of Ice|4|Spirit|10|13 Dex, 13 Int|30
-SkillGemHeraldOfPlague|Herald of Plague|8|Spirit|26|48 Dex|30
-SkillGemHeraldOfThunder|Herald of Thunder|4|Spirit|10|21 Dex|30
+SkillGemHeraldOfIce|Herald of Ice|4|Spirit|10|13 Dex, 13 Int|30|Martial Weapon
+SkillGemHeraldOfPlague|Herald of Plague|8|Spirit|26|48 Dex|30|Martial Weapon
+SkillGemHeraldOfThunder|Herald of Thunder|4|Spirit|10|21 Dex|30|Martial Weapon
 SkillGemHerbalismSupport|Herbalism I|2|Support
 SkillGemHerbalismSupportTwo|Herbalism II|4|Support
 SkillGemHexBloomSupport|Hex Bloom|2|Support
@@ -1283,7 +1283,7 @@ SkillGemWildshardsSupportThree|Sione's Temper|0|Support
 SkillGemWildshardsSupportTwo|Wildshards II|5|Support
 SkillGemWindBladesSupport|Wind Blades|5|Support
 SkillGemWindBlast|Wind Blast|3|Skill
-SkillGemWindDancer|Wind Dancer|4|Spirit|10|21 Dex|30
+SkillGemWindDancer|Wind Dancer|4|Spirit|10|21 Dex|30|Martial Weapon
 SkillGemWindSerpentsFury|Wind Serpent's Fury|13|Skill
 SkillGemWindowOfOpportunitySupport|Window of Opportunity I|1|Support
 SkillGemWindowOfOpportunitySupportTwo|Window of Opportunity II|5|Support

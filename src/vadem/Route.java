@@ -202,21 +202,44 @@ record Route(Guide guide, Progress progress) {
   Lead lead() {
     var goal = progress.aim();
     if (goal == null) return withoutAim();
-    // Vielleicht hat er es schon. Dann schickt ihn niemand los, und abgehakt ist es deshalb auch nicht.
-    if (progress.isUndecided(goal)) return new Lead(Lead.Kind.AIM, goal, goal, guide.nameOf(goal) + ": erst nachsehen", goal.proof(), null, Lead.Way.CHECK);
     var step = towards(goal);
+    boolean isGoalUndecided = progress.isUndecided(goal);
     // Eine Prüfung betritt niemand aus Versehen. Wer drin steht, bleibt dabei, und das Ziel wartet.
     var trial = trial();
     var detour = trial != null && !guide.chain(goal).contains(trial) ? trial : progress.detour();
     if (detour != null) {
       var next = towards(detour);
-      if (isHere(next) || !isHere(step)) return new Lead(Lead.Kind.DETOUR, next, detour, title(next, detour), way(next) == Lead.Way.HERE && !next.get("kurz").isEmpty() ? next.get("kurz") : guide.nameOf(goal) + " bleibt gemerkt.", null, way(next));
+      boolean isUndecided = progress.isUndecided(detour);
+      if (isHere(next) || (isGoalUndecided ? isUndecided : !isHere(step))) return isUndecided ? check(Lead.Kind.DETOUR, detour) : asksOnTheWay(next, detour) ? ask(Lead.Kind.DETOUR, next, detour)
+          : new Lead(Lead.Kind.DETOUR, next, detour, title(next, detour), way(next) == Lead.Way.HERE && !next.get("kurz").isEmpty() ? next.get("kurz") : guide.nameOf(goal) + " bleibt gemerkt.", null, way(next));
     }
+    if (isGoalUndecided) return check(Lead.Kind.AIM, goal);
     var story = next();
     if (story != null && (step.isStory() || isBehindStory(step, story))) return new Lead(Lead.Kind.MAIN, story, goal, headline(story), "Das führt auch zu deinem Ziel: " + guide.nameOf(goal) + ".", null, way(story));
     if (isPassingBy(step)) return new Lead(Lead.Kind.AIM, step, goal, "Wegpunkt mitnehmen", title(step, goal) + ".", null, Lead.Way.WAYPOINT);
+    if (asksOnTheWay(step, goal)) return ask(Lead.Kind.AIM, step, goal);
     var offer = offer(goal, step);
     return new Lead(Lead.Kind.AIM, step, goal, title(step, goal), isHere(step) ? alongside(step, story, offer) : offer == null ? "" : opportunity(offer), offer, way(step));
+  }
+
+  /** Vielleicht hat er es schon. Dann schickt ihn niemand los, und abgehakt ist es deshalb auch nicht. Das gilt für das Ziel und für den Abstecher gleich. */
+  private Lead check(Lead.Kind kind, Guide.Step goal) {
+    return new Lead(kind, goal, goal, guide.nameOf(goal) + ": erst nachsehen", goal.proof(), null, Lead.Way.CHECK);
+  }
+
+  /** Erst die Frage nach dem Fundstück. Mit „Ja“ geht es zur Abgabe, mit „Nein“ zum Fundort. */
+  private Lead ask(Lead.Kind kind, Guide.Step step, Guide.Step goal) {
+    return new Lead(kind, step, goal, goal.get("dabei"), isCarried(goal) ? "Unsicher? Sieh im Inventar nach." : "Unsicher? Sieh rechts in der Questliste nach.", null, Lead.Way.ASK);
+  }
+
+  /** Müsste man dafür woandershin, ohne dass feststeht, ob man das Fundstück nicht längst hat? */
+  private boolean asksOnTheWay(Guide.Step step, Guide.Step goal) {
+    return way(step) == Lead.Way.AWAY && asksForFind(goal);
+  }
+
+  /** Ist das Fundstück etwas zum Mitnehmen? Sonst geht es um einen Kampf oder etwas, das dort bleibt. */
+  static boolean isCarried(Guide.Step goal) {
+    return goal.get("dabei").endsWith("dabei?");
   }
 
   private Lead withoutAim() {
@@ -252,10 +275,34 @@ record Route(Guide guide, Progress progress) {
 
   /** Was dafür jetzt zu tun ist. In ein anderes Gebiet muss man erst hin, dann nennt der Titel das Ziel, für das man geht. */
   private String title(Guide.Step step, Guide.Step goal) {
-    var section = step.section();
-    if (way(step) == Lead.Way.HERE || section.isTown()) return headline(step);
-    String to = section.get("nach").isEmpty() ? "nach " + section.name() : section.get("nach");
-    return "Für " + guide.nameOf(goal) + (progress.wasVisited(section.id()) ? " zurück " : " ") + to;
+    return way(step) == Lead.Way.HERE || step.section().isTown() ? headline(step) : "Für " + guide.nameOf(goal) + " " + into(step.section());
+  }
+
+  /** „zurück in die Hunting Grounds“, beim ersten Mal ohne „zurück“. */
+  private String into(Guide.Section section) {
+    return (progress.wasVisited(section.id()) ? "zurück " : "") + (section.get("nach").isEmpty() ? "nach " + section.name() : section.get("nach"));
+  }
+
+  /**
+   * Geht der Hauptweg in einem anderen Gebiet weiter? In die Stadt führt immer ein Portal, und im Endgame steht statt eines Wegs die Karte da.
+   * Fragt Vadem gerade, wie der Kampf ausging, ist noch offen, wohin es geht. Dann schickt auch die kleine Ansicht niemanden los.
+   */
+  private boolean isMainAway(Lead lead) {
+    return lead.isMain() && lead.way() == Lead.Way.AWAY && !isEndgame() && !lead.step().section().isTown() && unsure() == null;
+  }
+
+  /** So heißt es verkleinert. Dort steht kein Weg, und „Eingang zu Ogham Village finden“ klingt, als läge er in diesem Gebiet. Also kommt erst das Gebiet, in das man muss. */
+  String briefTitle(Lead lead) {
+    if (!isMainAway(lead)) return lead.title();
+    String to = into(lead.step().section());
+    return Character.toUpperCase(to.charAt(0)) + to.substring(1);
+  }
+
+  /** Dazu gehört dann, was dort zu tun ist, oder unterwegs, wie man hinkommt, wenn es nicht nebenan liegt. In der Stadt steht der Wegpunkt vor einem. Leer, wenn oben schon alles steht. */
+  String briefWay(Lead lead) {
+    if (!isMainAway(lead)) return "";
+    String way = new Travel(guide, progress, progress.zone).to(lead.step().section()).brief();
+    return isInTown() || way.isEmpty() ? "Dort: " + lead.title() : way;
   }
 
   /** Kommt man erst mit der Hauptquest dorthin? Dann ist sie dran, und das Ziel bleibt gemerkt. */
@@ -309,7 +356,7 @@ record Route(Guide guide, Progress progress) {
     var place = find == null ? goal.section() : find.section();
     if (progress.isDone(goal) || progress.isUndecided(goal) || !place.isPlace() || place.isTown() || place.id().equals(progress.zone)) return "";
     if (find != null && progress.isDone(find)) return "";
-    if (progress.wasVisited(place.id())) return find == null || find.section().equals(goal.section()) || progress.isDenied(goal) ? "" : "Du warst schon in " + place.name() + ". Ob du es dort geholt hast, weiß Vadem nicht. Sieh zuerst in deinem Inventar nach.";
+    if (progress.wasVisited(place.id())) return find == null || find.section().equals(goal.section()) || progress.isDenied(goal) ? "" : "Du warst schon in " + place.name() + (isCarried(goal) ? ". Ob du es dort geholt hast, weiß Vadem nicht. Sieh zuerst in deinem Inventar nach." : ". Ob du dort fertig bist, weiß Vadem nicht. Sieh zuerst rechts in der Questliste nach.");
     if (!isAhead(place)) return "Einen Besuch in " + place.name() + " kennt Vadem nicht.";
     return progress.isBeforeLog(place) ? "" : "Das liegt noch vor dir" + (place.get("von").isEmpty() ? "." : ", hinter " + guide.nameOf(place.get("von")) + ".");
   }

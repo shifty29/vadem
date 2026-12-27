@@ -136,7 +136,7 @@ public class BookTest {
     Checks.check(!rig.app.progress().isDone(step(rig, UNA)), "Die Laute ist noch nicht abgegeben");
     rig.zone("G1_13_1", 14, 8);
     rig.zone("G1_town", 15, 1);
-    rig.has(true, "Hast du die Laute dabei?");
+    rig.has(true, "Hast du Unas Laute dabei?");
     book(rig);
     state(rig, UNA, "geholt");
     Checks.check(rig.app.progress().isDone(step(rig, "Una's Lute holen")), "Mit dem Buch ist auch die Laute abgegeben");

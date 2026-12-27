@@ -56,6 +56,7 @@
 = Dein Ziel | Wegpunkt mitnehmen | Für Crowbell zurück in die Hunting Grounds.
 13:23:48 Generating level 10 area "G1_11" with seed 111
 = Dein Ziel | The Crowbell töten | Flieht er, folge ihm.
+~ Hauptweg | Zurück in die Ogham Farmlands | Dort: Eingang zu Ogham Village finden | Freiwillig hier: Crowbell · +2 Punkte
 13:25:13 : Probe (Mercenary) is now level 9
 13:26:41 Generating level 11 area "G1_12" with seed 113
 = Dein Ziel | Für Crowbell zurück in die Hunting Grounds | Die Altäre hier bringen Spirit. Mitnehmen?
@@ -75,16 +76,17 @@
 13:39:41 The King in the Mists: <i>{Slaogarn}!
 13:39:43 The King in the Mists: The end of meaning is nigh!
 13:39:48 : Probe has been slain.
-? Kurz vor deinem Tod rief er „The end of meaning is nigh“. Das ist: große lila Kugel.
+? Kurz vor deinem Tod rief er „The end of meaning is nigh“. Das ist: wahrscheinlich die große lila Kugel. Oft schießt er sie danach dorthin
 13:39:54 Generating level 11 area "G1_12" with seed 113
 13:40:22 The King in the Mists: You have your audience, traveller!
 13:42:19 The King in the Mists: Traveller's bane!
 13:42:32 The King in the Mists: The end of meaning is nigh!
 13:42:38 : Probe has been slain.
-? Vor deinen letzten beiden Toden hat er dasselbe angekündigt: große lila Kugel
+? Vor deinen letzten beiden Toden hat er dasselbe angekündigt: wahrscheinlich die große lila Kugel
 13:42:50 Generating level 11 area "G1_12" with seed 113
 13:43:40 The King in the Mists: You have your audience, traveller!
 13:46:02 The King in the Mists: We will meet again...
 = Abstecher | Gembloom Skull benutzen | Das gibt +30 Spirit und einen Uncut Spirit Gem.
 13:46:19 !haken G1_12/Gembloom Skull benutzen
 = Dein Ziel | Für Crowbell zurück in die Hunting Grounds | 
+~ Hauptweg | Zurück in die Ogham Farmlands | Über den Wegpunkt oder Hunting Grounds.

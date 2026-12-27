@@ -19,8 +19,14 @@ final class StepView {
    * erst einmal der Weg steht.
    */
   private record Tick(String name, boolean isShown, boolean isDue, boolean isLast) {
-    static final Tick USUAL = new Tick("Erledigt", true, false, false);
-    static final Tick DUE = new Tick("Erledigt", true, true, false);
+    static final Tick USUAL = new Tick("", true, false, false);
+    static final Tick DUE = new Tick("", true, true, false);
+    static final Tick NONE = new Tick("", false, false, false);
+
+    /** Bei einem Buch sagt der Knopf, was der Klick festhält. „Erledigt“ klingt nach dem Kampf, und die Punkte gibt es erst mit dem Buch. */
+    String nameFor(Guide.Step step) {
+      return !name.isEmpty() ? name : step.isBook() ? "Buch benutzt" : "Erledigt";
+    }
   }
 
   private final App app;
@@ -80,7 +86,8 @@ final class StepView {
       board.part("Prüfen", lead.note());
       board.gap(10);
       buttons(step, true, Tick.USUAL);
-    } else if (lead.way() == Lead.Way.WAYPOINT) waypoint(lead);
+    } else if (lead.way() == Lead.Way.ASK) ask(lead);
+    else if (lead.way() == Lead.Way.WAYPOINT) waypoint(lead);
     else away(lead);
     board.endPanel();
     board.gap(5);
@@ -94,28 +101,40 @@ final class StepView {
     board.buttons(12, List.of(new Board.Button("Habe ich", Board.Look.MAIN, () -> answer("wegpunkt " + app.progress().zone)), pursue(lead.goal())));
   }
 
+  /** Erst die Antwort, dann der Weg. Hat er das Fundstück schon, wäre der Weg zum Fundort umsonst, deshalb steht er nur unter „Mehr dazu“. */
+  private void ask(Lead lead) {
+    var step = lead.step();
+    var goal = lead.goal();
+    board.part("", app.route().standing(goal));
+    // Mit „Nein“ ginge es zurück zum Fundort. Wer das Stück schon abgegeben hat, braucht nur noch die Belohnung.
+    if (Route.isCarried(goal)) board.part("", "Schon abgegeben? Dann klick auch auf „Ja“.");
+    board.gap(10);
+    board.buttons(12, List.of(new Board.Button("Ja", Board.Look.MAIN, () -> answer("haken " + app.guide().findOf(goal).key())), new Board.Button("Nein", Board.Look.SECOND, () -> answer("fehlt " + goal.key()))));
+    if (details.equals(step.key())) {
+      board.part("Hin", app.route().travel(step.section()));
+      there(step, false);
+    }
+    board.gap(10);
+    buttons(step, true, Tick.NONE);
+  }
+
+  private void there(Guide.Step step, boolean isNamed) {
+    board.part("Dort", (isNamed ? "" : app.route().headline(step) + ". ") + step.get("tun"));
+    if (!details.equals(step.key())) return;
+    board.part("Weg", step.get("weg"));
+    boss(step);
+    details(step);
+  }
+
   private void away(Lead lead) {
     var step = lead.step();
     var goal = lead.goal();
-    var route = app.route();
-    board.part("Hin", route.travel(step.section()));
-    boolean asks = route.asksForFind(goal);
-    if (asks) {
-      board.part("Stand", route.standing(goal));
-      board.part("", goal.get("dabei"));
-      board.gap(7);
-      board.buttons(12, List.of(new Board.Button("Ja, dabei", Board.Look.MAIN, () -> answer("haken " + app.guide().findOf(goal).key())), new Board.Button("Nein", Board.Look.SECOND, () -> answer("fehlt " + goal.key()))));
-    }
-    boolean isNamed = lead.title().equals(route.headline(step));
-    board.part("Dort", (isNamed ? "" : route.headline(step) + ". ") + step.get("tun"));
-    if (details.equals(step.key())) {
-      board.part("Weg", step.get("weg"));
-      boss(step);
-      details(step);
-    }
+    boolean isNamed = lead.title().equals(app.route().headline(step));
+    board.part("Hin", app.route().travel(step.section()));
+    there(step, isNamed);
     board.gap(10);
     // Oben steht der Weg. Ein bloßes „Erledigt“ klänge, als wäre man wieder da, und hakte dabei das Ziel ab.
-    buttons(step, true, new Tick(isNamed ? "Erledigt" : step.equals(goal) ? app.guide().nameOf(goal) + " ist erledigt" : "Habe ich schon", !asks, true, !isNamed));
+    buttons(step, true, new Tick(isNamed ? "" : !step.equals(goal) ? "Habe ich schon" : step.isBook() ? "Buch schon benutzt" : app.guide().nameOf(goal) + " ist erledigt", true, true, !isNamed));
   }
 
   /** Karten zum Aufklappen. Unter dem Titel steht, was es bringt, oder das Gebiet. */
@@ -166,6 +185,7 @@ final class StepView {
     if (isElsewhere(step) && step.isChoice()) board.part("Stand", app.route().standing(step));
     boolean halfway = app.progress().isHalfway(step);
     board.part("", halfway ? step.then() : step.get("tun"));
+    if (!isDue && app.progress().isSeen(step)) board.part("Stand", "Das Spiel meldet nicht, ob du das schon gemacht hast. Wenn ja, klick auf „Erledigt“.");
     if (app.progress().isLastOfGroup(step)) board.part("", step.get("rest"));
     var find = app.route().todo(step);
     if (!find.equals(step)) board.part("Sonst", find.title() + ", " + find.section().name() + ".");
@@ -259,7 +279,7 @@ final class StepView {
     boolean unclear = !kind.isDue() && app.route().unclearBonuses().contains(step);
     // Beim Nachschlagen in einem späteren Gebiet hakt sonst ein Fehlgriff etwas ab, das noch kommt.
     boolean preview = window.isLookup() && app.route().isAhead(step);
-    var tick = new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : kind.name(), done ? Board.Look.SECOND : preview || kind.isLast() ? Board.Look.QUIET : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key()));
+    var tick = new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : kind.nameFor(step), done ? Board.Look.SECOND : preview || kind.isLast() ? Board.Look.QUIET : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key()));
     if (!preview && kind.isShown() && !kind.isLast()) buttons.add(tick);
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
     // Woran man das Ende erkennt, steht nur dann erst unter „Mehr dazu“, wenn Vadem es selbst merkt.

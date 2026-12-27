@@ -6,6 +6,8 @@ Du sagst Vadem, was du gerade vorhast, und es behält das im Blick. Außerdem be
 - **Hauptweg, Dein Ziel, Abstecher:** Über dem Schritt steht jetzt, wofür er gut ist
 - **Etwas unterwegs mitnehmen:** Kommst du an einem Bonus vorbei, steht das in einer Zeile dabei. Nimmst du ihn mit, geht es danach zurück zu deinem Ziel
 - **„Muss ich das machen?“** Unter „Nachschlagen“ steht zu Personen und Quests, ob die Hauptquest sie braucht und was du dafür bekommst
+- **Gesehen ist nicht erledigt:** Finns Charm, der Spirit Gem und Varrics Hammer bleiben offen, bis du sie selbst abhakst. In der Stadt stehen sie nur beim ersten Mal vorn, danach unter „Kann warten“
+- **Erst die Frage, dann der Weg:** Weiß Vadem nicht, ob du ein Fundstück schon dabeihast, fragt es zuerst und schickt dich nicht umsonst zurück
 - **Hinweise zur Liga** lassen sich für jeden Charakter ausblenden
 
 **Ausrüstung und Path of Building**
@@ -13,17 +15,19 @@ Du sagst Vadem, was du gerade vorhast, und es behält das im Blick. Außerdem be
 - **Jeder Tastendruck bekommt eine eigene Antwort:** erkannt, gemerkt, kein Teil dabei oder Zwischenablage gerade belegt
 - **Die Taste geht auch, wenn du Strg noch hältst.** Hat ein anderes Programm sie schon belegt, sagt Vadem, welche
 - **Noch einmal einlesen** braucht nur einen Satz. Derselbe Code und derselbe Stand werden erkannt
-- **Woher bekomme ich den Skill?** Bei Skills wie Herald of Ash steht, was er verlangt und wo es den Gem sicher gibt
+- **Woher bekomme ich den Skill?** Bei Skills wie Herald of Ash steht, was er verlangt, auch welche Waffe, und wo es den Gem sicher gibt
 
 **Das Fenster**
 
 - **Zwei gemerkte Plätze:** Der Knopf mit den zwei Pfeilen schiebt das Fenster zur Seite und wieder zurück
-- **Die kleine Ansicht** zeigt eine Handlung und höchstens eine Zeile dazu
+- **Die kleine Ansicht** zeigt eine Handlung und höchstens eine Zeile dazu. Geht es in einem anderen Gebiet weiter, steht zuerst, wohin du musst
 - **King in the Mists:** Kugeln, Wolken und die beiden Zeichen auf dir stehen einzeln erklärt da
 
 **Bücher mit Punkten**
 
 - **Welches Buch war das?** Liest du ein Buch erst in der Stadt, fragt Vadem einmal, woher es war, statt das falsche abzuhaken. Weißt du es nicht mehr, steht unter „Dauerhafte Boni“, woran du es im Spiel erkennst
+- **Solange das offen ist, schickt dich Vadem nicht los**, weder zu deinem Ziel noch zu einem Abstecher. Es sagt dir, woran du es prüfst
+- **„Buch benutzt“ statt „Erledigt“:** Bei Crowbell und den anderen Büchern sagt der Knopf, worauf es ankommt
 - **Deine Antwort gilt nur für das Buch, nach dem gefragt wurde.** Ein anderes, das du schon abgehakt hast, bleibt unberührt
 - Hat eine ältere Version vielleicht das falsche Buch abgehakt, fragt Vadem auch danach
 
