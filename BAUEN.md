@@ -6,6 +6,7 @@
 - `test`: Prüfungen, zum Beispiel `Rules` (GGG-Regeln), `Damage` (kaputte Dateien, fehlendes oder riesiges Log), `Everyday` (Alltag mit Neustarts), `Campaign` (ganze Kampagne)
 - `website`: die Seite, entsteht aus denselben Textdateien wie das Programm, und in `website/dienst` ein kleiner Dienst, der Besuche zählt und Nachrichten annimmt
 - `GGG-PRUEFUNG.md`: welche Regel wie eingehalten wird
+- `docs/redaktion.md`: wie Texte geschrieben werden und was auf welche Ebene gehört
 
 Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 
@@ -67,6 +68,8 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh Rules
 ./test.sh Mitschnitt Client.txt   # spielt ein echtes Log Gebiet für Gebiet durch und schreibt auf, was Vadem dabei zeigt. Das Log nie ins Projekt legen
 ./test.sh Checks
+./test.sh Redaktion      # Regeln aus docs/redaktion.md, die sich messen lassen
+./test.sh Textmenge      # wie viele Wörter in jeder Ansicht stehen, mit einem Dateinamen dahinter auch der Text jeder Ansicht
 ./test.sh UpdateCheck    # Frage nach neuen Versionen, Laden mit Prüfsumme, mit "echt" gegen GitHub (Ordner bilder muss da sein)
 ./test.sh PanelsTest     # Tasten des Spiels, zur Seite rücken, Chat, Suche nach dem Log (Ordner bilder muss da sein)
 ./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)

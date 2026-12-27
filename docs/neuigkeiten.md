@@ -4,13 +4,18 @@ Vadem sieht neu aus, macht im Spiel Platz, zeigt dir kopierte Teile gleich und k
 
 - **Dein Weg steht am Rand:** Eine Linie führt vom Schritt, an dem du bist, zum nächsten. Verfolgst du ein eigenes Ziel oder machst einen Abstecher, zweigt sie ab, und unten siehst du, wo es zurück auf den Hauptweg geht
 - **Weniger Kästen:** Text und Zeichen stehen auf einem Blatt, die Kopfzeile hat für jedes Gebiet eigene Höhenlinien
-- **Texte überarbeitet:** Viele Tipps und Hinweise sind neu geschrieben. „Muss ich das machen?“ heißt jetzt „Personen und Quests“
+- **Weniger Text auf einmal:** Im Fenster steht, was jetzt zu tun ist und wo. Tipps, Gründe, einzelne Angriffe und „Fehler melden“ stehen unter „Mehr dazu“. „Muss ich das machen?“ heißt jetzt „Personen und Quests“
 
 **Im Spiel**
 
 - **Platz für das Inventar:** Öffnest du Inventar, Charakter oder Skills, rückt das Fenster zur Seite und danach zurück. Vadem fragt vorher, ob es dafür auf wenige Tasten achten darf. Welche das sind, steht dabei, und du kannst sie ändern
 - **Strg+C genügt:** Ein kopiertes Teil erscheint gleich, ohne zweite Taste. F6 geht weiter
 - **Suchtext für den Händler:** Vadem schreibt dir auf, was deinem Charakter fehlt. Kopieren, beim Händler ins Suchfeld einfügen, und das Passende ist umrandet
+
+**Behoben**
+
+- Doryani in Akt 6 galt schon beim Betreten von Doryani's Dream als besiegt. Ein Satz zählt jetzt nur ganz und nur von der richtigen Person
+- Zwei Boni aus der Expedition haken in Akt 4 und 5 nichts mehr ab, das dieselben Werte gibt
 
 **Dein Charakter**
 

@@ -12,7 +12,8 @@ weiter: G4_3_1
   warum: Die drei Waffenteile liegen auf Whakapanu Island, Shrike Island und im Abandoned Prison.
   tipp: Die Reihenfolge ist frei. Jede fertige Insel macht die übrigen ein Level schwerer.
   fertig: gebiet G4_3_1 || gebiet G4_7 || gebiet G4_5_1 || gebiet G4_2_1 || gebiet G4_1_1
-- LOHNT | Insel Kedge Bay: +2 Punkte
+- LOHNT | Kedge Bay: Freya befreien
+  hiess: Insel Kedge Bay: +2 Punkte
   tun: Captain Hartlin töten und Freya befreien. Hin geht es mit Makoru.
   lohn: +2 Punkte im Passivbaum, Kartenstück
   quest: Dark Mists
@@ -22,7 +23,8 @@ weiter: G4_3_1
   lohn: öffnet Eye of Hinekora, Kartenstück
   quest: Land of the Kin
   fertig: gebiet G4_1_1
-- LOHNT | Eye of Hinekora: +2 Punkte und mehr
+- LOHNT | Eye of Hinekora: Trial of the Ancestors
+  hiess: Eye of Hinekora: +2 Punkte und mehr
   tun: Mit Makoru hinsegeln, sobald Matiki frei ist.
   lohn: +2 Punkte, +5 % Mana, drei Tattoos
   quest: Trial of the Ancestors

@@ -25,7 +25,7 @@ Was es speichert
     verlauf.txt         Meldungen des Spiels zu Gebieten, Level, Quests und Punkten, Sätze von Bossen
                         und Personen der Story, dazu deine Haken und dein verfolgtes Ziel
     einstellungen.txt   Regler, Tasten, Fensterplätze, Ausrüstung und Skills, die du gezeigt hast
-    stimmt-nicht.txt    was du über "Stimmt nicht" gemeldet hast
+    stimmt-nicht.txt    was du über "Fehler melden" gemeldet hast
     Builds              Kopien deiner Build-Dateien
   Chat wird nie gespeichert. Über dich und dein Spiel wird nichts verschickt und nichts ins Spiel oder in
   seine Ordner geschrieben.

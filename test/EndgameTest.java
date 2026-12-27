@@ -77,7 +77,7 @@ public class EndgameTest {
     rig.has(true, "Gebietslevel 65, Stufe 1");
     rig.has(true, "Gressor-Kul");
     rig.has(true, "Diese Karte");
-    rig.has(false, "Keine Karte für dieses Gebiet");
+    rig.has(false, "Eigene Karte anlegen");
     rig.has(false, "MapBluff");
     home();
     rig.has(true, "Hideout");

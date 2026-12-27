@@ -103,16 +103,16 @@ public class UpdateCheck {
         var log = folder.resolve("Client.txt");
         Rig.sample(log, java.time.LocalDateTime.now().minusMinutes(10));
         var rig = new Rig(folder.resolve("daten"), log, false);
-        rig.has(false, "Darf Vadem beim Start nachsehen");
+        rig.has(false, "Darf Vadem beim Start bei GitHub nachsehen");
         rig.click("Einverstanden");
-        rig.has(true, "Darf Vadem beim Start nachsehen");
+        rig.has(true, "Darf Vadem beim Start bei GitHub nachsehen");
         Checks.check(!rig.app.settings().mayLookForUpdates(), "Ohne Antwort wird nicht gefragt");
         Shots.save(Shots.shot(rig.app, false), "update-frage");
         rig.click("Nein");
-        rig.has(false, "Darf Vadem beim Start nachsehen");
+        rig.has(false, "Darf Vadem beim Start bei GitHub nachsehen");
         Checks.check(!rig.app.settings().mayLookForUpdates(), "Nein gemerkt");
         rig.app.offerUpdate("9.9.9");
-        rig.has(true, "Vadem 9.9.9 ist da");
+        rig.has(true, "Vadem 9.9.9 ist verfügbar");
         Shots.save(Shots.shot(rig.app, false), "update-hinweis");
         rig.has(true, "Aktualisieren");
         rig.app.update("http://127.0.0.1:1/v");
@@ -131,7 +131,7 @@ public class UpdateCheck {
         rig.has(true, "Vadem ließ sich nicht laden.");
         rig.has(true, "Aktualisieren");
         rig.click("Später");
-        rig.has(false, "Vadem 9.9.9 ist da");
+        rig.has(false, "Vadem 9.9.9 ist verfügbar");
         var again = new Rig(folder.resolve("daten2"), log, true);
         Checks.check(again.app.settings().isUpdateQuestionOpen(), "Wer schon zugestimmt hat, wird einmal gefragt");
       } catch (Exception e) {

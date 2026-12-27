@@ -635,7 +635,7 @@ public final class AimTest {
     rig.click("Skills");
     show(rig, "Herald of Ash ist schon eingebaut");
     rig.has(true, "Herald of Ash Passt zu deinem Build.");
-    rig.has(false, "Dir fehlt noch");
+    rig.has(false, "Spirit Gem: ");
   }
 
   // ---------- 4: Teile und Path of Building ----------

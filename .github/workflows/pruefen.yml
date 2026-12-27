@@ -62,6 +62,10 @@ jobs:
         run: ./test.sh LogTest
       - name: Verläufe über die echte Einlesestrecke, Dateigrenzen, ausgetauschte Datei
         run: ./test.sh ReplayTest
+      - name: Redaktionelles Konzept
+        run: ./test.sh Redaktion
+      - name: Textmenge je Ansicht
+        run: ./test.sh Textmenge
       - name: Angaben gegen Spieldaten und Programm
         run: ./test.sh FactsTest
       - name: Was wirklich gezeichnet wird

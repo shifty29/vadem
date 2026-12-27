@@ -177,14 +177,14 @@ public class KnownTest {
     for (var step : app.route().here(true)) if (step.get("check").isEmpty()) app.remember("haken " + step.key());
     app.refresh();
     same("Kälte", app.route().next().get("check"), "Vor dem Endboss");
-    rig.has(false, "bereit für diesen Kampf");
+    rig.has(false, "reicht für diesen Kampf");
     rig.has(true, "% Resistenz gegen Kälte sollten es sein. Deine zeigt Taste C.");
     Shots.save(Shots.shot(app, false), "wissen-endboss");
     app.guideWindow().showCharacter(Copied.of(code(true, true)));
     rig.click("Für Talvi übernehmen");
     rig.click("Jetzt");
     rig.has(false, "kennt Vadem noch nicht");
-    rig.has(false, "bereit für diesen Kampf");
+    rig.has(false, "reicht für diesen Kampf");
     for (var step : app.route().missedBonuses()) app.remember("haken " + step.key());
     app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW));
     app.own().wear(GearCheck.Place.RING2, new Item(GearTest.RING));
@@ -197,7 +197,7 @@ public class KnownTest {
     app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW.replaceAll("[A-Za-z]+ Crossbow", "Unheard Contraption")));
     app.refresh();
     Checks.check(app.advice().missing().contains(GearCheck.Place.WEAPON), "Den Grundtyp dieser Waffe kennt Vadem nicht");
-    rig.has(false, "bereit für diesen Kampf");
+    rig.has(false, "reicht für diesen Kampf");
     same(List.of("Waffe"), app.advice().unknownForFight(), "Vor dem Kampf zählt sie als unbekannt");
     bought(folder);
   }
@@ -239,7 +239,7 @@ public class KnownTest {
     rig.click("Una's Lute holen");
     rig.clickBelow("Una's Lute holen", "Mehr dazu");
     same(1L, rig.texts().stream().filter("Weniger"::equals).count(), "Nur eine Aufgabe ist aufgeklappt");
-    rig.has(false, "Sackgasse?");
+    rig.has(false, "Sackgasse ");
   }
 
   private static void level(Path folder) throws Exception {
@@ -252,7 +252,7 @@ public class KnownTest {
     rig.has(true, "Level 14 beim Einlesen");
     app.allowItems(true);
     app.showItem(Copied.of(GearTest.CROSSBOW));
-    rig.has(false, "Tragen kannst du es ab Level");
+    rig.has(false, "Erst ab Level");
     name(rig, 16);
     rig.has(false, "beim Einlesen");
     rig.has(true, "Talvi, Level 16");

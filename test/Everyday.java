@@ -100,7 +100,7 @@ public class Everyday {
             rig.line(": You have received 2 Passive Skill Points.");
             rig.has(true, "5 Punkte frei");
             rig.click("5 Punkte frei");
-            rig.has(true, "Dafür braucht Vadem einen Build");
+            rig.has(true, "Mit einem Build steht hier");
             rig.click("Build laden");
             rig.has(true, "Build Planner Export");
             rig.click("Jetzt");
@@ -144,9 +144,9 @@ public class Everyday {
             rig.zone("G5_2", 54, 9);
             rig.has(true, "Aggorat");
             rig.click("Jetzt");
-            rig.has(true, "Keine Karte für dieses Gebiet");
+            rig.has(true, "Eigene Karte anlegen");
             ok(!map.window().isVisible(), "Ohne Skizze kein Kartenfenster");
-            rig.click("Keine Karte für dieses Gebiet");
+            rig.click("Eigene Karte anlegen");
             ok(map.window().isVisible() && map.isEditing(), "Eigene Karte anlegen");
             rig.zone("G_Endgame_Town", 65, 9);
           }

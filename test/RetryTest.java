@@ -213,7 +213,7 @@ public class RetryTest {
     rig.line("Count Geonor: Keep digging!");
     same(List.of(), rig.app.advice().beforeBoss().stream().map(Advice.Tip::title).toList(), "Kein Tipp mehr offen");
     rig.has(true, "Deine Kälte-Resistenz reicht. Waffe und Flaschen kennt Vadem noch nicht.");
-    rig.has(false, "bist du bereit");
+    rig.has(false, "reicht für diesen Kampf");
     picture(rig, "bereit-offen");
     own.wear(GearCheck.Place.WEAPON, new Item(BOW));
     own.wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater")));

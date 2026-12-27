@@ -215,7 +215,7 @@ public class AdviceTest {
     rig.has(true, "Ausrüstung erneuern Stand: Level 14");
     app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
     rig.has(true, "Ausrüstung erneuern");
-    rig.has(false, "Vadem rechnet noch mit deinen Teilen");
+    rig.has(false, "Stand: Level ");
     rig.has(true, " Teile auf dem Stand von etwa Level 14");
     for (var place : GearCheck.Place.values()) if (app.own().worn(place) != null) app.own().wear(place, app.own().worn(place));
     rig.has(false, "Ausrüstung erneuern");

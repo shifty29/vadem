@@ -184,7 +184,7 @@ public class BonusTest {
     rig.has(false, "Hast du den Wolfskopf von Beira");
     rig.click("Ja, weiter");
     rig.has(true, "Hast du den Wolfskopf von Beira");
-    rig.has(false, "Vadem kennt deinen Charakter erst");
+    rig.has(false, "Was dein Charakter vorher gemacht hat");
     rig.has(true, "Hast du Renlys Werkzeug dabei?");
     rig.click("Weiß ich nicht");
     rig.has(true, "Head of the Winter Wolf");

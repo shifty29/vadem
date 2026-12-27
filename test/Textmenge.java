@@ -6,6 +6,8 @@ import java.util.*;
 /** Zählt, wie viele Wörter in jeder Ansicht zu sehen sind: jeden Schritt der Kampagne groß, klein und aufgeklappt, dazu die übrigen Seiten. */
 public class Textmenge {
   private static final Set<String> SIGNS = Set.of("karte", "platz", "regler", "klein", "gross", "zu");
+  /** So viele Wörter dürfen auf der Hauptansicht im Schnitt stehen, Kopfzeile und Knöpfe eingeschlossen. */
+  private static final int MOST = 80;
   private static final Map<String, List<Integer>> SUMS = new LinkedHashMap<>();
   private static final List<String> DUMP = new ArrayList<>();
 
@@ -81,8 +83,10 @@ public class Textmenge {
         app.guideWindow().openSettings();
         count("Einstellungen", "", two);
         SUMS.forEach((k, v) -> System.out.printf("%-30s %4d Ansichten, Wörter gesamt %6d, je Ansicht %5.1f, höchstens %d%n", k, v.size(), v.stream().mapToInt(i -> i).sum(), v.stream().mapToInt(i -> i).average().orElse(0), Collections.max(v)));
+        double main = SUMS.get("Jetzt groß").stream().mapToInt(i -> i).average().orElse(0);
+        if (main > MOST) throw new AssertionError("Auf der Hauptansicht stehen im Schnitt " + main + " Wörter, vereinbart sind höchstens " + MOST);
         if (args.length > 0) Files.writeString(Path.of(args[0]), String.join("\n\n", DUMP));
-      } catch (Exception e) { throw new RuntimeException(e); }
+      } catch (Throwable e) { e.printStackTrace(); System.exit(1); }
     });
     System.exit(0);
   }

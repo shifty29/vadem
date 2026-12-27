@@ -211,19 +211,19 @@
 > !Ja, weiter
    Jetzt: Doryani, Hooded One und Alva ansprechen | Story: [Doryani, Hooded One und Alva ansprechen] | Lohnt sich: [Gift zu Servi: Bonus wählen, Oswald den Hammer geben] | Danach: Boat Charter holen und zu Makoru | Karte: []
 == G4_town Kingsmarch
-   Jetzt: Boat Charter holen und zu Makoru | Story: [Boat Charter holen und zu Makoru] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Isle of Kin: Matiki befreien, Farrow ansprechen: The Runeseeker, Resistenzen prüfen] | Danach: Eingang zu Singing Caverns finden | Karte: [Makoru]
+   Jetzt: Boat Charter holen und zu Makoru | Story: [Boat Charter holen und zu Makoru] | Lohnt sich: [Kedge Bay: Freya befreien, Isle of Kin: Matiki befreien, Farrow ansprechen: The Runeseeker, Resistenzen prüfen] | Danach: Eingang zu Singing Caverns finden | Karte: [Makoru]
 == G4_1_1 Isle of Kin
    Jetzt: Eingang zu Singing Caverns finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Whakapanu Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Eingang zu Volcanic Warrens finden, Kartenstück beim Flayed Sailor, Beast Pen, The Blind Beast, Fossilised Formation] | Danach: The Prisoner töten | Karte: []
 == G4_1_2 Volcanic Warrens
    Jetzt: Eingang zu Singing Caverns finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Whakapanu Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Krutog töten und Matiki befreien, Volcanic Nest] | Danach: The Prisoner töten | Karte: [wegpunkt]
 == G4_town Kingsmarch
-   Jetzt: Eingang zu Singing Caverns finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Whakapanu Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Eye of Hinekora: +2 Punkte und mehr, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [Makoru]
+   Jetzt: Eingang zu Singing Caverns finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Whakapanu Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Kedge Bay: Freya befreien, Eye of Hinekora: Trial of the Ancestors, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [Makoru]
 == G4_7 Shrike Island
    Jetzt: Scourge of the Skies töten | Story: [Scourge of the Skies töten, Eingang zu Singing Caverns finden, Diamora, Song of Death töten] | Lohnt sich: [Kartenstück im Corpse Nest] | Danach: Eingang zu Solitary Confinement finden | Karte: [Scourge of the Skies]
 == G4_town Kingsmarch
-   Jetzt: Scourge of the Skies töten | Hin: Falls freigeschaltet: Wegpunkt „Shrike Island“ auf der Weltkarte anklicken. Sonst: Schiff in Kingsmarch, Makoru, Ziel Shrike Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Eye of Hinekora: +2 Punkte und mehr, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
+   Jetzt: Scourge of the Skies töten | Hin: Falls freigeschaltet: Wegpunkt „Shrike Island“ auf der Weltkarte anklicken. Sonst: Schiff in Kingsmarch, Makoru, Ziel Shrike Island. | Story: [Eingang zu Singing Caverns finden, Scourge of the Skies töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Kedge Bay: Freya befreien, Eye of Hinekora: Trial of the Ancestors, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
 > !Ja, weiter
-   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Eye of Hinekora: +2 Punkte und mehr, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [Makoru]
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Kedge Bay: Freya befreien, Eye of Hinekora: Trial of the Ancestors, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [Makoru]
 == G4_4_1 Eye of Hinekora
    Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Drei Prüfungen bestehen, In The Silent Hall beten, Truhe hinter dem Wasserfall] | Danach: The Prisoner töten | Karte: [Kaom Trial, Maata Trial, Rakiata Trial]
 == G4_4_2 Halls of the Dead
@@ -233,37 +233,37 @@
 > : You have received 2 Passive Skill Points.
    Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [] | Danach: The Prisoner töten | Karte: [wegpunkt]
 == G4_town Kingsmarch
-   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [Makoru]
+   Jetzt: Eingang zu Solitary Confinement finden | Hin: Schiff in Kingsmarch, Makoru, Ziel Abandoned Prison. | Story: [Eingang zu Singing Caverns finden, Eingang zu Solitary Confinement finden] | Lohnt sich: [Kedge Bay: Freya befreien, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [Makoru]
 == G4_3_1 Whakapanu Island
    Jetzt: Eingang zu Singing Caverns finden | Story: [Eingang zu Singing Caverns finden] | Lohnt sich: [Great White One töten, Kartenstück beim Petrified Pirate, Crabshell Cavern] | Danach: Diamora, Song of Death töten | Karte: [Singing Caverns]
 == G4_3_2 Singing Caverns
    Jetzt: Diamora, Song of Death töten | Story: [Diamora, Song of Death töten] | Lohnt sich: [Beckoning Clam] | Danach: Eingang zu Solitary Confinement finden | Karte: [Diamora]
 == G4_town Kingsmarch
-   Jetzt: Diamora, Song of Death töten | Hin: Falls freigeschaltet: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Sonst zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
+   Jetzt: Diamora, Song of Death töten | Hin: Falls freigeschaltet: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Sonst zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Kedge Bay: Freya befreien, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
 > !Noch nicht
-   Jetzt: Diamora, Song of Death töten | Hin: Falls freigeschaltet: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Sonst zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
+   Jetzt: Diamora, Song of Death töten | Hin: Falls freigeschaltet: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Sonst zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten, Eingang zu Solitary Confinement finden] | Lohnt sich: [Kedge Bay: Freya befreien, Farrow ansprechen: The Runeseeker] | Danach: The Prisoner töten | Karte: [wegpunkt]
 == G4_5_1 Abandoned Prison
    Jetzt: Eingang zu Solitary Confinement finden | Story: [Eingang zu Solitary Confinement finden, Diamora, Song of Death töten] | Lohnt sich: [Statue der Goddess of Justice anklicken] | Danach: The Prisoner töten | Karte: [Solitary Confinement]
 == G4_5_2 Solitary Confinement
    Jetzt: The Prisoner töten | Story: [The Prisoner töten, Diamora, Song of Death töten] | Lohnt sich: [] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [The Prisoner]
 == G4_town Kingsmarch
-   Jetzt: The Prisoner töten | Hin: Falls freigeschaltet: Wegpunkt „Solitary Confinement“ auf der Weltkarte anklicken. Sonst zu Fuß über Abandoned Prison. | Story: [Diamora, Song of Death töten, The Prisoner töten] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [wegpunkt]
+   Jetzt: The Prisoner töten | Hin: Falls freigeschaltet: Wegpunkt „Solitary Confinement“ auf der Weltkarte anklicken. Sonst zu Fuß über Abandoned Prison. | Story: [Diamora, Song of Death töten, The Prisoner töten] | Lohnt sich: [Kedge Bay: Freya befreien, Farrow ansprechen: The Runeseeker] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [wegpunkt]
 > !Ja, weiter
-   Jetzt: Diamora, Song of Death töten | Hin: Falls freigeschaltet: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Sonst zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [wegpunkt]
+   Jetzt: Diamora, Song of Death töten | Hin: Falls freigeschaltet: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Sonst zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten] | Lohnt sich: [Kedge Bay: Freya befreien, Farrow ansprechen: The Runeseeker] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [wegpunkt]
 == G4_3_2 Singing Caverns
    Jetzt: Diamora, Song of Death töten | Story: [Diamora, Song of Death töten] | Lohnt sich: [Beckoning Clam] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [Diamora]
 == G4_town Kingsmarch
-   Jetzt: Diamora, Song of Death töten | Hin: Falls freigeschaltet: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Sonst zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [wegpunkt]
+   Jetzt: Diamora, Song of Death töten | Hin: Falls freigeschaltet: Wegpunkt „Singing Caverns“ auf der Weltkarte anklicken. Sonst zu Fuß über Whakapanu Island. | Story: [Diamora, Song of Death töten] | Lohnt sich: [Kedge Bay: Freya befreien, Farrow ansprechen: The Runeseeker] | Danach: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Karte: [wegpunkt]
 > !Ja, weiter
-   Jetzt: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Story: [Mit drei Waffenteilen zum Hooded One, dann nach Arastas] | Lohnt sich: [Insel Kedge Bay: +2 Punkte, Farrow ansprechen: The Runeseeker] | Danach: Torvian, Hand of the Saviour töten | Karte: [The Hooded One]
+   Jetzt: Mit drei Waffenteilen zum Hooded One, dann nach Arastas | Story: [Mit drei Waffenteilen zum Hooded One, dann nach Arastas] | Lohnt sich: [Kedge Bay: Freya befreien, Farrow ansprechen: The Runeseeker] | Danach: Torvian, Hand of the Saviour töten | Karte: [The Hooded One]
 == G4_8b Arastas
    Jetzt: Torvian, Hand of the Saviour töten | Story: [Torvian, Hand of the Saviour töten] | Lohnt sich: [Zwei Glocken läuten] | Danach: Benedictus töten | Karte: [Torvian]
 == G4_10 The Excavation
    Jetzt: Benedictus töten | Story: [Benedictus töten] | Lohnt sich: [] | Danach: Mit Rhodri nach Ngakanu segeln | Karte: [Benedictus]
 == G4_town Kingsmarch
-   Jetzt: Benedictus töten | Hin: Falls freigeschaltet: Wegpunkt „The Excavation“ auf der Weltkarte anklicken. Sonst zu Fuß über Arastas. | Story: [Benedictus töten] | Lohnt sich: [Insel Kedge Bay: +2 Punkte] | Danach: Mit Rhodri nach Ngakanu segeln | Karte: [wegpunkt]
+   Jetzt: Benedictus töten | Hin: Falls freigeschaltet: Wegpunkt „The Excavation“ auf der Weltkarte anklicken. Sonst zu Fuß über Arastas. | Story: [Benedictus töten] | Lohnt sich: [Kedge Bay: Freya befreien] | Danach: Mit Rhodri nach Ngakanu segeln | Karte: [wegpunkt]
 > !Ja, weiter
-   Jetzt: Mit Rhodri nach Ngakanu segeln | Story: [Mit Rhodri nach Ngakanu segeln] | Lohnt sich: [Insel Kedge Bay: +2 Punkte] | Danach: Eingang zu Heart of the Tribe finden | Karte: [The Hooded One]
+   Jetzt: Mit Rhodri nach Ngakanu segeln | Story: [Mit Rhodri nach Ngakanu segeln] | Lohnt sich: [Kedge Bay: Freya befreien] | Danach: Eingang zu Heart of the Tribe finden | Karte: [The Hooded One]
 == G4_11_1b Ngakanu
    Jetzt: Eingang zu Heart of the Tribe finden | Story: [Eingang zu Heart of the Tribe finden] | Lohnt sich: [Shark Fin zu Kaimana, Mad Butcher, Abyss] | Danach: Tavakai, the Chieftain töten | Karte: [Heart of the Tribe]
 == G4_11_2 Heart of the Tribe
@@ -271,7 +271,7 @@
 > Tavakai: What... what have I done?
    Jetzt: Hooded One, dann mit Makoru nach Oriath | Hin: Portal in die Stadt, nach Kingsmarch. | Story: [Hooded One, dann mit Makoru nach Oriath] | Lohnt sich: [] | Danach: Cedrus an der Stadtmauer befreien | Karte: []
 == G4_town Kingsmarch
-   Jetzt: Hooded One, dann mit Makoru nach Oriath | Story: [Hooded One, dann mit Makoru nach Oriath] | Lohnt sich: [Insel Kedge Bay: +2 Punkte] | Danach: Cedrus an der Stadtmauer befreien | Karte: [Makoru, The Hooded One]
+   Jetzt: Hooded One, dann mit Makoru nach Oriath | Story: [Hooded One, dann mit Makoru nach Oriath] | Lohnt sich: [Kedge Bay: Freya befreien] | Danach: Cedrus an der Stadtmauer befreien | Karte: [Makoru, The Hooded One]
 == G5_1 Oriath Harbour
    Jetzt: Cedrus an der Stadtmauer befreien | Story: [Cedrus an der Stadtmauer befreien, Odyg, the Watch Sergeant töten] | Lohnt sich: [The Fair Marylene] | Danach: Cedrus und Hooded One ansprechen
 == G5_town The Hideaway

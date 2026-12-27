@@ -184,12 +184,12 @@ public class GearTest {
         rig.line(": Talvi (Warrior) is now level 2");
         rig.app.remember("verteilt");
         rig.click("Charakter");
-        rig.has(false, "Gerade passt alles");
+        rig.has(false, "Gerade kein Tipp");
         rig.has(true, "Für einen Tipp fehlt noch deine Waffe");
         Shots.save(Shots.shot(rig.app, false), "charakter-anfang");
         rig.app.own().wear(GearCheck.Place.WEAPON, new Item("Item Class: One Hand Maces\nRarity: Normal\nWooden Club\n--------\nPhysical Damage: 6-10\nAttacks per Second: 1.45\n--------\nItem Level: 1\n"));
         rig.app.refresh();
-        rig.has(false, "Gerade passt alles");
+        rig.has(false, "Gerade kein Tipp");
         rig.has(true, "Die restlichen Teile zeigen");
         // Mitten in der Kampagne dazugekommen: Boni aus früheren Gebieten sind unklar, nicht verpasst.
         var late = new Rig(folder.resolve("spaet"), folder.resolve("Spaet.txt"), true);

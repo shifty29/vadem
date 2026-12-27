@@ -25,6 +25,8 @@ public class Redaktion {
       if (section.isPlace()) for (var limit : MOST.entrySet())
         if (words(step.get(limit.getKey())) > limit.getValue() && !LONGER.contains(step.title())) bad.add(where + limit.getKey() + " hat " + words(step.get(limit.getKey())) + " Wörter");
       if (step.title().endsWith("?") && step.get("dabei").isEmpty()) bad.add(where + "Titel ist eine Frage");
+      // Die Belohnung steht neben dem Titel, dort muss sie nicht noch einmal stehen.
+      if (step.title().matches(".*\\+\\d.*") && !step.get("lohn").isEmpty()) bad.add(where + "Belohnung im Titel");
       for (var field : step.fields().entrySet()) {
         if (List.of("hiess", "worte", "fertig", "wenn", "zwischen", "ansage").contains(field.getKey())) continue;
         lines++;
