@@ -396,8 +396,8 @@ final class GuideWindow {
     }
     var others = app.session().roster().named().stream().filter(h -> h != hero).toList();
     board.gap(4);
-    board.text(others.isEmpty() ? "Andere Charaktere erscheinen hier, sobald sie ein Level aufsteigen."
-        : "Wenn das der falsche Charakter ist, klick auf den richtigen.", 12.5, false, Theme.SOFT);
+    board.text(others.isEmpty() ? "Andere Charaktere erscheinen hier nach ihrem nächsten Levelaufstieg."
+        : "Charakter wechseln:", 12.5, false, Theme.SOFT);
     for (var other : others) {
       board.gap(4);
       board.card(new Board.Card("", other.name() + ", Level " + other.level(), app.guide().nameOf(other.progress().zone), "", "", Theme.SOFT), false, then(() -> plays(other)));
@@ -437,12 +437,12 @@ final class GuideWindow {
       app.refresh();
     }));
     board.gap(6);
-    board.notice("Spielst du gerade " + hero.name() + "? Das Spiel nennt beim Einloggen keinen Namen, deshalb vermutet Vadem es nur.", Theme.TEXT, buttons);
+    board.notice("Spielst du gerade " + hero.name() + "? Beim Einloggen nennt das Spiel keinen Namen.", Theme.TEXT, buttons);
   }
 
   /** Ein Name, den Vadem nicht kennt, ist aufgestiegen. Das kann der eigene Charakter sein oder ein Mitspieler. */
   private void unknownHero(Roster.Unknown unknown) {
-    board.notice("Spielst du jetzt " + unknown.name() + "? " + unknown.name() + " ist gerade auf Level " + unknown.level() + " aufgestiegen. Vadem kennt den Namen noch nicht und rechnet mit " + app.hero().name() + ".", Theme.TEXT,
+    board.notice("Spielst du jetzt " + unknown.name() + "? " + unknown.name() + " ist gerade auf Level " + unknown.level() + " aufgestiegen. Vadem rechnet bisher mit " + app.hero().name() + ".", Theme.TEXT,
         List.of(new Board.Button("Ja", Board.Look.MAIN, then(app.session()::confirmUnknown)), new Board.Button("Nein, ein Mitspieler", Board.Look.SECOND, then(app.session()::denyUnknown))));
     board.gap(4);
   }
@@ -546,9 +546,9 @@ final class GuideWindow {
     if (target.isEmpty()) return;
     board.gap(9);
     board.buttons(List.of(new Board.Button(switch (target) {
-      case "baum" -> "Welcher Punkt?";
-      case "skills" -> "Was genau?";
-      default -> tip.topic() == Advice.Topic.SHOW ? "So geht das" : "Meine Ausrüstung";
+      case "baum" -> "Zum Passivbaum";
+      case "skills" -> "Zu den Skills";
+      default -> tip.topic() == Advice.Topic.SHOW ? "Anleitung" : "Zur Ausrüstung";
     }, Board.Look.SECOND, () -> show(Tab.HERO, target))));
   }
 
@@ -560,7 +560,7 @@ final class GuideWindow {
     board.gap(5);
     board.endHead(App.NAME);
     board.gap(6);
-    board.text("Vadem liest das Log von Path of Exile 2. Es ist groß, deshalb dauert das einen Moment.", 13.5, false, Theme.TEXT);
+    board.text("Vadem liest das Log von Path of Exile 2. Bei großen Dateien dauert das einen Moment.", 13.5, false, Theme.TEXT);
   }
 
   private void welcome() {
@@ -570,9 +570,9 @@ final class GuideWindow {
     board.endHead(App.NAME);
     board.gap(6);
     board.text("Bevor es losgeht", 14.5, true, Theme.TEXT);
-    board.part("Liest", "die Logdatei von Path of Exile 2 (Client.txt). Darin steht, welches Gebiet du betrittst, dein Level, Quests und verteilte Punkte. Auch Chat steht darin, der wird sofort verworfen.");
-    board.part("Merkt", "sich diese Meldungen und deine Haken in einem eigenen Ordner auf deinem PC. Beim Deinstallieren kannst du ihn mit löschen.");
-    board.part("Sendet", "nichts über dich oder dein Spiel. Ob es nach neuen Versionen sehen darf, fragt es dich gleich. Ins Spiel oder in seine Ordner schreibt es nichts.");
+    board.part("Liest", "die Logdatei von Path of Exile 2 (Client.txt): Gebiete, Level, Quests, verteilte Punkte. Der Chat darin wird sofort verworfen.");
+    board.part("Merkt", "sich das und deine Haken in einem eigenen Ordner auf deinem PC. Beim Deinstallieren lässt er sich mit löschen.");
+    board.part("Sendet", "nichts über dich oder dein Spiel. Nach neuen Versionen sieht es nur mit deinem Ja. In das Spiel und seine Ordner schreibt es nichts.");
     board.gap(8);
     board.text(AFFILIATION, 12, false, Theme.SOFT);
     if (app.session().logFile() == null) {

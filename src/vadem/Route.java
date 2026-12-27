@@ -211,7 +211,7 @@ record Route(Guide guide, Progress progress) {
       var next = towards(detour);
       boolean isUndecided = progress.isUndecided(detour);
       if (isHere(next) || (isGoalUndecided ? isUndecided : !isHere(step))) return isUndecided ? check(Lead.Kind.DETOUR, detour) : asksOnTheWay(next, detour) ? ask(Lead.Kind.DETOUR, next, detour)
-          : new Lead(Lead.Kind.DETOUR, next, detour, title(next, detour), way(next) == Lead.Way.HERE && !next.get("kurz").isEmpty() ? next.get("kurz") : guide.nameOf(goal) + " bleibt gemerkt.", null, way(next));
+          : new Lead(Lead.Kind.DETOUR, next, detour, title(next, detour), way(next) == Lead.Way.HERE && !next.get("kurz").isEmpty() ? next.get("kurz") : "Danach zurück zu " + guide.nameOf(goal) + ".", null, way(next));
     }
     if (isGoalUndecided) return check(Lead.Kind.AIM, goal);
     var story = next();
@@ -229,7 +229,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Erst die Frage nach dem Fundstück. Mit „Ja“ geht es zur Abgabe, mit „Nein“ zum Fundort. */
   private Lead ask(Lead.Kind kind, Guide.Step step, Guide.Step goal) {
-    return new Lead(kind, step, goal, goal.get("dabei"), isCarried(goal) ? "Wenn du es nicht mehr weißt, sieh im Inventar nach." : "Wenn du es nicht mehr weißt, sieh rechts in der Questliste nach.", null, Lead.Way.ASK);
+    return new Lead(kind, step, goal, goal.get("dabei"), isCarried(goal) ? "Dein Inventar zeigt es." : "Die Questliste rechts zeigt es.", null, Lead.Way.ASK);
   }
 
   /** Müsste man dafür woandershin, ohne dass feststeht, ob man das Fundstück nicht längst hat? */
@@ -356,20 +356,20 @@ record Route(Guide guide, Progress progress) {
     var place = find == null ? goal.section() : find.section();
     if (progress.isDone(goal) || progress.isUndecided(goal) || !place.isPlace() || place.isTown() || place.id().equals(progress.zone)) return "";
     if (find != null && progress.isDone(find)) return "";
-    if (progress.wasVisited(place.id())) return find == null || find.section().equals(goal.section()) || progress.isDenied(goal) ? "" : "Du warst schon in " + place.name() + (isCarried(goal) ? ". Ob du es dort geholt hast, weiß Vadem nicht. Sieh zuerst in deinem Inventar nach." : ". Ob du dort fertig bist, weiß Vadem nicht. Sieh zuerst rechts in der Questliste nach.");
+    if (progress.wasVisited(place.id())) return find == null || find.section().equals(goal.section()) || progress.isDenied(goal) ? "" : "Du warst schon in " + place.name() + (isCarried(goal) ? ". Ob du es geholt hast, zeigt dein Inventar." : ". Ob du dort fertig bist, zeigt die Questliste.");
     if (!isAhead(place)) return "Einen Besuch in " + place.name() + " kennt Vadem nicht.";
     return progress.isBeforeLog(place) ? "" : "Das liegt noch vor dir" + (place.get("von").isEmpty() ? "." : ", hinter " + guide.nameOf(place.get("von")) + ".");
   }
 
   /** Muss ich das machen? Wofür es ist, was fehlt, wenn man es auslässt, und wie man später zurückkommt. */
   String must(Guide.Step step) {
-    if (step.isStory()) return "Ja, das ist die Hauptquest. Ohne diesen Schritt geht die Geschichte nicht weiter.";
-    if (step.kind() == Guide.Kind.LIGA) return "Nein, das gehört zur Liga" + (guide.league().isEmpty() ? "" : " „" + guide.league() + "“") + ". Für die Hauptgeschichte kannst du weitergehen.";
+    if (step.isStory()) return "Ja, Hauptquest.";
+    if (step.kind() == Guide.Kind.LIGA) return "Nein, gehört zur Liga" + (guide.league().isEmpty() ? "" : " „" + guide.league() + "“") + ".";
     var goal = guide.goalOf(step);
-    String later = goal.section().isTown() && guide.findOf(goal) == null ? "" : " Du kannst jederzeit nach " + guide.placeOf(goal).name() + " zurück.";
-    if (goal.isBonus()) return "Nein, freiwillig. Dafür gibt es: " + goal.gain() + ". Das bleibt für immer. Lässt du es aus, fehlt dir nur das." + later;
-    if (step.kind() == Guide.Kind.LOHNT) return "Nein, freiwillig." + (step.get("lohn").isEmpty() ? " Es spart dir später Zeit oder Weg." : " Dafür gibt es: " + step.get("lohn") + ".") + " Die Hauptquest braucht es nicht.";
-    return "Nein. " + (step.get("lohn").isEmpty() ? "Das ist nur Beute." : "Dafür gibt es nur Beute: " + step.get("lohn") + ".") + " Du kannst es liegen lassen.";
+    String later = goal.section().isTown() && guide.findOf(goal) == null ? "" : " Nachholen geht jederzeit in " + guide.placeOf(goal).name() + ".";
+    if (goal.isBonus()) return "Nein. Der Bonus (" + goal.gain() + ") bleibt dauerhaft." + later;
+    if (step.kind() == Guide.Kind.LOHNT) return "Nein. " + (step.get("lohn").isEmpty() ? "Es spart dir später Weg." : "Belohnung: " + step.get("lohn") + ".");
+    return "Nein. " + (step.get("lohn").isEmpty() ? "Nur Beute." : "Nur Beute: " + step.get("lohn") + ".");
   }
 
   /** Spielt dieser Schritt da, wo man gerade steht? */
@@ -571,13 +571,15 @@ record Route(Guide guide, Progress progress) {
   /** Woran man merkt, dass der Schritt fertig ist. */
   String finish(Guide.Step step) {
     if (!step.get("ende").isEmpty()) return step.get("ende");
-    if (isWayOut(step)) return "Sobald du in " + guide.nameOf(step.section().get("weiter")) + " ankommst, geht es hier weiter.";
+    // Der Schritt führt in das nächste Gebiet. Dass er dort fertig ist, versteht sich von selbst.
+    if (isWayOut(step)) return "";
     if (!step.get("quest").isEmpty()) return "Rechts in der Questliste steht bei „" + step.get("quest") + "“ ein neuer Satz.";
     return step.isStory() ? "Rechts in der Questliste steht ein neuer Satz." : "";
   }
 
-  private static boolean isWayOut(Guide.Step step) {
-    return step.title().matches(".*(Eingang|Ausgang|Weiter|Durch|Abstieg).*") && !step.section().get("weiter").isEmpty();
+  /** Führt der Schritt nur in das nächste Gebiet? */
+  static boolean isWayOut(Guide.Step step) {
+    return (step.get("ausgang").equals("ja") || step.title().matches(".*(Eingang|Ausgang|Weiter|Durch|Abstieg).*")) && !step.section().get("weiter").isEmpty();
   }
 
   /** Wie man in das Gebiet kommt, je nachdem was schon besucht wurde. */

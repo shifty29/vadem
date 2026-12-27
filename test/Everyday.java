@@ -39,8 +39,8 @@ public class Everyday {
             rig.click("Una den Ring");
             rig.clickBelow("Una den Ring", "Erledigt");
             rig.has(false, "Una den Ring");
-            rig.click("Stimmt nicht?");
-            rig.has(true, "Was stimmt hier nicht?");
+            rig.click("Fehler melden");
+            rig.has(true, "Was ist falsch?");
             rig.click("Weg stimmt nicht");
             rig.click("Gemeldet");
             rig.has(true, "Weg stimmt nicht: G1_13_1, Eingang zu Ogham Village finden");

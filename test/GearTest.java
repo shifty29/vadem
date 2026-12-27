@@ -156,13 +156,12 @@ public class GearTest {
     same(List.of("Füllt pro Schluck 150 Leben auf statt 100", "Tempo: 15 Leben pro Sekunde statt 25", "Ein Schluck kostet 20 Ladungen statt 10", "Voll reicht sie für 3 Schlucke statt 6"),
         texts(now, flask("Life", 150, 10, 20, 60, "")), "Mehr, aber langsamer und teurer");
     same(List.of(true, false, false, false), GearCheck.compare(now, new Item(flask("Life", 150, 10, 20, 60, ""))).stream().map(GearCheck.Change::better).toList(), "Drei Nachteile zählen als Nachteile");
-    same("Dafür spricht vor allem: Füllt pro Schluck 150 Leben auf statt 100. Dagegen: Tempo: 15 Leben pro Sekunde statt 25.", GearCheck.summary(GearCheck.compare(now, new Item(flask("Life", 150, 10, 20, 60, "")))), "In einem Satz");
     same(List.of(), texts(now, flask("Life", 100, 4, 10, 60, "")), "Gleiche Flasche, kein Unterschied");
     same(List.of(), GearCheck.open(List.of(now), new Item(flask("Life", 100, 4, 10, 60, "")), true), "Und nichts offen");
     same(List.of(), texts(now, flask("Mana", 900, 1, 1, 60, "")), "Leben gegen Mana wird nicht verglichen");
     var bare = new Item("Item Class: Life Flasks\nRarity: Normal\nMedium Life Flask\n--------\nItem Level: 8\n");
     same(List.of(), GearCheck.compare(now, bare).stream().map(GearCheck.Change::text).toList(), "Fehlen Menge und Dauer, wird nichts erfunden");
-    Checks.check(GearCheck.open(List.of(now), bare, true).getFirst().startsWith("Die Erholung ist noch nicht verglichen: Auf dieser Flasche"), "Sondern gesagt, was fehlt");
+    Checks.check(GearCheck.open(List.of(now), bare, true).getFirst().startsWith("Erholung nicht verglichen: Auf dieser Flasche"), "Sondern gesagt, was fehlt");
     Checks.check(GearCheck.open(List.of(bare), now, true).getFirst().contains("Bei deiner jetzigen"), "Auch, wenn es an der eigenen liegt");
     var instant = new Item(flask("Life", 100, 4, 10, 60, "50% of Recovery applied Instantly"));
     same(List.of("Neu dabei wäre: „50% of Recovery applied Instantly“."), GearCheck.open(List.of(now), instant, true), "Eine Zeile, die Vadem nicht bewertet, steht da");
@@ -186,7 +185,7 @@ public class GearTest {
         rig.app.remember("verteilt");
         rig.click("Charakter");
         rig.has(false, "Gerade passt alles");
-        rig.has(true, "Zeig als Erstes deine Waffe");
+        rig.has(true, "Für einen Tipp fehlt noch deine Waffe");
         Shots.save(Shots.shot(rig.app, false), "charakter-anfang");
         rig.app.own().wear(GearCheck.Place.WEAPON, new Item("Item Class: One Hand Maces\nRarity: Normal\nWooden Club\n--------\nPhysical Damage: 6-10\nAttacks per Second: 1.45\n--------\nItem Level: 1\n"));
         rig.app.refresh();
@@ -304,7 +303,7 @@ public class GearTest {
         rig.has(true, "Andere Waffenart: Bow statt Mace.");
         rig.has(true, "In die zweite Hand passt dann ein Quiver.");
         rig.has(false, "Besser als");
-        rig.click("Warum ist das wichtig?");
+        rig.click("Mehr dazu");
         rig.has(true, "Zauber bringen ihren eigenen Schaden mit");
         own.wear(GearCheck.Place.WEAPON, new Item(SCEPTRE));
         Checks.check(rig.app.advice().tips().stream().anyMatch(t -> t.title().equals("Sceptre für Begleiter suchen")), "Ein einfaches Sceptre bekommt einen passenden Tipp");
@@ -344,7 +343,7 @@ public class GearTest {
         app.showItem(Copied.of("Gegenstandsklasse: Ringe\nSeltenheit: Selten\n"));
         rig.has(true, "auf Englisch");
         app.showItem(Copied.of(OLD_CROSSBOW));
-        rig.has(true, "Eine neue Waffe hilft dir gerade am meisten");
+        rig.has(true, "Eine neue Waffe bringt gerade am meisten");
         rig.click("Trage ich");
         rig.has(true, "Tense Crossbow");
         rig.has(true, "Kennt Vadem noch nicht\nHelm");

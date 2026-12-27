@@ -78,7 +78,7 @@ public class BackTest {
     var rig = rig(14, "G1_town", "G1_11");
     rig.click("Nachschlagen");
     rig.click("Handbuch");
-    rig.click("Welche Währung macht was?");
+    rig.click("Währung");
     wheel(rig, 4);
     int place = scroll(rig);
     Checks.check(place > 0, "Die Seite lässt sich rollen: " + place);
@@ -188,7 +188,7 @@ public class BackTest {
     rig.has(true, "Zuletzt gezeigt Gale Song");
     picture(rig, "zuletzt");
     rig.click("Zuletzt gezeigt");
-    rig.click("Wann bringt mehr Waffenschaden nichts?");
+    rig.click("Wann Waffenschaden zählt");
     rig.has(true, "Falsche Waffenart");
     picture(rig, "waffenschaden");
     rig.click("‹ Zurück");
@@ -345,18 +345,22 @@ public class BackTest {
     rig.click("klein");
     rig.has(true, "Abstieg zu The Cisterns finden");
     rig.click("gross");
-    rig.has(true, "Nur ein kleiner Keller?");
-    rig.has(true, "Am Rand entlang bis zum Waisenhaus");
+    rig.has(true, "Am Rand entlang, am Waisenhaus");
+    rig.has(false, "Kleiner Keller");
+    rig.click("Mehr dazu");
+    rig.has(true, "Kleiner Keller");
     rig.click("klein");
-    rig.has(false, "Nur ein kleiner Keller?");
+    rig.has(false, "Kleiner Keller");
     rig.has(true, "Abstieg zu The Cisterns finden");
     // Der zweite Eingang zum Den of Pleasure steht nur da, solange man noch nicht dort war.
     var late = rig(58, "G5_10", "G5_11", "G5_12");
     late.has(true, "Geheimer Eingang zum Den of Pleasure");
     late.click("Geheimer Eingang zum Den of Pleasure");
-    late.has(true, "Keine Platte da?");
+    late.click("Mehr dazu");
+    late.has(true, "Keine Platte da");
     go(late, "G5_4");
     late.has(true, "Abstecher für +2 Punkte\nArmando, the Showman töten");
+    late.click("Mehr dazu");
     late.has(true, "Zurück zur Story");
     go(late, "G5_12");
     late.has(false, "Geheimer Eingang zum Den of Pleasure");
@@ -380,7 +384,7 @@ public class BackTest {
   private static void legend() throws Exception {
     System.out.println("-- Von der Karte zur Legende und zurück");
     var rig = rig(15, "G1_town", "G1_14", "G1_15");
-    rig.has(true, "Zur Karte: Drei Stockwerke hintereinander gezeichnet.");
+    rig.has(true, "Karte: Drei Stockwerke hintereinander gezeichnet.");
     rig.click("Zeichen auf der Karte erklären");
     rig.has(true, "Treppe zum nächsten Stockwerk");
     rig.has(true, "Gestrichelte Linie: So hängen die Orte ungefähr zusammen.");

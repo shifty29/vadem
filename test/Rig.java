@@ -49,7 +49,10 @@ final class Rig {
     for (int level = from; level <= to; level++) line(": " + name + " (" + type + ") is now level " + level);
   }
 
+  /** Klickt wie ein Spieler. Was selten gebraucht wird, liegt unter „Mehr dazu“, das klappt er dafür erst auf. */
   void click(String name) {
+    var board = app.guideWindow().board();
+    if (board.find(name) == null && (name.equals("Fehler melden") || name.startsWith("Statt ")) && board.find("Mehr dazu") != null) Shots.tap(app, "Mehr dazu");
     Shots.tap(app, name);
   }
 

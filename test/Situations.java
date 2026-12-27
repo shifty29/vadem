@@ -13,7 +13,7 @@ public class Situations {
         var folder = Files.createTempDirectory("shots");
         Rig.sample(folder.resolve("Client.txt"), Shots.YESTERDAY);
         var rig = new Rig(folder.resolve("d"), folder.resolve("Client.txt"), true);
-        rig.click("Stimmt nicht?");
+        rig.click("Fehler melden");
         Shots.save(Shots.shot(rig.app, true), "melden");
         rig.click("Talvi");
         Shots.save(Shots.shot(rig.app, true), "wechseln");

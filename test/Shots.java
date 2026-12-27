@@ -105,7 +105,7 @@ public class Shots {
           save(shot(app, false), "4-nachschlagen-" + page.replace(" ", ""));
         }
         app.guideWindow().show(GuideWindow.Tab.LOOKUP, "handbuch");
-        tap(app, "Welche Währung macht was?");
+        tap(app, "Währung");
         save(shot(app, false), "6-handbuch-offen");
         app.guideWindow().show(GuideWindow.Tab.NOW, "");
         tap(app, "regler");

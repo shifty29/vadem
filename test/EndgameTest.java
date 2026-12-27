@@ -204,7 +204,7 @@ public class EndgameTest {
     rig.click("Nach der Kampagne");
     rig.has(true, "Hauptquest");
     rig.has(true, "höchste Stufe 15");
-    rig.has(true, "Welche Mechanik wofür?");
+    rig.has(true, "Mechaniken im Vergleich");
 
     // Neustart: derselbe Stand aus dem Gespeicherten
     var before = rig.texts();
@@ -318,7 +318,7 @@ public class EndgameTest {
           }
           case "Unsicher" -> {
             rig.click("Unsicher");
-            rig.has(true, "So siehst du nach: „Speak to Doryani“ heißt geschafft, „Complete the Map“ heißt noch nicht, auch wenn der Boss tot ist.");
+            rig.has(true, "Nachsehen: „Speak to Doryani“ heißt geschafft, „Complete the Map“ heißt noch nicht, auch wenn der Boss tot ist.");
             if (died) Shots.save(Shots.shot(rig.app, false), "endgame-unsicher");
             rig.click("Später");
             rig.has(false, question);
@@ -383,7 +383,7 @@ public class EndgameTest {
     rig.line(": You have received 2 Passive Skill Points.");
     map("MapWillow", 1);
     rig.has(false, "nur einen Versuch");
-    rig.has(true, "Revives Available");
+    rig.has(false, "Revives Available");
     rig.click("Mehr dazu");
     rig.has(true, "Stirbst du, darfst du es noch einmal versuchen");
     map("MapNeueKarte_2", 1);
@@ -413,14 +413,14 @@ public class EndgameTest {
     rig.app.allowItems(true);
     rig.app.showItem(Copied.of(GearTest.WAYSTONE));
     rig.has(true, "Öffnet eine Karte der Stufe 14, das ist Gebietslevel 78.");
-    rig.has(true, "Dein Level kennt Vadem noch nicht.");
+    rig.has(true, "Deins zeigt Taste C.");
     rig.has(false, "über dir");
     rig.has(false, "höchstens Stufe");
     rig.has(true, "2-mal wiederbeleben");
     Shots.save(Shots.shot(rig.app, false), "endgame-waystone-unbekannt");
     rig.app.showItem(Copied.of(GearTest.CROSSBOW));
     rig.has(false, "für dein Level");
-    rig.has(true, "Dein Level kennt Vadem noch nicht.");
+    rig.has(true, "Dein Level kennt Vadem noch nicht");
     rig.app.showItem(Copied.of(GearTest.FLASK));
     rig.has(false, "für dein Level");
     rig.app.showItem(Copied.of(GearTest.BOOTS));
@@ -429,7 +429,7 @@ public class EndgameTest {
     rig.line(": ICH (Deadeye) is now level 66");
     rig.app.showItem(Copied.of(GearTest.WAYSTONE));
     rig.has(true, "Das sind 12 Level über dir.");
-    rig.has(false, "Dein Level kennt Vadem noch nicht.");
+    rig.has(false, "Deins zeigt Taste C.");
   }
 
   /** Dieselbe Karte mit anderer Kennzahl ist eine neue, dieselbe Kennzahl ist dieselbe. */

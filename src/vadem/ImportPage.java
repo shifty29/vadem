@@ -74,7 +74,7 @@ final class ImportPage {
     }
     if (!app.importer().canUndo()) return;
     board.gap(6);
-    board.notice("Wenn es beim letzten Mal der falsche Code war, stellt Vadem den Stand davor wieder her. Was du oder das Spiel seitdem geändert haben, bleibt.", Theme.TEXT,
+    board.notice("Falscher Code beim letzten Mal: Der Stand davor lässt sich wiederherstellen. Spätere Änderungen bleiben.", Theme.TEXT,
         List.of(new Board.Button("Letztes Einlesen zurücknehmen", Board.Look.SECOND, () -> {
           window.leave(GuideWindow.Tab.HERO, "");
           app.importer().undo();
@@ -82,17 +82,17 @@ final class ImportPage {
   }
 
   private void allSteps() {
-    board.text("Vadem übernimmt alles auf einmal: Ausrüstung, Skills, Passivbaum und welche dauerhaften Boni du schon hast. Dazu brauchst du das kostenlose Programm Path of Building für PoE2, Version 0.27 oder neuer. Die Version steht dort unten links, daneben aktualisierst du mit „Check for Update“.", 13, false, Theme.TEXT);
-    board.part("1", "Öffne in Path of Building einen neuen Build und klick oben links auf „Import/Export Build“.");
-    board.part("2", "Klick auf „Authorize with Path of Exile“, melde dich im Browser an und such dann deinen Charakter aus.");
-    board.part("3", "Klick auf „Passive Tree and Jewels“, danach auf „Items and Skills“.");
-    board.part("4", "Klick weiter unten auf „Generate“ und dann auf „Copy“.");
-    board.part("5", "Klick hier auf „Einfügen“. Diese Seite bleibt offen, während du in Path of Building bist.");
+    board.text("Übernimmt Ausrüstung, Skills, Passivbaum und dauerhafte Boni. Nötig ist das kostenlose Path of Building für PoE2 ab Version 0.27 (steht dort unten links, daneben „Check for Update“).", 13, false, Theme.TEXT);
+    board.part("1", "In Path of Building einen neuen Build öffnen, oben links „Import/Export Build“.");
+    board.part("2", "„Authorize with Path of Exile“, im Browser anmelden, Charakter auswählen.");
+    board.part("3", "„Passive Tree and Jewels“, danach „Items and Skills“.");
+    board.part("4", "Weiter unten „Generate“, dann „Copy“.");
+    board.part("5", "Hier „Einfügen“. Diese Seite bleibt so lange offen.");
     board.gap(9);
     board.buttons(List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter),
         new Board.Button("Path of Building laden", Board.Look.SECOND, () -> app.opener().page(App.PATH_OF_BUILDING))));
     board.gap(8);
-    board.text("Bei diesem Klick sieht Vadem einmal in die Zwischenablage. Dein Passwort sieht es nie: Angemeldet wird im Browser bei GGG. Alles bleibt auf deinem PC.", 12.5, false, Theme.SOFT);
+    board.text("Der Klick liest einmal die Zwischenablage. Angemeldet wird im Browser bei GGG, dein Passwort sieht Vadem nie. Alles bleibt auf deinem PC.", 12.5, false, Theme.SOFT);
   }
 
   /** Erst zeigen, dann übernehmen. So landet kein fremder Charakter aus Versehen im eigenen Stand, und nichts verschwindet unbemerkt. */
@@ -109,7 +109,7 @@ final class ImportPage {
     if (choice) whichCounts(hero);
     var plan = app.importer().plan(offer, codeWins, wearsNothing);
     // Derselbe Code sagt nichts über das Spiel, nur dass in Path of Building kein neuer entstanden ist.
-    if (app.own().isLastCode(code)) board.part("", "Das ist genau der Code vom letzten Einlesen. Hast du die Figur in Path of Building seitdem aktualisiert und auf „Generate“ und „Copy“ geklickt? Dann hat sich dort nichts geändert.");
+    if (app.own().isLastCode(code)) board.part("", "Derselbe Code wie beim letzten Einlesen. Für neue Werte die Figur in Path of Building aktualisieren, dann „Generate“ und „Copy“.");
     if (plan.changes().isEmpty()) board.part("", "Vadem weiß schon alles, was im Code steht." + (app.own().isLastCode(code) ? "" : " Der Code ist neu, aber Teile, Skills und Punkte sind dieselben."));
     group("Neu", plan.texts(Importer.Kind.NEW));
     group("Ersetzt", plan.texts(Importer.Kind.REPLACED));

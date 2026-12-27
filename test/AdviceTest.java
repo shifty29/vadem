@@ -109,8 +109,9 @@ public class AdviceTest {
     // Vor dem Endboss: Hinweis auf die Tipps, Unbekanntes zählt nicht mit
     for (int i = 0; i < 5; i++) rig.line("Successfully allocated passive skill id: probe" + i + ", name: Attribute");
     int before = app.advice().beforeBoss().size();
-    rig.has(true, before + " Tipps machen diesen Kampf leichter");
-    rig.click(before + " Tipps machen");
+    // Dieselbe Zahl steht schon am Reiter, deshalb gibt es keine zweite Zeile dafür.
+    rig.has(false, " für diesen Kampf");
+    rig.click("Charakter: " + before + " Tipps");
     rig.has(true, "Bringt am meisten");
     rig.has(true, "Ausrüstung vervollständigen");
     rig.has(false, "Vor dem nächsten Boss");
@@ -146,7 +147,7 @@ public class AdviceTest {
     same(List.of("Crossbow ersetzen", "Stiefel mit Lauftempo holen", "Greater Mana Flask holen"), titles(app.advice().shopping()), "Einkauf");
     var weights = app.advice().tips().stream().map(Advice.Tip::weight).toList();
     same(weights.stream().sorted(java.util.Comparator.reverseOrder()).toList(), weights, "Reihenfolge der Tipps");
-    for (var tip : app.advice().tips()) Checks.check0(!tip.where().isEmpty() && !tip.why().isEmpty(), "Tipp ohne Ort oder Grund: " + tip.title());
+    for (var tip : app.advice().tips()) Checks.check0(!tip.where().isEmpty() && (tip.step() != null || tip.topic() == Advice.Topic.TREE || !tip.why().isEmpty()), "Tipp ohne Ort oder Grund: " + tip.title());
     rig.zone("G1_town", 15, 1);
     rig.click("Jetzt");
     rig.has(true, "Hier einkaufen");
@@ -186,38 +187,38 @@ public class AdviceTest {
     // Mit dem Tipp zum Boss sind es fünf, dahinter steht, wie viele fehlen
     int others = app.advice().beforeBoss().size() - 1;
     Checks.check(others > 4, "Genug Tipps für die Probe: " + titles(app.advice().tips()));
-    rig.has(true, (others - 4) + " weitere anzeigen");
+    rig.has(true, (others - 4) + " weitere");
     rig.has(false, app.advice().beforeBoss().getLast().title());
-    rig.click("1 weitere anzeigen");
+    rig.click("1 weitere");
     rig.has(true, app.advice().beforeBoss().getLast().title());
-    rig.has(false, "weitere anzeigen");
-    rig.has(false, "Neues Teil gefunden?");
+    rig.has(false, "weitere");
+    rig.has(false, "Neues Teil vergleichen");
 
     // Alles bekannt: Statt der fehlenden Teile steht dort, wie ein neues dazukommt. Als Tipp zählt das nicht.
     int before = app.advice().tips().size();
     for (var place : GearCheck.Place.values()) if (app.own().worn(place) == null) app.settings().set("teil.Talvi." + place.name().toLowerCase(), "nichts");
     app.refresh();
     Checks.check(app.advice().missing().isEmpty(), "Nichts unbekannt: " + app.advice().missing());
-    order(rig, "Bringt am meisten", "Ausrüstung aktuell halten", "Neues Teil gefunden?", "Dein Charakter");
+    order(rig, "Bringt am meisten", "Ausrüstung aktuell halten", "Neues Teil vergleichen", "Dein Charakter");
     rig.has(false, "Ausrüstung vervollständigen");
-    rig.has(true, "Mit deinem vergleichen");
+    rig.has(true, "Strg+C im Spiel");
     Checks.check(app.advice().tips().stream().noneMatch(t -> t.topic() == Advice.Topic.SHOW) && before > 0, "Kein Tipp zum Zeigen mehr");
-    rig.click("Neues Teil gefunden?");
-    rig.has(true, "Anziehen Klick auf „Trage ich“.");
+    rig.click("Neues Teil vergleichen");
+    rig.has(true, "Anziehen „Trage ich“ ersetzt das alte Teil.");
     Shots.save(Shots.shot(app, false), "gruppen-alles-bekannt");
 
     // Ein paar Level später fragt Vadem nach. Ein neues Teil macht die anderen nicht neuer, erst wenn alle neu sind, ist Ruhe.
     rig.line(": Talvi (Ranger) is now level 19");
     rig.click("Charakter");
-    rig.has(false, "Trägst du inzwischen etwas Neues?");
+    rig.has(false, "Ausrüstung erneuern");
     rig.line(": Talvi (Ranger) is now level 20");
-    rig.has(true, "Trägst du inzwischen etwas Neues? Vadem rechnet noch mit deinen Teilen von Level 14");
+    rig.has(true, "Ausrüstung erneuern Stand: Level 14");
     app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
-    rig.has(true, "Trägst du inzwischen etwas Neues?");
+    rig.has(true, "Ausrüstung erneuern");
     rig.has(false, "Vadem rechnet noch mit deinen Teilen");
-    rig.has(true, " Teile kennt Vadem noch von Level 14");
+    rig.has(true, " Teile auf dem Stand von etwa Level 14");
     for (var place : GearCheck.Place.values()) if (app.own().worn(place) != null) app.own().wear(place, app.own().worn(place));
-    rig.has(false, "Trägst du inzwischen etwas Neues?");
+    rig.has(false, "Ausrüstung erneuern");
     rig.line(": Talvi (Ranger) is now level 21");
     app.own().wear(GearCheck.Place.BOOTS, null);
     same(20, app.own().shownAt(), "Ablegen zählt nicht als neues Teil");
@@ -229,8 +230,8 @@ public class AdviceTest {
     app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BOOTS));
     app.allowItems(false);
     rig.click("Charakter");
-    rig.click("Neues Teil gefunden?");
-    rig.has(true, "Lies deinen Charakter noch einmal ein.");
+    rig.click("Neues Teil vergleichen");
+    rig.has(true, "Lies deinen Charakter noch einmal ein,");
 
     // In den Karten sind Resistenzen immer Thema, nicht nur vor einem Boss
     rig.zone("MapHideoutFelled", 65, 1);
@@ -260,20 +261,20 @@ public class AdviceTest {
     var app = rig.app;
     var beira = bonus(app, "Kälte-Resistenz");
     rig.has(false, "Hast du den Wolfskopf von Beira");
-    rig.click("Kurze Frage");
+    rig.click("Offene Frage");
     rig.has(true, "Hast du den Wolfskopf von Beira");
     Checks.check(!app.route().missedBonuses().contains(beira), "Ohne Antwort gilt nichts als vergessen");
     rig.has(false, "Kälte-Resistenz nachholen");
     Shots.save0(rig.app, "frage");
     rig.click("Weiß ich nicht");
-    rig.has(true, "So siehst du nach: Drück im Spiel P.");
+    rig.has(true, "Nachsehen: Drück im Spiel P.");
     Shots.save0(rig.app, "frage-unsicher");
     rig.click("Später");
-    rig.has(false, "Kurze Frage");
+    rig.has(false, "Offene Frage");
     rig.click("Charakter");
     rig.click("Dauerhafte Boni");
     rig.has(true, "Hast du die schon?");
-    rig.has(true, "Halte die Maus darauf, dann steht da der Name.");
+    rig.has(true, "Die Maus darauf zeigt den Namen.");
     Shots.save0(rig.app, "boni-unklar");
     rig.click("+10 % Kälte-Resistenz");
     rig.has(true, "Prüfen Such im Ring nach „Head of the Winter Wolf“.");
@@ -308,7 +309,7 @@ public class AdviceTest {
     rig.has(true, "Neuen Skill einbauen Rapid Shot, aus einem Uncut Skill Gem");
     rig.click("Skills Fragmentation Rounds, Rapid Shot");
     rig.has(true, "Rapid Shot (neu) Rechtsklick auf einen Uncut Skill Gem mit Level 5 oder höher, dann Rapid Shot auswählen. Support Gems: Multishot I, Fire Attunement.");
-    rig.has(true, "Woher bekommst du Gems?");
+    rig.has(true, "Fundorte für Gems");
     rig.has(true, "Das kommt ab Level 16");
     Shots.save(Shots.shot(rig.app, true), "skills");
     rig.click("Habe ich umgestellt");
@@ -321,7 +322,7 @@ public class AdviceTest {
     rig.has(true, "Neuen Skill einbauen Herald of Ash, aus einem Uncut Spirit Gem");
     rig.click("Skills Rapid Shot");
     rig.has(true, "Rapid Shot (geändert) Support Gems: Multishot II, Fresh Clip. Nimm heraus: Multishot I, Fire Attunement.");
-    rig.has(true, "Fragmentation Rounds (fällt weg) Brauchst du nicht mehr.");
+    rig.has(true, "Fragmentation Rounds (fällt weg) Nicht mehr nötig.");
     rig.click("Habe ich umgestellt");
     rig.has(false, "Das kommt ab Level");
     // Support Gems, die es im jetzigen Gebiet noch nicht gibt

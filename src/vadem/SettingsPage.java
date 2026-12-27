@@ -36,7 +36,7 @@ final class SettingsPage {
       app.refresh();
     });
     board.gap(3);
-    board.text("Klicks gehen durch die Karte hindurch ins Spiel. Willst du sie verschieben oder eigene Zeichen setzen, klick hier:", 12.5, false, Theme.SOFT);
+    board.text("Klicks auf die Karte gehen ins Spiel. Verschieben und eigene Zeichen:", 12.5, false, Theme.SOFT);
     board.gap(5);
     boolean editing = app.mapWindow().isEditing();
     board.buttons(List.of(new Board.Button(editing ? "Fertig" : "Karte bearbeiten", editing ? Board.Look.MAIN : Board.Look.SECOND, window.then(() -> app.mapWindow().setEditing(!editing)))));
@@ -48,12 +48,12 @@ final class SettingsPage {
     board.gap(3);
     var refused = app.keys().refused();
     board.text(!refused.isEmpty() ? String.join(" und ", refused) + (refused.size() == 1 ? " ist blockiert, ein anderes Programm benutzt sie" : " sind blockiert, andere Programme benutzen sie") + " schon. Nimm eine andere."
-        : "Die Tasten gelten nur, solange das Spiel im Vordergrund ist. Benutzt das Spiel eine davon schon, nimm eine andere.", 12.5, false, refused.isEmpty() ? Theme.SOFT : Theme.WARN);
+        : "Gelten nur, solange das Spiel im Vordergrund ist, und sollten dort frei sein.", 12.5, false, refused.isEmpty() ? Theme.SOFT : Theme.WARN);
     board.heading("Fenster des Spiels");
     board.toggle("Zur Seite rücken, wenn du sie öffnest", settings.makesRoom(), () -> app.toggleKeys("platzmachen"));
     if (settings.makesRoom()) {
       board.gap(3);
-      board.text("Stell hier dieselben Tasten ein wie im Spiel. Schließt du eins mit der Maus, rückt Vadem bei Esc oder im nächsten Gebiet zurück.", 12.5, false, Theme.SOFT);
+      board.text("Dieselben Tasten wie im Spiel einstellen. Schließt du ein Fenster mit der Maus, rückt Vadem bei Esc oder im nächsten Gebiet zurück.", 12.5, false, Theme.SOFT);
       board.gap(3);
       for (var panel : Panels.ALL) {
         int letter = app.keys().letter(panel);
@@ -71,7 +71,7 @@ final class SettingsPage {
     board.toggle("Beim Start nach neuer Version sehen", settings.mayLookForUpdates(), () -> app.allowUpdates(!settings.mayLookForUpdates()));
     board.gap(3);
     board.toggle("Nur zeigen, wenn das Spiel im Vordergrund ist", settings.isOnlyInGame(), () -> app.toggle("nurimspiel"));
-    board.text("So holst du Vadem ohne das Spiel zurück: Zeichen neben der Uhr, dort „Anzeigen“. Oder starte Vadem noch einmal.", 12.5, false, Theme.SOFT);
+    board.text("Ohne das Spiel: Zeichen neben der Uhr, „Anzeigen“, oder Vadem noch einmal starten.", 12.5, false, Theme.SOFT);
     board.gap(4);
     board.text("Log: " + (app.session().logFile() == null ? "nicht gefunden" : app.session().logFile()), 12, false, Theme.SOFT);
     board.gap(6);

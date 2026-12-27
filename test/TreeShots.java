@@ -21,7 +21,7 @@ public class TreeShots {
         System.out.println(String.join("\n", rig.texts()));
         String first = rig.app.tree().paths(rig.app.progress().passives(), rig.app.build().planned(14), 2).get(1).getLast().name();
         rig.click(first);
-        rig.has(true, "Dein nächstes Ziel: " + first);
+        rig.has(true, "Als Nächstes: " + first);
         rig.app.changeWeight(1);
         Shots.save(Shots.shot(rig.app, false), "baum-2");
         rig.app.changeWeight(1);

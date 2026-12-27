@@ -2,6 +2,7 @@ package vadem;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Die Seite zu einem Gegenstand, den der Spieler im Spiel kopiert hat: was er macht, was er taugt, was sich ändert. */
@@ -10,7 +11,6 @@ final class ItemPage {
   private final Board board;
   private final GuideWindow window;
   /** Ab mehr Unterschieden als diesen steht das Wichtigste vorweg in einem Satz. */
-  private static final int MANY = 2;
 
   private Copied copied = Copied.OTHER;
   /** Beim letzten Druck lag noch genau derselbe Text dort wie beim Druck davor. */
@@ -47,7 +47,7 @@ final class ItemPage {
 
   void build() {
     board.gap(5);
-    String kept = app.own().knowsAnyPiece() ? " Was du trägst, bleibt gemerkt wie vorher." : "";
+    String kept = app.own().knowsAnyPiece() ? " Deine gemerkte Ausrüstung bleibt unverändert." : "";
     if (copied.kind() == Copied.Kind.LOCKED) {
       board.notice("Zugriff gerade nicht möglich. Drück im Spiel noch einmal " + app.keys().name("gegenstand") + "." + kept, Theme.WARN, List.of());
       return;
@@ -57,13 +57,13 @@ final class ItemPage {
       return;
     }
     if (Item.isForeign(copied.text())) {
-      board.notice("Das ist ein Gegenstand, aber auf Deutsch. Vadem versteht Gegenstände nur, wenn das Spiel auf Englisch läuft." + kept, Theme.WARN, List.of());
+      board.notice("Der Gegenstand ist nicht auf Englisch. Vadem versteht Gegenstände nur in der englischen Fassung des Spiels." + kept, Theme.WARN, List.of());
       return;
     }
     var item = new Item(copied.text());
     var base = app.gearCheck().bases().of(item);
     if (base != null) state(item, base);
-    if (isAgain) board.text("Dort liegt noch derselbe Text wie eben. Für ein anderes Teil drück im Spiel erst wieder Strg+C.", 12.5, false, Theme.SOFT);
+    if (isAgain) board.text("Noch dasselbe Teil wie eben. Für ein anderes im Spiel wieder Strg+C drücken.", 12.5, false, Theme.SOFT);
     board.gap(3);
     if (base == null) thing(item);
     else piece(item, base);
@@ -97,10 +97,18 @@ final class ItemPage {
     board.card(new Board.Card(base.place(), item.name(), result.summary(), "", HeroTab.sign(verdict), HeroTab.color(verdict)), true, null);
     if (other) otherKind(base);
     if (places.size() == 1) otherHand(item, places.getFirst());
-    for (var finding : result.findings()) board.fact(finding.icon(), finding.text(), finding.verdict() == GearCheck.Verdict.BAD ? Theme.WARN : Theme.TEXT);
+    if (!item.isUnidentified()) for (var place : places) compare(item, place, places.size() > 1, usable);
+    // Was schon im Vergleich steht, kommt nicht noch einmal. Darunter bleibt, was der Vergleich nicht sagt.
+    var told = item.isUnidentified() ? Set.<String>of() : places.stream().flatMap(p -> changes(item, p).stream()).map(GearCheck.Change::icon).collect(Collectors.toSet());
+    boolean isCompared = !told.isEmpty();
+    for (var finding : result.findings()) {
+      boolean isGood = finding.verdict() == GearCheck.Verdict.GOOD;
+      if (isCompared && isGood && (told.contains(finding.icon()) || finding.icon().equals("ruestung"))) continue;
+      if (finding.text().equals(GearCheck.tooLow(item)) && !item.needs().isEmpty()) continue;
+      board.fact(finding.icon(), finding.text(), finding.verdict() == GearCheck.Verdict.BAD ? Theme.WARN : Theme.TEXT);
+    }
     needs(item);
     if (item.isUnidentified()) return;
-    for (var place : places) compare(item, place, places.size() > 1, usable);
     if (window.isAsking()) return;
     board.gap(5);
     if (!places.isEmpty()) window.more(Advice.pageFor(places.getFirst().icon));
@@ -132,16 +140,16 @@ final class ItemPage {
   private void otherKind(Bases.Base base) {
     boolean worn = app.own().worn(GearCheck.Place.WEAPON) != null;
     board.part("", "Andere Waffenart: " + base.kind() + (worn ? " statt " + ownKind() + "." : ". Zu deinem Charakter passt sonst " + ownKind() + ".")
-        + " Viele Angriffe gehen nur mit ihrer eigenen Waffe. Sieh vorher im Skillfenster nach, ob deine Skills damit gehen.");
-    if (more) board.part("Warum", "Angriffe rechnen mit dem Schaden der Waffe. Zauber bringen ihren eigenen Schaden mit, für sie zählen „+ Level aller Skills“ und mehr Zauberschaden.");
-    board.link(more ? "Weniger" : "Warum ist das wichtig?", window.then(() -> more = !more));
+        + " Ob deine Skills damit gehen, zeigt das Skillfenster.");
+    if (more) board.part("Warum", "Viele Angriffe gehen nur mit ihrer eigenen Waffenart. Angriffe rechnen mit dem Schaden der Waffe. Zauber bringen ihren eigenen Schaden mit, für sie zählen „+ Level aller Skills“ und mehr Zauberschaden.");
+    board.link(more ? "Weniger" : "Mehr dazu", window.then(() -> more = !more));
   }
 
   /** Stärke, Geschick und Intelligenz stehen nicht im Log. */
   private void needs(Item item) {
     if (item.needs().isEmpty()) return;
     var parts = new ArrayList<String>();
-    if (item.level() > 0) parts.add("Level " + item.level());
+    if (item.level() > 0) parts.add("Level " + item.level() + (level() > 0 && item.level() > level() ? " (du bist " + level() + ")" : ""));
     item.needs().forEach((name, amount) -> parts.add(amount + switch (name) {
       case "Str" -> " Stärke (Str)";
       case "Dex" -> " Geschick (Dex)";
@@ -154,10 +162,10 @@ final class ItemPage {
   /** Beim Einlesen aus Path of Building erfährt Vadem auch, wie viel Stärke, Geschick und Intelligenz es waren. */
   private String enough(Item item) {
     var values = app.own().values();
-    if (!values.keySet().containsAll(item.needs().keySet())) return "Wie viel du hast, siehst du im Spiel mit Taste C.";
+    if (!values.keySet().containsAll(item.needs().keySet())) return "Deine Werte zeigt Taste C.";
     String had = item.needs().keySet().stream().map(n -> values.get(n) + " " + n).collect(Collectors.joining(", "));
     boolean lacks = item.needs().entrySet().stream().anyMatch(e -> values.get(e.getKey()) < e.getValue());
-    return "Beim letzten Einlesen auf Level " + values.get(Belongings.LEVEL) + " hattest du " + had + (lacks ? ". Das reichte noch nicht. Den jetzigen Wert zeigt das Spiel mit Taste C." : ", das reicht.");
+    return "Eingelesen auf Level " + values.get(Belongings.LEVEL) + ": " + had + (lacks ? ", zu wenig. Den jetzigen Wert zeigt Taste C." : ", das reicht.");
   }
 
   // ---------- Vergleich ----------
@@ -173,16 +181,22 @@ final class ItemPage {
       return;
     }
     board.gap(3);
-    var changes = GearCheck.compare(lost == null ? List.of(now) : List.of(now, lost), item);
+    var changes = changes(item, place);
     long better = changes.stream().filter(GearCheck.Change::better).count();
     String mine = lost == null ? "dein jetziges Teil" + where : "beides zusammen";
     var open = GearCheck.open(lost == null ? List.of(now) : List.of(now, lost), item, place.icon.endsWith("flask"));
-    board.part("", changes.isEmpty() ? open.isEmpty() ? "Genauso gut wie " + mine + "." : "Bei den Werten, die Vadem vergleicht, kein Unterschied zu " + (lost == null ? "deinem jetzigen Teil" + where : "beidem zusammen") + "." : !usable ? "Die Werte gegen " + mine + ":"
+    board.part("", changes.isEmpty() ? open.isEmpty() ? "Genauso gut wie " + mine + "." : "In den verglichenen Werten kein Unterschied zu " + (lost == null ? "deinem jetzigen Teil" + where : "beidem zusammen") + "." : !usable ? "Die Werte gegen " + mine + ":"
         : better == changes.size() ? "Besser als " + mine + ":" : better == 0 ? "Schlechter als " + mine + ":" : "Teils besser, teils schlechter als " + mine + ":");
-    String summary = changes.size() > MANY ? GearCheck.summary(changes) : "";
-    board.part("Kurz", summary);
     for (var change : changes) board.fact(change.icon(), change.text(), change.better() ? Theme.GOOD : Theme.WARN);
     for (int i = 0; i < open.size(); i++) board.part(i == 0 ? "Offen" : " ", open.get(i));
+  }
+
+  /** Was sich mit diesem Teil ändert, leer, solange Vadem das getragene nicht kennt. */
+  private List<GearCheck.Change> changes(Item item, GearCheck.Place place) {
+    var now = app.own().worn(place);
+    if (now == null || now.text().equals(item.text())) return List.of();
+    var lost = app.own().displaced(place, item);
+    return GearCheck.compare(lost == null ? List.of(now) : List.of(now, lost), item);
   }
 
   /** Was der Wechsel in der anderen Hand kostet. Das steht vor den Vorteilen, denn sonst merkt man es erst im Kampf. */
@@ -234,7 +248,7 @@ final class ItemPage {
     var thing = app.gearCheck().bases().thing(item);
     board.card(new Board.Card(thing != null ? thing.icon() : gem ? "skill-gem" : "questgegenstand", item.name(), "", "", "", Theme.GOLD), true, null);
     if (thing == null && !gem && item.isWearable()) {
-      board.part("", "Diesen Grundtyp kennt Vadem nicht, vielleicht kam er mit einem Update. Vergleichen und merken kann es das Teil deshalb nicht.");
+      board.part("", "Diesen Grundtyp kennt Vadem noch nicht. Vergleichen und merken geht deshalb nicht.");
       return;
     }
     if (thing == null) {
@@ -261,11 +275,11 @@ final class ItemPage {
       int behind = area - level();
       int fits = level() + Advice.LEVELS_FINE - Atlas.level(0);
       board.part("", "Öffnet eine Karte der Stufe " + tier + ", das ist Gebietslevel " + area + ". Danach ist er weg.");
-      if (level() == 0) board.fact("pruefen", "Dein Level kennt Vadem noch nicht. Gut machbar sind Karten bis drei Gebietslevel über deinem eigenen. Deins zeigt im Spiel die Taste C.", Theme.TEXT);
+      if (level() == 0) board.fact("pruefen", "Gut machbar sind Karten bis drei Gebietslevel über deinem eigenen. Deins zeigt Taste C.", Theme.TEXT);
       else if (behind > Advice.LEVELS_FINE) board.fact("unique", "Das sind " + behind + " Level über dir. Gut machbar sind bis zu drei, für dich also " + (fits > 1 ? "höchstens Stufe " + fits : "Stufe 1") + ".", Theme.WARN);
       else board.fact("gut", "Für dein Level gut machbar.", Theme.TEXT);
     }
-    if (item.isUnidentified()) board.fact("pruefen", "Er ist noch nicht identifiziert. So nimmt ihn das Map Device nicht.", Theme.WARN);
+    if (item.isUnidentified()) board.fact("pruefen", "Nicht identifiziert. So nimmt ihn das Map Device nicht.", Theme.WARN);
     int revives = item.revives();
     if (revives == 0) board.part("Versuche", "Nur einer. Beim ersten Tod ist die Karte verloren.");
     else if (revives > 0) board.part("Versuche", "Du kannst dich dort " + revives + "-mal wiederbeleben. Beim Tod danach ist die Karte verloren.");

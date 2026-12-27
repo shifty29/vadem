@@ -99,7 +99,7 @@ public class RosterTest {
     rig.app.own().setGoal("projectiles15");
     rig.has(false, "Spielst du jetzt");
     rig.line(": Korben (Blood Mage) is now level 33");
-    rig.has(true, "Spielst du jetzt Korben? Korben ist gerade auf Level 33 aufgestiegen. Vadem kennt den Namen noch nicht und rechnet mit Talvi.");
+    rig.has(true, "Spielst du jetzt Korben? Korben ist gerade auf Level 33 aufgestiegen. Vadem rechnet bisher mit Talvi.");
     Shots.save(Shots.shot(rig.app, false), "figur-frage");
     same("Talvi 20", names(rig), "Vor der Antwort gibt es keine neue Figur");
     Checks.check(journal(rig).stream().noneMatch(l -> l.contains("Korben")), "Der Name steht noch nirgends");
@@ -219,7 +219,7 @@ public class RosterTest {
     rig.app.own().setGoal("projectiles15");
     rig.app.showItem(Copied.of(AMULET));
     rig.click("Trage ich");
-    rig.has(true, "Spielst du gerade Korben? Das Spiel nennt beim Einloggen keinen Namen, deshalb vermutet Vadem es nur.");
+    rig.has(true, "Spielst du gerade Korben? Beim Einloggen nennt das Spiel keinen Namen.");
     Checks.check(rig.app.own().worn(GearCheck.Place.AMULET) == null, "Vor der Antwort ist nichts gespeichert");
     Shots.save(Shots.shot(rig.app, false), "figur-vermutet");
     rig.click("Nein, Talvi");
@@ -411,7 +411,7 @@ public class RosterTest {
     rig.has(false, "Punkte frei");
     Checks.check(rig.app.advice().tips().stream().noneMatch(t -> t.topic() == Advice.Topic.TREE), "Kein Tipp mit einer falschen Zahl");
     rig.click("Punkte unklar");
-    rig.has(true, "Im Spiel zeigt es dir die Taste P.");
+    rig.has(true, "Im Spiel zeigt es Taste P.");
     Shots.save(Shots.shot(rig.app, false), "punkte-unklar");
     rig.click("Alle verteilt");
     rig.has(false, "Punkte unklar");

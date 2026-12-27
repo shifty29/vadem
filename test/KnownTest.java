@@ -178,7 +178,7 @@ public class KnownTest {
     app.refresh();
     same("Kälte", app.route().next().get("check"), "Vor dem Endboss");
     rig.has(false, "bereit für diesen Kampf");
-    rig.has(true, "Resistenz gegen Kälte kennt Vadem noch nicht");
+    rig.has(true, "% Resistenz gegen Kälte sollten es sein. Deine zeigt Taste C.");
     Shots.save(Shots.shot(app, false), "wissen-endboss");
     app.guideWindow().showCharacter(Copied.of(code(true, true)));
     rig.click("Für Talvi übernehmen");
@@ -193,7 +193,7 @@ public class KnownTest {
     app.own().wear(GearCheck.Place.AMULET, new Item("Item Class: Amulets\nRarity: Rare\nGrim Locket\nAmber Amulet\n--------\nItem Level: 15\n--------\n+30 to maximum Life\n+20% to Cold Resistance\n+20% to Fire Resistance\n"));
     rig.click("Jetzt");
     same(List.of(), app.advice().beforeBoss().stream().map(Advice.Tip::title).toList(), "Nichts mehr offen");
-    rig.has(true, "Soweit Vadem deinen Charakter kennt, bist du bereit für diesen Kampf.");
+    rig.has(true, "Deine Ausrüstung reicht für diesen Kampf, soweit Vadem sie kennt.");
     app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW.replaceAll("[A-Za-z]+ Crossbow", "Unheard Contraption")));
     app.refresh();
     Checks.check(app.advice().missing().contains(GearCheck.Place.WEAPON), "Den Grundtyp dieser Waffe kennt Vadem nicht");

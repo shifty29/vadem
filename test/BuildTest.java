@@ -152,12 +152,12 @@ public class BuildTest {
       rig.line(": Alba (Ranger) is now level 5");
       rig.app.builds().add(guide("Alpha", "Ranger1"));
       rig.app.guideWindow().show(GuideWindow.Tab.HERO, "build");
-      rig.has(false, "Ist der neue nur eine neuere Fassung davon?");
+      rig.has(false, "Ist das hier eine neuere Fassung davon?");
       rig.app.builds().add(build(Files.createTempDirectory("plan"), "Guide", "Ranger1", "dexterity98", "Alpha"));
-      rig.has(true, "Ist der neue nur eine neuere Fassung davon?");
+      rig.has(true, "Ist das hier eine neuere Fassung davon?");
       Checks.check(rig.app.builds().all().size() == 2, "Bis zur Antwort liegen beide da");
       rig.click(answer);
-      rig.has(false, "Ist der neue nur eine neuere Fassung davon?");
+      rig.has(false, "Ist das hier eine neuere Fassung davon?");
       boolean replaced = answer.startsWith("Ja");
       for (var one : List.of(rig, new Rig(copy(data), log, true))) {
         Checks.check(one.app.builds().all().size() == (replaced ? 1 : 2) && one.app.build().planned(5).contains("dexterity98"), answer + ": Alba spielt nach der neuen Fassung");

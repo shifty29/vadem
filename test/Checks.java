@@ -29,7 +29,7 @@ public final class Checks {
   public static void main(String[] a) throws Exception {
     var g = Guide.load(Path.of("programm/anleitung"));
     var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "vorschnell", "karte", "punkt", "frage", "nachsehen", "hiess", "herkunft", "ring", "ansage", "mit", "fund", "dabei", "ort", "versuche", "worte", "zwischen", "dann", "danach", "zusammen", "rest",
-        "vorher", "ziel", "kurz", "ueberall", "gem", "quelle", "genau", "liga");
+        "vorher", "ziel", "kurz", "ueberall", "ausgang", "gem", "quelle", "genau", "liga");
     var zoneFields = Set.of("von", "weiter", "wp", "wenn", "zaehlt", "seite", "gruppe", "reise", "erstmals", "hin", "level", "steigt", "waystone", "nach", "abstecher");
     var ids = new HashSet<String>();
     g.sections().forEach(s -> ids.add(s.id()));
@@ -70,7 +70,7 @@ public final class Checks {
         if (keys.put(x.key(), "") != null) bad.add("doppelt " + x.key());
         if (x.get("fund").isEmpty() ? !x.get("dabei").isEmpty() : !x.isBonus() || !x.get("dabei").endsWith("?") || g.findOf(x).isBonus()) bad.add("Abgabe " + x.key());
         for (var f : x.fields().values()) if (f.contains("—") || f.contains("–")) bad.add("Strich " + x.key());
-        // „Kurze Frage? Dann …“ und „hakt sich selbst ab“ waren Angewohnheiten, die überall gleich klangen. In ganzen Sätzen steht mehr.
+        // „Offene Frage? Dann …“ und „hakt sich selbst ab“ waren Angewohnheiten, die überall gleich klangen. In ganzen Sätzen steht mehr.
         for (String field : List.of("tun", "weg", "tipp", "boss", "warum", "ende", "lohn"))
           if (x.get(field).matches("(?s).*(^|[.!:] )[^.!?:„]{3,45}\\? [A-ZÄÖÜ].*") || x.get(field).contains("hakt sich selbst ab")) bad.add("Kurzfrage " + x.key() + ": " + x.get(field));
         for (var sig : (x.get("fertig") + " || " + x.get("wenn") + " || " + s.get("wenn") + " || " + s.get("zaehlt")).split("\\|\\||&&|->"))

@@ -23,7 +23,7 @@ final class LookupTab {
     switch (parts[0]) {
       case "" -> {
         link("wozu", "Personen und Quests", "Wer ein Ausrufezeichen hat und ob du hin musst");
-        link("begriffe", "Begriffe von A bis Z", "Such dir ein Wort heraus: Währung, Händler, Werte");
+        link("begriffe", "Begriffe von A bis Z", "Währung, Händler, Werte");
         link("gebiete", "Alle Gebiete", "Jeder Schritt von Akt 1 bis 6");
         link("handbuch", "Handbuch", "Händler, Währung, Skills, Resistenzen");
         link("endgame", "Nach der Kampagne", "Hauptquest, Waystones, Mechaniken");
@@ -128,7 +128,7 @@ final class LookupTab {
   /** Wer nur den Namen über dem Ausrufezeichen kennt, findet hier die Antwort. */
   private void purposes(int act) {
     board.heading("Personen und Quests");
-    board.text("Such dir die Person mit dem Ausrufezeichen heraus oder den Namen der Quest, wie er rechts im Spiel steht.", 13, false, Theme.TEXT);
+    board.text("Nach Person oder nach dem Namen der Quest, wie er rechts im Spiel steht.", 13, false, Theme.TEXT);
     board.gap(6);
     var acts = new ArrayList<Board.Choice>();
     for (int i = 1; i <= Purpose.ACTS; i++) {
@@ -162,7 +162,7 @@ final class LookupTab {
     boolean hidden = app.progress().isLeagueHidden();
     board.gap(4);
     board.toggle("Hinweise zur Liga zeigen", !hidden, window.then(() -> app.remember(hidden ? "liga-an" : "liga-aus")));
-    board.text("Gilt für diese Figur und nur für Empfehlungen unter „Jetzt“. Nachschlagen und verfolgen kannst du alles weiter." + (app.guide().league().isEmpty() ? "" : " Die Liga heißt „" + app.guide().league() + "“, Stand Path of Exile 2 1.0. In welcher Liga du spielst, weiß Vadem nicht."), 12.5, false, Theme.SOFT);
+    board.text("Gilt für diese Figur und nur unter „Jetzt“." + (app.guide().league().isEmpty() ? "" : " Die Liga heißt „" + app.guide().league() + "“, Stand Path of Exile 2 1.0. In welcher Liga du spielst, weiß Vadem nicht."), 12.5, false, Theme.SOFT);
   }
 
   private void pages(String title, String id) {
@@ -206,7 +206,7 @@ final class LookupTab {
     if (!chart.needsWaystone()) board.part("Öffnen", "Dafür brauchst du keinen Waystone.");
     else if (chart.isSingleTry()) board.part("Versuche", chart.tries());
     else board.part("Versuche", "So viele, wie auf dem Waystone unter „Revives Available“ stehen, und einer dazu.");
-    if (chart.hasBeacon()) board.part("Danach", "Aktiviere den Precursor Beacon. Er deckt ein Stück vom Atlas auf.");
+    if (chart.hasBeacon()) board.part("Danach", "Precursor Beacon aktivieren, er deckt ein Stück vom Atlas auf.");
     board.gap(5);
     window.more("Waystones: Stufe, Zeilen und Versuche");
     board.endPanel();
@@ -278,10 +278,10 @@ final class LookupTab {
     board.heading("Gemeldete Fehler");
     var reports = app.session().reports();
     if (reports.isEmpty()) {
-      board.text("Noch nichts gemeldet. Bei jedem Schritt gibt es dafür „Stimmt nicht?“.", 13, false, Theme.TEXT);
+      board.text("Noch nichts gemeldet. Bei jedem Schritt geht das unter „Mehr dazu“.", 13, false, Theme.TEXT);
       return;
     }
-    board.text("Diese Liste liegt nur auf deinem PC. Damit ein Fehler für alle berichtigt wird, trag ihn auf GitHub ein.", 12.5, false, Theme.SOFT);
+    board.text("Diese Liste liegt nur auf deinem PC. Für alle berichtigt wird ein Fehler erst, wenn er auf GitHub steht.", 12.5, false, Theme.SOFT);
     board.gap(4);
     for (String report : reports.reversed()) {
       String[] parts = report.split(" \\| ");

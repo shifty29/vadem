@@ -78,7 +78,7 @@ public class SnapshotTest {
     same(40, rig.app.advice().resistance(fire), "Im ersten Akt zieht das Spiel nichts ab: 40 statt -20");
     Checks.check(rig.app.advice().resistance(GearCheck.ELEMENTS[2]) >= 75, "An der Grenze weiß man nur, dass es wenigstens so viel ist");
     rig.click("Deine Werte");
-    for (String text : List.of("Spirit 30, 5 zu wenig", "Stärke 11, gebraucht werden 18", "Geschick 61", "auf Level 14 gerechnet")) rig.has(true, text);
+    for (String text : List.of("Spirit 30, 5 zu wenig", "Stärke 11, gebraucht werden 18", "Geschick 61", "Berechnet von Path of Building auf Level 14")) rig.has(true, text);
     rig.has(false, "In Klammern");
     rig.app.own().wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Magic\nRuby Ring\n--------\n+20% to Fire Resistance\n"));
     int with = rig.app.advice().resistance(fire);
@@ -86,9 +86,9 @@ public class SnapshotTest {
     same(with + 10, rig.app.advice().resistance(fire), "Ein neuer Ring zählt gleich mit");
     rig.app.allowItems(true);
     rig.app.showItem(Copied.of(GearTest.BOOTS));
-    rig.has(true, "Beim letzten Einlesen auf Level 14 hattest du 61 Dex, das reicht.");
+    rig.has(true, "Eingelesen auf Level 14: 61 Dex, das reicht.");
     rig.app.showItem(Copied.of(GearTest.CROSSBOW));
-    rig.has(true, "hattest du 11 Str, 61 Dex. Das reichte noch nicht.");
+    rig.has(true, ": 11 Str, 61 Dex, zu wenig.");
     rig.line(": Talvi (Ranger) is now level 16");
     take(rig, computed(16, 1260, 10, "<Config/>"));
     rig.click("Deine Werte");
@@ -213,12 +213,12 @@ public class SnapshotTest {
     rig.click("Salvage Bench");
     rig.has(true, "Prüfen Geh zu Renly");
     rig.click("Jetzt");
-    rig.click("Kurze Frage");
+    rig.click("Offene Frage");
     rig.has(true, "Hast du den Wolfskopf von Beira");
     rig.click("Weiß ich nicht");
     rig.has(true, "Findest du „Head of the Winter Wolf“, hast du ihn.");
-    rig.click("Oder den Charakter einlesen");
-    rig.has(true, "Klick hier auf „Einfügen“.");
+    rig.click("Stattdessen den Charakter einlesen");
+    rig.has(true, "Hier „Einfügen“.");
     Shots.save0(rig.app, "einlesen");
     rig.app.guideWindow().showCharacter(Copied.of(""));
     rig.has(true, "liegt kein Code aus Path of Building");
@@ -243,7 +243,7 @@ public class SnapshotTest {
     rig.has(false, "Die restlichen Teile zeigen");
     rig.has(true, "Zuletzt auf Level 14");
     same(14, app.own().shownAt(), "Eingelesen zählt wie gezeigt");
-    rig.has(true, "Neues Teil gefunden?");
+    rig.has(true, "Neues Teil vergleichen");
     rig.click("Ausrüstung");
     rig.has(true, "Dort trägst du nichts\nAmulett");
     rig.has(false, "Zweithand");
@@ -349,7 +349,7 @@ public class SnapshotTest {
     var near = start(folder, "nah");
     near.zone("G1_4", 4, 71);
     near.app.guideWindow().show(GuideWindow.Tab.HERO, "skills");
-    near.has(true, "Woher bekommst du Gems?");
+    near.has(true, "Fundorte für Gems");
     near.has(true, "Sicher gibt es welche hier:");
   }
 }

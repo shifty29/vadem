@@ -121,6 +121,12 @@ public final class AimTest {
   private static void station(Rig rig, String where, String heading, String title, String... small) {
     rig.app.refresh();
     var big = read(rig);
+    // Den Namen des Ziels nennt die Überschrift nur, wenn ihn der Titel nicht schon nennt. Dahinter steht der Gewinn.
+    if (heading.startsWith("Dein Ziel")) {
+      String name = heading.substring("Dein Ziel: ".length());
+      heading = big.stream().filter(t -> t.startsWith("Dein Ziel")).findFirst().orElse(heading);
+      Checks.check0(heading.startsWith("Dein Ziel: " + name) != title.contains(name), where + ": Der Name steht nicht genau einmal da: " + heading + " / " + title);
+    }
     int at = big.indexOf(heading);
     Checks.check(at >= 0 && big.get(at + 1).equals(title), where + ": " + heading + " / " + (at < 0 ? "fehlt in " + big : big.get(at + 1)));
     var brief = small(rig);
@@ -167,7 +173,7 @@ public final class AimTest {
     // Wer sich den Weg ausdrücklich aufklappt, sieht ihn auch klein. Das geht dem Hinweis zum Hauptweg vor.
     rig.click("Mehr dazu");
     is(small(rig).getLast().startsWith("Folge den Blutspuren"), "Der aufgeklappte Weg steht auch klein da");
-    rig.has(true, "Muss ich? Nein, freiwillig. Dafür gibt es: +2 Punkte. Das bleibt für immer. Lässt du es aus, fehlt dir nur das. Du kannst jederzeit nach Hunting Grounds zurück.");
+    rig.has(true, "Nötig Nein. Der Bonus (+2 Punkte) bleibt dauerhaft. Nachholen geht jederzeit in Hunting Grounds.");
     rig.click("Weniger");
     rig.zone("G1_13_1", 12, 12);
     station(rig, "Ogham Farmlands kurz betreten", "Dein Ziel: Crowbell", "Wegpunkt mitnehmen",
@@ -175,7 +181,7 @@ public final class AimTest {
     is(!read(rig).contains("Erledigt"), "Hier gibt es kein „Erledigt“, das versehentlich das Ziel abhakt");
     rig.click("Habe ich");
     station(rig, "„Habe ich“ beim Wegpunkt", "Dein Ziel: Crowbell", "Für Crowbell zurück in die Hunting Grounds",
-        "Ogham Farmlands  ·  Dein Ziel", "Für Crowbell zurück in die Hunting Grounds", "Hier gibt es auch +2 Punkte: Unas Laute. Mitnehmen?");
+        "Ogham Farmlands  ·  Dein Ziel", "Für Crowbell zurück in die Hunting Grounds", "Abstecher: Hier gibt es auch +2 Punkte: Unas Laute.");
     is(read(rig).contains("Buch schon benutzt"), "Auch von weiter weg geht es um das Buch");
     rig.zone("G1_11", 10, 9);
     station(rig, "Zurück in den Hunting Grounds", "Dein Ziel: Crowbell", "The Crowbell töten",
@@ -184,23 +190,23 @@ public final class AimTest {
     is(aim(rig).equals(CROWBELL), "Ein Tod ändert das Ziel nicht");
     rig.zone("G1_12", 11, 13);
     station(rig, "Versehentlich Freythorn", "Dein Ziel: Crowbell", "Für Crowbell zurück in die Hunting Grounds",
-        "Freythorn  ·  Dein Ziel", "Für Crowbell zurück in die Hunting Grounds", "Die Altäre hier bringen Spirit. Mitnehmen?");
+        "Freythorn  ·  Dein Ziel", "Für Crowbell zurück in die Hunting Grounds", "Abstecher: Die Altäre hier bringen Spirit.");
     Shots.save(Shots.shot(rig.app, true), "ziel-freythorn");
     rig.click("klein");
     Shots.save(Shots.shot(rig.app, true), "ziel-freythorn-klein");
     rig.click("gross");
-    rig.click("+30 Spirit mitnehmen");
+    rig.click("Zuerst mitnehmen, dann zurück zu Crowbell");
     station(rig, "„Spirit mitnehmen“ geklickt", "Abstecher für +30 Spirit", "Drei kleine Altäre erledigen",
-        "Freythorn  ·  Abstecher für +30 Spirit", "Drei kleine Altäre erledigen", "Crowbell bleibt gemerkt.");
+        "Freythorn  ·  Abstecher für +30 Spirit", "Drei kleine Altäre erledigen", "Danach zurück zu Crowbell.");
     rig.click("Zurück zu Crowbell");
     rig.has(true, "Für Crowbell zurück in die Hunting Grounds");
     rig.click("klein");
-    rig.click("Die Altäre hier bringen Spirit. Mitnehmen?");
+    rig.click("Abstecher: Die Altäre hier bringen Spirit.");
     is(read(rig).contains("Drei kleine Altäre erledigen"), "Mitnehmen geht auch in der kleinen Ansicht: " + read(rig));
     rig.click("gross");
     rig.zone("G1_town", 1, 1);
     station(rig, "Mittendrin kurz im Lager", "Abstecher für +30 Spirit", "Für Spirit zurück nach Freythorn",
-        "Clearfell Encampment  ·  Abstecher für +30 Spirit", "Für Spirit zurück nach Freythorn", "Crowbell bleibt gemerkt.");
+        "Clearfell Encampment  ·  Abstecher für +30 Spirit", "Für Spirit zurück nach Freythorn", "Danach zurück zu Crowbell.");
     rig.zone("G1_12", 11, 13);
     rig.line("The King in the Mists: You have your audience, traveller!");
     station(rig, "Der King steht bereit", "Abstecher für +30 Spirit", "The King in the Mists töten",
@@ -211,7 +217,7 @@ public final class AimTest {
     rig.zone("G1_town", 1, 1);
     station(rig, "Im Lager, Schädel noch offen", "Abstecher für +30 Spirit", "Gembloom Skull benutzen", "Clearfell Encampment  ·  Abstecher für +30 Spirit", "Gembloom Skull benutzen",
         "Hast du den Gembloom Skull vom King in the Mists im Inventar mit rechts angeklickt?", "Ja", "Noch nicht");
-    rig.has(false, "Kurze Frage\nHast du den Gembloom Skull");
+    rig.has(false, "Offene Frage\nHast du den Gembloom Skull");
     rig.click("Erledigt");
     station(rig, "Im Lager, Schädel benutzt", "Dein Ziel: Crowbell", "Für Crowbell zurück in die Hunting Grounds",
         "Clearfell Encampment  ·  Dein Ziel", "Für Crowbell zurück in die Hunting Grounds");
@@ -224,7 +230,7 @@ public final class AimTest {
     book(rig);
     station(rig, "Buch am Fundort gelesen", "Hauptweg", "Eingang zu Ogham Village finden",
         "Hunting Grounds  ·  Hauptweg", "Zurück in die Ogham Farmlands", "Dort: Eingang zu Ogham Village finden");
-    rig.has(true, "Ziel erreicht: Crowbell. Jetzt geht es auf dem Hauptweg weiter.");
+    rig.has(true, "Ziel erreicht: Crowbell. Weiter auf dem Hauptweg.");
     is(done(rig, CROWBELL) && !done(rig, LUTE) && aim(rig).isEmpty() && rig.app.progress().freePoints() == 11, "Ein Buch, zwei Punkte, ein Haken");
     rig.zone("G1_13_1", 12, 12);
     rig.has(false, "Ziel erreicht");
@@ -297,14 +303,14 @@ public final class AimTest {
       ask(rig, "Finn", "Belohnung bei Finn holen Freiwillig: Charm");
       is(read(rig).indexOf("Belohnung bei Finn holen Freiwillig: Charm. Clearfell Encampment") < read(rig).indexOf("Schon geschafft"), how + "Nachgeschlagen steht Finn nicht unter „Schon geschafft“");
       rig.click("Belohnung bei Finn holen");
-      rig.has(true, "Stand Das Spiel meldet nicht, ob du das schon gemacht hast. Wenn ja, klick auf „Erledigt“.");
+      rig.has(true, "Stand Ob du das schon gemacht hast, meldet das Spiel nicht.");
       rig.click("Jetzt");
       for (int visit = 2; visit <= 3; visit++) {
         rig.zone("G1_town", 1, 1);
         rig.app.refresh();
         rig.has(false, "Belohnung bei Finn holen");
         rig.has(false, "Spirit Gem einsetzen");
-        rig.has(true, "Kann warten: 3 anzeigen");
+        rig.has(true, "Kann warten: 3");
         open(rig, how + "Besuch " + visit);
         rig.zone("G1_11", 10, 9);
       }
@@ -358,7 +364,7 @@ public final class AimTest {
         "Ogham Farmlands  ·  Dein Ziel", "Una's Lute holen · +2 Punkte", "Der Hauptweg führt hier auch nach Ogham Village.");
     rig.zone("G1_town", 1, 1);
     station(rig, "Im Lager, ob er die Laute hat, ist unklar", "Dein Ziel: Unas Laute", "Hast du Unas Laute dabei?",
-        "Clearfell Encampment  ·  Dein Ziel", "Hast du Unas Laute dabei?", "Wenn du es nicht mehr weißt, sieh im Inventar nach.", "Ja", "Nein");
+        "Clearfell Encampment  ·  Dein Ziel", "Hast du Unas Laute dabei?", "Dein Inventar zeigt es.", "Ja", "Nein");
     rig.has(false, "Ogham Farmlands“");
     rig.has(true, "Wenn du es schon abgegeben hast, klick auch auf „Ja“.");
     is(rig.app.guideWindow().focus() == null, "Vor der Antwort hat auch die Karte keinen Ring");
@@ -370,7 +376,7 @@ public final class AimTest {
     rig.click("Mehr dazu");
     rig.has(true, "Falls freigeschaltet: Wegpunkt „Ogham Farmlands“");
     rig.click("Weniger");
-    rig.has(true, "Du warst schon in Ogham Farmlands. Ob du es dort geholt hast, weiß Vadem nicht.");
+    rig.has(true, "Du warst schon in Ogham Farmlands. Ob du es geholt hast, zeigt dein Inventar.");
     Shots.save(Shots.shot(rig.app, false), "ziel-laute");
     rig.click("Nein");
     station(rig, "„Nein“", "Dein Ziel: Unas Laute", "Für Unas Laute zurück in die Ogham Farmlands",
@@ -413,15 +419,15 @@ public final class AimTest {
     rig.app.refresh();
     rig.click("Habe ich");
     rig.click("klein");
-    rig.click("Hier gibt es auch");
+    rig.click("Abstecher: Hier gibt es auch");
     rig.click("gross");
     is(aim(rig).equals(BENCH) && rig.app.progress().detour().key().equals(LUTE), "Ziel Werkbank, Abstecher Laute");
     station(rig, "Bei der Hütte", "Abstecher für +2 Punkte", "Una's Lute holen",
-        "Ogham Farmlands  ·  Abstecher für +2 Punkte", "Una's Lute holen", "Varrics Werkbank bleibt gemerkt.");
+        "Ogham Farmlands  ·  Abstecher für +2 Punkte", "Una's Lute holen", "Danach zurück zu Varrics Werkbank.");
     is(marked(rig, "G1_13_1").contains("Una's Lute"), "Die Karte zeigt die Hütte");
     rig.zone("G1_town", 1, 1);
     station(rig, "Im Lager, noch kein Buch", "Abstecher für +2 Punkte", "Hast du Unas Laute dabei?",
-        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Hast du Unas Laute dabei?", "Wenn du es nicht mehr weißt, sieh im Inventar nach.", "Ja", "Nein");
+        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Hast du Unas Laute dabei?", "Dein Inventar zeigt es.", "Ja", "Nein");
     nextSecond();
     book(rig);
     is(rig.app.progress().isUndecided(step(rig, LUTE)) && !done(rig, LUTE) && !done(rig, CROWBELL), "Woher das Buch war, ist offen");
@@ -454,10 +460,10 @@ public final class AimTest {
     crowbell.click("The Crowbell");
     is(!done(crowbell, LUTE) && done(crowbell, CROWBELL) && crowbell.app.progress().detour().key().equals(LUTE), "Von Crowbell: Die Laute bleibt offen und der Abstecher gemerkt");
     station(crowbell, "Von Crowbell", "Abstecher für +2 Punkte", "Hast du Unas Laute dabei?",
-        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Hast du Unas Laute dabei?", "Wenn du es nicht mehr weißt, sieh im Inventar nach.", "Ja", "Nein");
+        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Hast du Unas Laute dabei?", "Dein Inventar zeigt es.", "Ja", "Nein");
     crowbell.click("Nein");
     station(crowbell, "Nicht dabei", "Abstecher für +2 Punkte", "Für Unas Laute zurück in die Ogham Farmlands",
-        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Für Unas Laute zurück in die Ogham Farmlands", "Varrics Werkbank bleibt gemerkt.");
+        "Clearfell Encampment  ·  Abstecher für +2 Punkte", "Für Unas Laute zurück in die Ogham Farmlands", "Danach zurück zu Varrics Werkbank.");
     // Ist das Ziel unklar und der Abstecher nicht, geht der vor, solange man bei ihm steht.
     var both = upTo("Probe", 10);
     both.app.remember("haken " + RING);
@@ -508,7 +514,7 @@ public final class AimTest {
     is(marked(rig, "G1_11").equals(List.of("Freythorn")), "Wieder groß steht die Seite da wie vorher");
     rig.zone("G1_12", 11, 13);
     rig.app.refresh();
-    rig.click("+30 Spirit mitnehmen");
+    rig.click("Zuerst mitnehmen, dann zurück zu Crowbell");
     rig.click("klein");
     is(rig.app.guideWindow().focus().title().equals("Drei kleine Altäre erledigen") && read(rig).get(1).equals("Drei kleine Altäre erledigen") && marked(rig, "G1_12").equals(List.of("kleiner Altar", "kleiner Altar", "kleiner Altar")), "Bewusst mitgenommen: Fenster und Karte zeigen den Abstecher: " + read(rig) + marked(rig, "G1_12"));
     rig.click("gross");
@@ -552,7 +558,7 @@ public final class AimTest {
     rig.app.remember("verfolgen " + CROWBELL);
     rig.zone("G1_12", 11, 13);
     rig.app.refresh();
-    rig.click("+30 Spirit mitnehmen");
+    rig.click("Zuerst mitnehmen, dann zurück zu Crowbell");
     var other = again(rig);
     is(aim(other).equals(CROWBELL) && other.app.progress().detour().key().equals(SKULL), "Neustart: Ziel und Abstecher sind noch da");
     rig.line("Async connecting to fra.login.pathofexile2.com:21267");
@@ -593,13 +599,13 @@ public final class AimTest {
     rig.click("Charakter");
     rig.click("Skills");
     show(rig, "Level 10, Freythorn noch nie betreten");
-    rig.has(true, "Herald of Ash · ab Level 10\nDir fehlt noch der Spirit Gem? In Freythorn bekommst du ihn mit dem Schädel vom King in the Mists.");
+    rig.has(true, "Herald of Ash · ab Level 10\nSpirit Gem: In Freythorn bekommst du ihn mit dem Schädel vom King in the Mists.");
     rig.click("Mehr dazu");
     rig.has(true, "Level Die erste Stufe verlangt Level 10. Du bist Level 10.");
     rig.has(true, "Attribute 21 Stärke. Wie viel du hast, zeigt im Spiel die Taste C.");
     rig.has(true, "Waffe Er braucht eine Angriffswaffe, im Spiel „Martial Weapon“.");
-    rig.has(true, "Freier Spirit Er belegt 30 Spirit.");
-    rig.has(true, "Andere Wege Jeder Uncut Spirit Gem ab Level 4 passt. Hast du schon einen, brauchst du dafür nirgends hin.");
+    rig.has(true, "Freier Spirit 30 müssen frei sein.");
+    rig.has(true, "Andere Wege Jeder Uncut Spirit Gem ab Level 4 passt.");
     Shots.save(Shots.shot(app, false), "ziel-herald");
     rig.click("Weniger");
     rig.click("Verfolgen");
@@ -610,17 +616,17 @@ public final class AimTest {
     rig.click("Charakter");
     rig.click("Skills");
     show(rig, "Nach dem Sieg, Schädel noch nicht benutzt");
-    rig.has(true, "Dir fehlt noch der Spirit Gem? Schädel aufheben und im Inventar mit rechts anklicken.");
+    rig.has(true, "Spirit Gem: Schädel aufheben und im Inventar mit rechts anklicken.");
     app.remember("haken " + SKULL);
     app.refresh();
     show(rig, "Schädel benutzt");
-    rig.has(true, "Beim Schritt „Gembloom Skull benutzen“ gab es schon einen Uncut Spirit Gem dazu. Sieh im Inventar und in der Truhe nach.");
+    rig.has(true, "Einen Uncut Spirit Gem gab es schon bei „Gembloom Skull benutzen“. Er liegt im Inventar oder in der Truhe.");
     rig.has(false, "In Freythorn bekommst du ihn");
     rig.has(false, "Verfolgen");
     rig.zone("G1_town", 1, 1);
     rig.click("Jetzt");
     rig.click("Spirit Gem einsetzen");
-    rig.has(true, "Beim Benutzen des Schädels gab es einen Uncut Spirit Gem (Level 4) dazu.");
+    rig.has(true, "Rechtsklick auf den Uncut Spirit Gem (Level 4), den es zum Schädel gab");
     rig.has(false, "Der Boss hat einen");
     // Wer den Skill schon hat, wird nicht losgeschickt, auch wenn der Schädel noch offen ist.
     app.remember("offen " + SKULL);
@@ -651,7 +657,7 @@ public final class AimTest {
     rig.rise("Probe", "Ranger", 2, 14);
     rig.zone("G1_4", 4, 6);
     rig.click("Charakter");
-    rig.has(true, "Ein Teil prüfen\nGanzen Charakter aktualisieren");
+    rig.has(true, "Ein Teil prüfen\nCharakter einlesen");
     rig.click("Ein Teil prüfen");
     show(rig, "Prüfung noch aus");
     rig.has(true, "Einschalten");
@@ -669,7 +675,7 @@ public final class AimTest {
     Shots.save(Shots.shot(app, false), "ziel-teil-gemerkt");
     app.showItem(Copied.of("Hallo, das ist eine private Nachricht"));
     show(rig, "Etwas anderes in der Zwischenablage");
-    rig.has(true, "Kein Gegenstand erkannt. Maus im Spiel aufs Teil halten › Strg+C › Tasten loslassen › F6. Was du trägst, bleibt gemerkt wie vorher.");
+    rig.has(true, "Kein Gegenstand erkannt. Maus im Spiel aufs Teil halten › Strg+C › Tasten loslassen › F6. Deine gemerkte Ausrüstung bleibt unverändert.");
     rig.has(false, "private Nachricht");
     app.showItem(Copied.LOCKED);
     show(rig, "Zwischenablage gerade gesperrt");
@@ -679,15 +685,15 @@ public final class AimTest {
     rig.has(true, "Ring erkannt, noch nicht gespeichert");
     app.showItem(Copied.of(GearTest.RING));
     show(rig, "Derselbe Ring noch einmal");
-    rig.has(true, "Dort liegt noch derselbe Text wie eben. Für ein anderes Teil drück im Spiel erst wieder Strg+C.");
+    rig.has(true, "Noch dasselbe Teil wie eben. Für ein anderes im Spiel wieder Strg+C drücken.");
     rig.click("Trage ich, rechts");
     show(rig, "Ring rechts gemerkt");
     rig.has(true, "Ring rechts: ");
     app.showItem(Copied.of("Gegenstandsklasse: Ringe\nSeltenheit: Selten\n"));
-    rig.has(true, "Das ist ein Gegenstand, aber auf Deutsch.");
+    rig.has(true, "Der Gegenstand ist nicht auf Englisch.");
     app.showItem(Copied.of("Item Class: Boots\nRarity: Rare\nAdler Tritt\nFuturistic Moonboots\n--------\nItem Level: 14\n"));
     show(rig, "Grundtyp, den Vadem nicht kennt");
-    rig.has(true, "Diesen Grundtyp kennt Vadem nicht");
+    rig.has(true, "Diesen Grundtyp kennt Vadem noch nicht");
     rig.has(false, "Trage ich");
     // Ohne Taste steht da, wie man eine wählt.
     while (app.keys().number("gegenstand") != 0) app.keys().change("gegenstand", -1);
@@ -701,24 +707,24 @@ public final class AimTest {
 
     String xml = Files.readString(Path.of("test/charakter.xml"));
     rig.click("Charakter");
-    rig.click("Ganzen Charakter aktualisieren");
+    rig.click("Charakter einlesen");
     show(rig, "Erstes Einlesen");
-    rig.has(true, "1 Öffne in Path of Building einen neuen Build");
+    rig.has(true, "1 In Path of Building einen neuen Build öffnen");
     app.showItem(Copied.of(code(xml)));
     rig.click("Für Probe übernehmen");
     rig.has(true, "Eingelesen und für Probe gespeichert.");
     rig.line(": Probe (Ranger) is now level 15");
     rig.click("Charakter");
-    rig.click("Ganzen Charakter aktualisieren");
+    rig.click("Charakter einlesen");
     show(rig, "Zweites Einlesen");
     rig.has(true, "Zuletzt auf Level 14 eingelesen. Jetzt bist du Level 15.");
     rig.has(false, "1 Öffne in Path of Building");
     Shots.save(Shots.shot(app, false), "ziel-einlesen");
     rig.click("Alle Schritte anzeigen");
-    rig.has(true, "1 Öffne in Path of Building einen neuen Build");
+    rig.has(true, "1 In Path of Building einen neuen Build öffnen");
     app.guideWindow().showCharacter(Copied.of(code(xml)));
     show(rig, "Derselbe Code noch einmal");
-    rig.has(true, "Das ist genau der Code vom letzten Einlesen.");
+    rig.has(true, "Derselbe Code wie beim letzten Einlesen.");
     rig.has(true, "Vadem weiß schon alles, was im Code steht.");
     app.guideWindow().showCharacter(Copied.of(code(xml + "\n")));
     show(rig, "Neuer Code, gleiche Angaben");
@@ -729,7 +735,7 @@ public final class AimTest {
     rig.has(true, "Ersetzt");
     rig.click("Für Probe übernehmen");
     is(app.own().takenAt() == 15, "Übernommen auf Level 15");
-    rig.click("Ganzen Charakter aktualisieren");
+    rig.click("Charakter einlesen");
     rig.click("Letztes Einlesen zurücknehmen");
     is(app.own().takenAt() == 14, "Zurückgenommen, es gilt wieder der Stand davor");
   }
@@ -745,7 +751,7 @@ public final class AimTest {
     rig.has(true, "Für die Geschichte brauchst du Una: Gib ihr hier im Lager den Ring");
     ask(rig, "Una", "Es kommt darauf an, was sie will.", "Una den Ring von Lachlann geben Hauptquest, das brauchst du", "Hast du Unas Laute dabei? Freiwillig: +2 Punkte");
     ask(rig, "Finn", "Finn gehört zu den Altären in Freythorn, das ist freiwillig. Für Crowbells Buch brauchst du ihn nicht.", "Belohnung bei Finn holen Freiwillig: Charm");
-    ask(rig, "Varric", "Varric gehört zur Liga. Für die Hauptgeschichte kannst du weitergehen", "Varric befreien Liga, für die Hauptquest nicht nötig");
+    ask(rig, "Varric", "Varric gehört zur Liga. Für die Hauptgeschichte kannst du weitergehen", "Varric befreien Liga");
     Shots.save(Shots.shot(rig.app, false), "ziel-varric");
     ask(rig, "The Lost Lute", "", "Hast du Unas Laute dabei? Freiwillig: +2 Punkte");
     rig.click("Jetzt");
@@ -777,7 +783,7 @@ public final class AimTest {
     rig.line("Varric: A word, if you have a moment...");
     station(rig, "Ziel Varrics Werkbank, Varric ist frei", "Dein Ziel: Varrics Werkbank", "Für Varrics Werkbank zurück ins Mausoleum of the Praetor",
         "Clearfell Encampment  ·  Dein Ziel", "Für Varrics Werkbank zurück ins Mausoleum of the Praetor");
-    rig.has(true, "Dort Forged in Blood. Am Blutbecken (Blood Basin) Varric rufen");
+    rig.has(true, "Dort Forged in Blood.");
     rig.app.remember("haken G1_8/Forged in Blood");
     station(rig, "Hammer in der Tasche", "Dein Ziel: Varrics Werkbank", "Reforging Hammer zu Varric bringen",
         "Clearfell Encampment  ·  Dein Ziel", "Reforging Hammer zu Varric bringen · Varrics Werkbank");
@@ -802,7 +808,7 @@ public final class AimTest {
     rig.rise("Probe", "Mercenary", 2, 3);
     rig.zone("G1_2", 2, 6);
     rig.click("Kann warten: 3");
-    rig.has(true, "Varric befreien Liga, für die Hauptquest nicht nötig");
+    rig.has(true, "Varric befreien Liga");
     rig.click("Ligahinweise ausblenden");
     rig.has(false, "Varric befreien");
     is(!done(rig, "G1_2/Varric befreien"), "Ausblenden erledigt nichts");

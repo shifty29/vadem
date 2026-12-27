@@ -216,7 +216,7 @@ public class ReplayTest {
     Checks.check(bonuses.stream().noneMatch(b -> without.app.route().missedBonuses().contains(b)) && without.app.route().unclearBonuses().containsAll(bonuses), "R04: Und auch nicht als verpasst");
     // Vadem kennt diese Figur erst ab hier. Dann fragt es einmal nach allem, was sie bis dahin holen konnte.
     Checks.check(without.app.route().earlierBonuses().containsAll(bonuses), "R04: Vadem fragt danach, statt zu raten");
-    without.has(true, "Vadem kennt deinen Charakter erst, seit er weiter war.");
+    without.has(true, "Was dein Charakter vorher gemacht hat, steht nicht im Log.");
     Checks.check(bonuses.stream().anyMatch(with.app.progress()::isDone), "R05: Mit der Meldung gilt er");
     Checks.check(with.app.route().earlierBonuses().stream().noneMatch(bonuses::contains), "R05: Und nach ihm fragt niemand mehr");
     var stranger = empty();
@@ -246,7 +246,7 @@ public class ReplayTest {
       rig.has(true, BOSS);
       rig.click(answer);
       if (answer.equals("Unsicher")) {
-        rig.has(true, "So siehst du nach");
+        rig.has(true, "Nachsehen");
         rig.click("Später");
       }
       rig.has(false, BOSS);

@@ -18,19 +18,18 @@ wenn: gebiet G_Endgame_Town
   quest: Legacy of the Precursors
   warum: Karten sind das Endgame. Ein Waystone Stufe 1 öffnet eine Karte mit Gebietslevel 65, jede Stufe ist ein Level mehr.
   tipp: Ein Waystone muss identifiziert sein, sonst nimmt ihn das Map Device nicht. Das macht der Hooded One hier umsonst.
-  ende: Du stehst in der Karte, mehr braucht es nicht.
   fertig: stufe 1
 - LOHNT | Resistenzen auf 75 % bringen
-  tun: In Karten fehlen dir 60 % auf Feuer, Kälte und Blitz. Gleich das mit Ringen und Ausrüstung aus, bevor du höhere Stufen spielst.
-  warum: Das ist der häufigste Grund, warum die ersten Karten schwer sind.
+  tun: In Karten fehlen 60 % auf Feuer, Kälte und Blitz. Vor höheren Stufen mit Ringen und Ausrüstung ausgleichen.
+  warum: Der häufigste Grund, warum die ersten Karten schwer sind.
   ende: Im Charakterfenster (Taste C) steht dreimal 75 %.
   lohn: Du hältst viel mehr aus
 
 == Atlas | Atlas: die ersten Karten
 wenn: stufe 1
 - STORY | Die erste Karte schaffen
-  tun: Töte den Boss der Karte. Danach gehen auf dem Atlas die Karten daneben auf.
-  warum: Sonst musst du in einer Karte nichts. Der direkte Weg zum Boss ist am Anfang der beste.
+  tun: Den Boss der Karte töten. Danach öffnen sich auf dem Atlas die Karten daneben.
+  warum: Nur der Boss zählt, der direkte Weg zu ihm ist am Anfang der beste.
   versuche: Stirbst du, darfst du es noch einmal versuchen, so oft, wie auf dem Waystone unter „Revives Available“ steht. Je mehr Zeilen er hat, desto seltener. Sind alle Versuche weg, brauchst du einen neuen Waystone.
   quest: Legacy of the Precursors
   ende: In der Questliste steht „Speak to Doryani“ statt „Complete the Map“. Auf dem Atlas sind die Karten daneben offen.
@@ -81,7 +80,7 @@ hin: Auf dem Atlas das große Tor in der Mauer der Fortress. Jede Stufe Waystone
 wenn: gebiet MapUniqueReactor_02
 - LOHNT | Punkte im Atlas-Baum verteilen
   tun: Öffne den Atlas und dort den Baum. Nimm zuerst die drei Punkte mit „Eons“ im Namen, sie bringen mehr Waystones.
-  warum: 75 Punkte füllen den ganzen Baum, am Ende hast du also alles. Nur die Reihenfolge zählt.
+  warum: 75 Punkte füllen den ganzen Baum, am Ende zählt nur die Reihenfolge.
   tipp: Punkte geben nur die Karten der Fortress mit einem Symbol und die Hauptquest.
   lohn: Mehr Beute in jeder Karte
 
@@ -98,8 +97,8 @@ wenn: gebiet MapUberBoss_Monolith
 - STORY | Karten bis Stufe 5 spielen
   tun: Western und Eastern Gateway öffnen sich erst mit einem Waystone ab Stufe 5.
   weg: Spiel deinen höchsten Waystone dort, wo auf dem Atlas ein Powerful Boss wartet. Oder mach an der Forgemaster's Bench aus drei gleichen einen höheren.
-  tipp: Wenn dir die Waystones ausgehen, kauf welche bei Doryani, eine Stufe unter deiner besten Karte. Nach jedem Levelaufstieg hat er neue.
-  ende: Vadem merkt es, sobald du in einer Karte mit Stufe 5 stehst.
+  tipp: Doryani verkauft Waystones, eine Stufe unter deiner besten Karte. Nach jedem Levelaufstieg hat er neue.
+  ende: Eine Karte mit Stufe 5 ist offen.
   fertig: stufe 5
 
 == MapUniqueReactor_01 | Western Gateway
@@ -131,10 +130,10 @@ von: MapUberBoss_Monolith
 == Atlas | Atlas: bis Stufe 10
 wenn: gebiet MapUniqueReactor_01 && gebiet MapUniqueReactor_03
 - STORY | Karten bis Stufe 10 spielen
-  tun: Die beiden Enigma Chambers brauchen einen Waystone ab Stufe 10. Spiel dich in Ruhe hoch.
+  tun: Die beiden Enigma Chambers brauchen einen Waystone ab Stufe 10.
   weg: Wieder über Powerful Bosse oder die Forgemaster's Bench. Im Atlas-Baum sind nach einem Gateway neue Punkte offen, die ab Stufe 6 wirken.
-  tipp: Wird es zu schwer, such dir erst eine Mechanik für bessere Ausrüstung. Welche es gibt, steht unter Nachschlagen, „Nach der Kampagne“.
-  ende: Vadem merkt es, sobald du in einer Karte mit Stufe 10 stehst.
+  tipp: Bessere Ausrüstung bringen die Mechaniken unter „Nachschlagen“, „Nach der Kampagne“.
+  ende: Eine Karte mit Stufe 10 ist offen.
   fertig: stufe 10
 
 == MapUberBoss_IronCitadel_Quest | Western Enigma Chamber
@@ -172,7 +171,7 @@ hin: Auf dem Atlas in der Mitte der Fortress. Nimm beide Crisis Fragments mit.
 von: MapUberBoss_StoneCitadel_Quest
 - STORY | The Arbiter of Ash töten
   tun: Setz die beiden Crisis Fragments in die Tür, das dritte steckt schon. Aktiviere die Sealed Passageway und geh hinein.
-  boss: Leuchtet ein Kreis oder ein Streifen auf, musst du hinein, bevor es knallt. Ausrollen hilft dagegen nicht. Bei halbem Leben heilt er sich voll und kämpft mit dem Schwert weiter.
+  boss: Leuchtet ein Kreis oder ein Streifen auf, vor der Explosion hinein. Ausweichen hilft dagegen nicht. Bei halbem Leben heilt er sich voll und kämpft mit dem Schwert weiter.
   punkt: Rotes Leuchten überall | Stell dich in den freien Streifen. Er wandert, geh mit.
   punkt: Zwei Kugeln (Phase 2) | Berühr beide schnell. Nimmt er sie selbst auf, brennst du und kannst dich nicht heilen.
   punkt: Langer Strahl | Geh zur Seite, dann kannst du ihn angreifen.
@@ -211,7 +210,7 @@ wenn: gebiet MapUberBoss_Divinity
   tun: Patriarch Halls und Matriarch Halls brauchen einen Waystone ab Stufe 15. Lauf nicht direkt dorthin.
   weg: Bleib eine Weile bei Stufe 11. Das ist Gebietslevel 75, dort fällt schon fast alles, was dein Charakter braucht. Wird das leicht, geh höher.
   tipp: Bring auch die Chaosresistenz hoch. Rund 40 % sind ab Stufe 6 gut, 75 % ab Stufe 11.
-  ende: Vadem merkt es, sobald du in einer Karte mit Stufe 15 stehst.
+  ende: Eine Karte mit Stufe 15 ist offen.
   fertig: stufe 15
 
 == MapMothersoul_Male_Quest | The Patriarch Halls
@@ -293,8 +292,8 @@ von: MapMothersoul_Female_Quest
   punkt: Hilda | Vier Great Beasts jagen, dafür brauchst du nacheinander Stufe 1, 5, 10 und 15. Am besten für den Anfang.
   punkt: Doryani | Drei Corrupted Nexuses reinigen und den Immured Fury töten. Gibt einen Versuch mehr und stärkere Waystones.
   punkt: Jado | Vier Karten mit nur einem Versuch. Heb ihn dir für später auf.
-- KANN | Welche Mechanik wofür?
-  tun: Du musst nicht alles machen. Such dir eine, die dir Spaß macht. Die Richtung meint den Atlas, vom Start aus gesehen.
+- KANN | Mechaniken im Vergleich
+  tun: Eine genügt. Die Richtung gilt auf dem Atlas, vom Start aus gesehen.
   punkt: Abyss (Osten) | Der einfachste Anfang. Bringt Währung und Knochen zum Verbessern von Ausrüstung.
   punkt: Breach (Süden) | Bringt Ringe, Amulette und Gürtel. Gut, wenn dir noch Resistenzen fehlen.
   punkt: Ritual (Westen) | Bringt Uniques und Omens. Jeder weitere Altar bringt die Gegner der vorigen zurück.
@@ -309,7 +308,7 @@ von: MapMothersoul_Female_Quest
   punkt: Olroth's Boon | +1 Punkt im Passivbaum. Das Logbook gibt dir Dannig.
   tipp: Der Bonus zählt erst, wenn du ihn im Inventar benutzt. Nur mitnehmen reicht nicht.
 - KANN | Conquerors of Wraeclast, die Liga
-  tun: Bau deine Festung auf und schick Truppen los. Das läuft getrennt vom Atlas-Baum, du kannst es auch liegen lassen.
+  tun: Bau deine Festung auf und schick Truppen los. Freiwillig und getrennt vom Atlas-Baum.
   tipp: Gib deinen Truppen die niedrigen Waystones, die du selbst nicht mehr brauchst.
 - KANN | Nach dem Arbiter of Divinity
   tun: Such draußen auf dem Atlas die drei Citadels, ab Stufe 15. Jede gibt ein Crisis Fragment, alle drei zusammen öffnen den Arbiter of Ash noch einmal.

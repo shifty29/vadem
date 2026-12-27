@@ -8,14 +8,14 @@ erstmals: Der Hooded One im Clearfell Encampment bringt dich hin.
 weiter: G2_town
 wp: nein
 - STORY | Rathbreaker töten
-  tun: Kurz mit dem Hooded One reden, dann den Hyänen-Anführer suchen.
-  weg: Halte dich an eine Wand. Reihen aus Speeren zeigen zu einem engen Durchgang aus Knochen, dahinter ist er.
-  boss: Bleib weg vom Rand, von den Klippen fliegen Speere. Ab etwa 60 % kommen Hyänen dazu.
+  tun: Erst kurz mit dem Hooded One reden.
+  weg: An einer Wand entlang. Speerreihen zeigen zu einem engen Durchgang aus Knochen, dahinter ist er.
+  boss: Abstand vom Rand, von den Klippen fliegen Speere. Ab etwa 60 % kommen Hyänen dazu.
   quest: Earning Passage
   fertig: gebiet G2_town
 - STORY | Mit Zarka reden, dann in die Karawane
   karte: The Ardura Caravan
-  tun: Portal nehmen oder zurücklaufen. Zarka steht am Eingang.
+  tun: Zarka steht am Eingang, per Portal bist du schneller dort.
   lohn: Skill Gem (Level 5)
   quest: Earning Passage
   fertig: gebiet G2_town
@@ -32,8 +32,8 @@ weiter: G2_10_1
   ende: Reise nach Mawdun Quarry.
   quest: The Trail of Corruption
 - LOHNT | Resistenzen prüfen
-  tun: Nach jedem Akt sinken alle Elementar-Resistenzen dauerhaft um 10 %. Gleich das mit Ringen und Ausrüstung aus.
-  warum: Das ist der häufigste Grund, warum es plötzlich schwer wird. In Akt 2 hilft zuerst Feuer, später Blitz.
+  tun: Nach jedem Akt sinken sie dauerhaft um 10 %. Ringe und Ausrüstung gleichen das aus.
+  warum: Der häufigste Grund, warum es plötzlich schwer wird. In Akt 2 zählt zuerst Feuer, später Blitz.
   fertig: gebiet G2_2
 
 == G2_10_1 | Mawdun Quarry
@@ -43,9 +43,9 @@ reise: Desert Map vorn am Wagen
 weiter: G2_10_2
 - STORY | Eingang zu Mawdun Mine finden
   tun: Zwei große Flächen, dazwischen eine Brücke.
-  weg: Halte dich an eine Wand und nimm die Brücken. Kurz vor dem Eingang kommt ein Checkpoint.
+  weg: An einer Wand entlang über die Brücken. Kurz vor dem Eingang kommt ein Checkpoint.
   quest: The Trail of Corruption
-  tipp: Manche Brücken sind Sackgassen. Dann zurück zur Wand.
+  tipp: Endet eine Brücke in einer Sackgasse, zurück zur Wand.
 - KANN | Faridun War Cache
   tun: Truhe öffnen.
   weg: Am Rand, neben einem Checkpoint.
@@ -57,11 +57,11 @@ von: G2_10_1
 - STORY | Rudja, the Dread Engineer töten
   tun: Sie bewacht die Gefangene Risu.
   weg: Die Mine ist eine Raute, Rudja sitzt am anderen Ende, meist ganz oben. Folge den verbundenen Schienen.
-  boss: Feuer. Raus aus Giftgas und Öl, denn ihr Flammenwerfer zündet das Öl an.
+  boss: Feuer. Raus aus Giftgas und Öl, ihr Flammenwerfer zündet das Öl an.
   quest: The Trail of Corruption
-  tipp: Ein Ruby Charm oder Feuer-Resistenz hilft hier sehr.
+  tipp: Ein Ruby Charm oder Feuer-Resistenz hilft.
 - STORY | Risu im Käfig ansprechen, dann in die Stadt
-  tun: Käfig neben dem Boss, danach Portal.
+  tun: Der Käfig steht neben dem Boss.
   quest: The Trail of Corruption
   frage: Ist Rudja besiegt und Risu frei?
   fertig: hier Risu: Winds praise you!
@@ -72,7 +72,7 @@ weiter: G2_2
 - STORY | Risu und Asala ansprechen
   tun: Dann auf der Desert Map nach Traitor's Passage reisen.
   quest: The Trail of Corruption
-  tipp: Wenn auf der Karte nur The Halani Gates steht, fahr kurz hin und rede am Tor mit Asala. Dass es zu ist, gehört so. Danach sprichst du hier Risu und Asala noch einmal an.
+  tipp: Steht auf der Karte nur The Halani Gates, dort am verschlossenen Tor mit Asala reden, danach hier noch einmal mit Risu und Asala.
 
 == G2_2 | Traitor's Passage
 level: 19
@@ -81,15 +81,15 @@ reise: Desert Map vorn am Wagen
 weiter: G2_3
 - STORY | Ausgang zu The Halani Gates finden
   tun: Durch die Gänge und die Treppe hinauf.
-  weg: Lauf weg vom Eingang. An der großen Kreuzung nimm den Gang ohne gelbes Papier an den Wänden.
+  weg: Weg vom Eingang. An der großen Kreuzung in den Gang ohne gelbes Papier an den Wänden.
   quest: The Trail of Corruption
 - LOHNT | Balbala töten für die Aufstiegsprüfung
-  tun: Siegeltür öffnen, Balbala töten, Schlüssel nehmen (Balbala's Barya).
+  tun: Siegeltür öffnen, Balbala töten, Balbala's Barya nehmen. Das ist der Schlüssel.
   weg: An der Kreuzung dem Gang mit dem gelben Papier folgen.
   boss: Sie taucht hinter dir auf und wirft brennende Dolche. Raus aus dem Giftgas.
   lohn: Zugang zur Aufstiegsklasse
   quest: Ascent to Power
-  tipp: Ist sie dir zu schwer, lass sie aus. In Deshar kommst du leichter an einen besseren Schlüssel.
+  tipp: Ein besserer Schlüssel ist in Deshar leichter zu bekommen.
 - KANN | Bell Chest
   tun: Truhe in einer Sackgasse öffnen.
   lohn: Skill Gem (Level 6)
@@ -103,10 +103,10 @@ von: G2_2
   weg: Immer geradeaus, das Gebiet ist ein Schlauch.
   ende: Beim ersten Tor sagt sie „Hold them back while I open the gate!“
   quest: The Trail of Corruption
-  tipp: Wenn Asala festhängt, starte am Checkpoint neu (Esc). Dann steht sie wieder bei dir.
+  tipp: Hängt Asala fest, am Checkpoint neu starten (Esc).
   fertig: hier Jamanra: We will finish this, but not today.
 - STORY | Jamanra, the Risen King besiegen
-  tun: Mit wenig Leben flieht er in den Sandsturm. Das gehört so.
+  tun: Bei wenig Leben flieht er in den Sandsturm, damit ist der Kampf gewonnen.
   boss: Blitz. Raus aus dem dunklen Wirbel, bevor er platzt. Wirft er sein Schwert, stell dich in den kleinen Kreis daneben.
   ende: Er sagt „We will finish this, but not today.“ Danach Treppe runter und Portal in die Stadt.
   quest: The Trail of Corruption
@@ -120,24 +120,24 @@ weiter: G2_5_1
   tun: Asala schaltet drei Ziele frei. Reise zuerst zu den Mastodon Badlands.
   lohn: Skill Gem (Level 7)
   quest: The Trail of Corruption
-  warum: Die drei Wege gehen in jeder Reihenfolge. Jeder geschaffte macht die Gegner in den anderen stärker: erst Level 21, dann 24, zuletzt bis 26. Mastodon vor Keth bringt dir in Keth bessere Gems. Die Titanen kommen zuletzt, weil du dort die Relikte aus den beiden anderen Gebieten brauchst.
+  warum: Die Reihenfolge ist frei, aber jeder geschaffte Weg macht die übrigen schwerer: Level 21, 24, dann bis 26. Mastodon vor Keth bringt in Keth bessere Gems. Für die Titanen brauchst du die Relikte aus beiden anderen.
 - LOHNT | Aufstiegsprüfung: Trial of the Sekhemas
   ziel: Trial of the Sekhemas
   ort: Trial of the Sekhemas
-  tun: Schaff Etage 1 und wähl am Altar deine Aufstiegsklasse.
+  tun: Etage 1 schaffen und am Altar die Aufstiegsklasse wählen.
   weg: Mit dem Schlüssel aus Traitor's Passage auf der Desert Map vorn am Wagen hinreisen.
   punkt: So geht es los | Leg Balbala's Barya im Vorraum in den Relic Altar. Scheiterst du, sprich dort mit Balbala: Sie gibt dir den Schlüssel wieder, so oft du willst.
-  punkt: Honour | Treffer kosten Honour, und Flaschen füllen sie nicht auf. Ist sie weg, ist der Lauf vorbei, auch wenn du noch Leben hast.
-  punkt: Den nächsten Raum wählen | Meide Räume mit lila Rahmen, die machen den Rest des Laufs schwerer. Plan unterwegs einen Schrein ein, der Honour auffüllt.
-  boss: Rattlecage steht am Ende der Etage. Spiel vorsichtig, jeder Treffer kostet Honour.
-  ende: Du hast eine Klasse gewählt. Sobald du ihren ersten Punkt verteilst, ist der Schritt erledigt.
+  punkt: Honour | Treffer kosten Honour, Flaschen füllen sie nicht auf. Ohne Honour ist der Lauf vorbei, auch mit vollem Leben.
+  punkt: Den nächsten Raum wählen | Räume mit lila Rahmen meiden, sie erschweren den Rest des Laufs. Unterwegs einen Schrein einplanen, der Honour auffüllt.
+  boss: Rattlecage am Ende der Etage. Jeder Treffer kostet Honour.
+  ende: Du hast eine Klasse gewählt. Abgehakt wird mit ihrem ersten Punkt.
   lohn: Aufstiegsklasse und 2 Punkte
   bonus: ja
   frage: Hast du die Trial of the Sekhemas geschafft und deine Aufstiegsklasse gewählt?
   nachsehen: Drück im Spiel P. Hast du dort Punkte für eine Aufstiegsklasse, war es geschafft. Vadem merkt es auch selbst, sobald du den ersten davon verteilst.
   fertig: #Aufstiegsklasse
   quest: Ascent to Power
-  tipp: Etwa Level 22 reicht, mit 28 wird es leichter. Fernkämpfer tun sich hier leichter als Nahkämpfer. Du kannst es auch später machen. Den Schlüssel lässt Balbala in Traitor's Passage fallen, einen für Level 28 die Watchful Twins in Deshar.
+  tipp: Ab etwa Level 22, mit 28 leichter, auch später noch möglich. Fernkämpfer haben es einfacher. Schlüssel: Balbala in Traitor's Passage, für Level 28 die Watchful Twins in Deshar.
   wenn: gebiet G2_2
 
 == G2_5_1 | Mastodon Badlands
@@ -150,17 +150,17 @@ reise: Desert Map vorn am Wagen
 weiter: G2_5_2
 - STORY | Eingang zu The Bone Pits finden
   tun: Quer durch die Wüste.
-  weg: Kein festes Muster. Nimm die Wand gegenüber vom Wegpunkt und folge ihr.
+  weg: Kein festes Muster. Der Wand gegenüber vom Wegpunkt folgen.
   quest: A Theft of Ivory
 - KANN | Lightless Passage
-  tun: Durchlaufen und das Wesen am Well of Souls ansprechen. Schaltet Abyss-Handwerk frei.
+  tun: Das Wesen am Well of Souls schaltet Abyss-Handwerk frei.
   weg: Folge den Rissen im Boden.
   fertig: gebiet Abyss_Intro
 - KANN | Shrine of Bones
   tun: Figur neben einem Checkpoint anklicken.
   lohn: Support Gem (Level 2)
 - KANN | Fossilised Memorial
-  tun: Anklicken. Vielleicht ist es dieselbe Stelle wie der Shrine of Bones, die Quellen sind sich da nicht einig.
+  tun: Anklicken. Laut manchen Quellen dieselbe Stelle wie der Shrine of Bones.
   lohn: Support Gem (Level 2)
 
 == G2_5_2 | The Bone Pits
@@ -169,9 +169,9 @@ steigt: ja
 von: G2_5_1
 gruppe: Horn
 - STORY | Iktab und Ekbab töten, Stoßzähne nehmen
-  tun: Mastodon Tusks aufheben, dann Portal in die Stadt.
+  tun: Mastodon Tusks aufheben, dann per Portal in die Stadt.
   weg: Durch den Knochenbogen und geradeaus bis zur gegenüberliegenden Wand.
-  boss: Iktab zuerst. Er wirft Blitze und Meteore. Wer übrig bleibt, wird stärker.
+  boss: Iktab zuerst, er wirft Blitze und Meteore. Wer übrig bleibt, wird stärker.
   quest: A Theft of Ivory
   frage: Hast du die Stoßzähne von Iktab und Ekbab?
 - LOHNT | Sun Clan Relic sammeln
@@ -200,14 +200,14 @@ reise: Desert Map vorn am Wagen
 weiter: G2_4_2
 - STORY | Eingang zu The Lost City finden
   tun: Quer durch die Ruinen.
-  weg: Gegenüber vom Eingang. Wird der Sand zu rotem Stein, bist du nah dran.
+  weg: Gegenüber vom Eingang, dort wird der Sand zu rotem Stein.
   quest: The City of Seven Waters
 - LOHNT | Kabala, Constrictor Queen töten
   ziel: Kabala
   tun: Buch aufheben und mit rechts anklicken.
-  weg: Folge den Schlangen, die gibt es nur auf dem Weg zu ihr. Ihre Grube heißt Venom Pit.
+  weg: Den Schlangen nach, sie gibt es nur auf dem Weg zu ihr. Ihre Grube heißt Venom Pit.
   boss: Taucht sie ab, schließen sich Knochenwände bis auf eine Lücke. Raus durch die Lücke oder eine Wand zerschlagen.
-  tipp: Sie lässt auch ein Uncut Skill Gem fallen. Hast du Mastodon oder Titans schon geschafft, ist es eine Stufe höher.
+  tipp: Dazu ein Uncut Skill Gem, eine Stufe höher, wenn Mastodon oder Titans schon geschafft sind.
   ende: „You have received 2 Passive Skill Points“
   lohn: +2 Punkte im Passivbaum
   herkunft: Kabala | Sprich Shambrin in The Ardura Caravan an. Will sie den Final Letter noch haben, war das Buch nicht von ihr.
@@ -225,7 +225,7 @@ weiter: G2_4_2
   tun: Liegt abseits vom Weg. Die Karte zeigt dir ungefähr, wo.
   lohn: blaues Amulett
 - KANN | Abandoned Prayer
-  tun: Kleiner Nebenraum mit einer Truhe. Lohnt nur, wenn dir ein gutes Amulett fehlt.
+  tun: Truhe in einem kleinen Nebenraum, kann ein Amulett enthalten.
   lohn: blaues Amulett
 
 == G2_4_2 | The Lost City
@@ -236,7 +236,7 @@ gruppe: Horn
 weiter: G2_4_3
 - STORY | Eingang zu Buried Shrines finden
   tun: Zwei große Blöcke, verbunden durch eine V-förmige Brücke.
-  weg: Geradeaus bis zur Wand, dann links oder rechts zur Brücke. Kommt der Kartenrand, ist sie auf der anderen Seite. Danach an der Außenwand entlang.
+  weg: Geradeaus bis zur Wand, dann links oder rechts zur Brücke, danach an der Außenwand entlang.
   quest: The City of Seven Waters
 - LOHNT | Sarkophag im Golden Tomb öffnen
   hiess: Golden Tomb
@@ -255,7 +255,7 @@ von: G2_4_2
 gruppe: Horn
 - STORY | The Heart of Keth finden
   tun: Dort wartet Azarian.
-  weg: Folge dem ersten Gang vom Eingang. Nach jeder Brücke an der Außenwand entlang bis ans Ende.
+  weg: Dem ersten Gang vom Eingang nach, nach jeder Brücke an der Außenwand entlang bis ans Ende.
   quest: The City of Seven Waters
   fertig: Azarian, the Forsaken Son: || Azarian: She didn't... want me...
 - STORY | Azarian töten
@@ -267,8 +267,8 @@ gruppe: Horn
   vorschnell: ja
 - STORY | Göttin anzünden, Essence of Water nehmen
   karte: Wassergöttin
-  tun: Everburning Cinders nehmen, die Göttin damit anzünden, Essenz aufheben, Portal in die Stadt.
-  ende: Sie sagt „At last... death... Thank you...“ Das ist richtig so, sie bittet dich darum.
+  tun: Everburning Cinders nehmen, die Göttin damit anzünden, Essenz aufheben, per Portal in die Stadt.
+  ende: Sie sagt „At last... death... Thank you...“ Sie bittet dich darum.
   quest: The City of Seven Waters
   fertig: The Water Goddess: At last... death... Thank you...
 - LOHNT | Elemental Offering: Ring aussuchen
@@ -298,7 +298,7 @@ reise: Desert Map vorn am Wagen
 weiter: G2_7
 - STORY | Drei Ancient Seals anklicken
   tun: Am Ende jeder Schlucht steht ein Siegel.
-  weg: Die riesigen Titanenköpfe siehst du sofort. Neben jedem beginnt eine kurze Schlucht.
+  weg: Neben jedem der drei riesigen Titanenköpfe beginnt eine kurze Schlucht.
   ende: Nach dem dritten öffnet sich der Eingang zu The Titan Grotto, meist geradeaus vom Eingang.
   frage: Ist der Eingang zu The Titan Grotto offen?
   quest: A Crown of Stone
@@ -311,10 +311,10 @@ weiter: G2_7
   frage: Hast du beide Relikte im Valley of the Titans in den Altar gelegt?
   ring: 22820 Clan Relics
   quest: Ancient Vows
-  tipp: Falls dir eins fehlt: Das Sun Clan Relic lassen Hyänen in The Bone Pits fallen, das Kabala Clan Relic Schlangen in Keth. Den gewählten Zusatzbonus kannst du später im Passivbaum (Taste P) wieder ändern.
+  tipp: Sun Clan Relic: Hyänen in The Bone Pits. Kabala Clan Relic: Schlangen in Keth. Den Bonus kannst du später im Passivbaum (Taste P) ändern.
   fertig: increased [Charm]
 - KANN | Abyss
-  tun: Lauf an den Rissen im Boden entlang und töte alles, was herauskommt. Ist ein Riss leer, schließt er sich.
+  tun: An den Rissen im Boden entlang alles töten, bis sie sich schließen.
   lohn: Erfahrung und Beute
 
 == G2_7 | The Titan Grotto
@@ -323,9 +323,9 @@ steigt: ja
 von: G2_6
 gruppe: Horn
 - STORY | Zalmarath töten, Flame Ruby nehmen
-  tun: Danach Portal in die Stadt.
-  weg: Enge Gänge. Lauf weg vom Eingang bis zur Wand gegenüber, dort führt eine Treppe zum Boss.
-  boss: Triff seine Hand, wenn du den Körper nicht erreichst. Beim Strahl hinter dem Dolch verstecken. Fliegende Steine zerstören.
+  tun: Danach per Portal in die Stadt.
+  weg: Weg vom Eingang bis zur Wand gegenüber, dort führt eine Treppe zum Boss.
+  boss: Beim Strahl hinter dem Dolch verstecken. Fliegende Steine zerstören. Die Hand treffen zählt auch.
   quest: A Crown of Stone
   frage: Hast du die Flame Ruby von Zalmarath?
 - KANN | Titan's Sword
@@ -337,7 +337,7 @@ wenn: gebiet G2_7
 gruppe: Horn
 - STORY | Flame Ruby zu Zarka
   hiess: Flame Ruby zu Zarka, Horn nehmen
-  tun: Hat sie auch Stoßzähne und Essence of Water, baut sie dir aus allen dreien das Horn of the Vastiri.
+  tun: Zusammen mit Stoßzähnen und Essence of Water baut sie daraus das Horn of the Vastiri.
   lohn: Support Gem (Level 2)
   quest: The Trail of Corruption
 
@@ -345,7 +345,7 @@ gruppe: Horn
 wenn: gebiet G2_5_2 && gebiet G2_4_3 && gebiet G2_7
 weiter: G2_8
 - STORY | Horn am Sandsturm blasen
-  tun: Das Horn of the Vastiri bekommst du von Zarka. Auf der Desert Map zum goldenen Zeichen am Sandsturm reisen (bei The Halani Gates). Nicht hineingehen, sondern oben vorn auf dem Wagen das Horn benutzen.
+  tun: Auf der Desert Map zum goldenen Zeichen am Sandsturm reisen (bei The Halani Gates). Nicht hineingehen: Das Horn von Zarka vorn oben auf dem Wagen benutzen.
   ende: Der Sturm verschwindet. Mit Asala reden, dann nach Deshar reisen.
   quest: The Trail of Corruption
 
@@ -356,24 +356,24 @@ reise: Desert Map vorn am Wagen
 weiter: G2_9_1
 - STORY | Ausgang zu Path of Mourning finden
   tun: Zwei Bereiche: erst leer, dann mit großen Türmen.
-  weg: Weg vom Eingang. Der Ausgang liegt am hinteren Rand bei den Türmen und hat brennende Laternen.
+  weg: Am hinteren Rand bei den Türmen, zu erkennen an brennenden Laternen.
   quest: The Trail of Corruption
 - LOHNT | Final Letter finden
-  tun: Bei der Leiche (Fallen Dekhara) den Brief nehmen, in der Stadt Shambrin geben.
-  weg: Schau am Fuß jedes Turms nach.
+  tun: Brief bei der Leiche (Fallen Dekhara) nehmen und in der Stadt Shambrin geben.
+  weg: Am Fuß eines der Türme.
   lohn: danach +2 Punkte im Passivbaum
   quest: Tradition's Toll
   fertig: in G2_town You have received 2 Passive Skill Points
 - LOHNT | The Watchful Twins töten
   hiess: The Watchful Twins
-  tun: Zwei Geier töten, sie lassen einen besseren Schlüssel für die Aufstiegsprüfung fallen.
+  tun: Die zwei Geier lassen einen besseren Schlüssel für die Aufstiegsprüfung fallen.
   weg: Folge einem schlammigen Seitenweg mit Leichen.
   lohn: Djinn Barya
 - KANN | The Unremembered
   tun: Skelett neben einem Checkpoint anklicken.
   lohn: Artificer's Orb
 - KANN | The Forgotten Hollow
-  tun: Vielleicht ist es dieselbe Stelle wie The Unremembered, die Quellen sind sich da nicht einig. Wo ungefähr, zeigt die Karte.
+  tun: Laut manchen Quellen dieselbe Stelle wie The Unremembered.
   lohn: Artificer's Orb
 
 == G2_town | The Ardura Caravan
@@ -396,7 +396,7 @@ von: G2_8
 weiter: G2_9_2
 - STORY | Durch zu The Spires of Deshar
   tun: Runde Türme, verbunden durch schmale Brücken.
-  weg: Weltkarte (Taste U): Die Richtung dort stimmt hier. Lauf auf die andere Seite.
+  weg: Auf die andere Seite. Die Richtung auf der Weltkarte (Taste U) stimmt hier.
   quest: The Trail of Corruption
 - KANN | Hushed Urn
   tun: Vasen anklicken, vier seltene Gegner töten.
@@ -406,14 +406,14 @@ weiter: G2_9_2
 level: 30
 von: G2_9_1
 - STORY | Tor Gul, the Defiler töten
-  tun: Danach Portal in die Stadt.
-  weg: Schnurgerade gegenüber vom Eingang, mit eigenem Checkpoint.
-  boss: Steh auf der Seite, in die er nicht atmet. Gift lässt Skelette aufstehen. Unter der Hälfte kommen Feuerwirbel.
+  tun: Danach per Portal in die Stadt.
+  weg: Gerade gegenüber vom Eingang, mit eigenem Checkpoint.
+  boss: Auf der Seite stehen, in die er nicht atmet. Gift lässt Skelette aufstehen. Unter 50 % kommen Feuerwirbel.
   quest: The Trail of Corruption
   frage: Ist Tor Gul besiegt?
 - LOHNT | Statue der Sisters of Garukhan anklicken
   hiess: Sisters of Garukhan
-  tun: Statue anklicken. Danach greifen dich Statuen an, also erst den Checkpoint beim Boss holen.
+  tun: Danach greifen dich Statuen an, also vorher den Checkpoint beim Boss holen.
   weg: Plattform mit Brücken, von oben sieht sie aus wie ein G.
   ende: 10 % mehr Blitz-Resistenz im Charakterfenster.
   lohn: +10 % Blitz-Resistenz
@@ -431,7 +431,7 @@ weiter: G2_12
   quest: The Trail of Corruption
 - LOHNT | Vor dem Endboss: Blitz-Resistenz und Level
   mit: Jamanra, the Abomination töten
-  tun: Level 28 oder mehr ist gut. Beim Händler nach Stiefeln mit Lauftempo und besseren Flaschen schauen.
+  tun: Ab Level 28. Beim Händler nach Stiefeln mit Lauftempo und besseren Flaschen sehen.
   fertig: gebiet G3_1
 
 == G2_12 | The Dreadnought
@@ -439,9 +439,9 @@ level: 31
 von: G2_town
 reise: Desert Map vorn am Wagen
 - STORY | Jamanra, the Abomination töten
-  tun: Endboss von Akt 2. Danach mit Asala reden und Portal.
-  weg: Schnurgerade nach vorn.
-  boss: Beim großen Sturm ist nur die Stelle direkt hinter Asalas Schild sicher. Teilen Portale die Arena, bleib im größten Stück. Flaschen für den Schluss sparen.
+  tun: Endboss von Akt 2. Danach mit Asala reden und per Portal zurück.
+  weg: Geradeaus.
+  boss: Beim großen Sturm ist nur die Stelle direkt hinter Asalas Schild sicher. Teilen Portale die Arena, im größten Stück bleiben.
   ansage: Vastiri... vengeance | der große Sturm | Lauf sofort hinter Asalas Schild und bleib dort, bis er vorbei ist.
   ansage: Forge of hate; Take our hate; Our gift to you | ein harter Hieb mit dem Schwert von oben | Halt Abstand und lauf im Kreis um ihn. Roll dich erst kurz vor dem Einschlag weg, er zielt sehr spät.
   ansage: Ten thousand spears; We will blot out the sun | Splitter, die Blitze anziehen | Geh von den Splittern am Boden weg und bleib weg, bis die Blitze vorbei sind.
@@ -456,10 +456,10 @@ reise: Desert Map vorn am Wagen
 wenn: gebiet G2_12
 weiter: G3_1
 - STORY | Mit dem Hooded One im Schrein reden
-  tun: Aus der Karawane hinauslaufen und kurz zusehen.
+  tun: Aus der Karawane hinaus und kurz zusehen.
   weg: Schrein oben links (Nordwesten) von der Karawane, zu Fuß.
   quest: The Trail of Corruption
 - STORY | Mit Asala reden und nach Akt 3 reisen
   tun: „Travel to the Sandswept Marsh“ auswählen.
-  tipp: Fehlt dir noch ein dauerhafter Bonus, zeigt ihn dir Vadem unter „Charakter“.
+  tipp: Fehlende dauerhafte Boni stehen unter „Charakter“.
   quest: The Trail of Corruption

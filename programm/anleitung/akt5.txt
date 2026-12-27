@@ -13,7 +13,7 @@ weiter: G5_town
 - STORY | Odyg, the Watch Sergeant töten
   tun: Danach die Treppe hoch ins Versteck, The Hideaway.
   weg: Am Wasser entlang.
-  boss: Seinem Schildlauf zur Seite wegrollen, beim Flammenwerfer neben oder hinter ihn.
+  boss: Bei seinem Schildlauf zur Seite rollen, beim Flammenwerfer neben oder hinter ihn.
   fertig: gebiet G5_town
 - KANN | The Fair Marylene
   tun: Admiral Korvan im Bootshaus töten, mit seinem Schlüssel die Truhe auf dem Schiff öffnen.
@@ -25,11 +25,11 @@ weiter: G5_2
 - STORY | Cedrus und Hooded One ansprechen
   tun: Danach zu den Slums of Theopolis.
 - LOHNT | Elwynian ansprechen: Restoring the Supply
-  tun: Unbedingt vor The Cisterns annehmen.
+  tun: Vor The Cisterns annehmen.
   lohn: führt zu +5 % Leben
   fertig: gebiet G5_3_1
 - LOHNT | Resistenzen prüfen
-  tun: Dir fehlen jetzt 40 % auf Feuer, Kälte und Blitz. Feuer zuerst, für den Endboss dann Blitz.
+  tun: Auf Feuer, Kälte und Blitz fehlen jetzt 40 %. Feuer zuerst, für den Endboss dann Blitz.
   fertig: gebiet G5_3_1
 
 == G5_2 | Slums of Theopolis
@@ -38,9 +38,9 @@ von: G5_town
 weiter: G5_3_1
 wp: nein
 - STORY | Abstieg zu The Cisterns finden
-  tun: Hier gibt es keinen Wegpunkt. Lauf in einem Zug durch.
-  weg: Am Rand entlang bis zum Waisenhaus (The Orphanage). Kurz dahinter geht neben einem Checkpoint eine Leiter nach unten.
-  punkt: Nur ein kleiner Keller? | Das ist eins von drei Thieves' Hollows. Auch dort steht die Leiter neben einem Checkpoint. Wieder hoch und weiter am Rand entlang.
+  tun: Kein Wegpunkt hier, also in einem Zug durch.
+  weg: Am Rand entlang, am Waisenhaus (The Orphanage) vorbei. Kurz dahinter führt neben einem Checkpoint eine Leiter nach unten.
+  punkt: Kleiner Keller | Eins von drei Thieves' Hollows. Wieder hoch und weiter am Rand entlang.
 - KANN | Ursea im Waisenhaus
   tun: Boss töten.
   boss: Zuerst die explodierenden Kinder, dann weg von ihrem Scherenschlag.
@@ -58,8 +58,8 @@ weiter: G5_5
   quest: Restoring the Supply
 - STORY | The Vermin Lord töten
   tun: Danach die Leiter hoch.
-  weg: Ganz am anderen Ende, direkt vor dem Ausgang. Vom Wasserrad in der Mitte aus weg vom Eingang.
-  boss: Er trifft fast nur nach vorn. Kämpf von der Seite, seinen Rollschlag wegrollen.
+  weg: Am anderen Ende, direkt vor dem Ausgang.
+  boss: Er trifft fast nur nach vorn: von der Seite kämpfen, dem Rollschlag ausweichen.
   frage: Ist The Vermin Lord besiegt?
 
 == G5_town | The Hideaway
@@ -94,17 +94,17 @@ weiter: G5_7
   fertig: gebiet G5_6
 - STORY | Ausgang zum Eternal Pantheon finden
   tun: Neben dem Brunnen Reverent Fountain.
-  weg: Folge den Statuen, der andere Abzweig führt zur Arena.
-  punkt: Du stehst vor einem Tor, an dem du Cedrus rufen kannst? | Das ist The Grand Arena, der Nebenweg mit +2 Punkten. Zum Eternal Pantheon geht es zurück bis zur Gabelung und dort in die andere Richtung.
+  weg: Den Statuen nach, der andere Abzweig führt zur Arena.
+  punkt: Tor, an dem du Cedrus rufen kannst | Das ist The Grand Arena, der Nebenweg mit +2 Punkten. Zum Eternal Pantheon an der Gabelung in die andere Richtung.
 
 == G5_6 | The Grand Arena
 level: 56
 von: G5_5
 - LOHNT | Thrax töten, Veronica mitnehmen
   tun: Figur aufheben, in der Stadt Cedrus geben, Buch mit rechts anklicken.
-  weg: Such den Eingang zur Arena. Auf der Karte heißt sie Dais of Valour.
-  punkt: Zurück zur Story | Danach per Portal zu Cedrus in The Hideaway. Von dort reist du auf der Weltkarte (Taste U) zum Wegpunkt Plaza of Patrons.
-  boss: Rote Angriffe wegrollen. Später brennt seine Kugel, Feuer-Resistenz hilft.
+  weg: Auf der Karte heißt die Arena Dais of Valour.
+  punkt: Zurück zur Story | Per Portal zu Cedrus in The Hideaway, von dort zum Wegpunkt Plaza of Patrons (Weltkarte, Taste U).
+  boss: Roten Angriffen ausweichen. Später brennt seine Kugel, Feuer-Resistenz hilft.
   lohn: danach +2 Punkte im Passivbaum
   quest: Dear Veronica
   fertig: in G5_town You have received 2 Passive Skill Points
@@ -119,7 +119,7 @@ wenn: gebiet G5_6
   fund: Thrax töten, Veronica mitnehmen
   dabei: Hast du die Figur Veronica dabei?
   tun: Figur geben, Buch nehmen, Buch mit rechts anklicken.
-  punkt: Akt 5 ist vorbei und Cedrus ist nicht da? | Dann gib die Figur Elwynian.
+  punkt: Cedrus ist nicht da | Nach Akt 5 nimmt Elwynian die Figur.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   lohn: +2 Punkte im Passivbaum
   herkunft: Cedrus, für Veronica | Sprich Cedrus in The Hideaway an. Will er die Figur Veronica noch haben, fehlt dir sein Buch. Ist er nach Akt 5 nicht da, frag Elwynian.
@@ -135,7 +135,7 @@ weiter: G5_8_1
   tun: Cedrus und Hooded One rufen, dann mit Innocence reden.
   frage: Ist der Temple of Innocence offen?
   weg: Tor am Rand des Gebiets, davor steht ein Checkpoint.
-  punkt: Kein Ausgang zu finden? | Der Weg zu The Hallowed Tombs geht erst nach dem Gespräch mit Innocence auf, hinter diesem Tor.
+  punkt: Kein Ausgang | Der Weg zu The Hallowed Tombs öffnet sich erst nach dem Gespräch mit Innocence, hinter diesem Tor.
 - KANN | Ring of Statues
   tun: Alle acht Stäbe heben. Jede Statue dreht sich und beide Nachbarn.
   tipp: Drei gesenkte nebeneinander: die mittlere anklicken. Nur eine gesenkt: diese ist 1, dann im Uhrzeigersinn 1, 3, 4, 6, 7.
@@ -147,8 +147,8 @@ von: G5_7
 weiter: G5_9
 - STORY | Ausgang zu Gardens of Cecilia finden
   tun: Zuerst den Wegpunkt holen.
-  weg: Such die Treppe, die von Baumwurzeln überwachsen ist. Sie liegt bei einem Checkpoint. Dort in der Nähe geht es auch zu Gardens of Cecilia.
-  punkt: Du bist die Treppe hinuntergegangen? | Dann bist du in der Blighted Crypt, das Gebietslevel ist dort 58 statt 56. Das ist der Nebenweg für +40 Spirit. Für die Story geht es dieselbe Treppe wieder hoch, oder auf der Weltkarte zum Wegpunkt The Hallowed Tombs.
+  weg: In der Nähe der von Baumwurzeln überwachsenen Treppe, bei einem Checkpoint.
+  punkt: Treppe hinunter, Gebietslevel 58 | Das ist die Blighted Crypt, der Nebenweg für +40 Spirit. Zurück zur Hauptquest dieselbe Treppe hoch oder per Wegpunkt The Hallowed Tombs.
 - LOHNT | Blighted Crypt finden
   tun: Nebengebiet für +40 Spirit.
   weg: Treppe, die von Wurzeln überwachsen ist, neben einem Checkpoint.
@@ -161,7 +161,7 @@ von: G5_8_1
 - LOHNT | Heart of the Blight zerstören
   tun: Elwynian rufen, Wellen töten, Boss töten, Gemcrust Skull mit rechts anklicken.
   weg: Plagued Core, am Rand.
-  boss: Das Herz greift nicht an, es schickt Gegner. Rücken an die Wand, erst die Kleinen, dann den Großen.
+  boss: Es schickt nur Gegner. Rücken an die Wand, erst die kleinen, dann den großen.
   ende: Dein Spirit ist 40 höher.
   lohn: +40 Spirit
   bonus: ja
@@ -170,7 +170,7 @@ von: G5_8_1
   danach: Gemcrust Skull benutzen
   dann: Das Herz ist zerstört. Klick den Gemcrust Skull im Inventar mit rechts an. | Das Heart of the Blight ist zerstört. Hast du auch den Gemcrust Skull mit rechts angeklickt?
   ring: 55625 Gemcrust Skull
-  tipp: Das Gebiet ist zwei Level schwerer als die daneben. Wird es dir zu hart, hol den Wegpunkt und komm später wieder.
+  tipp: Zwei Level schwerer als die Gebiete daneben. Mit dem Wegpunkt geht es auch später.
   fertig: hier to [Spirit|Spirit]
 
 == G5_9 | Gardens of Cecilia
@@ -189,13 +189,13 @@ level: 57
 von: G5_9
 weiter: G5_11
 - STORY | Zum versiegelten Tor
+  ausgang: ja
   tun: Cedrus und Elwynian rufen, sie öffnen das Estate of the High Templar.
   weg: Kurz vor dem Tor steht der Nebenboss Ayon, Gemling Commander.
-  ende: Sobald du in Estate of the High Templar ankommst, geht es hier weiter.
 - LOHNT | Den of Pleasure finden
   tun: Valora's Diary auf der Kommode in einer Ruine lesen, dann zeigt die Karte den Eingang.
   weg: Eine Öffnung in der Wand, keine normale Tür. Dahinter leuchtet es rot.
-  punkt: Nicht gefunden oder zu schwer? | Geh weiter. Aus The Undercroft führt später ein zweiter Eingang hin.
+  punkt: Nicht gefunden oder zu schwer | Aus The Undercroft führt später ein zweiter Eingang hin.
   lohn: dort +2 Punkte
   quest: Pleasure and Pain
   fertig: gebiet G5_4
@@ -206,8 +206,8 @@ von: G5_10
 - LOHNT | Armando, the Showman töten
   tun: Buch aufheben und mit rechts anklicken.
   weg: Theater of Flesh, am Rand. Kamst du durch die Wand aus The Undercroft, stehst du zuerst in Madam's Quarters.
-  punkt: Zurück zur Story | Auf der Weltkarte (Taste U) den Wegpunkt von Fallen Estates anklicken, oder den von The Undercroft, wenn du dort schon warst.
-  boss: Feuer. Um seine Klone musst du dich nicht kümmern. Folgt dir der Scheinwerfer, bleib in Bewegung, der Schlag landet dort, wo er stehen bleibt.
+  punkt: Zurück zur Story | Per Wegpunkt nach Fallen Estates oder The Undercroft (Weltkarte, Taste U).
+  boss: Feuer. Die Klone sind harmlos. Folgt dir der Scheinwerfer, in Bewegung bleiben: Der Schlag landet, wo er stehen bleibt.
   lohn: +2 Punkte im Passivbaum
   herkunft: Armando | Sprich Cedrus in The Hideaway an. Will er die Figur Veronica noch haben, war das Buch nicht von ihm. Ist er nach Akt 5 nicht da, frag Elwynian.
   bonus: ja
@@ -222,12 +222,12 @@ weiter: G5_12
   tun: Voll, Maxarius, Speratus und Gallio mitnehmen.
   weg: Zwei auf jedem Stockwerk, auf der Minikarte markiert.
   ende: Du hast alle vier Büsten.
-  tipp: Wenn sich Maxarius nicht nehmen lässt, geh aus dem Gebiet raus und wieder rein.
+  tipp: Lässt sich Maxarius nicht nehmen, das Gebiet verlassen und neu betreten.
 - STORY | Büsten aufstellen, Siro töten
-  tun: Im Speisesaal (Dining Hall) neben dem Kamin auf die Sockel stellen.
+  tun: Im Speisesaal (Dining Hall) auf die Sockel neben dem Kamin stellen.
   weg: Im Erdgeschoss, nicht weit vom Wegpunkt. Auf der Karte ist der Raum als Bossraum markiert.
   ende: Im selben Saal geht der Weg nach unten zu The Undercroft auf.
-  boss: Nach seinem Kriegsschrei wird der nächste Angriff größer, also Abstand. Raus aus den Blutlachen.
+  boss: Nach seinem Kriegsschrei Abstand halten, der nächste Angriff ist größer. Raus aus den Blutlachen.
   frage: Ist Siro besiegt?
 - KANN | Exhibit of Wealth
   tun: Glaskasten so lange anklicken, bis er zerbricht.
@@ -243,17 +243,17 @@ von: G5_11
 weiter: G5_13
 - STORY | Ausgang zu Cradle of the Nine finden
   tun: Durch die Keller.
-  weg: Stehst du vor den vielen Truhen von Smuggler's Stash, bist du am falschen Ende. Der Ausgang liegt gegenüber.
+  weg: Gegenüber von Smuggler's Stash, dem Raum mit den vielen Truhen.
 - LOHNT | Geheimer Eingang zum Den of Pleasure
   tun: Nur, wenn Armando noch lebt. Klick am Ende des Gangs auf die unauffällige Wandplatte.
   weg: Hinter der breiten Halle, am Ende eines Gangs. Auf der Karte ist die Platte nicht markiert.
-  punkt: Keine Platte da? | Dann nimm den Eingang in Fallen Estates. Dort zeigt ihn die Karte, sobald du Valora's Diary gelesen hast.
+  punkt: Keine Platte da | Der andere Eingang liegt in Fallen Estates, die Karte zeigt ihn nach Valora's Diary.
   lohn: dort +2 Punkte
   quest: Pleasure and Pain
   fertig: gebiet G5_4
 - KANN | Rafe im Makeshift Prison
   tun: Mit ihm reden. In The Cisterns ist dann beim Wegpunkt ein versteckter Wandschalter.
-  tipp: Die Quellen sind sich nicht einig. Tut der Schalter nichts, schau erst in Blighted Crypt und Den of Pleasure nach Hinweisen.
+  tipp: Quellen widersprechen sich. Tut der Schalter nichts, fehlen vielleicht Hinweise aus Blighted Crypt und Den of Pleasure.
   lohn: Spirit Gem (Level 13)
 
 == G5_13 | Cradle of the Nine
@@ -263,7 +263,7 @@ weiter: G5_14
 - STORY | Zeremonie ansehen, Paulius töten
   tun: Cedrus rufen, zusehen, dann mit Essie reden. Nach dem Kampf den Sarkophag untersuchen und mit Innocence und dem Hooded One reden.
   weg: Folge der Stimme bis zur Ceremonial Hall.
-  boss: Lass dich nicht von seinen Barrieren einsperren. Holt er mit dem großen Kolben aus, raus aus dem Bereich.
+  boss: Nicht von seinen Barrieren einsperren lassen. Holt er mit dem großen Kolben aus, raus aus dem Bereich.
   frage: Ist Paulius besiegt?
 - KANN | Twilight Doctrine in der Bibliothek
   tun: Buch aus einem unteren Regal nehmen und lesen.
@@ -285,7 +285,7 @@ von: G5_14
 weiter: G5_16
 - STORY | Magnus töten, Hebel ziehen
   tun: Erst die Rede am Sea Gate ansehen. Der Hebel öffnet das Tor.
-  weg: Auf der Minikarte heißt der Ort Gatehouse. Es ist eine runde Plattform oben an einer Treppe.
+  weg: Runde Plattform oben an einer Treppe, auf der Minikarte „Gatehouse“.
   boss: Kälte. Runter vom leuchtenden Boden, aus seinem Wirbel herausrollen.
   frage: Ist Magnus besiegt und der Hebel gezogen?
 - KANN | Drei Glocken
@@ -300,7 +300,7 @@ weiter: G6_town
   tun: Endboss von Akt 5. Vorher mit dem Hooded One reden.
   weg: Bis ans Ende des Platzes.
   boss: Erst raus aus den markierten Kreisen. In Phase 2 Strahlen wegrollen und raus aus den Feuer- und Blitzringen. Blitz-Resistenz zuerst, dann Feuer.
-  punkt: Goldene Linien am Boden | Runter davon, dort knallt es am Ende jedes Rings.
-  punkt: Kreise folgen dir | Lauf weiter, bis der große kommt. Danach kannst du angreifen.
+  punkt: Goldene Linien am Boden | Runter davon, sie explodieren am Ende jedes Rings.
+  punkt: Kreise folgen dir | Weiterlaufen, bis der große kommt, danach angreifen.
   check: Blitz, Feuer
-  tipp: Hol vorher alle Belohnungen im Hideaway ab: Trank, Buch und Skill Gem.
+  tipp: Vorher alle Belohnungen im Hideaway abholen: Trank, Buch und Skill Gem.

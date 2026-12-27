@@ -265,7 +265,7 @@ public class RouteTest {
     rig.line(": Talvi has been slain.");
     player.enter("G2_town");
     rig.has(true, "Ist Jamanra besiegt?");
-    rig.has(true, "Daran erkennst du es: Rechts in der Questliste steht bei „The Trail of Corruption“ ein neuer Satz.");
+    rig.has(true, "Erkennbar daran: Rechts in der Questliste steht bei „The Trail of Corruption“ ein neuer Satz.");
     rig.has(false, "Mit dem Hooded One im Schrein reden\n");
     rig.click("klein");
     same("Jamanra, the Abomination töten", rig.brief(), "Kleine Ansicht vor der Antwort");
@@ -492,7 +492,7 @@ public class RouteTest {
       var question = app.route().unsure();
       if (question != null) asked++;
       boolean exit = big.title().matches("(Ausgang|Eingang) zu .*") && !app.progress().wasVisited(big.section().get("weiter"));
-      boolean waysOut = exit || app.route().finish(big).startsWith("Sobald du in ") || !big.get("mit").isEmpty();
+      boolean waysOut = exit || Route.isWayOut(big) || !big.get("mit").isEmpty();
       // Nach diesem Kampf kommt man von selbst in die nächste Stadt. Wer in der alten steht, hat ihn noch vor sich.
       boolean ahead = big.section().index() > section.index() || big.section().get("weiter").endsWith("_town") && !big.section().isTown();
       if (big.section().isTown()) Checks.check0(shown.add(big), "Steht zum zweiten Mal groß da: " + big.key() + " nach " + section.name());

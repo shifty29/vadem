@@ -103,19 +103,20 @@ public class FactsTest {
     none(bad, "Verlangte Waystones wie in den Quellen");
   }
 
-  /** An einem Ausgang ist der Schritt fertig, sobald man im nächsten Gebiet ist, nicht in dem davor. */
+  /** An einem Ausgang steht nichts Überflüssiges. */
   private static void finishes(Guide guide) {
     var route = new Route(guide, new Progress(guide));
     var bad = new ArrayList<String>();
     int compared = 0;
     for (var section : guide.sections()) for (var step : section.steps()) {
-      String text = route.finish(step);
-      if (!text.startsWith("Sobald du in ")) continue;
+      if (!Route.isWayOut(step)) continue;
       compared++;
-      if (!text.startsWith("Sobald du in " + guide.nameOf(section.get("weiter")) + " ankommst,")) bad.add(step.key() + ": " + text);
+      // Der Schritt endet im nächsten Gebiet. Das versteht sich, außer es gibt vorher noch etwas zu sehen.
+      String text = route.finish(step);
+      if (text.startsWith("Sobald du in ") || text.startsWith("Rechts in der Questliste")) bad.add(step.key() + ": " + text);
     }
     Checks.check(compared > 30, compared + " Ausgänge");
-    none(bad, "„Fertig“ nennt an jedem Ausgang das nächste Gebiet");
+    none(bad, "Kein Ausgang erklärt, dass er in das nächste Gebiet führt");
   }
 
   /** Die Website nennt die Tasten, die ohne eigene Wahl gelten. */
@@ -126,7 +127,8 @@ public class FactsTest {
     String wanted = "F" + keys.number("karte") + " für die Karte, F" + keys.number("anleitung") + " für die Anleitung";
     Checks.check(help.contains(wanted), "Hilfe auf der Website: " + wanted);
     String manual = String.join(" ", Files.readAllLines(Path.of("programm/anleitung/handbuch.txt"))) + String.join(" ", Files.readAllLines(Path.of("programm/anleitung/hilfe.txt")));
-    Checks.check(Pattern.compile("F(\\d+)").matcher(manual).results().allMatch(m -> m.group(1).equals("" + keys.number("gegenstand"))), "Handbuch und Hilfe nennen für Gegenstände F" + keys.number("gegenstand"));
+    Checks.check(Pattern.compile("F(\\d+)").matcher(manual).results().allMatch(m -> List.of("gegenstand", "karte", "anleitung").stream().anyMatch(k -> m.group(1).equals("" + keys.number(k)))), "Handbuch und Hilfe nennen nur die voreingestellten Tasten");
+    Checks.check(manual.contains("F" + keys.number("anleitung") + " blendet das Fenster aus und ein, F" + keys.number("karte") + " die Karte, F" + keys.number("gegenstand") + " prüft"), "und jede für das Richtige");
   }
 
   /** Orte, die auf einer Skizze anders heißen dürfen als ein Gebiet, weil sie kein eigenes sind. */
@@ -256,7 +258,7 @@ public class FactsTest {
 
   /** Händler stehen im Handbuch, im Begriffsverzeichnis und in den Tipps. Alle drei müssen dasselbe sagen. */
   private static void merchants(Guide guide, Tiers tiers) throws Exception {
-    String text = page(guide, "Zu wem muss ich in der Stadt?").get("punkt");
+    String text = page(guide, "Händler in der Stadt").get("punkt");
     var terms = new Terms(Path.of("programm/daten/begriffe.txt"), new Bases(Path.of("programm/daten/basen.txt"), Path.of("programm/daten/gegenstaende.txt"))).all();
     var bad = new ArrayList<String>();
     for (int act = 1; act <= 5; act++) {

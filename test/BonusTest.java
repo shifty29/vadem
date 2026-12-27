@@ -160,11 +160,11 @@ public class BonusTest {
     rig.has(true, "Hast du bis dahin alle dauerhaften Boni geholt? Es geht um " + before);
     Shots.save(Shots.shot(rig.app, false), "boni-frueher");
     rig.click("Einzeln durchgehen");
-    rig.has(true, "Vadem kennt deinen Charakter erst, seit er weiter war.");
+    rig.has(true, "Was dein Charakter vorher gemacht hat, steht nicht im Log.");
     rig.click("Jetzt");
     rig.click("Ja, alle");
     same(0, rig.app.route().earlierBonuses().size(), "Nach einer Antwort noch offen");
-    rig.has(false, "Kurze Frage");
+    rig.has(false, "Offene Frage");
     // Was danach kommt, kennt Vadem genau.
     go(rig, "G3_5");
     go(rig, "G3_10_Airlock");
@@ -278,7 +278,7 @@ public class BonusTest {
       same("Aufstiegsprüfung: Trial of the Sekhemas", rig.app.route().next().title(), "In " + zone + " ist sie dran");
     }
     rig.has(true, "Treffer kosten Honour");
-    rig.has(true, "Sie gibt dir den Schlüssel wieder, so oft du willst.");
+    rig.has(true, "so oft du willst");
     rig.has(false, "Hin ");
     Shots.save(Shots.shot(rig.app, false), "in-der-pruefung");
     rig.click("klein");
@@ -289,7 +289,7 @@ public class BonusTest {
 
     var chaos = rig("G1_1", "G3_3", "G3_5", "G3_10_Airlock", "G3_10");
     same("Zweite Aufstiegsprüfung: Trial of Chaos", chaos.app.route().next().title(), "In der zweiten Prüfung ebenso");
-    chaos.has(true, "du kannst es beliebig oft versuchen");
+    chaos.has(true, "die Versuche sind nicht begrenzt");
     chaos.has(false, "Habe ich");
   }
 
@@ -354,12 +354,12 @@ public class BonusTest {
     System.out.println("-- Nach der Kampagne");
     var rig = rig("G1_1", "G1_town", "G2_town", "G3_town", "G4_town", "G5_town", "G6_town", "G6_6_2", "G_Endgame_Town");
     int missed = rig.app.route().missedBonuses().size();
-    rig.click("Dir fehlen noch " + missed + " dauerhafte Boni aus der Kampagne");
+    rig.click(missed + " dauerhafte Boni aus der Kampagne fehlen noch");
     rig.has(true, "Alle lassen sich nachholen");
     rig.click("Jetzt");
     rig.zone("MapAugury", 65, 77);
     rig.zone("G_Endgame_Town", 65, 1);
-    rig.has(false, "Dir fehlen noch");
+    rig.has(false, "aus der Kampagne fehlen noch");
     var full = rig("G1_1", "G6_town", "G6_6_2", "G_Endgame_Town");
     for (var step : full.app.route().bonuses()) full.app.remember("haken " + step.key());
     full.app.refresh();
@@ -376,8 +376,9 @@ public class BonusTest {
     rig.has(true, "The Temple of Chaos: Wegpunkt holen Zugang zur Trial of Chaos");
     go(rig, "G3_10_Airlock");
     rig.has(true, "Abstecher für +2 Punkte in der Aufstiegsklasse\nZweite Aufstiegsprüfung: Trial of Chaos");
-    rig.has(true, "Das gibt: +2 Punkte in der Aufstiegsklasse.");
-    rig.has(true, "Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.");
+    rig.has(false, "Das gibt: ");
+    rig.click("Mehr dazu");
+    rig.has(true, "Ob der Schlüssel neue Punkte bringt, steht an ihm selbst.");
     Shots.save(Shots.shot(rig.app, false), "trial-of-chaos");
     var trial = step(rig, "Zweite Aufstiegsprüfung: Trial of Chaos");
     for (String id : List.of("AscendancyRanger1Start", "AscendancyRanger1Small1", "AscendancyRanger1Notable1", "AscendancyRanger1Notable1Option")) rig.line("Successfully allocated passive skill id: " + id + ", name: X");

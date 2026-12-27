@@ -7,18 +7,18 @@ von: G3_town
 erstmals: Alva im Ziggurat Encampment bringt dich hin.
 weiter: G4_3_1
 - STORY | Boat Charter holen und zu Makoru
-  tun: Doryani, Alva und Rog ansprechen. Den Boat Charter von Rog gibst du Makoru am Schiff, dann suchst du dir eine Insel aus.
+  tun: Doryani, Alva und Rog ansprechen, den Boat Charter von Rog Makoru am Schiff geben und eine Insel wählen.
   quest: The Search
-  warum: Du brauchst drei Waffenteile. Sie liegen auf Whakapanu Island, Shrike Island und im Abandoned Prison.
-  tipp: Die Reihenfolge ist egal. Jede fertige Insel macht die übrigen ein Level schwerer.
+  warum: Die drei Waffenteile liegen auf Whakapanu Island, Shrike Island und im Abandoned Prison.
+  tipp: Die Reihenfolge ist frei. Jede fertige Insel macht die übrigen ein Level schwerer.
   fertig: gebiet G4_3_1 || gebiet G4_7 || gebiet G4_5_1 || gebiet G4_2_1 || gebiet G4_1_1
 - LOHNT | Insel Kedge Bay: +2 Punkte
-  tun: Mit Makoru hinsegeln. Dort Captain Hartlin töten und Freya befreien.
+  tun: Captain Hartlin töten und Freya befreien. Hin geht es mit Makoru.
   lohn: +2 Punkte im Passivbaum, Kartenstück
   quest: Dark Mists
   fertig: gebiet G4_2_1
 - LOHNT | Isle of Kin: Matiki befreien
-  tun: Mit Makoru hinsegeln. Hinter dem Boss der Volcanic Warrens sitzt Matiki im Käfig.
+  tun: Matiki sitzt hinter dem Boss der Volcanic Warrens im Käfig. Hin geht es mit Makoru.
   lohn: öffnet Eye of Hinekora, Kartenstück
   quest: Land of the Kin
   fertig: gebiet G4_1_1
@@ -29,13 +29,13 @@ weiter: G4_3_1
   wenn: gebiet G4_1_2
   fertig: gebiet G4_4_1
 - LOHNT | Farrow ansprechen: The Runeseeker
-  tun: Quest annehmen. Dafür sammelst du vier Kartenstücke auf Whakapanu, Shrike, Kin und Kedge Bay.
+  tun: Quest annehmen: vier Kartenstücke auf Whakapanu, Shrike, Kin und Kedge Bay.
   lohn: später Verisium Anvil
   quest: The Runeseeker
-  warum: Der Verisium Anvil wird im Endgame wichtig. Er lässt sich nur so freischalten.
+  warum: Nur so gibt es den Verisium Anvil, der im Endgame wichtig wird.
   fertig: gebiet G4_8b
 - LOHNT | Resistenzen prüfen
-  tun: Dir fehlen jetzt insgesamt 30 % auf Feuer, Kälte und Blitz. Gleich das aus, bevor du segelst.
+  tun: Auf Feuer, Kälte und Blitz fehlen jetzt insgesamt 30 %.
   fertig: gebiet G4_3_2 || gebiet G4_5_2 || gebiet G4_2_2 || gebiet G4_1_2
 
 == G4_3_1 | Whakapanu Island
@@ -47,11 +47,11 @@ reise: Schiff in Kingsmarch, Makoru
 gruppe: Inseln
 - STORY | Eingang zu Singing Caverns finden
   tun: Das verwirrendste Gebiet der Kampagne.
-  weg: Eine Wand aussuchen, daran entlanglaufen und nicht umdrehen.
-  punkt: Der Weg führt zurück zum Schiff? | Manche Wege machen hier einen Bogen. Bleib an derselben Wand und lauf weiter.
+  weg: An einer Wand entlang und nicht umdrehen.
+  punkt: Weg führt zurück zum Schiff | Manche Wege machen einen Bogen. An derselben Wand weiter.
   quest: Whakapanu Island
 - LOHNT | Great White One töten
-  tun: Shark Fin nehmen und später Kaimana geben. Sie steht in Ngakanu, nach Akt 4 am Hafen in Kingsmarch.
+  tun: Shark Fin nehmen und später Kaimana geben, in Ngakanu, nach Akt 4 am Hafen in Kingsmarch.
   weg: Shark Pit.
   boss: Er hinterlässt Becken mit Piranhas und wirft Wirbel aus Haien.
   lohn: später ein dauerhafter Bonus zum Aussuchen
@@ -71,9 +71,9 @@ von: G4_3_1
 gruppe: Inseln
 - STORY | Diamora, Song of Death töten
   tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
-  weg: Folge ihrem Gesang. Die Höhle ist ein Ring mit leerer Mitte. Geh zuerst nach oben (Norden).
+  weg: Ihrem Gesang nach. Die Höhle ist ein Ring, am besten zuerst nach oben (Norden).
   boss: Kälte. Ihr Gesang und ihr Blick versteinern dich, ein Thawing Charm hilft.
-  punkt: Andersherum gelaufen? | Macht nichts. Der Weg ist ein Ring, du kommst in beide Richtungen auf die Seite gegenüber vom Eingang.
+  punkt: Andere Richtung | Der Weg ist ein Ring und führt in beide Richtungen zur Seite gegenüber vom Eingang.
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist Diamora besiegt?
@@ -91,8 +91,8 @@ gruppe: Inseln
 - STORY | Scourge of the Skies töten
   tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
   weg: Die Insel ist eine Spirale. Außen entlang bis zum Ende.
-  boss: Immer in Bewegung bleiben, die kleinen Seuchenwesen zuerst töten.
-  punkt: Falsch abgebogen? | Nebenwege sind kurz und führen meist auf den Hauptweg zurück. Dort weiter bergauf.
+  boss: In Bewegung bleiben, die kleinen Seuchenwesen zuerst töten.
+  punkt: Nebenwege | Kurz, meist zurück auf den Hauptweg. Dort weiter bergauf.
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist der Scourge of the Skies besiegt?
@@ -121,7 +121,7 @@ gruppe: Inseln
   bonus: ja
   frage: Hast du im Abandoned Prison die Statue der Goddess of Justice angeklickt?
   ring: 64768 Goddess of Justice
-  tipp: Ändern kannst du die Wahl später im Passivbaum (Taste P).
+  tipp: Später im Passivbaum (Taste P) änderbar.
   fertig: Recovery from [Flask|Flasks]
 
 == G4_5_2 | Solitary Confinement
@@ -131,8 +131,8 @@ von: G4_5_1
 gruppe: Inseln
 - STORY | The Prisoner töten
   tun: Danach mit dem Hooded One reden, er holt das Waffenteil. Dann zurück in die Stadt.
-  weg: Halte dich an die Wand, gegen die die Wellen schlagen.
-  boss: Bei etwa 50, 25 und 10 % heilt er sich. Schieß dann mit der Balliste am Rand auf ihn.
+  weg: An der Wand entlang, gegen die die Wellen schlagen.
+  boss: Bei etwa 50, 25 und 10 % heilt er sich, dann mit der Balliste am Rand auf ihn schießen.
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist The Prisoner besiegt?
@@ -147,7 +147,7 @@ reise: Schiff in Kingsmarch, Makoru
 - LOHNT | Eingang zu Journey's End finden
   tun: Einmal quer durch.
   weg: Am Strand entlang bis auf die andere Seite.
-  punkt: Eine kleine Bucht ohne Ausgang? | Das ist ein Abstecher. Zurück auf den breiten Weg und weiter weg vom Schiff.
+  punkt: Kleine Bucht ohne Ausgang | Zurück auf den breiten Weg und weiter weg vom Schiff.
   quest: Dark Mists
   fertig: gebiet G4_2_2
 - LOHNT | Kartenstück in der Dead Man's Chest
@@ -163,17 +163,17 @@ level: 47
 steigt: ja
 von: G4_2_1
 - LOHNT | Captain Hartlin töten, Verisium nehmen
-  tun: Erst mit Tujen reden, dann den Boss. Danach das Verisium in der Stadt Dannig geben.
+  tun: Erst mit Tujen reden, nach dem Boss das Verisium in der Stadt Dannig geben.
   weg: Lauf weg vom Eingang.
   boss: Nach dem Geräusch kommt sein Geisteranker, ausweichen. Später Kanonenschüsse der Reihe nach im Halbkreis.
   ende: Das Verisium liegt im Inventar.
   quest: Dark Mists
   fertig: Captain Hartlin: Do not... believe his lies...
 - LOHNT | Freya befreien, Omniphobia töten
-  tun: Mit den Verisium Spikes von Dannig die Totems anklicken, Boss töten, dann in der Stadt mit Tujen reden.
+  tun: Totems mit den Verisium Spikes von Dannig anklicken, Boss töten, in der Stadt mit Tujen reden.
   lohn: Skill Gem (Level 13), danach +2 Punkte im Passivbaum
   quest: Dark Mists
-  tipp: Hier ist ein Wegpunkt, nach dem Besuch bei Dannig bist du sofort zurück.
+  tipp: Der Wegpunkt hier bringt dich nach dem Besuch bei Dannig zurück.
   fertig: in G4_town You have received 2 Passive Skill Points
 
 == G4_1_1 | Isle of Kin
@@ -183,8 +183,8 @@ von: G4_town
 reise: Schiff in Kingsmarch, Makoru
 - LOHNT | Eingang zu Volcanic Warrens finden
   tun: Quer über die Insel.
-  weg: Vom Steg geradeaus weg, bis an die hinterste Wand.
-  punkt: In der Mitte verlaufen? | Geh zur nächsten Außenwand und lauf an ihr vom Schiff weg. Der Eingang ist auf der Seite gegenüber.
+  weg: Vom Steg geradeaus bis an die hinterste Wand.
+  punkt: In der Mitte verlaufen | An der nächsten Außenwand vom Schiff weg, der Eingang liegt gegenüber.
   quest: Land of the Kin
   fertig: gebiet G4_1_2
 - LOHNT | Kartenstück beim Flayed Sailor
@@ -209,8 +209,8 @@ von: G4_1_1
 - LOHNT | Krutog töten und Matiki befreien
   tun: Nach dem Boss den Käfig mit Matiki anklicken, dann auf dem Schiff mit ihm reden.
   weg: Folge der Lava gegen die Strömung.
-  boss: Nicht dort stehen, wo Leichen landen, sie explodieren. Seinem Atem seitlich ausweichen.
-  punkt: Der Weg macht einen Bogen zurück? | Das ist richtig so. Bleib auf dem breiten Weg. An einer Wand entlangzulaufen hilft hier nicht.
+  boss: Leichen explodieren dort, wo sie landen. Seinem Atem seitlich ausweichen.
+  punkt: Weg macht einen Bogen zurück | Trotzdem auf dem breiten Weg bleiben. An der Wand entlang hilft hier nicht.
   ende: Eye of Hinekora lässt sich mit dem Schiff ansteuern.
   lohn: öffnet Eye of Hinekora
   fertig: gebiet G4_4_1
@@ -252,8 +252,8 @@ von: G4_4_1
   ziel: Tawhoa's Test
   hiess: Drei Tests für Tattoos
   karte: Tawhoa's Test
-  tun: Am Totem den Test schaffen und danach ein Tattoo wählen: 5 % Blitz-Resistenz oder 5 Attribut.
-  weg: Die drei Tests liegen in Seitenbereichen. An der linken Wand bleiben, dann kommst du an allen vorbei.
+  tun: Test am Totem schaffen, dann ein Tattoo wählen: 5 % Blitz-Resistenz oder 5 Attribut.
+  weg: An der linken Wand entlang, dann kommst du an allen drei Tests vorbei.
   lohn: 5 % Blitz-Resistenz oder 5 Attribut
   bonus: ja
   frage: Hast du Tawhoa's Test geschafft und dein Tattoo gewählt?
@@ -263,13 +263,13 @@ von: G4_4_1
   dann: Tawhoa's Test ist geschafft. Zur Wahl stehen 5 % Blitz-Resistenz oder 5 Attribut. | Tawhoa's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
   rest: Von den drei Tests fehlt nur noch dieser.
   ring: 30762 Tattoo of Tawhoa
-  tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
+  tipp: Unter 75 % die Resistenz. Später im Passivbaum änderbar.
 - LOHNT | Tasalio's Test schaffen, Tattoo wählen
   ziel: Tasalio's Test
   hiess: Drei Tests für Tattoos
   karte: Tasalio's Test
-  tun: Am Totem den Test schaffen und danach ein Tattoo wählen: 5 % Kälte-Resistenz oder 5 Attribut.
-  weg: Die drei Tests liegen in Seitenbereichen. An der linken Wand bleiben, dann kommst du an allen vorbei.
+  tun: Test am Totem schaffen, dann ein Tattoo wählen: 5 % Kälte-Resistenz oder 5 Attribut.
+  weg: An der linken Wand entlang, dann kommst du an allen drei Tests vorbei.
   lohn: 5 % Kälte-Resistenz oder 5 Attribut
   bonus: ja
   frage: Hast du Tasalio's Test geschafft und dein Tattoo gewählt?
@@ -279,13 +279,13 @@ von: G4_4_1
   dann: Tasalio's Test ist geschafft. Zur Wahl stehen 5 % Kälte-Resistenz oder 5 Attribut. | Tasalio's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
   rest: Von den drei Tests fehlt nur noch dieser.
   ring: 61559 Tattoo of Tasalio
-  tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
+  tipp: Unter 75 % die Resistenz. Später im Passivbaum änderbar.
 - LOHNT | Ngamahu's Test schaffen, Tattoo wählen
   ziel: Ngamahu's Test
   hiess: Drei Tests für Tattoos
   karte: Ngamahu's Test
-  tun: Am Totem den Test schaffen und danach ein Tattoo wählen: 5 % Feuer-Resistenz oder 5 Attribut.
-  weg: Die drei Tests liegen in Seitenbereichen. An der linken Wand bleiben, dann kommst du an allen vorbei.
+  tun: Test am Totem schaffen, dann ein Tattoo wählen: 5 % Feuer-Resistenz oder 5 Attribut.
+  weg: An der linken Wand entlang, dann kommst du an allen drei Tests vorbei.
   lohn: 5 % Feuer-Resistenz oder 5 Attribut
   bonus: ja
   frage: Hast du Ngamahu's Test geschafft und dein Tattoo gewählt?
@@ -295,11 +295,11 @@ von: G4_4_1
   dann: Ngamahu's Test ist geschafft. Zur Wahl stehen 5 % Feuer-Resistenz oder 5 Attribut. | Ngamahu's Test ist geschafft. Hast du dort auch dein Tattoo gewählt?
   rest: Von den drei Tests fehlt nur noch dieser.
   ring: 7855 Tattoo of Ngamahu
-  tipp: Nimm die Resistenz, wenn du unter 75 % bist. Ändern kannst du die Wahl später im Passivbaum.
+  tipp: Unter 75 % die Resistenz. Später im Passivbaum änderbar.
 - LOHNT | Yama the White besiegen
   tun: Silbermünze (Silver Coin) aufheben, dann weiter zum Trial of the Ancestors.
   weg: Am Rand des Gebiets entlang.
-  boss: Seine Klone verschwinden, wenn du zu ihnen hinläufst. Hält er die Zeit an, such die Kopie mit der sicheren Zone.
+  boss: Seine Klone verschwinden, wenn du zu ihnen hinläufst. Hält er die Zeit an, zur Kopie mit der sicheren Zone.
   lohn: führt zu +2 Punkten
   quest: Trial of the Ancestors
   fertig: gebiet G4_4_3
@@ -319,7 +319,7 @@ von: G4_4_2
 == G4_town | Kingsmarch
 wenn: gebiet G4_2_2
 - LOHNT | Verisium zu Dannig
-  tun: Er macht Verisium Spikes daraus. Damit zurück nach Journey's End.
+  tun: Er macht daraus Verisium Spikes, damit zurück nach Journey's End.
   quest: Dark Mists
   fertig: Freya: Heh heh... thank you kindly || in G4_town You have received 2 Passive Skill Points
 - LOHNT | Nach Omniphobia mit Tujen reden
@@ -327,7 +327,7 @@ wenn: gebiet G4_2_2
   fund: Freya befreien, Omniphobia töten
   dabei: Ist Omniphobia besiegt?
   hiess: Omniphobia besiegt? Mit Tujen reden
-  tun: Buch nehmen und mit rechts anklicken.
+  tun: Er gibt dir ein Buch: mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum
   herkunft: Tujen, nach Omniphobia | Sprich Tujen in Kingsmarch an. Hat er noch ein Buch für dich, fehlt dir seins.
   bonus: ja
@@ -339,10 +339,10 @@ wenn: gebiet G4_3_2 && gebiet G4_7 && gebiet G4_5_2
 weiter: G4_8b
 - STORY | Mit drei Waffenteilen zum Hooded One, dann nach Arastas
   hiess: Alle drei Waffenteile? Zum Hooded One, dann nach Arastas
-  tun: Mit dem Hooded One reden, danach fährt Makoru dich nach Arastas.
+  tun: Danach fährt Makoru dich hin.
   ende: Die Questliste sagt „Travel to Arastas“.
   quest: The Search
-  tipp: Solange Arastas auf der Karte fehlt, fehlt dir noch ein Waffenteil. Die Questliste zählt mit.
+  tipp: Fehlt Arastas auf der Karte, fehlt noch ein Waffenteil. Die Questliste zählt mit.
 
 == G4_town | Kingsmarch
 wenn: gebiet G4_3_1 && gebiet G4_7 && gebiet G4_2_1 && gebiet G4_1_1
@@ -351,7 +351,7 @@ wenn: gebiet G4_3_1 && gebiet G4_7 && gebiet G4_2_1 && gebiet G4_1_1
   tun: Hinsegeln, Expedition mit Dannig machen, Deserted Post öffnen, Farrow rufen.
   quest: The Runeseeker
   lohn: Verisium Anvil
-  tipp: Du hast dort nur einen Versuch. Stirbst du, ist er weg.
+  tipp: Dort gibt es nur einen Versuch. Nach einem Tod ist er verloren.
   fertig: gebiet G4_13
 
 == G4_8b | Arastas
@@ -361,8 +361,8 @@ weiter: G4_10
 reise: Schiff in Kingsmarch, Makoru
 - STORY | Torvian, Hand of the Saviour töten
   tun: Erst Missionary Lorandis ansprechen und ihm folgen, Schutzschild zerstören, dann durch die Stadt.
-  weg: Halte dich an die obere Wand: Stadt, Klippe, wieder Stadt.
-  boss: Lock seinen Steinwurf auf die zwei Priester über ihm. Sein Lichtstrahl macht viel Feuerschaden.
+  weg: An der oberen Wand entlang: Stadt, Klippe, wieder Stadt.
+  boss: Seinen Steinwurf auf die zwei Priester über ihm lenken. Der Lichtstrahl macht viel Feuerschaden.
   quest: The Search
   fertig: Cnaeus: Utopia demands...
 - LOHNT | Zwei Glocken läuten
@@ -375,10 +375,10 @@ level: 52
 von: G4_8b
 weiter: G4_11_1b
 - STORY | Benedictus töten
-  tun: Danach weiter hinein zu The Forge, mit dem Hooded One reden, Portal in die Stadt.
-  weg: Nimm eine Wand und bleib daran.
-  boss: Bei der ersten Explosion direkt unter ihn stellen, dann durch die leuchtende Lücke aus jedem Steinring heraus.
-  punkt: Sackgasse? | Lauf an der Wand daneben weiter bis zum Durchgang. In der Mitte ist ein Checkpoint, von dort geht es an den hinteren Rand.
+  tun: Danach weiter zu The Forge, mit dem Hooded One reden, per Portal in die Stadt.
+  weg: An einer Wand entlang.
+  boss: Bei der ersten Explosion direkt unter ihn, dann durch die leuchtende Lücke aus jedem Steinring.
+  punkt: Sackgasse | An der Wand daneben weiter bis zum Durchgang. Vom Checkpoint in der Mitte geht es an den hinteren Rand.
   quest: The Search
   frage: Ist Benedictus besiegt?
   fertig: hier Tavakai: I will fix this... The Karui way!
@@ -403,33 +403,33 @@ reise: Schiff in Kingsmarch, Rhodri
   ziel: Shark Fin
   fund: Great White One töten
   dabei: Hast du die Shark Fin dabei?
-  tun: Sie steht hier. Nach dem Endboss findest du sie am Hafen in Kingsmarch.
+  tun: Sie steht hier, nach dem Endboss am Hafen in Kingsmarch.
   lohn: dauerhafter Bonus zum Aussuchen
   bonus: ja
   frage: Hast du den Great White One besiegt und Kaimana die Shark Fin gebracht?
   ring: 61963 Karui Lesson
   quest: Tribal Medicine
-  tipp: Kaom's Lesson gibt 30 % mehr Rüstung, Ausweichen und Energieschild. Rakiata's Lesson ist für besondere Builds. Ändern kannst du die Wahl später im Passivbaum.
+  tipp: Kaom's Lesson gibt 30 % mehr Rüstung, Ausweichen und Energieschild, Rakiata's Lesson ist für besondere Builds. Später im Passivbaum änderbar.
 - KANN | Mad Butcher
   tun: Nebenboss in der großen Hütte.
   tipp: Eine Quelle nennt als Beute ein Uncut Spirit Gem (Level 13).
   lohn: Beute
 - KANN | Abyss
-  tun: Lauf an den Rissen im Boden entlang und töte alles, was herauskommt. Ist ein Riss leer, schließt er sich.
-  tipp: Führt danach ein Loch in die Abyssal Depths, gibt es dort noch mehr.
+  tun: An den Rissen im Boden entlang alles töten, bis sie sich schließen.
+  tipp: Ein Loch in die Abyssal Depths führt zu weiterer Beute.
   lohn: Erfahrung und Beute
 
 == G4_11_2 | Heart of the Tribe
 level: 53
 von: G4_11_1b
 - STORY | Tavakai, the Chieftain töten
-  tun: Endboss von Akt 4. Danach mit ihm reden und Portal.
+  tun: Endboss von Akt 4. Danach mit ihm reden und per Portal zurück.
   weg: Nach Norden. Checkpoints an den Seiten sind Sackgassen.
-  boss: Drei Phasen mit fünf Elementen. Leuchtet Kitavas Zeichen, nicht mitschlagen, sonst heilt er sich. Seinem Hakenwurf ausweichen.
+  boss: Leuchtet Kitavas Zeichen, nicht angreifen, sonst heilt er sich. Seinem Hakenwurf ausweichen.
   check: Feuer, Kälte, Blitz
   ende: Er sagt „What... what have I done?“
   quest: The Search
-  tipp: Hol vorher die Truhen im Meeting House.
+  tipp: Vorher die Truhen im Meeting House holen.
   fertig: Tavakai: What... what have I done?
 
 == G4_town | Kingsmarch
@@ -438,4 +438,4 @@ weiter: G5_1
 - STORY | Hooded One, dann mit Makoru nach Oriath
   tun: Damit beginnt Akt 5.
   quest: The Search
-  tipp: Fehlt dir noch ein dauerhafter Bonus, zeigt ihn dir Vadem unter „Charakter“. Kaimana mit der Belohnung für die Shark Fin steht jetzt auch hier, ebenso Tavakai. Für die Hauptquest brauchst du beide nicht.
+  tipp: Fehlende dauerhafte Boni stehen unter „Charakter“. Kaimana (Shark Fin) und Tavakai sind jetzt auch hier, beide freiwillig.

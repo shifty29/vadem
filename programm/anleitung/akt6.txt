@@ -5,9 +5,9 @@ von: G5_16
 erstmals: Nach dem Sieg über Lumerius bringt dich das Spiel hin.
 weiter: G6_1
 - STORY | Mit dem Hooded One reden
-  tun: Öffne auch die Truhe Lumerius's Loot, darin liegt die Beute vom letzten Boss.
+  tun: In der Truhe Lumerius's Loot liegt die Beute vom letzten Boss.
 - LOHNT | Resistenzen prüfen
-  tun: Dir fehlen jetzt 50 % auf Feuer, Kälte und Blitz. Für den letzten Boss brauchst du alle drei.
+  tun: Auf Feuer, Kälte und Blitz fehlen jetzt 50 %. Der letzte Boss macht alle drei.
   fertig: gebiet G6_6_1
 
 == G6_1 | Corrupted Expanse
@@ -15,9 +15,9 @@ level: 61
 von: G6_town
 - STORY | Asala's Dream machen
   tun: Eingang finden und hinein.
-  weg: Meist am Ende des langen Wegs nach Westen. Die Reihenfolge der drei Träume ist egal.
-  punkt: Verlaufen? | Zurück zum Wegpunkt in der Mitte. Von dort geht es zu allen drei Träumen: weit nach Westen, nach Norden und weit nach Osten.
-  punkt: Womit anfangen? | Nach deinen Resistenzen: Asala macht Kälte, Doryani Blitz und Feuer, Tavakai vor allem normalen Schaden.
+  weg: Meist am Ende des langen Wegs nach Westen.
+  punkt: Verlaufen | Vom Wegpunkt in der Mitte geht es zu allen drei Träumen: weit nach Westen, nach Norden und weit nach Osten.
+  punkt: Reihenfolge | Frei wählbar, am besten nach deinen Resistenzen: Asala macht Kälte, Doryani Blitz und Feuer, Tavakai vor allem körperlichen Schaden.
   ende: Asala ist besiegt und ihr Kokon offen.
   mit: Asala töten, Kokon öffnen
 - STORY | Doryani's Dream machen
@@ -26,7 +26,7 @@ von: G6_town
   ende: Doryani ist besiegt und sein Kokon offen.
   mit: Doryani töten, Kokon öffnen
 - STORY | Tavakai's Dream machen
-  tun: Eingang finden und hinein. Gilt als der schwerste der drei.
+  tun: Eingang finden und hinein, gilt als der schwerste der drei.
   weg: Meist ganz im Osten.
   ende: Tavakai ist besiegt und sein Kokon offen.
   mit: Tavakai töten, Kokon öffnen
@@ -39,7 +39,7 @@ seite: ja
   tun: Danach mit ihr reden und zurück.
   weg: Ganz im Norden, Dream of Worship.
   boss: Kälte. Weg von den Eiswänden, bevor sie platzen. Dem Pfeilregen ausweichen.
-  punkt: Zurück | Ist der Kokon offen, sprich mit Asala. Danach kannst du direkt in die Corrupted Expanse zurückreisen. In der Stadt bietet sie dann Glücksspiel an.
+  punkt: Zurück | Nach dem Gespräch reist du direkt in die Corrupted Expanse. In der Stadt bietet sie dann Glücksspiel an.
   frage: Ist Asala frei?
   fertig: hier The Hooded One: Good. You made it in time || hier The Hooded One: I shall free her
 - LOHNT | Kaladi, the Water Priestess
@@ -55,7 +55,7 @@ seite: ja
   tun: Danach mit ihm reden und zurück.
   weg: Dream of Eternity.
   boss: Erst Blitz, dann Feuer. Laser und Flammenwerfer wegrollen, weg von Kristallen und Säulen.
-  punkt: Zurück | Ist der Kokon offen, sprich mit Doryani. Danach kannst du direkt in die Corrupted Expanse zurückreisen. In der Stadt verkauft er dann Sachen für Zauberer und Schmuck.
+  punkt: Zurück | Nach dem Gespräch reist du direkt in die Corrupted Expanse. In der Stadt verkauft er dann Ausrüstung für Zauberer und Schmuck.
   frage: Ist Doryani frei?
   fertig: hier The Hooded One: The Thaumaturge endures || hier The Hooded One: I will untether him
 
@@ -66,8 +66,8 @@ seite: ja
 - STORY | Tavakai töten, Kokon öffnen
   tun: Danach mit ihm reden und zurück.
   weg: Dream of Legacy, hinter der Stelle Jade Legacy.
-  boss: Runter von der Jade am Boden, sie explodiert. Nach seinem Sprung wegrollen.
-  punkt: Zurück | Ist der Kokon offen, sprich mit Tavakai. Danach kannst du direkt in die Corrupted Expanse zurückreisen. In der Stadt verkauft er dann Waffen.
+  boss: Runter von der Jade am Boden, sie explodiert. Nach seinem Sprung ausweichen.
+  punkt: Zurück | Nach dem Gespräch reist du direkt in die Corrupted Expanse. In der Stadt verkauft er dann Waffen.
   frage: Ist Tavakai frei?
   fertig: hier The Hooded One: He still lives || hier The Hooded One: I will free him
 
@@ -76,32 +76,32 @@ level: 61
 wenn: gebiet G6_2 && gebiet G6_3 && gebiet G6_4
 weiter: G6_5
 - STORY | Nach allen drei Träumen: Oriana's Dream
+  ausgang: ja
   tun: Mit dem Hooded One reden, dann hinein.
   weg: Direkt neben dem Wegpunkt.
-  ende: Sobald du in Oriana's Dream ankommst, geht es hier weiter.
 
 == G6_5 | Oriana's Dream
 level: 63
 von: G6_1
 weiter: G6_6_1
 - STORY | Oriana, the Fractured töten
-  tun: Besieg sie und warte danach ihre Rede ab, erst dann fällt das Buch für +2 Punkte. Mit rechts anklicken.
-  weg: Vom Wegpunkt nach Norden bis in einen sonnigen Garten. Hör dort zu, danach geht der Weg zur Church of the Fractured auf, ganz am Ende.
-  boss: Achte auf die Portale, ihre Schwerter kommen auch dort heraus. Aus der markierten Linie am Boden herausrollen.
+  tun: Nach dem Kampf ihre Rede abwarten, dann das Buch aufheben und mit rechts anklicken.
+  weg: Vom Wegpunkt nach Norden bis in einen sonnigen Garten. Nach dem Gespräch dort öffnet sich der Weg zur Church of the Fractured.
+  boss: Ihre Schwerter kommen auch aus den Portalen. Aus der markierten Linie am Boden herausrollen.
   lohn: Buch für +2 Punkte im Passivbaum
   fertig: hier You have received 2 Passive Skill Points
 - LOHNT | Buch von Oriana benutzen
   ziel: Orianas Buch
   fund: Oriana, the Fractured töten
   dabei: Hast du das Buch von Oriana?
-  tun: Buch im Inventar mit rechts anklicken. Erst dann bekommst du die zwei Punkte.
+  tun: Buch im Inventar mit rechts anklicken.
   ende: Oben im Fenster vom Passivbaum (Taste P) stehen zwei Punkte mehr.
   lohn: +2 Punkte im Passivbaum
   herkunft: Oriana | Sprich Doryani in The Ziggurat Refuge zweimal an. Hat er noch ein Buch für dich, war das gelesene nicht von ihm.
   bonus: ja
   fertig: hier You have received 2 Passive Skill Points
 - STORY | Weiter zum Domain of the Beast
-  tun: Weitergehen, wenn das Buch von Oriana benutzt ist.
+  tun: Vorher das Buch von Oriana benutzen.
   weg: Durch die kaputte Wand der Kirche, dahinter über eine Brücke aus Knochen.
 
 == G6_6_1 | Domain of the Beast
@@ -109,24 +109,24 @@ level: 64
 von: G6_5
 weiter: G6_6_2
 - STORY | Bis zum Nexus of Nightmare
+  ausgang: ja
   tun: Durchlaufen und am Ende die Loose Membrane öffnen.
   weg: Am anderen Ende des Gebiets, meist im Westen, eine rot leuchtende Öffnung in der Höhlenwand.
-  ende: Sobald du in Nexus of Nightmare ankommst, geht es hier weiter.
-  tipp: Seltene Gegner hier haben extrem viel Leben. Lauf lieber an ihnen vorbei.
+  tipp: Seltene Gegner haben hier extrem viel Leben, vorbeilaufen spart Zeit.
 
 == G6_6_2 | Nexus of Nightmare
 level: 64
 von: G6_6_1
 weiter: G_Endgame_Town
 - STORY | The Beast töten
-  tun: Der letzte Boss der Kampagne. Danach The Beast's Loot öffnen und mit Doryani reden.
-  weg: Es geht dreimal eine Treppe nach unten. Danach öffnest du die Loose Membrane, dahinter wartet The Beast. Auf der Karte heißt der Ort Bringer of the End.
-  punkt: Noch keine Treppe gefunden? | Dann bist du noch auf derselben Ebene. Der Boss kommt erst nach der dritten. Der Wegpunkt ist gleich am Eingang.
-  boss: Drei Formen, immer in Bewegung bleiben. Form 1 macht normalen Schaden, ab Form 2 kommen Feuer, Kälte und Blitz dazu. Resistenzen vorher auf 75 %.
-  punkt: Es zieht dich an (Form 1) | Lauf dagegen an, bis es aufhört. Kleine Gegner und Blutkugeln schnell töten.
-  punkt: Es brüllt (Form 2) | Geh weg, gleich danach schlägt es zu.
-  punkt: Säulen leuchten auf (Form 3) | Halt Abstand zu ihnen und zu den Wänden aus Fleisch.
-  punkt: Gestorben? | Der Kampf fängt von vorn an. Auf der Weltkarte hat Nexus of Nightmare einen eigenen Wegpunkt, von der Stadt aus bist du schnell wieder da.
+  tun: Letzter Boss der Kampagne. Danach The Beast's Loot öffnen und mit Doryani reden.
+  weg: Drei Treppen nach unten, dann durch die Loose Membrane. Auf der Karte heißt der Ort Bringer of the End.
+  punkt: Noch keine Treppe gefunden | Du bist noch auf derselben Ebene. Der Wegpunkt liegt gleich am Eingang.
+  boss: Drei Formen, in Bewegung bleiben. Form 1 macht körperlichen Schaden, ab Form 2 kommen Feuer, Kälte und Blitz dazu.
+  punkt: Es zieht dich an (Form 1) | Dagegen anlaufen. Kleine Gegner und Blutkugeln schnell töten.
+  punkt: Es brüllt (Form 2) | Abstand, gleich danach schlägt es zu.
+  punkt: Säulen leuchten auf (Form 3) | Abstand zu ihnen und zu den Wänden aus Fleisch.
+  punkt: Nach einem Tod | Der Kampf beginnt von vorn. Nexus of Nightmare hat einen eigenen Wegpunkt.
   frage: Ist The Beast besiegt?
   zwischen: hier The Hooded One: And so at last
   danach: The Beast's Loot öffnen und mit Doryani reden
@@ -140,11 +140,11 @@ weiter: G_Endgame_Town
 von: G6_6_2
 erstmals: Auf der Weltkarte (Taste U) The Ziggurat Refuge anklicken.
 - STORY | Mit Doryani reden und Buch benutzen
-  tun: Ansprechen, ihm die Treppe runter folgen, nochmal ansprechen. Buch mit rechts anklicken.
+  tun: Ansprechen, ihm die Treppe hinunter folgen, noch einmal ansprechen. Dann das Buch mit rechts anklicken.
   lohn: +2 Punkte im Passivbaum
   herkunft: Doryani | Sprich Doryani in The Ziggurat Refuge zweimal an. Hat er noch ein Buch für dich, fehlt dir seins.
   bonus: ja
-  warum: Die letzten zwei Punkte übersieht man leicht. Danach ist die Kampagne geschafft und das Endgame beginnt.
+  warum: Die letzten zwei Punkte der Kampagne. Danach beginnt das Endgame.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
   fertig: hier You have received 2 Passive Skill Points
   bleibt: ja

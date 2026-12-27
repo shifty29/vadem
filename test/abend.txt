@@ -59,17 +59,17 @@
 ~ Hauptweg | Zurück in die Ogham Farmlands | Dort: Eingang zu Ogham Village finden | Freiwillig hier: Crowbell · +2 Punkte
 13:25:13 : Probe (Mercenary) is now level 9
 13:26:41 Generating level 11 area "G1_12" with seed 113
-= Dein Ziel | Für Crowbell zurück in die Hunting Grounds | Die Altäre hier bringen Spirit. Mitnehmen?
+= Dein Ziel | Für Crowbell zurück in die Hunting Grounds | Abstecher: Die Altäre hier bringen Spirit.
 13:28:04 : Probe has been slain.
 13:28:07 Generating level 11 area "G1_12" with seed 113
-= Dein Ziel | Für Crowbell zurück in die Hunting Grounds | Die Altäre hier bringen Spirit. Mitnehmen?
+= Dein Ziel | Für Crowbell zurück in die Hunting Grounds | Abstecher: Die Altäre hier bringen Spirit.
 13:28:20 !abstecher G1_12/Gembloom Skull benutzen
 13:28:56 The King in the Mists: <i>{Ko leor}... traveller.
 13:31:49 : Probe has been slain.
 13:31:52 Generating level 11 area "G1_12" with seed 113
 13:32:03 : Probe (Mercenary) is now level 10
 13:35:14 The King in the Mists: Begone!
-= Abstecher | Drei kleine Altäre erledigen | Crowbell bleibt gemerkt.
+= Abstecher | Drei kleine Altäre erledigen | Danach zurück zu Crowbell.
 13:38:38 The King in the Mists: You have your audience, traveller!
 = Abstecher | The King in the Mists töten | Lila Kugeln am Boden umgehen. Bei lila Zeichen auf dir weiterlaufen.
 13:39:28 The King in the Mists: You are seen!

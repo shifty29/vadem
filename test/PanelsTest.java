@@ -110,16 +110,16 @@ public class PanelsTest {
   private static void question() throws Exception {
     System.out.println("-- Frage");
     var rig = rig();
-    rig.has(false, "Platz machen");
+    rig.has(false, "zur Seite rücken, wenn");
     rig.zone("G1_town", 15, 2);
-    rig.has(true, "Platz machen");
+    rig.has(true, "zur Seite rücken, wenn");
     Shots.save(Shots.shot(rig.app, false), "tasten-frage");
     int x = rig.app.guideWindow().window().bounds().x;
     press(rig, KeyEvent.VK_C, false);
     stands(rig, x, "Ohne Antwort geschieht nichts");
     Checks.check(!rig.app.settings().showsCopied() && !rig.app.settings().mayReadItems(), "Auch die Zwischenablage ist zu");
     rig.click("Lieber nicht");
-    rig.has(false, "Platz machen");
+    rig.has(false, "zur Seite rücken, wenn");
     press(rig, KeyEvent.VK_C, false);
     stands(rig, x, "Bei Nein auch nicht");
     Checks.check(!rig.app.settings().makesRoom() && !rig.app.settings().showsCopied(), "Nein gilt für beides");

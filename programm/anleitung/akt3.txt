@@ -8,8 +8,8 @@ weiter: G3_town
 wp: nein
 - STORY | Das Ziggurat Encampment finden
   tun: Quer durch den Sumpf zur neuen Stadt.
-  weg: Weg vom Eingang bis zur Wand gegenüber, dann an ihr entlang.
-  punkt: Kein Eingang zur Stadt? | Lauf an dieser Wand in die andere Richtung. Hütten mit großen grünen Blättern heißen: Du bist nah dran.
+  weg: Bis zur Wand gegenüber vom Eingang, dann an ihr entlang.
+  punkt: Kein Eingang zur Stadt | An dieser Wand in die andere Richtung. Hütten mit großen grünen Blättern stehen nah am Eingang.
   quest: Legacy of the Vaal
   fertig: gebiet G3_town
 - KANN | Rootdredge töten
@@ -27,10 +27,10 @@ wp: nein
 von: G3_1
 weiter: G3_3
 - STORY | Alva, Oswald und Hooded One ansprechen
-  tun: Danach oben aus der Stadt zu den Jungle Ruins.
+  tun: Danach oben hinaus zu den Jungle Ruins.
   quest: Legacy of the Vaal
 - LOHNT | Resistenzen und Flaschen prüfen
-  tun: Seit Akt 2 fehlen dir weitere 10 %. In Akt 3 brauchst du vor allem Feuer. Ab Level 30 verkauft Servi bessere Flaschen.
+  tun: Seit Akt 2 fehlen weitere 10 %, in Akt 3 zählt vor allem Feuer. Ab Level 30 verkauft Servi bessere Flaschen.
   fertig: gebiet G3_5
 
 == G3_3 | Jungle Ruins
@@ -38,21 +38,21 @@ level: 34
 von: G3_town
 weiter: G3_2_1
 - STORY | Ausgang zu Infested Barrens finden
-  tun: Großes Gebiet. Hilf den Forschern im Lager, sie zeigen dir den Ausgang auf der Minikarte.
+  tun: Den Forschern im Lager helfen, sie zeigen den Ausgang auf der Minikarte.
   weg: An einer Wand entlang bis zur Seite gegenüber vom Eingang, dann die obere Wand absuchen.
-  punkt: Kein Ausgang? | Er liegt an der Wand gegenüber vom Eingang. Geh zum Eingang zurück und von dort quer hinüber. The Venom Crypts ist nur ein Abstecher.
+  punkt: Kein Ausgang | Vom Eingang quer hinüber zur Wand gegenüber. The Venom Crypts ist nur ein Abstecher.
   quest: Legacy of the Vaal
 - LOHNT | Mighty Silverfist töten
   tun: Buch aufheben und mit rechts anklicken.
   weg: Meist im oberen Drittel, manchmal in der Mitte.
-  boss: Seinen Säulenschlag zur Seite rollen, nicht nach hinten. Er kann dich sofort töten.
+  boss: Sein Säulenschlag kann dich sofort töten: zur Seite rollen, nicht nach hinten.
   lohn: +2 Punkte im Passivbaum
   herkunft: Mighty Silverfist | Zähl im Passivbaum (Taste P) deine Punkte, verteilte und freie. Es sind 1 weniger als dein Level und dazu 2 für jedes Buch, das du gelesen hast.
   bonus: ja
   fertig: hier You have received 2 Passive Skill Points
 - LOHNT | The Venom Crypts: Schlangengift holen
-  tun: Geh hinein und hol drinnen das Gift für Servi.
-  weg: Direkt neben dem Wegpunkt. Folge den Schlangen am Boden.
+  tun: Drinnen liegt das Gift für Servi.
+  weg: Neben dem Wegpunkt, den Schlangen am Boden nach.
   lohn: dauerhafter Bonus zum Aussuchen
   quest: The Slithering Dead
   fertig: gebiet G3_4
@@ -67,9 +67,9 @@ level: 35
 von: G3_3
 wp: nein
 - LOHNT | Schlangengift holen (Corpse-snake Venom)
-  tun: Leiche anklicken, Gift nehmen, Portal in die Stadt, Servi geben.
-  weg: Folge den menschlichen Gegnern bis zum Raum „Den of the Serpent Priestess“.
-  punkt: Nur noch Tiere, keine Menschen? | Dann bist du im falschen Gang. Geh zur letzten Abzweigung zurück und dorthin, wo wieder Menschen stehen.
+  tun: Leiche anklicken, Gift nehmen, in der Stadt Servi geben.
+  weg: Den menschlichen Gegnern nach bis zum Raum „Den of the Serpent Priestess“.
+  punkt: Nur Tiere, keine Menschen | Falscher Gang. Zurück zur letzten Abzweigung und dorthin, wo Menschen stehen.
   lohn: danach ein dauerhafter Bonus zum Aussuchen
   quest: The Slithering Dead
 - KANN | Abyss
@@ -88,7 +88,7 @@ wenn: gebiet G3_4
   frage: Hast du Servi das Schlangengift gebracht?
   ring: 52660 Venom Draught
   quest: The Slithering Dead
-  tipp: Ändern kannst du die Wahl später im Passivbaum (Taste P). Geht dir oft das Mana aus, nimm die Mana-Regeneration. Sonst Stun Threshold, dann wirst du seltener betäubt.
+  tipp: Bei Manamangel die Mana-Regeneration, sonst Stun Threshold. Später im Passivbaum (Taste P) änderbar.
 
 == G3_2_1 | Infested Barrens
 nach: in die Infested Barrens
@@ -96,9 +96,9 @@ level: 35
 von: G3_3
 weiter: G3_5
 - STORY | Ausgang zu Chimeral Wetlands finden
-  tun: Hilf dem Forscherlager, es zeigt dir den Ausgang auf der Karte.
-  weg: Die Checkpoints liegen außen. Lauf an der Außenwand entlang, nicht durch die Mitte.
-  punkt: Überall Nester und Gänge? | Das ist die Mitte, dort musst du nicht hinein. Geh zurück an die Außenwand und lauf an ihr weiter.
+  tun: Dem Forscherlager helfen, es zeigt den Ausgang auf der Karte.
+  weg: An der Außenwand entlang, nicht durch die Mitte.
+  punkt: Nester und Gänge | Das ist die Mitte. Zurück an die Außenwand und an ihr weiter.
   quest: Legacy of the Vaal
 - KANN | Händler Sebastian Carroway
   karte: Lager
@@ -112,14 +112,14 @@ level: 36
 von: G3_2_1
 weiter: G3_6_1
 - STORY | Xyclucian, the Chimera töten
-  tun: Danach den Schlüssel aufheben (Chimeral Inscribed Ultimatum) und durch die Arena in Jiquani's Machinarium.
+  tun: Schlüssel aufheben (Chimeral Inscribed Ultimatum) und durch die Arena in Jiquani's Machinarium.
   weg: An der Außenwand entlang. Die Arena schaut immer nach links (Westen).
-  boss: Drei Köpfe: Mitte Feuer, links Blitz, rechts Eis. Hinter Säulen verstecken. Landet er auf einer Plattform, zerschlag sie, dann ist er betäubt.
-  punkt: Ein großes Gebäude mit Treppe, aber kein Boss? | Das ist The Temple of Chaos. Hol dort den Wegpunkt, dann lauf außen weiter. Die Arena liegt auch am Rand.
+  boss: Köpfe: Mitte Feuer, links Blitz, rechts Eis. Hinter Säulen verstecken. Landet er auf einer Plattform, sie zerschlagen, das betäubt ihn.
+  punkt: Gebäude mit Treppe, kein Boss | Das ist The Temple of Chaos. Dort den Wegpunkt holen und außen weiter, auch die Arena liegt am Rand.
   frage: Ist Xyclucian besiegt?
   quest: Legacy of the Vaal
 - LOHNT | The Temple of Chaos: Wegpunkt holen
-  tun: Dort machst du die zweite Aufstiegsprüfung. Mit dem Wegpunkt kommst du jederzeit zurück.
+  tun: Dort findet die zweite Aufstiegsprüfung statt.
   weg: Immer am oberen Rand der Karte.
   lohn: Zugang zur Trial of Chaos
   fertig: gebiet G3_10_Airlock
@@ -128,7 +128,7 @@ weiter: G3_6_1
   tun: Truhen öffnen.
   lohn: seltene Rüstung
 - KANN | Toxic Bloom
-  tun: Den seltenen Gegner dort töten. Lohnt nur, wenn dir ein gutes Amulett fehlt.
+  tun: Den seltenen Gegner dort töten, er kann ein Amulett fallen lassen.
   lohn: blaues Amulett
 
 == G3_10_Airlock | The Temple of Chaos
@@ -137,17 +137,17 @@ von: G3_5
 - LOHNT | Zweite Aufstiegsprüfung: Trial of Chaos
   ziel: Trial of Chaos
   ort: The Trial of Chaos
-  tun: Leg den Schlüssel von Xyclucian (Chimeral Inscribed Ultimatum) in das Temple Offering und schaff vier Runden.
-  punkt: Vorher | Halt die Maus auf den Schlüssel. Dort steht, ob er dir neue Punkte bringt.
-  punkt: Vor jeder Runde | Du wählst eine von drei Erschwernissen, und sie sammeln sich an. Nimm, was deinem Charakter am wenigsten schadet.
-  punkt: Nur ein Leben | Stirbst du, ist der Lauf vorbei. Der Schlüssel aus der Quest kommt zurück, du kannst es beliebig oft versuchen. „Honour“ wie in Akt 2 gibt es hier nicht.
-  ende: Nach der vierten Runde bekommst du die Punkte. Sind beide verteilt, ist der Schritt erledigt.
+  tun: Das Chimeral Inscribed Ultimatum von Xyclucian in das Temple Offering legen und vier Runden schaffen.
+  punkt: Vorher | Ob der Schlüssel neue Punkte bringt, steht an ihm selbst.
+  punkt: Vor jeder Runde | Eine von drei Erschwernissen wählen. Sie sammeln sich an.
+  punkt: Nur ein Leben | Beim Tod ist der Lauf vorbei. Der Schlüssel aus der Quest kommt zurück, die Versuche sind nicht begrenzt. Honour gibt es hier nicht.
+  ende: Die Punkte gibt es nach der vierten Runde. Abgehakt wird, sobald beide verteilt sind.
   lohn: +2 Punkte in der Aufstiegsklasse
   bonus: ja
   frage: Hast du die Trial of Chaos in Akt 3 geschafft?
   nachsehen: Drück im Spiel P und sieh bei deiner Aufstiegsklasse nach. Hast du dort vier Punkte, verteilt oder frei, war es geschafft. Vadem merkt es auch selbst, sobald du den vierten davon verteilst.
   fertig: #Aufstiegspunkte 4
-  tipp: Ab etwa Level 33 geht es gut. Du kannst es auch später machen. Hast du die Prüfung in Akt 2 ausgelassen, wählst du hier deine Aufstiegsklasse.
+  tipp: Ab etwa Level 33, auch später noch möglich. Ohne die Prüfung aus Akt 2 wählst du hier deine Aufstiegsklasse.
 
 == G3_6_1 | Jiquani's Machinarium
 level: 37
@@ -158,10 +158,10 @@ weiter: G3_6_2
   tun: Kleinen Seelenkern finden, zum Steinaltar bei Alva tragen.
   weg: Er liegt in einem der zwei Räume links und rechts vom Altar.
   quest: Legacy of the Vaal
-  tipp: Hast du den Kern verloren, starte am Checkpoint neu (Esc). Dann liegt er wieder da.
+  tipp: Ist der Kern verloren, am Checkpoint neu starten (Esc).
 - STORY | Tür zu Jiquani's Sanctum öffnen
   tun: Weitere kleine Kerne aus den Seitenräumen holen und einsetzen.
-  weg: Den großen Gang geradeaus bis ans Ende, der roten Linie nach.
+  weg: Den großen Gang geradeaus, der roten Linie nach.
   ende: Die Tür zu Jiquani's Sanctum ist offen.
   frage: Ist die Tür zu Jiquani's Sanctum offen?
   quest: Legacy of the Vaal
@@ -179,14 +179,14 @@ weiter: G3_6_2
 level: 38
 von: G3_6_1
 - STORY | Zwei Generatoren einschalten
-  tun: Zwei Medium Soul Cores finden, je einen in einen Generator setzen.
+  tun: Zwei Medium Soul Cores finden, je einen einsetzen.
   weg: Zwei Hälften wie ein U. Die Generatoren stehen jeweils ganz hinten.
   ende: Alva sagt „The Soul Core is charged!“
   quest: Legacy of the Vaal
-  tipp: Wenn du den zweiten Kern nicht findest, hol beim Generator den Checkpoint, drück Esc und starte dort neu. Oft liegt der Kern dann gleich daneben. Trag dabei keinen Kern mit dir herum.
+  tipp: Fehlt der zweite Kern: ohne Kern in der Hand den Checkpoint beim Generator holen und dort neu starten (Esc). Oft liegt er dann daneben.
   fertig: Alva: The Soul Core is charged!
 - STORY | Zicoatl töten, Large Soul Core nehmen
-  tun: Zurück zum Start, großen Kern anklicken, Boss töten, Kern aufheben. Dann Wegpunkt zu den Jungle Ruins.
+  tun: Zurück zum Start, großen Kern anklicken, Boss töten, Kern aufheben. Dann per Wegpunkt zu den Jungle Ruins.
   boss: Blitz. Beim Dreieck-Schlag außen neben die Ecken stellen. Nicht zwischen leuchtenden Säulen stehen.
   quest: Legacy of the Vaal
   frage: Hast du den Large Soul Core von Zicoatl?
@@ -201,22 +201,22 @@ weiter: G3_2_2
   ende: Der Eingang zu The Matlan Waterways ist offen.
   frage: Ist der Eingang zu The Matlan Waterways offen?
   quest: Legacy of the Vaal
-  tipp: Den Large Soul Core lässt Zicoatl in Jiquani's Sanctum fallen. Steht beim Wegpunkt kein Altar, sieh rechts in der Questliste nach, welches Gebiet sie nennt.
+  tipp: Der Large Soul Core kommt von Zicoatl in Jiquani's Sanctum. Fehlt der Altar, nennt die Questliste das richtige Gebiet.
 
 == G3_2_2 | The Matlan Waterways
 level: 39
 von: G3_3
 - STORY | Bis zum großen Hebel am Ende laufen
   karte: Canal Mechanism
-  tun: Über alle Druckplatten laufen, sie lassen das Wasser ab. Am Ende Hebel ziehen, Portal in die Stadt.
+  tun: Druckplatten lassen das Wasser ab. Am Ende den Hebel ziehen, dann per Portal in die Stadt.
   weg: Immer am Kanal entlang.
-  punkt: Vor dir steht Wasser? | Such in der Nähe die nächste Druckplatte und stell dich darauf. Dann ist das nächste Stück trocken.
-  punkt: Zurück aus The Azak Bog? | Am Kanal weiter bis zum großen Hebel. Erst danach geht es nach The Drowned City.
+  punkt: Wasser versperrt den Weg | Die nächste Druckplatte in der Nähe legt das folgende Stück trocken.
+  punkt: Zurück aus The Azak Bog | Am Kanal weiter bis zum großen Hebel. Erst danach geht es nach The Drowned City.
   quest: Legacy of the Vaal
   frage: Hast du den großen Hebel am Ende gezogen?
 - LOHNT | Eingang zu The Azak Bog finden
   ziel: Ignagduk
-  tun: Hineingehen, dort gibt es +30 Spirit.
+  tun: Nebengebiet mit einem dauerhaften Bonus.
   weg: Etwa auf halber Strecke beim Wegpunkt.
   lohn: dort +30 Spirit
   fertig: gebiet G3_7
@@ -224,17 +224,17 @@ von: G3_3
   tun: An der Leiche beim Eingang zum Azak Bog Servi rufen.
   lohn: seltener Gürtel
 - KANN | Shaman's Hut
-  tun: In der Hütte nachsehen. Wo sie ungefähr steht, zeigt die Karte.
+  tun: In der Hütte nachsehen.
   lohn: gelbes Teil oder eine Flasche
 
 == G3_7 | The Azak Bog
 level: 40
 von: G3_2_2
 - LOHNT | Ignagduk, the Bog Witch töten
-  tun: Gemrot Skull aufheben und mit rechts anklicken. Den Speer später Servi geben.
+  tun: Gemrot Skull aufheben und mit rechts anklicken, den Speer später Servi geben.
   weg: Meist oben rechts am Rand. Brennende Fackeln zeigen hin.
-  boss: Stell dich neben eine Knochenwand, dann prallt ihr Besen dagegen. Ab 75 % viel Feuer.
-  punkt: Wand ohne Durchgang? | Nimm den Gang daneben. Ihre Arena liegt am Rand, manchmal kommst du aber nur von innen hinein.
+  boss: Neben einer Knochenwand prallt ihr Besen ab. Ab 75 % viel Feuer.
+  punkt: Wand ohne Durchgang | Der Gang daneben. Die Arena liegt am Rand, manchmal kommst du nur von innen hinein.
   ende: Dein Spirit ist 30 höher.
   lohn: +30 Spirit
   bonus: ja
@@ -243,7 +243,7 @@ von: G3_2_2
   quest: Ignagduk's Ghastly Spear
   fertig: hier has received +30 to [Spirit|Spirit]
 - KANN | Flameskin Ritual
-  tun: Vor dem Boss machen, gibt für eine Weile Feuer-Resistenz.
+  tun: Gibt für eine Weile Feuer-Resistenz, also vor dem Boss.
   lohn: Feuer-Resistenz auf Zeit
 
 == G3_town | Ziggurat Encampment
@@ -266,8 +266,8 @@ weiter: G3_11
 - STORY | Eingang zu Apex of Filth finden
   tun: Zwei große Blöcke, dazwischen eine Engstelle mit Überfall.
   weg: Folge der Straße. Nach der Engstelle links oder rechts, dort ist der Eingang.
-  boss: Weg von den blaugrünen Kugeln. Bleibst du drin, stirbst du.
-  punkt: Auf dieser Seite ist nichts? | Dann ist der Eingang am anderen Ende. Lauf an der hinteren Wand entlang bis dorthin.
+  boss: Blaugrüne Kugeln töten, wenn du darin stehen bleibst.
+  punkt: Kein Eingang auf dieser Seite | An der hinteren Wand entlang zum anderen Ende.
   quest: Legacy of the Vaal
 - LOHNT | The Molten Vault: Wegpunkt holen
   tun: Dort gibt es eine Werkbank.
@@ -284,7 +284,7 @@ von: G3_8
 - LOHNT | Mektul, the Forgemaster töten
   tun: Hammer of Kamasa nehmen und Oswald in der Stadt geben.
   weg: Hebel ziehen, dem Gold folgen, zweiter Hebel, dann mit dem Aufzug runter.
-  boss: Feuer. Du hast etwa vier Minuten, dann läuft die Arena mit Gold voll.
+  boss: Feuer. Nach etwa vier Minuten ist die Arena voll Gold.
   lohn: Skill Gem (Level 10), danach Forgemaster's Bench
 
 == G3_town | Ziggurat Encampment
@@ -304,10 +304,10 @@ wenn: gebiet G3_9
 level: 41
 von: G3_8
 - STORY | The Queen of Filth töten, Idol nehmen
-  tun: Temple Door Idol aufheben, Portal in die Stadt.
+  tun: Temple Door Idol aufheben, dann per Portal in die Stadt.
   weg: Zur Plattform in der Mitte, durch den Bogen zum Checkpoint, dann über die kleine Brücke. Sie ist an der oberen Wand, ganz links oder rechts.
-  boss: Bleib nah dran, sonst rollt sie über dich. Pilze früh überlaufen, bevor sie dich einschließen.
-  punkt: Die Ecke ist leer? | Dann ist sie in der anderen. Lauf an der oberen Wand entlang hinüber.
+  boss: Nah bleiben, sonst rollt sie über dich. Pilze früh überlaufen, bevor sie dich einschließen.
+  punkt: Ecke leer | An der oberen Wand entlang zur anderen Ecke.
   quest: Legacy of the Vaal
   frage: Hast du das Idol von The Queen of Filth?
 - KANN | Cauldron Keeper
@@ -319,7 +319,7 @@ wenn: gebiet G3_11
 weiter: G3_12
 - STORY | Idol zu Alva, dann in den Temple of Kopec
   tun: Alva öffnet die Tür hinter ihr.
-  weg: Dieselbe Treppe unten links wie zur Drowned City.
+  weg: Die Treppe unten links, wie zur Drowned City.
   quest: Legacy of the Vaal
 
 == G3_12 | Temple of Kopec
@@ -328,10 +328,10 @@ von: G3_town
 wp: nein
 - STORY | Ketzuli ganz oben töten
   tun: Zwei Stockwerke hoch, Boss töten, Alva rufen und auf „Wait!“ warten.
-  weg: Jedes Stockwerk ist ein Dreieck, die Treppe ist in einer Ecke. Prüf zuerst die Ecke ganz hinten.
+  weg: Jedes Stockwerk ist ein Dreieck mit der Treppe in einer Ecke, zuerst die hinterste prüfen.
   boss: Feuer. Bleib im Schatten, das Sonnenlicht verbrennt dich.
-  punkt: Die Ecke ist leer? | Nimm die nächste, immer außen herum und nicht durch die Mitte.
-  punkt: Ein Riss im Boden? | Im zweiten Stock teilt er manchmal die Fläche. Kommst du hinüber, ist die Arena meist auf der anderen Seite. Sonst prüf die übrigen Ecken.
+  punkt: Ecke leer | Nimm die nächste, immer außen herum und nicht durch die Mitte.
+  punkt: Riss im Boden | Im zweiten Stock teilt er manchmal die Fläche. Kommst du hinüber, ist die Arena meist auf der anderen Seite. Sonst prüf die übrigen Ecken.
   quest: Legacy of the Vaal
   frage: Ist Ketzuli besiegt?
   fertig: hier Alva: These runes... I can make out symbols for 'blood' and 'offering'...
@@ -349,11 +349,11 @@ von: G3_town
 erstmals: Durch das Zeitportal im Ziggurat Encampment, danach die Treppe hinunter.
 weiter: G3_16
 - STORY | Viper Napuatzi töten
-  tun: Der schwerste Kampf im Akt. Vorher ein, zwei Level machen schadet nicht.
+  tun: Der schwerste Kampf im Akt, ein oder zwei Level mehr helfen.
   weg: Aufbau wie The Drowned City. Folge der gepflasterten Straße aus flachen Steinblöcken.
-  boss: Am Anfang auf die andere Seite der Schildwand. Kälte-Zauberer hier treffen hart.
-  punkt: Reihen aus Speeren | Hör auf anzugreifen und roll im Takt hindurch. Das ist ihr tödlichster Angriff.
-  punkt: Giftlache am Boden | Raus und warten, bis sie zu dir kommt. Die Lache bleibt lange liegen.
+  boss: Am Anfang auf die andere Seite der Schildwand.
+  punkt: Reihen aus Speeren | Ihr tödlichster Angriff: nicht angreifen, im Takt hindurchrollen.
+  punkt: Giftlache am Boden | Hinaus und warten, bis sie zu dir kommt. Die Lache bleibt lange.
   ansage: Yaomac take you; Serpent's Bite; Serpent's bite | Speerstoß mit Gift | Sie wartet kurz, bevor sie zustößt. Roll also nicht zu früh.
   ansage: Storm of Xopec; Xopec's spear | Blitzspeer | Zur Seite rollen. Die Splitter kommen zurück.
   ansage: Bow to your Queen; The Viper strikes; I will not relent | mehrere Schläge hintereinander | Halt Abstand und roll beim letzten.
@@ -364,7 +364,7 @@ weiter: G3_16
   quest: Legacy of the Vaal
 - STORY | Eingang zu Aggorat finden
   tun: Treppe hinter dem nächsten Checkpoint.
-  weg: Nach der Viper links oder rechts. Ist er dort nicht, die andere Seite.
+  weg: Nach der Viper links oder rechts.
   quest: Legacy of the Vaal
 - LOHNT | Sacrificial Heart sammeln
   tun: Die großen Vaal-Krieger (Goliaths) mit dem Behälter auf der Schulter töten, bis es fällt.
@@ -378,7 +378,7 @@ von: G3_14
 weiter: G3_17
 - STORY | Eingang zu The Black Chambers finden
   tun: Über die große Plattform und durch den Bogen dahinter.
-  weg: Folge dem Ruf „Atziri, Atziri“ zur Plattform. Nach dem Checkpoint ist eine Seite eine Sackgasse, nimm die andere.
+  weg: Dem Ruf „Atziri, Atziri“ zur Plattform nach. Nach dem Checkpoint ist eine Seite eine Sackgasse.
   quest: Legacy of the Vaal
 - LOHNT | Herz opfern
   ziel: Sacrificial Heart
@@ -388,18 +388,18 @@ weiter: G3_17
   lohn: +2 Punkte im Passivbaum
   herkunft: Altar in Aggorat | Zähl im Passivbaum (Taste P) deine Punkte, verteilte und freie. Es sind 1 weniger als dein Level und dazu 2 für jedes Buch, das du gelesen hast.
   bonus: ja
-  tipp: Falls dir das Herz noch fehlt: Die großen Krieger lassen es auch hier fallen.
+  tipp: Fehlt das Herz, lassen es die großen Krieger auch hier fallen.
   fertig: hier You have received 2 Passive Skill Points
 
 == G3_17 | The Black Chambers
 level: 45
 von: G3_16
 - STORY | Doryani töten
-  tun: Endboss von Akt 3. Danach Portal in die Stadt.
-  weg: Drei Bereiche mit Brücken. Bleib in der Mitte und lauf gegenüber vom Eingang, die Brücken bauen sich vor dir auf.
+  tun: Endboss von Akt 3. Danach per Portal in die Stadt.
+  weg: In der Mitte geradeaus, die Brücken bauen sich vor dir auf.
   boss: Feuer und Blitz. In der Maschine rechts neben dem Laser stehen, er dreht im Uhrzeigersinn. Auf Blitzfallen achten.
-  punkt: Rote Kristalle (Phase 1) | Lauf weit weg oder um ihn herum. Gleich kommt ein breiter Blitz.
-  punkt: Beide Arme oben (Phase 2) | Weg von der Stelle, auf die er zielt. Der zweite Schlag ist der schlimme.
+  punkt: Rote Kristalle (Phase 1) | Gleich kommt ein breiter Blitz: weit weg oder um ihn herum.
+  punkt: Beide Arme oben (Phase 2) | Weg von der Stelle, auf die er zielt. Der zweite Schlag ist der stärkere.
   ansage: Five moves ahead; Five Moves Ahead; The best laid plans; The Best Laid Plans | fünf Blitzfallen | Lauf über alle fünf, dann sind sie weg. Der Schaden kommt mit Verzögerung.
   check: Feuer, Blitz
   quest: Legacy of the Vaal

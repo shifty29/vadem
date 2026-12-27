@@ -40,7 +40,7 @@ public class Lage {
         rig.app.guideWindow().show(GuideWindow.Tab.NOW, "");
         rig.has(true, bonus.get("frage"));
         rig.click("Weiß ich nicht");
-        rig.has(true, "So siehst du nach");
+        rig.has(true, "Nachsehen");
         Shots.save(Shots.shot(rig.app, false), name + "-unsicher");
         rig.clickBelow(bonus.get("frage"), "Nein");
         rig.has(false, bonus.get("frage"));
@@ -53,9 +53,9 @@ public class Lage {
         Shots.save(Shots.shot(rig.app, false), name + "-offen-bonus");
         rig.click("Jetzt");
         rig.zone("G1_4", 4, 78);
-        rig.click("Stimmt nicht?");
+        rig.click("Fehler melden");
         Shots.save(Shots.shot(rig.app, false), name + "-mehr");
-        rig.click("Stimmt nicht?");
+        rig.click("Fehler melden");
         rig.zone("G1_town", 15, 1);
         Shots.save(Shots.shot(rig.app, false), name + "-stadt");
         System.out.println(String.join("\n", rig.texts()));

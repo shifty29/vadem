@@ -842,7 +842,7 @@ public final class Gegenproben {
       var s = figur("Ranger", 14);
       s.gebiet("G1_town", 15, 1);
       s.app.guideWindow().show(GuideWindow.Tab.LOOKUP, "handbuch");
-      s.klick("Welche Währung macht was?");
+      s.klick("Währung");
       voraussetzung(s.steht("Macht aus weiß blau."), "Handbuchseite offen");
       s.gebiet("G1_2", 2, 6);
       return je(!s.steht("Macht aus weiß blau."), s.steht("Macht aus weiß blau."), "Seite noch offen: " + s.steht("Macht aus weiß blau."));
@@ -1224,10 +1224,10 @@ public final class Gegenproben {
       var s = bis("G1_town", 5);
       s.gebiet("G1_2", 2, 900);
       s.gebiet("G1_town", 15, 1);
-      if (!s.steht("Weiß ich nicht")) s.klick("Kurze Frage: 1 anzeigen");
+      if (!s.steht("Weiß ich nicht")) s.klick("Offene Frage: 1 anzeigen");
       voraussetzung(s.steht("Weiß ich nicht"), "Frage nach dem Wolfskopf da, zu sehen ist " + s.texte());
       s.klick("Weiß ich nicht");
-      return schutz(s.steht("Head of the Winter Wolf") && s.steht("Später"), s.texte().stream().filter(t -> t.contains("So siehst du nach")).toList());
+      return schutz(s.steht("Head of the Winter Wolf") && s.steht("Später"), s.texte().stream().filter(t -> t.contains("Nachsehen")).toList());
     });
     probe("S17", "„Unidentified“ ohne Stufe wird erkannt.", () -> {
       var s = figur("Ranger", 40);

@@ -41,7 +41,7 @@ final class GearCheck {
   /** So viel Spirit hat jedes Sceptre von sich aus. */
   private static final int PLAIN_SPIRIT = 100;
 
-  private static final Finding NO_LEVEL = new Finding("pruefen", "Dein Level kennt Vadem noch nicht. Ob das Teil dafür gut genug ist, bleibt deshalb offen. Beim nächsten Levelaufstieg weiß es mehr, oder du liest deinen Charakter ein.", Verdict.CHECK);
+  private static final Finding NO_LEVEL = new Finding("pruefen", "Dein Level kennt Vadem noch nicht, erst nach dem nächsten Aufstieg oder wenn du deinen Charakter einliest.", Verdict.CHECK);
 
   private final Bases bases;
   private final Tiers tiers;
@@ -83,22 +83,22 @@ final class GearCheck {
   /** level 0 heißt, Vadem kennt es nicht. Dann urteilt es nicht über „dein Level“, sondern nennt nur, was dasteht. usable ist falsch bei einer Waffe einer anderen Art als der eigenen. Dann sagt ihr Schaden nicht, ob sie zum Charakter passt. */
   Result check(Item item, Bases.Base base, int level, boolean usable) {
     if (item.isUnidentified())
-      return new Result(Verdict.CHECK, "noch nicht identifiziert", List.of(new Finding("pruefen", "Der Hooded One in der Stadt identifiziert es umsonst. Dann zeig es noch einmal.", Verdict.CHECK)));
+      return new Result(Verdict.CHECK, "noch nicht identifiziert", List.of(new Finding("pruefen", "Der Hooded One in der Stadt identifiziert es kostenlos. Danach noch einmal kopieren.", Verdict.CHECK)));
     var result = switch (base.place()) {
       case "waffe" -> base.kind().equals("Sceptre") ? sceptre(item) : weapon(item, base, level, usable);
       case "life-flask", "mana-flask" -> flask(base, level);
-      case "charm" -> new Result(Verdict.GOOD, "wirkt von selbst", List.of(new Finding("charm", "Charms lösen von selbst aus. Nimm die, die gegen das hilft, woran du gerade stirbst.", Verdict.GOOD)));
-      case "juwel" -> new Result(Verdict.CHECK, "für den Passivbaum", List.of(new Finding("juwel", "Kommt in einen Jewel Socket im Passivbaum, nicht an den Körper. Bis du dort einen hast, leg es in die Truhe.", Verdict.CHECK)));
+      case "charm" -> new Result(Verdict.GOOD, "wirkt automatisch", List.of(new Finding("charm", "Löst automatisch aus. Am besten passt, was gegen deine häufigste Todesursache hilft.", Verdict.GOOD)));
+      case "juwel" -> new Result(Verdict.CHECK, "für den Passivbaum", List.of(new Finding("juwel", "Kommt in einen Jewel Socket im Passivbaum.", Verdict.CHECK)));
       default -> armour(item, base, level);
     };
     var findings = new ArrayList<>(result.findings());
     var verdict = result.verdict();
-    if (item.level() > level) findings.addFirst(new Finding("pruefen", "Tragen kannst du es ab Level " + item.level() + ".", Verdict.CHECK));
+    if (item.level() > level) findings.addFirst(new Finding("pruefen", tooLow(item), Verdict.CHECK));
     if (item.rarity().equals("Unique")) {
-      findings.add(new Finding("unique", "Ein Unique. Seine besonderen Zeilen kann Vadem nicht bewerten. Sie können mehr wert sein als alles andere.", Verdict.CHECK));
+      findings.add(new Finding("unique", "Unique: Die besonderen Zeilen kann Vadem nicht bewerten, sie können den Ausschlag geben.", Verdict.CHECK));
       if (verdict == Verdict.BAD) verdict = Verdict.CHECK;
     }
-    if (item.hasFreeSocket()) findings.add(new Finding("rune", "Hier ist noch Platz für eine Rune.", Verdict.CHECK));
+    if (item.hasFreeSocket()) findings.add(new Finding("rune", "Freier Platz für eine Rune.", Verdict.CHECK));
     return new Result(verdict, result.summary(), findings);
   }
 
@@ -107,9 +107,9 @@ final class GearCheck {
     int spirit = item.spirit();
     int lines = item.minionLines();
     var findings = new ArrayList<Finding>();
-    findings.add(new Finding("spirit", "Bringt " + spirit + " Spirit. Den belegen Begleiter und andere Skills, die dauerhaft laufen.", Verdict.GOOD));
+    findings.add(new Finding("spirit", "Bringt " + spirit + " Spirit für Begleiter und andere dauerhafte Skills.", Verdict.GOOD));
     findings.add(lines > 0 ? new Finding("schaden", lines == 1 ? "Eine Zeile macht deine Begleiter oder Verbündeten stärker." : lines + " Zeilen machen deine Begleiter oder Verbündeten stärker.", Verdict.GOOD)
-        : new Finding("schaden", "Zeilen für Begleiter (Minions) fehlen. Damit wäre es noch besser.", Verdict.CHECK));
+        : new Finding("schaden", "Zeilen für Begleiter (Minions) fehlen.", Verdict.CHECK));
     return new Result(lines > 0 || spirit > PLAIN_SPIRIT ? Verdict.GOOD : Verdict.CHECK, spirit + " Spirit für Begleiter", findings);
   }
 
@@ -130,9 +130,9 @@ final class GearCheck {
     if (!usable) return new Result(Verdict.CHECK, Math.round(damage) + " Schaden pro Sekunde",
         List.of(new Finding("schaden", (verdict == Verdict.GOOD ? "Deutlich mehr als " : verdict == Verdict.CHECK ? "Etwa so viel wie " : "Weniger als ") + simple.strip(), Verdict.CHECK)));
     String text = switch (verdict) {
-      case GOOD -> "Deutlich mehr als " + simple + "Behalten lohnt sich.";
-      case CHECK -> "Etwa so viel wie " + simple + "Eine bessere bringt dir sofort mehr.";
-      default -> "Weniger als " + simple + "Eine neue Waffe hilft dir gerade am meisten.";
+      case GOOD -> "Deutlich mehr als " + simple + "";
+      case CHECK -> "Etwa so viel wie " + simple + "Eine bessere lohnt sich.";
+      default -> "Weniger als " + simple + "Eine neue Waffe bringt gerade am meisten.";
     };
     return new Result(verdict, Math.round(damage) + " Schaden pro Sekunde", List.of(new Finding("schaden", text, verdict)));
   }
@@ -141,7 +141,7 @@ final class GearCheck {
     if (level == 0) return new Result(Verdict.CHECK, base.name(), List.of(NO_LEVEL));
     int behind = tiers.flasksBehind(base.name(), level);
     var verdict = behind <= 0 ? Verdict.GOOD : behind == 1 ? Verdict.CHECK : Verdict.BAD;
-    String text = behind <= 0 ? "Das ist die beste Stufe für dein Level." : "Auf deinem Level gibt es schon die Stufe " + tiers.flaskName(level) + ". Sie füllt mehr auf.";
+    String text = behind <= 0 ? "Beste Stufe für dein Level." : "Auf deinem Level gibt es schon " + tiers.flaskName(level) + ", sie füllt mehr auf.";
     return new Result(verdict, behind <= 0 ? "beste Stufe für dein Level" : tiers.flaskName(level) + " wäre besser", List.of(new Finding(base.place(), text, verdict)));
   }
 
@@ -159,11 +159,11 @@ final class GearCheck {
           ratio >= 0.85 ? Verdict.GOOD : old ? Verdict.BAD : Verdict.CHECK));
     }
     boolean boots = base.place().equals("stiefel");
-    if (boots && level == 0) findings.add(new Finding("lauftempo", item.speed() == 0 ? "Kein Lauftempo. Das ist bei Stiefeln das Wichtigste." : item.speed() + " % Lauftempo.", item.speed() == 0 ? Verdict.CHECK : Verdict.GOOD));
+    if (boots && level == 0) findings.add(new Finding("lauftempo", item.speed() == 0 ? "Kein Lauftempo, bei Stiefeln der wichtigste Wert." : item.speed() + " % Lauftempo.", item.speed() == 0 ? Verdict.CHECK : Verdict.GOOD));
     else if (boots) {
       int possible = tiers.bootSpeed(level);
       points += item.speed() >= possible - 5 && item.speed() > 0 ? 2 : item.speed() > 0 ? 1 : level >= 10 ? -2 : 0;
-      findings.add(new Finding("lauftempo", item.speed() == 0 ? "Kein Lauftempo. Das ist bei Stiefeln das Wichtigste." : item.speed() + " % Lauftempo, möglich sind gerade " + possible + " %.",
+      findings.add(new Finding("lauftempo", item.speed() == 0 ? "Kein Lauftempo, bei Stiefeln der wichtigste Wert." : item.speed() + " % Lauftempo, möglich sind gerade " + possible + " %.",
           item.speed() == 0 ? Verdict.BAD : item.speed() >= possible - 5 ? Verdict.GOOD : Verdict.CHECK));
     }
     int resistances = 0;
@@ -194,7 +194,7 @@ final class GearCheck {
     boolean slow = boots && item.speed() == 0 && level >= 10;
     var verdict = points >= (level < EARLY ? 2 : 3) && !old && !slow ? Verdict.GOOD : points <= 0 ? Verdict.BAD : Verdict.CHECK;
     String summary = slow ? "kein Lauftempo" : old ? "zu schwach für dein Level" : item.life() == 0 && resistances == 0 && other.isEmpty() ? "ohne nützliche Werte"
-        : verdict == Verdict.GOOD ? "gut für dein Level" : item.life() == 0 ? "gibt kein Leben" : resistances == 0 ? "gibt keine Resistenz" : "in Ordnung, besser geht noch";
+        : verdict == Verdict.GOOD ? "gut für dein Level" : item.life() == 0 ? "gibt kein Leben" : resistances == 0 ? "gibt keine Resistenz" : "in Ordnung";
     return new Result(verdict, summary, findings);
   }
 
@@ -251,7 +251,7 @@ final class GearCheck {
   static List<String> open(List<Item> now, Item next, boolean flask) {
     var out = new ArrayList<String>();
     if (flask && (next.refill() == null || now.stream().allMatch(i -> i.refill() == null)))
-      out.add("Die Erholung ist noch nicht verglichen: " + (next.refill() == null ? "Auf dieser Flasche" : "Bei deiner jetzigen") + " fehlen Vadem Menge und Dauer." + (next.refill() == null ? "" : " Zeig sie einmal mit Strg+C."));
+      out.add("Erholung nicht verglichen: " + (next.refill() == null ? "Auf dieser Flasche" : "Bei deiner jetzigen") + " fehlen Vadem Menge und Dauer." + (next.refill() == null ? "" : " Zeig sie einmal mit Strg+C."));
     var mine = now.stream().flatMap(i -> i.unread().stream()).toList();
     var gained = next.unread().stream().filter(l -> !mine.contains(l)).limit(MOST_UNREAD).toList();
     var lost = mine.stream().filter(l -> !next.unread().contains(l)).limit(MOST_UNREAD).toList();
@@ -260,17 +260,8 @@ final class GearCheck {
     return out;
   }
 
-  /** In einem kurzen Satz, was der Tausch vor allem bringt und was er vor allem kostet. Leer, wenn es nur eins von beiden gibt. */
-  static String summary(List<Change> changes) {
-    var gain = first(changes, true);
-    var loss = first(changes, false);
-    return gain == null || loss == null ? "" : "Dafür spricht vor allem: " + gain.text() + ". Dagegen: " + loss.text() + ".";
-  }
-
-  /** Das Wichtigste zuerst. Beim Gewinn ist das der Schaden, beim Verlust sind es Leben und Resistenzen, denn daran stirbt man. */
-  private static Change first(List<Change> changes, boolean better) {
-    var order = better ? List.of("schaden", "life-flask", "mana-flask", "leben", "lauftempo") : List.of("leben", "feuerresistenz", "kaelteresistenz", "blitzresistenz", "life-flask", "mana-flask", "schaden", "lauftempo", "ruestung", "ausweichen", "energieschild");
-    return changes.stream().filter(c -> c.better() == better).min(Comparator.comparingInt(c -> order.contains(c.icon()) ? order.indexOf(c.icon()) : order.size())).orElse(null);
+  static String tooLow(Item item) {
+    return "Erst ab Level " + item.level() + " tragbar.";
   }
 
   /** Was ein Teil alles gibt, in Worten. Das verliert, wer es ablegt. */

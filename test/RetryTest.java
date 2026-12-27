@@ -116,11 +116,11 @@ public class RetryTest {
     die(rig, "Geonor, the Putrid Wolf: Requiem on high.");
     rig.has(true, "Kurz vor deinem Tod rief er „Requiem on high“. Das ist: Strahlen von oben.");
     rig.has(false, "dasselbe angekündigt");
-    rig.has(true, "Deine Resistenz gegen Kälte kennt Vadem noch nicht.");
+    rig.has(true, "% Resistenz gegen Kälte sollten es sein.");
     die(rig, "Geonor, the Putrid Wolf: Solstice of pain.");
     rig.has(true, BEAMS);
     rig.has(true, "Es kommen mehrere Salven kurz nacheinander.");
-    rig.has(true, "Deine Resistenz gegen Kälte kennt Vadem noch nicht.");
+    rig.has(true, "% Resistenz gegen Kälte sollten es sein.");
     rig.has(true, "2-mal gestorben: Das hilft");
     picture(rig, "geonor");
     rig.click("Mehr dazu");
@@ -128,7 +128,7 @@ public class RetryTest {
     rig.has(true, "„Requiem on high“, „Solstice of pain“");
     picture(rig, "geonor-mehr");
     go(rig, "G1_town");
-    rig.has(true, "Deine Resistenz gegen Kälte kennt Vadem noch nicht.");
+    rig.has(true, "% Resistenz gegen Kälte sollten es sein.");
     rig.click("Mehr dazu");
     rig.has(true, BEAMS);
     go(rig, "G1_15");
@@ -221,7 +221,7 @@ public class RetryTest {
     rig.has(true, "Deine Kälte-Resistenz reicht. Flaschen kennt Vadem noch nicht.");
     own.wear(GearCheck.Place.LIFE_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater").replace("Mana", "Life")));
     rig.app.refresh();
-    rig.has(true, "Soweit Vadem deinen Charakter kennt, bist du bereit für diesen Kampf.");
+    rig.has(true, "Deine Ausrüstung reicht für diesen Kampf, soweit Vadem sie kennt.");
   }
 
   private static void estimate() throws Exception {
@@ -230,7 +230,7 @@ public class RetryTest {
     rig.app.allowItems(true);
     rig.app.own().wear(GearCheck.Place.WEAPON, new Item(BOW));
     rig.app.guideWindow().show(GuideWindow.Tab.HERO, "teile");
-    rig.has(true, "Noch unbekannt. Im Spiel zeigt Taste C den Wert.");
+    rig.has(true, "Noch unbekannt, bis Vadem Rüstung oder Schmuck kennt.");
     rig.has(false, "etwa");
     picture(rig, "resistenz-unbekannt");
     rig.app.own().wear(GearCheck.Place.RING, new Item(RING));

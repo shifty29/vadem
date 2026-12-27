@@ -2,26 +2,26 @@
 # conquestcapped.com (Stand 13.12.2026), Erfahrung nach mobalytics.gg.
 
 == HANDBUCH | Handbuch
-- LOHNT | Zu wem muss ich in der Stadt?
+- LOHNT | Händler in der Stadt
   tun: Geh nach jedem Levelaufstieg kurz zu den beiden Händlern. Ein Teil der Ware ist dann neu.
   punkt: Waffen, Rüstung | Akt 1 Renly, Akt 2 Shambrin, Akt 3 Oswald, Akt 4 Dannig, Akt 5 Cedrus
   punkt: Flaschen, Charms, Schmuck | Akt 1 Una, Akt 2 Zarka, Akt 3 Servi, Akt 4 Rog, Akt 5 Elwynian. Hier lässt du auch Ausrüstung in Währung zerlegen (Disenchant).
   punkt: Glücksspiel | Akt 1 Finn, Akt 2 Risu, Akt 3 Alva, Akt 4 Tujen. Du siehst erst nach dem Kauf, was es ist. Zum Leveln nicht nötig.
   punkt: Hooded One | Identifiziert dein ganzes Inventar und nimmt Skillpunkte gegen Gold zurück.
   punkt: Akt 6 | Asala, Doryani und Tavakai verkaufen erst, wenn du sie befreit hast.
-- LOHNT | Was hebe ich auf?
+- LOHNT | Beute: aufheben oder liegen lassen
   worte: liegen lassen verkaufen zerlegen wegwerfen Inventar voll Beute
-  punkt: Immer | Währung, ungeschliffene Gems (Uncut Gems), Uniques. Gold landet beim Drüberlaufen in der Tasche.
+  punkt: Immer | Währung, ungeschliffene Gems (Uncut Gems), Uniques. Gold sammelst du automatisch ein.
   punkt: Meistens | Gelbe (seltene) Sachen für Plätze, an denen du etwas Besseres brauchst.
   punkt: Zum Zerlegen | Sachen mit Runen-Plätzen (Sockets) oder Qualität, sobald du die Salvage Bench hast.
   punkt: Liegen lassen | Weiße und blaue Sachen, die du nie tragen wirst.
-  tipp: Eine gelbe Farbe macht noch kein gutes Teil. Es zählen die Zeilen darauf, zum Beispiel Leben und Resistenzen.
-- LOHNT | Welche Währung macht was?
+  tipp: Gelb allein sagt nichts. Es zählen die Zeilen, zum Beispiel Leben und Resistenzen.
+- LOHNT | Währung
   tun: Rechtsklick auf die Währung, dann Linksklick auf das Teil, das du ändern willst.
   punkt: Transmutation | Macht aus weiß blau.
   punkt: Augmentation | Gibt einem blauen Teil eine zweite Zeile.
   punkt: Regal | Macht aus blau gelb und fügt eine Zeile dazu.
-  punkt: Exalted | Gibt einem gelben Teil noch eine Zeile. Heb sie dir lieber auf.
+  punkt: Exalted | Gibt einem gelben Teil noch eine Zeile. Besser für gute Teile aufheben.
   punkt: Alchemy | Macht aus weiß oder blau sofort gelb.
   punkt: Artificer's Orb | Macht einen Platz für eine Rune (Socket).
   punkt: Jeweller's Orb | Gibt einem Skill mehr Plätze für Support Gems.
@@ -33,18 +33,18 @@
   punkt: Uncut Support Gem | Kommt in einen Skill hinein und verändert ihn, zum Beispiel mehr Geschosse.
   punkt: Spirit | Dein Vorrat für Skills, die dauerhaft laufen. Er wird belegt, nicht verbraucht. Die Kampagne gibt dir insgesamt 100.
   punkt: Uncut Spirit Gem | Gibt so einen dauerhaften Skill. Danach musst du ihn noch einschalten.
-  tipp: Ist ein Gem grau, fehlt dir dafür Level, Stärke, Geschick oder Intelligenz.
-- LOHNT | Mein Skill geht nicht mehr. Warum?
-  tun: Halt im Skillfenster die Maus auf den Skill. Was dir fehlt, steht dort in Rot.
+  tipp: Ist ein Gem grau, fehlen Level, Stärke, Geschick oder Intelligenz.
+- LOHNT | Skill lässt sich nicht benutzen
+  tun: Maus im Skillfenster auf den Skill halten: Was fehlt, steht dort in Rot.
   worte: Skill grau nicht verwendbar gesperrt funktioniert nicht Gem rot
   punkt: Stärke, Geschick, Intelligenz | Die Werte kamen vielleicht von einem Teil, das du gerade abgelegt hast. Zieh es wieder an, oder nimm im Passivbaum einen Punkt mit dem Attribut, das fehlt.
   punkt: Neue Waffe | Viele Angriffe gehen nur mit ihrer eigenen Waffenart. Mit der alten Waffe geht der Skill wieder.
   punkt: Zwei Waffen-Sets | Ein Skill kann an ein Set gebunden sein. Wechsle mit Taste X und probier es noch einmal.
   punkt: Dauerhafter Skill aus | Er braucht freies Spirit. Hast du ein Teil mit Spirit abgelegt, reicht es vielleicht nicht mehr. Schalte einen anderen aus oder zieh das Teil wieder an.
   punkt: Ganz verschwunden | Manche Skills stecken in einem Gegenstand („Grants Skill“). Legst du ihn ab, ist der Skill weg, und mit ihm die Support Gems darin.
-  tipp: Behalt das alte Teil, bis du das neue einmal im Kampf ausprobiert hast.
-- LOHNT | Was kann ich später noch ändern?
-  tun: Fast alles aus der Kampagne. Nimm, was dir jetzt hilft.
+  tipp: Das alte Teil behalten, bis das neue im Kampf ausprobiert ist.
+- LOHNT | Was sich später ändern lässt
+  tun: Fast alles aus der Kampagne.
   worte: dauerhaft endgültig umentscheiden Wahl rückgängig Tattoo Venom Draught Relikt Respec
   punkt: Skillpunkte | Der Hooded One nimmt sie gegen Gold zurück.
   punkt: Boni mit Auswahl | Seit 1.0 kannst du sie im Passivbaum umstellen, zum Beispiel den Venom Draught aus Akt 3 oder die Tattoos aus Akt 4. Öffne ihn dafür beim Hooded One. Ältere Anleitungen im Netz nennen diese Wahl noch endgültig.
@@ -52,7 +52,7 @@
   punkt: Nicht rückgängig | Ein Vaal Orb auf einem Teil, zerlegte und verkaufte Sachen, benutzte Währung.
 - LOHNT | Flaschen, Charms und Sterben
   punkt: Flaschen | Füllen sich durch getötete Gegner, am Brunnen in der Stadt und wenn du an einem Checkpoint vorbeiläufst.
-  punkt: Charms | Lösen von selbst aus, zum Beispiel wenn du eingefroren wirst.
+  punkt: Charms | Lösen automatisch aus, zum Beispiel beim Einfrieren.
   punkt: Tod in der Kampagne | Du wachst am letzten Checkpoint auf und verlierst nichts.
   punkt: Tod in Karten | Kostet Erfahrung, aber nie ein Level.
 - LOHNT | Resistenzen
@@ -60,7 +60,7 @@
   punkt: Abzug | Nach jedem Akt 10 % weniger. Akt 2: 10, Akt 3: 20, Akt 4: 30, Akt 5: 40, Akt 6: 50, Karten: 60.
   punkt: Woher | Ringe, Amulett, Gürtel, Stiefel, Handschuhe, Helm und Brust. Dazu die drei Boni von Beira, den Sisters of Garukhan und Blackjaw.
   tipp: Chaos-Resistenz wird erst in den Karten wichtig.
-- LOHNT | Wozu sind die Werkbänke da?
+- LOHNT | Werkbänke
   punkt: Salvage Bench | Ab Akt 1, wenn du Renly die Smithing Tools bringst. Zerlegt Sachen mit Runen-Plätzen oder Qualität in Material.
   punkt: Forgemaster's Bench | Ab Akt 3 über The Molten Vault. Macht aus drei gleichen Gegenständen einen neuen, später auch aus drei Waystones einen höheren.
   punkt: Verisium Anvil | Ab Akt 4 über die Quest The Runeseeker. Brauchst du erst im Endgame.
@@ -74,7 +74,7 @@
   tun: Das sind drei verschiedene Arten von Schutz. Am besten wirkt es, wenn deine Teile bei einer oder zwei davon bleiben.
   punkt: Rüstung (Armour) | Macht körperliche Treffer kleiner. Gegen viele kleine hilft sie gut, gegen einen großen wenig. Feuer, Kälte und Blitz hält sie nicht auf. Passt zu Stärke.
   punkt: Ausweichen (Evasion) | Ein Teil der Treffer geht ganz daneben. Angriffe, bei denen ein Boss rot aufleuchtet, treffen trotzdem. Passt zu Geschick.
-  punkt: Energieschild (Energy Shield) | Ein zweiter Balken vor deinem Leben. Er füllt sich von selbst, sobald du vier Sekunden nichts abbekommst. Gift und Blutung gehen daran vorbei, Chaos-Schaden kostet doppelt so viel davon. Passt zu Intelligenz.
+  punkt: Energieschild (Energy Shield) | Ein zweiter Balken vor deinem Leben. Er füllt sich wieder, sobald du vier Sekunden nicht getroffen wirst. Gift und Blutung gehen daran vorbei, Chaos-Schaden kostet doppelt so viel davon. Passt zu Intelligenz.
   punkt: Ablenken (Deflection) | Ein abgelenkter Treffer macht 40 % weniger Schaden. Das hilft auch gegen rot aufleuchtende Angriffe.
   punkt: Blocken (Block) | Hält einen ganzen Treffer auf, vor allem mit Schild. Gegen rot aufleuchtende Angriffe hilft es nicht.
   tipp: Leben und Resistenzen gehören bei allen dazu. Ohne sie nützt auch viel Rüstung wenig.
@@ -83,16 +83,16 @@
   punkt: Die Punkte dafür | Manche Bücher, das erste lässt The Crowbell fallen, melden zusätzlich „Weapon Set Passive Skill Points“. Das sind keine weiteren Punkte: Jeder davon wird mit einem normalen Skillpunkt bezahlt.
   punkt: Was sie bringen | Für den einen Punkt nimmst du zwei Stellen im Passivbaum: eine für Set 1, eine für Set 2. Es gilt immer nur die vom Set in deiner Hand.
   punkt: Verteilen | Taste P, dann oben rechts zwischen allgemein, Set 1 und Set 2 umschalten. Keystones und Plätze für Jewels gehen damit nicht.
-  punkt: Wechseln | Im Skillfenster legst du fest, mit welchem Set ein Skill läuft. Dann wechselt das Spiel von selbst.
-  tipp: Spielst du nur mit einer Waffe, verteil einfach normale Punkte. Dir entgeht dadurch nichts.
-- LOHNT | Wann bringt mehr Waffenschaden nichts?
+  punkt: Wechseln | Im Skillfenster legst du fest, mit welchem Set ein Skill läuft. Dann wechselt das Spiel automatisch.
+  tipp: Mit nur einer Waffe reichen normale Punkte.
+- LOHNT | Wann Waffenschaden zählt
   tun: Halt im Skillfenster die Maus auf deinen Hauptskill. Dort steht „Attack“ (Angriff) oder „Spell“ (Zauber).
   punkt: Angriffe | Rechnen mit dem Schaden deiner Waffe. Mehr Schaden pro Sekunde macht sie direkt stärker.
   punkt: Zauber | Bringen ihren eigenen Schaden mit, der Schaden auf der Waffe zählt nicht. Es zählen „+ Level aller Skills“ und mehr Zauberschaden (Spell Damage).
   punkt: Begleiter | Ihr Schaden kommt vom Level ihres Gems und von Zeilen mit „Minions“.
   punkt: Falsche Waffenart | Viele Angriffe gehen nur mit ihrer eigenen Waffe. Eine starke Keule hilft nicht, wenn deine Skills einen Bogen brauchen.
   punkt: Was du dafür verlierst | Kostet dich die neue Waffe den Schild oder eine Resistenz, kann sie trotzdem die schlechtere Wahl sein.
-- LOHNT | Wann darf ich vom Build abweichen?
+- LOHNT | Vom Build abweichen
   tun: Ein Build zeigt, wie dein Charakter auf diesem Level gedacht ist. Unterwegs darf vieles anders sein.
   punkt: In Ordnung | Ein anderes Teil mit mehr Leben oder Resistenzen. Ein anderes Support Gem, solange dir das richtige fehlt. Punkte in anderer Reihenfolge, wenn sie auf dem Weg liegen.
   punkt: Besser nicht | Ein anderer Hauptskill, eine andere Waffenart, eine andere Aufstiegsklasse und andere Keystones, das sind die großen Knoten im Passivbaum. Darauf ist alles Übrige abgestimmt.

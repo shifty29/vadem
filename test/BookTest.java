@@ -185,7 +185,7 @@ public class BookTest {
     state(rig, CROWBELL, "ungeklärt");
     state(rig, UNA, "ungeklärt");
     rig.app.guideWindow().show(GuideWindow.Tab.HERO, "boni");
-    rig.has(true, "Du hast ein Buch mit 2 Punkten gelesen, aber nicht am Fundort.");
+    rig.has(true, "Ein Buch mit 2 Punkten hast du nicht am Fundort gelesen.");
     rig.clickBelow("Hast du die schon?", "+2 Punkte im Passivbaum");
     rig.has(true, "Bietet sie The Lost Lute noch an");
     Shots.save0(rig.app, "buch-ungeklaert");

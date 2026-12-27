@@ -12,6 +12,8 @@ import java.util.stream.Stream;
 /** Der Reiter „Jetzt“: was jetzt zu tun ist und wofür, darunter Hilfe, der Rest des Gebiets und Freiwilliges. */
 final class NowTab {
   private static final int MOST_TIPS = 3;
+  /** Bis zu diesem Gebiet, The Red Vale, stehen die Hinweise zur Bedienung unten im Fenster. */
+  private static final String LEARNED = "G1_5";
 
   private final App app;
   private final Board board;
@@ -75,7 +77,7 @@ final class NowTab {
     if (!buys.isEmpty()) shopping(buys);
     stuck(route, buys);
     if (isAsking() && isResting(route) && fight == null && left == null) {
-      board.heading("Kurze Frage");
+      board.heading("Offene Frage");
       question();
     }
     var undone = next == null || !isMain && lead.isChosen() ? List.<Guide.Step>of() : elsewhere(route.elsewhere().stream().filter(s -> !s.equals(next)).toList(), next);
@@ -99,9 +101,15 @@ final class NowTab {
   static String label(Route route, Lead lead, boolean brief) {
     return switch (lead.kind()) {
       case MAIN -> route.isEndgame() ? "Hauptquest" : "Hauptweg";
-      case AIM -> "Dein Ziel" + (brief ? "" : ": " + route.guide().nameOf(lead.goal()));
+      case AIM -> "Dein Ziel" + (brief ? "" : aim(route, lead));
       case SIDE, DETOUR -> lead.goal() == null ? "Abstecher" : "Abstecher für " + lead.goal().gain();
     };
+  }
+
+  /** Den Namen nur, wenn ihn nicht schon der Titel darunter nennt. */
+  private static String aim(Route route, Lead lead) {
+    String name = route.guide().nameOf(lead.goal());
+    return (lead.title().contains(name) ? "" : ": " + name) + (lead.goal().gain().isEmpty() ? "" : ", " + lead.goal().gain());
   }
 
   /** Der eine Schritt, der jetzt dran ist. Darunter steht, was man hier mitnehmen kann, und immer der Hauptweg. */
@@ -112,9 +120,9 @@ final class NowTab {
       if (lead.isMain()) readiness(lead.step());
     });
     // Was der Hauptweg macht und worauf man beim Boss achtet, steht hier schon an seinem Platz. Nur das andere braucht noch eine Zeile.
-    String note = lead.kind() == Lead.Kind.DETOUR ? app.guide().nameOf(progress.aim()) + " bleibt gemerkt." : lead.offer() != null ? app.route().opportunity(lead.offer()) : lead.isMain() ? lead.note() : "";
+    String note = lead.kind() == Lead.Kind.DETOUR ? "" : lead.offer() != null ? app.route().opportunity(lead.offer()) : lead.isMain() ? lead.note() : "";
     if (!note.isEmpty()) board.text(note, 12.5, false, Theme.SOFT);
-    if (lead.offer() != null) board.link(lead.offer().gain() + " mitnehmen, " + app.guide().nameOf(progress.aim()) + " bleibt gemerkt", window.then(() -> app.remember("abstecher " + lead.offer().key())));
+    if (lead.offer() != null) board.link("Zuerst mitnehmen, dann zurück zu " + app.guide().nameOf(progress.aim()), window.then(() -> app.remember("abstecher " + lead.offer().key())));
     if (lead.kind() == Lead.Kind.DETOUR && progress.detour() != null) board.link("Zurück zu " + app.guide().nameOf(progress.aim()), window.then(() -> app.remember("abstecher-aus")));
     if (lead.isMain() && lead.goal() != null) board.link("Ziel lösen", window.then(() -> app.remember("verfolgen-aus")));
     if (!lead.isMain() && next != null && !next.equals(lead.step())) mainWay(next);
@@ -125,7 +133,7 @@ final class NowTab {
     var goal = app.progress().arrived();
     if (goal == null) return;
     board.gap(3);
-    board.fact("gut", "Ziel erreicht: " + app.guide().nameOf(goal) + ". Jetzt geht es auf dem Hauptweg weiter.", Theme.TEXT);
+    board.fact("gut", "Ziel erreicht: " + app.guide().nameOf(goal) + ". Weiter auf dem Hauptweg.", Theme.TEXT);
     board.gap(3);
   }
 
@@ -170,7 +178,7 @@ final class NowTab {
 
   private void finished(Route route) {
     board.heading(route.isEndgame() ? "Die Hauptquest ist geschafft" : "Die Kampagne ist geschafft");
-    board.text(route.isEndgame() ? "Ab jetzt suchst du dir aus, was du spielst. Das gibt es alles:" : "So geht es danach weiter:", 13, false, Theme.TEXT);
+    board.text(route.isEndgame() ? "Ab hier ist alles freiwillig:" : "So geht es weiter:", 13, false, Theme.TEXT);
     board.gap(6);
     steps.rows(app.guide().pages(Guide.ENDGAME).stream().filter(s -> !app.progress().isDone(s)).toList(), false);
   }
@@ -192,10 +200,9 @@ final class NowTab {
     var chart = app.guide().atlas().chart(progress.zone);
     board.heading("Diese Karte");
     board.part("Boss", chart.bosses().isEmpty() ? "" : String.join(" / ", chart.bosses()));
-    if (chart.hasBeacon()) board.part("Danach", "Aktiviere den Precursor Beacon. Er deckt ein Stück vom Atlas auf.");
+    if (chart.hasBeacon()) board.part("Danach", "Precursor Beacon aktivieren, er deckt ein Stück vom Atlas auf.");
     if (chart.isSingleTry()) board.part("Achtung", chart.tries());
-    else board.part("Versuche", "Wie oft du dich wiederbeleben kannst, stand auf dem Waystone unter „Revives Available“.");
-    if (!app.guide().atlas().isKnown(progress.zone)) board.part("Neu", "Diese Karte kennt Vadem noch nicht, vielleicht kam sie mit einem Update. Boss und Besonderheiten fehlen deshalb. Die Stufe ist aus dem Gebietslevel abgeleitet und zählt nicht für die Hauptquest. Reicht sie dort wirklich, hak den Schritt selbst ab.");
+    if (!app.guide().atlas().isKnown(progress.zone)) board.part("Neu", "Diese Karte kennt Vadem noch nicht. Die Stufe ist aus dem Gebietslevel abgeleitet und zählt nicht für die Hauptquest. Reicht sie dort, hak den Schritt selbst ab.");
     if (progress.deathsInMap() > 0) board.part("Tode", progress.deathsInMap() == 1 ? "Einer in dieser Karte." : progress.deathsInMap() + " in dieser Karte.");
     board.gap(4);
   }
@@ -209,7 +216,7 @@ final class NowTab {
     String field = progress.lastField();
     boolean lost = progress.hasLost(field) && (step.section().isAnyMap() || step.section().id().equals(field));
     boolean open = checking.equals(step.key());
-    ask((lost ? "In " + app.guide().nameOf(field) + " bist du zuletzt gestorben. " : "") + asked(step) + (open ? "\n\nSo siehst du nach: " + (step.get("nachsehen").isEmpty() ? app.route().finish(step) : step.get("nachsehen")) : ""),
+    ask((lost ? "In " + app.guide().nameOf(field) + " bist du zuletzt gestorben. " : "") + asked(step) + (open ? "\n\nNachsehen: " + (step.get("nachsehen").isEmpty() ? app.route().finish(step) : step.get("nachsehen")) : ""),
         yes(step), notYet(step),
         open ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> {
           checking = "";
@@ -224,7 +231,7 @@ final class NowTab {
    */
   private void howDidItGo(Guide.Step fight) {
     boolean isWon = app.progress().isHalfway(fight);
-    ask(app.route().question(fight) + (isWon ? "" : "\nDaran erkennst du es: " + app.route().finish(fight)),
+    ask(app.route().question(fight) + (isWon ? "" : (app.route().finish(fight).isEmpty() ? "" : "\nErkennbar daran: " + app.route().finish(fight))),
         new Board.Button("Ja, weiter", Board.Look.MAIN, won(fight).click()), notYet(fight));
   }
 
@@ -248,7 +255,7 @@ final class NowTab {
     else if (lead.isChosen() && Route.isAnywhere(lead.step()) && !route.isHere(lead.step()) && !route.question(lead.step()).isEmpty()) board.question(route.question(lead.step()), yes(lead.step()), notYet(lead.step()));
     // Wer sich den Weg aufgeklappt hat, sucht ihn gerade. Das geht einem Hinweis zum Hauptweg vor.
     else if (lead.isChosen() && lead.way() == Lead.Way.HERE && details.equals(lead.step().key()) && !lead.step().get("weg").isEmpty()) board.text(lead.step().get("weg"), 12.5, false, Theme.SOFT);
-    else if (lead.offer() != null && lead.note().equals(route.opportunity(lead.offer()))) board.link(lead.note() + " Mitnehmen?", window.then(() -> app.remember("abstecher " + lead.offer().key())));
+    else if (lead.offer() != null && lead.note().equals(route.opportunity(lead.offer()))) board.link("Abstecher: " + lead.note(), window.then(() -> app.remember("abstecher " + lead.offer().key())));
     else if (!lead.note().isEmpty()) board.text(lead.note(), 12.5, false, Theme.SOFT);
     else nearby(lead);
   }
@@ -315,7 +322,7 @@ final class NowTab {
   private void leftBehind(Route route) {
     int missed = route.missedBonuses().size();
     if (missed == 0 || !route.isEndgame() || !route.isInTown() || app.progress().mapsOpened() > 0) return;
-    board.link(missed == 1 ? "Dir fehlt noch 1 dauerhafter Bonus aus der Kampagne" : "Dir fehlen noch " + missed + " dauerhafte Boni aus der Kampagne", () -> window.show(GuideWindow.Tab.HERO, "boni"));
+    board.link(missed == 1 ? "1 dauerhafter Bonus aus der Kampagne fehlt noch" : missed + " dauerhafte Boni aus der Kampagne fehlen noch", () -> window.show(GuideWindow.Tab.HERO, "boni"));
     board.gap(3);
   }
 
@@ -338,18 +345,18 @@ final class NowTab {
     String version = app.newVersion();
     if (!version.isEmpty()) {
       if (app.isUpdating()) ask("Vadem " + version + " wird geladen. Danach öffnet sich das Installationsprogramm.");
-      else ask("Vadem " + version + " ist da, du hast " + App.VERSION + ". Beim Aktualisieren bleibt dein Stand erhalten.",
-          new Board.Button("Aktualisieren", Board.Look.MAIN, app::update), new Board.Button("Was ist neu?", Board.Look.SECOND, () -> app.opener().page(Updates.LATEST)), new Board.Button("Später", Board.Look.QUIET, () -> app.offerUpdate("")));
+      else ask("Vadem " + version + " ist verfügbar (installiert: " + App.VERSION + "). Dein Stand bleibt erhalten.",
+          new Board.Button("Aktualisieren", Board.Look.MAIN, app::update), new Board.Button("Neuigkeiten", Board.Look.SECOND, () -> app.opener().page(Updates.LATEST)), new Board.Button("Später", Board.Look.QUIET, () -> app.offerUpdate("")));
     } else if (app.settings().isUpdateQuestionOpen()) {
-      ask("Darf Vadem beim Start nachsehen, ob es eine neue Version gibt? Es fragt dafür nur bei GitHub nach und verschickt nichts über dich oder dein Spiel. GitHub sieht dabei deine IP-Adresse, wie jede Website.",
+      ask("Darf Vadem beim Start bei GitHub nachsehen, ob es eine neue Version gibt? Über dich und dein Spiel wird nichts verschickt. GitHub sieht deine IP-Adresse, wie jede Website.",
           new Board.Button("Ja", Board.Look.MAIN, () -> app.allowUpdates(true)), new Board.Button("Nein", Board.Look.SECOND, () -> app.allowUpdates(false)));
     } else if (app.hero().isForeign() && app.settings().get("sprachhinweis", 1) == 1) {
-      ask(app.hero().isTranslated() ? "Dein Spiel läuft nicht auf Englisch. Gebiete, Level und Tode erkennt Vadem trotzdem. Bei Quests und Bossen fragt es dich, dort versteht es bisher nur die englische Fassung."
-              : "Vadem sieht dein Level nicht. Vermutlich läuft das Spiel auf Deutsch: Level, Punkte und Bosse erkennt Vadem nur in der englischen Fassung. Die Gebiete stimmen trotzdem.",
+      ask(app.hero().isTranslated() ? "Dein Spiel läuft nicht auf Englisch. Gebiete, Level und Tode erkennt Vadem trotzdem, nach Quests und Bossen fragt es dich."
+              : "Vadem sieht dein Level nicht. Vermutlich läuft das Spiel auf Deutsch. Level, Punkte und Bosse erkennt Vadem nur in der englischen Fassung, Gebiete in beiden.",
           new Board.Button("Verstanden", Board.Look.SECOND, window.then(() -> app.settings().set("sprachhinweis", 0))));
     } else if (app.settings().isKeyQuestionOpen() && app.hero().level() > 1 && app.route().isInTown()) {
-      ask("Vadem kann Platz machen, wenn du im Spiel das Inventar oder die Skills öffnest, und dir ein Teil gleich nach Strg+C zeigen. Dafür sieht es nach, ob du gerade " + letters()
-              + ", Strg, Alt, Enter oder Esc drückst, aber nur, solange das Spiel vorn ist. Gemerkt wird davon nichts.",
+      ask("Vadem kann zur Seite rücken, wenn du im Spiel Inventar oder Skills öffnest, und ein Teil gleich nach Strg+C zeigen. Dafür prüft es, ob du gerade " + letters()
+              + ", Strg, Alt, Enter oder Esc drückst, nur solange das Spiel vorn ist. Gespeichert wird davon nichts.",
           new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowKeys(true)), new Board.Button("Lieber nicht", Board.Look.SECOND, () -> app.allowKeys(false)));
     }
   }
@@ -369,11 +376,11 @@ final class NowTab {
   /** Beginnt das Log mitten in der Kampagne, fragt Vadem nur einmal nach allem, was davor lag. */
   private void earlier(List<Guide.Step> bonuses) {
     String first = "„" + app.route().todo(bonuses.getFirst()).title() + "“";
-    ask("Vadem kennt deinen Charakter erst, seit er weiter war. Hast du bis dahin alle dauerhaften Boni geholt? Es geht um " + (bonuses.size() == 1 ? first : bonuses.size() + ", zum Beispiel " + first) + ".",
+    ask("Was dein Charakter vorher gemacht hat, steht nicht im Log. Hast du bis dahin alle dauerhaften Boni geholt? Es geht um " + (bonuses.size() == 1 ? first : bonuses.size() + ", zum Beispiel " + first) + ".",
         new Board.Button("Ja, alle", Board.Look.MAIN, window.then(() -> bonuses.forEach(s -> app.remember("haken " + s.key())))),
         new Board.Button("Einzeln durchgehen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "boni")),
         new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true)));
-    board.link("Oder den Charakter einlesen", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
+    board.link("Stattdessen den Charakter einlesen", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
   }
 
   private void question() {
@@ -385,7 +392,7 @@ final class NowTab {
     var step = app.route().openQuestion();
     var together = app.route().askedTogether(step);
     if (!singly && together.size() > 1) {
-      ask(step.get("zusammen") + (unsure ? "\n\nSo siehst du nach: " + app.route().lookUp(together) : ""),
+      ask(step.get("zusammen") + (unsure ? "\n\nNachsehen: " + app.route().lookUp(together) : ""),
           new Board.Button("Ja, alle", Board.Look.MAIN, window.then(() -> together.forEach(s -> app.remember("haken " + s.key())))),
           new Board.Button("Einzeln", Board.Look.SECOND, window.then(() -> singly = true)),
           unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
@@ -393,12 +400,12 @@ final class NowTab {
       return;
     }
     String gain = step.get("lohn");
-    ask(app.route().question(step) + (gain.isEmpty() ? "" : "\nDas gibt: " + gain + ".") + (unsure ? "\n\nSo siehst du nach: " + app.route().lookUp(step) : ""),
+    ask(app.route().question(step) + (gain.isEmpty() ? "" : "\nBelohnung: " + gain + ".") + (unsure ? "\n\nNachsehen: " + app.route().lookUp(step) : ""),
         new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
         new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
         unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
             : new Board.Button("Weiß ich nicht", Board.Look.SECOND, window.then(() -> unsure = true)));
-    if (unsure) board.link("Oder den Charakter einlesen", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
+    if (unsure) board.link("Stattdessen den Charakter einlesen", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
   }
 
   private void ask(String text, Board.Button... answers) {
@@ -435,16 +442,18 @@ final class NowTab {
     board.gap(7);
     if (!advice.knowsResistances()) {
       String icon = Stream.of(GearCheck.ELEMENTS).filter(e -> e[1].equals(elements.getFirst())).map(e -> e[2]).findFirst().orElse("pruefen");
-      board.fact(icon, "Deine Resistenz gegen " + together(elements) + " kennt Vadem noch nicht. Sieh vorher im Spiel mit Taste C nach. Gut sind " + (elements.size() > 1 ? "je " : "") + advice.wantedResistance() + " %.", Theme.TEXT);
+      board.fact(icon, (elements.size() > 1 ? "Je " : "") + advice.wantedResistance() + " % Resistenz gegen " + together(elements) + " sollten es sein. Deine zeigt Taste C.", Theme.TEXT);
     } else if (count == 0) {
       var open = advice.unknownForFight();
-      if (open.isEmpty()) board.fact("gut", "Soweit Vadem deinen Charakter kennt, bist du bereit für diesen Kampf.", Theme.TEXT);
+      if (open.isEmpty()) board.fact("gut", "Deine Ausrüstung reicht für diesen Kampf, soweit Vadem sie kennt.", Theme.TEXT);
       else board.fact("pruefen", "Deine " + (elements.size() == 1 ? elements.getFirst() + "-Resistenz reicht" : "Resistenzen gegen " + together(elements) + " reichen") + ". " + together(open) + " kennt Vadem noch nicht.", Theme.TEXT);
     }
     // Nach mehreren Toden stehen dieselben Tipps gleich darunter.
     if (count == 0 || stuck) return;
     if (!advice.knowsResistances()) board.gap(3);
-    board.link(count == 1 ? "1 Tipp macht diesen Kampf leichter" : count + " Tipps machen diesen Kampf leichter", () -> window.show(GuideWindow.Tab.HERO, ""));
+    // Dieselbe Zahl steht schon oben am Reiter.
+    if (count == advice.tips().stream().filter(t -> t.topic() != Advice.Topic.SHOW).count()) return;
+    board.link(count == 1 ? "1 Tipp für diesen Kampf" : count + " Tipps für diesen Kampf", () -> window.show(GuideWindow.Tab.HERO, ""));
   }
 
   private static String together(List<String> names) {
@@ -496,7 +505,7 @@ final class NowTab {
   }
 
   private void unticked(List<Guide.Step> left) {
-    board.text("Was du schon geschafft hast, klappst du auf und klickst auf „Erledigt“.", 12.5, false, Theme.SOFT);
+    board.text("Schon geschafft: aufklappen, dann „Erledigt“.", 12.5, false, Theme.SOFT);
     board.gap(5);
     steps.rows(left, true);
   }
@@ -513,7 +522,7 @@ final class NowTab {
     if (minor.isEmpty()) return;
     if (good.isEmpty()) board.gap(4);
     fold("Kann warten", minor.size(), () -> {
-      steps.rows(minor, step -> step.kind() == Guide.Kind.LIGA ? "Liga, für die Hauptquest nicht nötig" + (step.get("lohn").isEmpty() ? "" : ". " + step.get("lohn")) : step.get("lohn"));
+      steps.rows(minor, step -> step.kind() == Guide.Kind.LIGA ? "Liga" + (step.get("lohn").isEmpty() ? "" : ", " + step.get("lohn")) : step.get("lohn"));
       if (minor.stream().anyMatch(s -> s.kind() == Guide.Kind.LIGA)) board.link("Ligahinweise ausblenden", window.then(() -> app.remember("liga-aus")));
     });
   }
@@ -521,7 +530,7 @@ final class NowTab {
   /** Eine Zeile für alles, was gerade nicht dran ist. Ein Klick zeigt es darunter. */
   private void fold(String name, int count, Runnable body) {
     boolean open = window.isUnfolded(name);
-    board.link(name + ": " + count + (open ? " ausblenden" : " anzeigen"), window.unfold(name));
+    board.link(name + ": " + count + (open ? " ausblenden" : ""), window.unfold(name));
     if (!open) return;
     board.gap(4);
     body.run();
@@ -543,12 +552,17 @@ final class NowTab {
     board.gap(4);
     if (!isResting(route)) {
       if (!left.isEmpty()) fold("Noch nicht abgehakt", left.size(), () -> unticked(left));
-      if (isAsking()) fold("Kurze Frage", 1, this::question);
+      if (isAsking()) fold("Offene Frage", 1, this::question);
     }
     if (!done.isEmpty()) fold("Erledigt", done.size(), () -> steps.rows(done, false));
-    if (route.isInTown() && !route.isEndgame()) board.link("Wer ein Ausrufezeichen hat und ob du hin musst", () -> window.show(GuideWindow.Tab.LOOKUP, "wozu"));
+    if (route.isInTown() && !route.isEndgame()) board.link("Personen und Quests", () -> window.show(GuideWindow.Tab.LOOKUP, "wozu"));
     map();
-    keys();
+    if (isNew()) keys();
+  }
+
+  /** Wer gerade anfängt, sieht noch, wie Vadem bedient wird. Danach steht das nur in den Einstellungen und in der Hilfe. */
+  private boolean isNew() {
+    return app.progress().highestAct() == 1 && !app.progress().wasVisited(LEARNED);
   }
 
   /** Mit welchen Tasten man beide Fenster aus dem Weg räumt. Man braucht sie genau dann, wenn eins gerade im Weg ist. */
@@ -567,14 +581,14 @@ final class NowTab {
     if (!app.settings().isMapOn() || app.route().isInTown()) return;
     int count = app.maps().of(progress.zone).size();
     if (count == 0 && !Atlas.isMap(progress.zone) && progress.markersOf(progress.zone).isEmpty() && !app.mapWindow().isEditing())
-      board.link("Keine Karte für dieses Gebiet. Eigene anlegen", window.then(() -> app.mapWindow().setEditing(true)));
+      board.link("Eigene Karte anlegen", window.then(() -> app.mapWindow().setEditing(true)));
     if (count == 0) return;
     int now = Math.min(progress.mapChoice(progress.zone), count - 1);
     String note = app.maps().of(progress.zone).get(now).note();
-    if (!note.isEmpty()) board.text("Zur Karte: " + note, 12.5, false, Theme.SOFT);
+    if (!note.isEmpty()) board.text("Karte: " + note, 12.5, false, Theme.SOFT);
     var links = new ArrayList<Board.Choice>();
     if (count > 1) links.add(new Board.Choice("Andere Skizze zeigen (" + (now + 1) + " von " + count + ")", false, window.then(() -> app.remember("karte " + progress.zone + " " + (now + 1) % count))));
-    links.add(new Board.Choice("Zeichen auf der Karte erklären", false, () -> window.show(GuideWindow.Tab.LOOKUP, "zeichen")));
-    board.links(links);
+    if (isNew()) links.add(new Board.Choice("Zeichen auf der Karte erklären", false, () -> window.show(GuideWindow.Tab.LOOKUP, "zeichen")));
+    if (!links.isEmpty()) board.links(links);
   }
 }

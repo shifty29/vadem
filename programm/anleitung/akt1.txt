@@ -35,6 +35,7 @@
 #     genau: Name | Text        Einzelheiten, nur unter „Mehr dazu“, beliebig oft
 #     ort: Name                 der Schritt spielt in einem Gebiet ohne eigenen Abschnitt. Steht man dort, ist er dran.
 #     dabei: Frage              so heißt die Abgabe, solange der Fund noch nicht abgehakt ist. Im selben Gebiet erscheint sie erst danach.
+#     ausgang: ja               der Schritt führt nur in das nächste Gebiet, falls das nicht schon der Titel sagt (Eingang, Ausgang, Weiter, Durch, Abstieg)
 #     bleibt: ja                hakt sich nicht von selbst ab, nur weil du weiter bist. Mit einer „frage“ dabei fragt
 #            Vadem ab dem nächsten Besuch in der Stadt danach, statt den Schritt weiter groß zu zeigen.
 #     vorschnell: ja            der Satz unter „fertig“ fällt manchmal schon im Kampf: Spricht der Boss danach weiter, lebt er noch
@@ -60,21 +61,21 @@ level: 1
 weiter: G1_town
 wp: nein
 - STORY | The Bloated Miller töten
-  tun: Waffe aus den Truhen nehmen und ausrüsten, dann den Müller töten.
+  tun: Waffe aus den Truhen nehmen und anlegen.
   weg: Immer am Fluss entlang. Er steht direkt vor dem Tor zum Lager.
-  boss: Er holt weit mit der Axt aus. Zur Seite rollen, dann angreifen.
+  boss: Weiter Schwung mit der Axt: zur Seite rollen, dann angreifen.
   ende: Eine Stimme am Tor sagt „Well done! Please come inside.“
   quest: Reaching Clearfell
   fertig: Mortimer: Well done! Please come inside. || gebiet G1_town
 - STORY | Durch das Tor ins Lager
-  tun: Hinter dem Müller durch das Tor. Das Clearfell Encampment ist deine Stadt für ganz Akt 1.
+  tun: Das Clearfell Encampment ist deine Stadt für Akt 1.
   fertig: gebiet G1_town
   quest: Reaching Clearfell
 
 == G1_town | Clearfell Encampment
 weiter: G1_2
 - STORY | Mit Renly reden, dann nach Clearfell
-  tun: Renly ist der Schmied. Nimm seinen Skill Gem, setz ihn ein und verlass das Lager.
+  tun: Renly, den Schmied, ansprechen, seinen Skill Gem einsetzen und das Lager verlassen.
   quest: Reaching Clearfell
 
 == G1_2 | Clearfell
@@ -82,35 +83,35 @@ level: 2
 von: G1_town
 weiter: G1_4
 - STORY | Ausgang zu The Grelwood finden
-  tun: Siehst du den Wegpunkt, nimm ihn mit: Geh nah an die blau leuchtende Steinplatte, dann ist er freigeschaltet.
-  weg: Lauf nach oben. Der Ausgang liegt meistens oben rechts, hinter einer Brücke.
+  tun: Unterwegs den Wegpunkt freischalten: nah an die blau leuchtende Steinplatte gehen.
+  weg: Nach oben. Der Ausgang liegt meist oben rechts hinter einer Brücke.
   quest: Secrets in the Dark
-  tipp: Wenn dir am Anfang roter Nebel den Weg versperrt, benutz einmal einen Skill. Dann geht er weg.
+  tipp: Roter Nebel am Anfang verschwindet, sobald du einen Skill benutzt.
 - LOHNT | Beira töten und ihren Kopf benutzen
-  tun: Kopf aufheben (Head of the Winter Wolf), im Inventar mit rechts anklicken.
+  tun: Head of the Winter Wolf aufheben und im Inventar mit rechts anklicken.
   weg: Sie ist immer ganz oben auf der Karte.
-  boss: Eissplitter und Eisrunen am Boden, bleib in Bewegung. Tote Wölfe belebt sie wieder.
+  boss: In Bewegung bleiben, Eissplitter und Eisrunen liegen am Boden. Tote Wölfe belebt sie wieder.
   ende: Der Kopf liegt nicht mehr im Inventar und deine Kälte-Resistenz ist 10 % höher.
   lohn: +10 % Kälte-Resistenz
   bonus: ja
   ziel: Beira
   frage: Hast du den Wolfskopf von Beira im Inventar mit rechts angeklickt?
   ring: 34570 Head of the Winter Wolf
-  warum: Bleibt für immer. Der Endboss von Akt 1 macht viel Kälteschaden.
-  tipp: Wenn sie dich dauernd umhaut, mach erst ein oder zwei Level und komm per Wegpunkt wieder.
+  warum: Der Endboss von Akt 1 macht viel Kälteschaden.
+  tipp: Ist sie noch zu stark, hilft ein Level mehr. Zurück geht es per Wegpunkt.
   fertig: has received +10% to [Resistances|Cold Resistance]
 - LIGA | Varric befreien
   ziel: Varric
   tun: Wachen am Gefangenenwagen töten, Wagen öffnen.
   ende: Varric steht danach in der Stadt.
   quest: A Call to Arms
-  warum: Startet die Liga: Vorräte sammeln, Schlachten schlagen, Beute holen. Die Story braucht das nicht.
+  warum: Startet die Liga: Vorräte sammeln, Schlachten schlagen, Beute holen.
   fertig: Varric: Stay the course. || in G1_town Varric: A word, if you have a moment
 - KANN | The Devourer in der Höhle Mud Burrow töten
   hiess: Mud Burrow mit The Devourer
-  tun: Boss töten, Belohnung bei Renly in der Stadt holen.
+  tun: Belohnung danach bei Renly in der Stadt.
   weg: Die Höhle liegt links oder rechts vom Start, direkt neben dem Wegpunkt.
-  boss: Ein Wurm, der unter dir auftaucht. Lauf los, sobald sein Kopf grün wird.
+  boss: Taucht unter dir auf: loslaufen, sobald sein Kopf grün wird.
   lohn: Skill Gem (Level 2), Support Gem (Level 1)
   quest: Treacherous Ground
   fertig: gebiet G1_3
@@ -124,9 +125,9 @@ level: 3
 von: G1_2
 wp: nein
 - KANN | The Devourer töten
-  tun: Boss töten, danach zurück nach Clearfell. Belohnung bei Renly.
-  weg: Einfach tiefer in die Höhle. Sie ist eine Sackgasse.
-  boss: Taucht unter dir auf. Lauf los, sobald sein Kopf grün wird. Nach dem roten Blitz der Giftsalve ausweichen.
+  tun: Belohnung danach bei Renly in der Stadt.
+  weg: Ganz hinten in der Höhle, sie hat nur einen Weg.
+  boss: Taucht unter dir auf: loslaufen, sobald sein Kopf grün wird. Nach dem roten Blitz kommt eine Giftsalve.
   lohn: Skill Gem (Level 2), Support Gem (Level 1)
   quest: Treacherous Ground
 
@@ -136,28 +137,26 @@ von: G1_2
 weiter: G1_5
 - STORY | Eingang zu The Red Vale finden
   tun: Dort holst du drei Runen für Renly.
-  weg: Folge dem Fluss gegen die Strömung. Er führt immer zu The Red Vale.
+  weg: Dem Fluss gegen die Strömung folgen.
   quest: Secrets in the Dark
-  warum: Am Tree of Souls hängt der Hooded One. Nur mit den Runen bekommst du ihn frei.
-  tipp: Die vier wichtigen Orte liegen wie die Ecken einer Raute. Hast du einen gefunden, liegt der nächste schräg daneben.
+  warum: Die Runen befreien den Hooded One am Tree of Souls.
+  tipp: Die vier wichtigen Orte liegen wie die Ecken einer Raute, der nächste also schräg neben dem ersten.
 - LOHNT | Wegpunkt am Tree of Souls holen
   karte: checkpoint
-  tun: Geh nah an die blau leuchtende Steinplatte am Baum, dann ist er freigeschaltet.
-  weg: Folge den leuchtenden Wurzeln am Boden. Sie führen alle zum Baum.
-  warum: Hierher musst du gleich zurück.
+  tun: Hierher musst du gleich zurück.
+  weg: Den leuchtenden Wurzeln am Boden folgen.
   fertig: gebiet G1_5 -> gebiet G1_4
 - LOHNT | The Grim Tangle: Wegpunkt holen und zurück
   karte: checkpoint
-  tun: Kurz hineingehen, bis zum Wegpunkt laufen, wieder raus.
-  weg: Folge den Pilzen am Boden, sie wachsen Richtung Eingang.
-  warum: Später reist du direkt hin und sparst dir den Weg.
+  tun: Kurz hinein bis zum Wegpunkt. Das spart dir später den Weg.
+  weg: Den Pilzen am Boden zum Eingang folgen.
   fertig: gebiet G1_6
 - LOHNT | Kessel in Areagne's Hut anklicken
   ziel: Kessel
   karte: checkpoint
-  tun: Kessel anklicken und wieder gehen. Dafür musst du nicht kämpfen.
+  tun: Nur den Kessel anklicken, dafür musst du nicht kämpfen.
   weg: Die Hexenhütte ist einer der vier wichtigen Orte. Neben ihr steht ein Checkpoint.
-  boss: Klickst du weiter, kommt Areagne. Sie ist der härteste frühe Kampf, lass sie stehen.
+  boss: Beim Weiterklicken kommt Areagne, der schwerste frühe Kampf. Sie ist freiwillig.
   lohn: bessere Lebens- und Manaflasche
 - LIGA | Vorratskiste für Varric
   tun: Wachen töten, Kiste öffnen.
@@ -165,7 +164,7 @@ weiter: G1_5
   fertig: Varric: Ah. There ye are.
 - KANN | Nebenboss Gerung, the Brambleghast
   karte: checkpoint
-  tun: Nur machen, wenn du dich sicher fühlst.
+  tun: Schwerer Kampf für dieses Level.
   weg: Meist in derselben Ecke wie der Eingang zu The Red Vale.
   boss: Sein Sprung kann dich sofort töten. Ranken schnell zerstören.
   lohn: Skill Gem (Level 2)
@@ -174,14 +173,14 @@ weiter: G1_5
 level: 5
 von: G1_4
 - STORY | Drei Obelisks of Rust erledigen
-  tun: Rostige Säule anklicken, Gegner töten, Rune aufheben. Das Ganze dreimal.
-  weg: Lauf eine große Runde durch das Gebiet. Eine Säule kann in der Mitte am Fluss stehen.
+  tun: Rostige Säule anklicken, Gegner töten, Rune aufheben, dreimal.
+  weg: Eine große Runde durch das Gebiet. Eine Säule kann in der Mitte am Fluss stehen.
   ende: Du hast Runed Girdle, Runed Guard und Runed Skull Cap. An der dritten Säule kommt der Boss.
   quest: Secrets in the Dark
   tipp: Rechts in der Questliste steht, wie viele Runen noch fehlen.
   fertig: The Rust King:
 - STORY | The Rust King töten, dann in die Stadt
-  tun: Letzte Rune aufheben, Portal in die Stadt, zu Renly.
+  tun: Letzte Rune aufheben, dann per Portal zu Renly.
   boss: Nach zwei Peitschenhieben kommt eine Salve, dazu Ringe aus Schwertern. Seine Krieger zuerst töten.
   ende: In der Questliste steht, dass du die Runen zu Renly bringen sollst.
   quest: Secrets in the Dark
@@ -189,14 +188,14 @@ von: G1_4
   wenn: The Rust King:
   fertig: Una: Good. Now the others!
 - LOHNT | Waffe aus Refined Arms nehmen
-  tun: Waffenständer anklicken. Eine Waffe eine Stufe besser als deine.
+  tun: Waffenständer anklicken, die Waffe ist eine Stufe besser als deine.
   weg: Steht neben einem Checkpoint.
   lohn: Waffe
 
 == G1_town | Clearfell Encampment
 wenn: The Rust King: && gebiet G1_5
 - STORY | Runen zu Renly bringen
-  tun: Renly schmiedet daraus die Runed Spikes. Nimm sie und reise per Wegpunkt nach The Grelwood.
+  tun: Er schmiedet daraus die Runed Spikes. Damit per Wegpunkt nach The Grelwood.
   ende: Die Stacheln liegen im Inventar.
   quest: Secrets in the Dark
   fertig: Una: Good. Now the others!
@@ -207,16 +206,16 @@ wenn: The Rust King: -> gebiet G1_town && gebiet G1_5
 - STORY | Drei Siegel am Tree of Souls zerstören
   karte: checkpoint
   tun: Die drei Runic Seals direkt am Baum anklicken, dann mit Una reden.
-  weg: Leuchtenden Wurzeln folgen oder per Wegpunkt direkt hin.
+  weg: Den leuchtenden Wurzeln nach oder per Wegpunkt.
   ende: Der Hooded One fällt vom Baum. Nach dem ersten Siegel sagt Una „Now the others!“
   quest: Secrets in the Dark
-  tipp: Wenn sich dort nichts anklicken lässt, liegen die Stacheln noch bei Renly.
+  tipp: Lässt sich nichts anklicken, fehlen noch die Stacheln von Renly.
   frage: Sind alle drei Siegel am Tree of Souls zerstört?
   fertig: Una: Good. Now the others! -> gebiet G1_6 || Una: The old magicks still thrive!
 - STORY | Weiter zu The Grim Tangle
   karte: checkpoint
-  tun: Du musst vorher nicht in die Stadt. Una kommt direkt dorthin.
-  weg: Per Wegpunkt, falls du ihn schon hast. Sonst den Pilzen am Boden nach.
+  tun: Direkt weiter, Una kommt dorthin.
+  weg: Per Wegpunkt oder den Pilzen am Boden nach.
   quest: The Mysterious Shade
   wenn: Una: Good. Now the others!
   fertig: Una: Good. Now the others! -> gebiet G1_6 || Una: The old magicks still thrive!
@@ -231,12 +230,12 @@ zaehlt: Una: Good. Now the others!
   weg: Die Wurzeln versperren dir gleich am Anfang den Weg.
   ende: Una sagt „The way is open. Please, hurry.“
   quest: The Mysterious Shade
-  tipp: Solange der Hooded One in The Grelwood noch nicht frei ist, lässt sich Una hier nicht rufen.
+  tipp: Una kommt erst, wenn der Hooded One in The Grelwood frei ist.
   wenn: Una: Good. Now the others! || Una: The old magicks still thrive! || gebiet G1_5 -> gebiet G1_6
   fertig: Una: The old magicks still thrive!
 - STORY | Ausgang zum Friedhof finden
   tun: Er heißt Cemetery of the Eternals.
-  weg: Weg vom Eingang, dorthin, wo es offen wird. Die Särge am Rand weisen zum Friedhof. Bei den Pilzen kannst du auf Ervig treffen, ihn kannst du auslassen.
+  weg: Weg vom Eingang ins Offene. Die Särge am Rand weisen zum Friedhof. Ervig bei den Pilzen ist freiwillig.
   wenn: Una: Good. Now the others! || Una: The old magicks still thrive! || gebiet G1_5 -> gebiet G1_6
   quest: The Mysterious Shade
 - LOHNT | Wegpunkt holen, dann zurück nach The Grelwood
@@ -274,9 +273,9 @@ weiter: G1_11
   fertig: gebiet G1_9
 - STORY | Memorial Gate öffnen
   tun: Mit beiden Schlüsselteilen das große Tor beim Wegpunkt anklicken.
-  ende: Lachlann sagt „At last! It's open!“ und läuft voraus. Lauf ihm hinterher.
+  ende: Lachlann sagt „At last! It's open!“ und läuft voraus. Ihm folgen.
   quest: Sorrow Among Stones
-  tipp: Wenn das Tor zu bleibt, hast du bei Draven oder Asinia ein Schlüsselteil liegen lassen.
+  tipp: Bleibt das Tor zu, liegt noch ein Schlüsselteil bei Draven oder Asinia.
   wenn: gebiet G1_8 || gebiet G1_9
   fertig: Lachlann: At last! It's open!
 - STORY | Lachlann töten und Ring aufheben
@@ -289,7 +288,7 @@ weiter: G1_11
   fertig: Lachlann: Together... at last...
 - STORY | Weiter in die Hunting Grounds
   karte: Memorial Gate
-  tun: Hast du den Ring von Lachlann (Count Lachlann's Ring) aufgehoben? Una braucht ihn. In den Hunting Grounds sofort den Wegpunkt holen, dann mit Portal in die Stadt zu ihr.
+  tun: Mit Count Lachlann's Ring in die Hunting Grounds, dort den Wegpunkt holen und per Portal zu Una in die Stadt.
   weg: Der Ausgang liegt hinter dem Tor.
   quest: The Trail of Corruption
   wenn: Lachlann: Together... at last...
@@ -312,7 +311,7 @@ seite: ja
   tun: Quer durch die Gruft.
   weg: Vom Eingang gerade durch den runden Raum in der Mitte, dann bis ans andere Ende.
   quest: Sorrow Among Stones
-  tipp: Wenn du ihn dort nicht findest, lauf an der langen Wand entlang, an der auch der Eingang liegt.
+  tipp: Sonst an der langen Wand entlang, an der auch der Eingang liegt.
   fertig: hier Draven, the Eternal Praetor:
 - STORY | Draven töten, Schlüsselteil aufheben
   tun: Danach zurück zum Friedhof.
@@ -326,7 +325,7 @@ seite: ja
   lohn: Varrics Werkbank, Waffe
   quest: Forged in Blood
   warum: Die Liga-Quest mit dem meisten Nutzen beim Leveln.
-  tipp: Varric kommt erst, wenn du ihn befreit hast. Das geht am Gefangenenwagen in Clearfell.
+  tipp: Varric muss dafür befreit sein, am Gefangenenwagen in Clearfell.
 - KANN | Forgotten Riches
   karte: Schatz
   tun: Schalter an einer Säule, die aufleuchtet, wenn du nah dran bist.
@@ -371,7 +370,7 @@ wenn: Lachlann: Together... at last...
   ende: Der Hooded One steht wieder auf. Er kann dir jetzt Gegenstände identifizieren.
   quest: The Mysterious Shade
   warum: Ohne das geht die Hauptquest später nicht weiter.
-  tipp: Falls du den Ring nicht hast: Er lag bei Lachlann auf dem Friedhof.
+  tipp: Fehlt der Ring, liegt er bei Lachlann auf dem Friedhof.
   frage: Hat Una den Ring von Lachlann schon?
   bleibt: ja
   fertig: gebiet G1_14
@@ -402,10 +401,10 @@ weiter: G1_13_1
   kurz: Flieht er, folge ihm.
   herkunft: The Crowbell | Sprich Una im Clearfell Encampment an. Bietet sie The Lost Lute noch an, war das Buch nicht von ihr.
   bonus: ja
-  tipp: Es gibt in Akt 1 noch ein zweites Buch mit 2 Punkten, das von Una für die Laute. Im Chat steht auch etwas von zwei „Weapon Set Passive Skill Points“. Das gehört zu demselben Buch, es sind keine weiteren Punkte. Was es damit auf sich hat, steht im Handbuch unter „Waffen-Sets und ihre Punkte“.
+  tipp: Das zweite Buch in Akt 1 gibt es von Una für die Laute. Die „Weapon Set Passive Skill Points“ im Chat gehören zum selben Buch und sind keine weiteren Punkte. Mehr dazu im Handbuch, „Waffen-Sets und ihre Punkte“.
   fertig: hier You have received 2 Passive Skill Points
 - LOHNT | Eingang zu Freythorn finden
-  tun: Mach das kleine Ritual hier im Gebiet. Danach fliegen Heuschrecken los und zeigen dir den Weg. Steht am Altar „Summon Finn“, ruf ihn und nimm die Quest an.
+  tun: Das kleine Ritual hier im Gebiet machen, danach zeigen Heuschrecken den Weg. Steht am Altar „Summon Finn“, ihn rufen und die Quest annehmen.
   weg: Das Ritual liegt etwa in der Mitte, Freythorn am Rand.
   lohn: dort +30 Spirit
   quest: Ominous Altars
@@ -421,19 +420,19 @@ von: G1_11
 - LOHNT | Drei kleine Altäre erledigen
   mit: The King in the Mists töten
   karte: kleiner Altar
-  tun: Gegner drumherum töten, Altar anklicken, alle neuen Gegner töten. Dann fliegt ein Schwarm Heuschrecken zum nächsten Altar, und du läufst hinterher.
-  weg: Vom großen Altar zieht schwarzer Rauch zu jedem kleinen Altar, der noch fehlt. Folge dem Rauch.
+  tun: An jedem Altar die Gegner töten, ihn anklicken, neue Gegner töten. Ein Heuschreckenschwarm zeigt den Weg zum nächsten.
+  weg: Schwarzer Rauch zieht vom großen Altar zu jedem kleinen, der noch fehlt.
   ende: Kein Rauch und kein Schwarm mehr. In der Questliste steht jetzt der King in the Mists.
   lohn: Weg zu +30 Spirit
   quest: Ominous Altars
-  tipp: Wenn du den Schwarm verlierst, lauf eine Runde am Rand. Die Altäre stehen oft neben Checkpoints.
+  tipp: Ohne Schwarm eine Runde am Rand laufen, die Altäre stehen oft neben Checkpoints.
   zaehler: hier The King in the Mists:
   fertig: hier The King in the Mists: You have your audience || hier The King in the Mists: Find me, Maji
 - LOHNT | The King in the Mists töten
   kurz: Lila Kugeln am Boden umgehen. Bei lila Zeichen auf dir weiterlaufen.
   tun: Flaschen auffüllen, dann den großen Altar anklicken. Danach den Schädel aufheben, den er fallen lässt.
   weg: Der große Altar, von dem der Rauch kam. Oft gegenüber vom Eingang.
-  boss: Der großen lila Kugel zur Seite ausweichen, die kleinen am Boden umgehen. Lila Zeichen auf dir: weiterlaufen. Rotes Zeichen auf dir: stehen bleiben. Sein Totem sofort zerstören.
+  boss: Lila Zeichen auf dir: weiterlaufen. Rotes Zeichen: stehen bleiben. Der großen lila Kugel ausweichen, kleine am Boden umgehen, sein Totem zerstören.
   genau: Große lila Kugel | In der zweiten Hälfte schießt er sie dorthin, wo du gerade stehst. Davor ruft er meist etwas, zum Beispiel „Gate to nothingness!“ oder „The end of meaning is nigh!“. Geh sofort zur Seite.
   genau: Kleine lila Kugeln am Boden | Sie bleiben liegen und explodieren, wenn jemand nah herankommt, auch deine Begleiter.
   genau: Lila Wolken | In der zweiten Hälfte zieht Nebel über den Boden. Bleib nicht darin stehen.
@@ -470,7 +469,7 @@ von: G1_11
   frage: Hast du den Gembloom Skull vom King in the Mists im Inventar mit rechts angeklickt?
   ring: 46213 Gembloom Skull
   warum: Spirit brauchst du für Skills, die dauerhaft laufen, zum Beispiel Auren oder Begleiter.
-  tipp: Wenn der Schädel nicht im Inventar ist, sieh beim großen Altar in Freythorn nach.
+  tipp: Fehlt der Schädel im Inventar, liegt er noch beim großen Altar in Freythorn.
   fertig: hier has received +30 to [Spirit|Spirit] || in G1_town has received +30 to [Spirit|Spirit] || FRGemSkull
 
 == G1_town | Clearfell Encampment
@@ -486,7 +485,7 @@ wenn: geschafft The King in the Mists töten
   vorher: Eingang zu Freythorn finden | Drei kleine Altäre erledigen | The King in the Mists töten | Gembloom Skull benutzen
   ziel: Spirit Gem
   wenn: geschafft Gembloom Skull benutzen
-  tun: Beim Benutzen des Schädels gab es einen Uncut Spirit Gem (Level 4) dazu. Rechtsklick darauf, dauerhaften Skill aussuchen, einsetzen und einschalten.
+  tun: Rechtsklick auf den Uncut Spirit Gem (Level 4), den es zum Schädel gab, dann dauerhaften Skill aussuchen, einsetzen und einschalten.
   warum: Mit den 30 Spirit läuft jetzt dein erster dauerhafter Skill.
 
 == G1_13_1 | Ogham Farmlands
@@ -497,10 +496,10 @@ von: G1_11
 weiter: G1_13_2
 - STORY | Eingang zu Ogham Village finden
   tun: Folge dem Feldweg. Versperren Wagen die Straße, geh durchs Kornfeld daran vorbei und zurück auf den Weg.
-  weg: Der Ausgang liegt an der Wand gegenüber vom Eingang. Welche Ecke, zeigt meist die Weltkarte (Taste U): Lauf dahin, wo dort Ogham Village liegt.
+  weg: An der Wand gegenüber vom Eingang. Welche Ecke, zeigt meist die Lage von Ogham Village auf der Weltkarte (Taste U).
   ende: Du stehst an einer Kreuzung zwischen Kornfeldern. Dahinter geht es ins Dorf.
   quest: The Trail of Corruption
-  tipp: Landest du in einer Sackgasse, geh zurück zu Una's Home und nimm die andere Seite, dort teilt sich der Weg. Kommt am Ende der Karte kein Ausgang, lauf an der Wand entlang.
+  tipp: Bei einer Sackgasse zurück zu Una's Home, dort teilt sich der Weg. Fehlt am Kartenende der Ausgang, an der Wand entlang.
 - LOHNT | Una's Lute holen
   tun: Such das große runde Steinhaus und öffne drinnen die Kiste „Una's Lute Box“. Die Laute dann Una in der Stadt geben.
   weg: Großes rundes Haus mit einem Checkpoint vor der Tür. Wo es liegt, wechselt, oft ist es in der Mitte.
@@ -521,7 +520,7 @@ wenn: gebiet G1_13_1
   hiess: Laute dabei? Zu Una
   tun: Laute geben, Buch nehmen (Book of Specialisation) und im Inventar mit rechts anklicken.
   ende: „You have received 2 Passive Skill Points“ steht im Chat.
-  tipp: Das ist ein anderes Buch als das von Crowbell. Im Chat steht auch etwas von zwei „Weapon Set Passive Skill Points“. Das gehört zu demselben Buch, es sind keine weiteren Punkte.
+  tipp: Ein anderes Buch als das von Crowbell. Die „Weapon Set Passive Skill Points“ im Chat gehören dazu und sind keine weiteren Punkte.
   lohn: +2 Punkte im Passivbaum
   herkunft: Una, für die Laute | Sprich Una im Clearfell Encampment an. Bietet sie The Lost Lute noch an, fehlt dir ihr Buch.
   bonus: ja
@@ -617,7 +616,7 @@ weiter: G2_1
   check: Kälte
   ende: Er fällt auch als Wolf um und der Hooded One spricht zu dir. Danach durch ein Portal in die Stadt.
   quest: The Mad Wolf of Ogham
-  tipp: Im Nebel kommen normale Gegner dazu. Töte sie, das füllt deine Flaschen wieder auf. Heb dir eine Lebensflasche für das letzte Viertel auf, dann werden seine Strahlen gefährlicher.
+  tipp: Die normalen Gegner im Nebel füllen deine Flaschen auf. Im letzten Viertel werden seine Strahlen gefährlicher, dafür eine Lebensflasche aufheben.
   fertig: The Hooded One: Allow me to clear your mind
 - LOHNT | Candlemass im ersten Stock töten
   tun: Boss töten, Candlemass' Essence aufheben und im Inventar mit rechts anklicken.

@@ -28,7 +28,7 @@ final class Advice {
     String page() {
       return switch (topic) {
         case LEVEL -> "Gebietslevel und dein Level";
-        case SKILLS -> "Wann darf ich vom Build abweichen?";
+        case SKILLS -> "Vom Build abweichen";
         case BOSS -> "Resistenzen";
         case GEAR -> pageFor(icon);
         default -> "";
@@ -39,7 +39,7 @@ final class Advice {
   /** Die Seite im Handbuch zu einem Platz der Ausrüstung oder einer Resistenz. Bei Stiefeln geht es ums Lauftempo, dazu gibt es keine. */
   static String pageFor(String icon) {
     return switch (icon) {
-      case "waffe" -> "Wann bringt mehr Waffenschaden nichts?";
+      case "waffe" -> "Wann Waffenschaden zählt";
       case "life-flask", "mana-flask", "charm" -> "Flaschen, Charms und Sterben";
       case "helm", "brust", "handschuhe", "zweithand" -> "Rüstung, Ausweichen und Energieschild";
       case "stiefel" -> "";
@@ -111,17 +111,17 @@ final class Advice {
     if (app.route().isEndgame()) {
       // Im Endgame wählt man selbst, wie schwer es wird. Das hilft immer, nur ein grober Mangel ist wichtiger.
       out.removeIf(t -> t.topic() == Topic.LEVEL);
-      out.add(Math.min(1, out.size()), easierMap("Leichtere Karten bringen dir Level und Ausrüstung. Danach geht auch diese."));
+      out.add(Math.min(1, out.size()), easierMap("Leichtere Karten bringen Level und Ausrüstung."));
       return out;
     }
     if (app.guide().isTrial(place.id())) {
-      out.addFirst(new Tip(Topic.LEVEL, "unique", "Mit ein paar Leveln mehr wiederkommen", "Erst mit der Hauptquest weitermachen", "Die Prüfung läuft dir nicht weg. Jedes Level macht sie leichter, und nichts anderes wartet auf sie.", List.of(), 0, false, null));
+      out.addFirst(new Tip(Topic.LEVEL, "unique", "Mit ein paar Leveln mehr wiederkommen", "Erst mit der Hauptquest weitermachen", "Die Prüfung bleibt offen, und nichts anderes hängt von ihr ab. Mit jedem Level wird sie leichter.", List.of(), 0, false, null));
       return out;
     }
     if (!out.isEmpty()) return out;
     out.addAll(tips());
-    out.addFirst(place.hasStory() ? levelUp(place, "An deinen Werten fällt Vadem nichts auf. Jedes weitere Level bringt mehr Leben und einen Punkt im Passivbaum.")
-        : new Tip(Topic.LEVEL, "unique", "Später wiederkommen", "Erst mit der Hauptquest weitermachen", "Dieses Gebiet ist freiwillig. Mit ein paar Leveln mehr wird es leicht.", List.of(), 0, false, null));
+    out.addFirst(place.hasStory() ? levelUp(place, "An deinen Werten fällt nichts auf. Jedes Level bringt mehr Leben und einen Punkt im Passivbaum.")
+        : new Tip(Topic.LEVEL, "unique", "Später wiederkommen", "Erst mit der Hauptquest weitermachen", "Dieses Gebiet ist freiwillig und wird mit jedem Level leichter.", List.of(), 0, false, null));
     return out;
   }
 
@@ -130,7 +130,7 @@ final class Advice {
   private void points(List<Tip> out) {
     int free = app.progress().pointsToSpend();
     if (free == 0) return;
-    out.add(new Tip(Topic.TREE, "attribute", (free == 1 ? "1 Punkt" : free + " Punkte") + " im Passivbaum verteilen", "Im Spiel Taste P", "Jeder verteilte Punkt macht dich sofort stärker.", List.of(), 95, false, null));
+    out.add(new Tip(Topic.TREE, "attribute", (free == 1 ? "1 Punkt" : free + " Punkte") + " im Passivbaum verteilen", "Im Spiel Taste P", "", List.of(), 95, false, null));
   }
 
   /** Was an einem Skill noch fehlt. planned sind alle Support Gems, die er jetzt haben soll. */
@@ -164,8 +164,8 @@ final class Advice {
   String whereFrom(String id) {
     var source = source(id);
     if (source == null) return "";
-    if (app.progress().isDone(source)) return "Beim Schritt „" + source.title() + "“ gab es schon einen Uncut " + app.gems().type(id) + " Gem dazu. Sieh im Inventar und in der Truhe nach.";
-    return "Dir fehlt noch der " + app.gems().type(id) + " Gem? " + (app.route().towards(source).equals(source) ? source.get("tun") : source.get("quelle"));
+    if (app.progress().isDone(source)) return "Einen Uncut " + app.gems().type(id) + " Gem gab es schon bei „" + source.title() + "“. Er liegt im Inventar oder in der Truhe.";
+    return app.gems().type(id) + " Gem: " + (app.route().towards(source).equals(source) ? source.get("tun") : source.get("quelle"));
   }
 
   private List<String> waysTo(String skill) {
@@ -183,7 +183,7 @@ final class Advice {
       if (gaps.isEmpty()) return;
       var first = gaps.stream().filter(Gap::isNew).findFirst().orElse(gaps.getFirst());
       out.add(new Tip(Topic.SKILLS, "skill-gem", first.isNew() ? first.skill() + " einbauen" : "Support Gems ergänzen",
-          first.isNew() ? "Aus einem Uncut Gem" : first.skill() + ": " + String.join(", ", first.more()), "Das sieht dein Build auf Level " + level + " vor, und du hast es noch nicht.", first.isNew() ? waysTo(first.skill()) : List.of(), 68, false, null));
+          first.isNew() ? "Aus einem Uncut Gem" : first.skill() + ": " + String.join(", ", first.more()), "Aus deinem Build für Level " + level + ".", first.isNew() ? waysTo(first.skill()) : List.of(), 68, false, null));
       return;
     }
     var changes = build.changes(own.skillsSeen(), level);
@@ -191,7 +191,7 @@ final class Advice {
     var fresh = changes.stream().filter(Build.Change::isNew).findFirst().orElse(null);
     String where = fresh == null ? String.join(", ", changes.stream().map(c -> app.gems().name(c.id())).toList())
         : app.gems().name(fresh.id()) + ", aus einem Uncut " + app.gems().type(fresh.id()) + " Gem";
-    out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : "Neuen Skill einbauen", where, "Dein Build sieht das ab deinem Level vor.", fresh == null ? List.of() : waysTo(app.gems().name(fresh.id())), 68, false, null));
+    out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : "Neuen Skill einbauen", where, "Aus deinem Build ab deinem Level.", fresh == null ? List.of() : waysTo(app.gems().name(fresh.id())), 68, false, null));
   }
 
   private void level(List<Tip> out) {
@@ -209,7 +209,7 @@ final class Advice {
   private Tip easierMap(String why) {
     int tier = app.guide().atlas().tier(app.progress().zone, app.progress().zoneLevel);
     return new Tip(Topic.LEVEL, "unique", "Leichtere Karten spielen", tier > 1 ? "Waystone Stufe " + (tier - 1) + " oder niedriger" : "Waystone mit wenigen Zeilen", why,
-        List.of("Nimm Waystones mit wenigen Zeilen. Jede Zeile macht die Karte schwerer, und mit mehr Zeilen hast du weniger Versuche."), 0, false, null);
+        List.of("Waystones mit wenigen Zeilen: Jede Zeile macht die Karte schwerer und kostet Versuche."), 0, false, null);
   }
 
   private Tip levelUp(Guide.Section place, String why) {
@@ -223,7 +223,7 @@ final class Advice {
     var item = own.worn(GearCheck.Place.WEAPON);
     var base = base(item);
     if (base == null) {
-      if (isNew(own.weapon())) out.add(buy("waffe", own.weapon() + " ansehen", act.smith(), sinceShopping("gibt es eine bessere Stufe.", "Auf deinem Level gibt es schon bessere Stufen. Zeig Vadem deine Waffe, dann weiß es, ob sich der Tausch lohnt."), List.of(), 55));
+      if (isNew(own.weapon())) out.add(buy("waffe", own.weapon() + " ansehen", act.smith(), sinceShopping("gibt es eine bessere Stufe.", "Auf deinem Level gibt es bessere Stufen. Ob sich der Tausch lohnt, zeigt sich, sobald Vadem deine Waffe kennt."), List.of(), 55));
       return;
     }
     var verdict = check(item, base).verdict();
@@ -252,9 +252,9 @@ final class Advice {
       known = true;
       var verdict = check(item, base).verdict();
       if (verdict == GearCheck.Verdict.GOOD) continue;
-      out.add(buy(place.icon, best + " " + place.title + " holen", act.mage(), "Du trägst noch eine " + base.name() + ". Die neue füllt pro Schluck mehr auf.", List.of(), verdict == GearCheck.Verdict.BAD ? 80 : 60));
+      out.add(buy(place.icon, best + " " + place.title + " holen", act.mage(), "Füllt pro Schluck mehr auf als deine " + base.name() + ".", List.of(), verdict == GearCheck.Verdict.BAD ? 80 : 60));
     }
-    if (!known && isNew("Flaschen")) out.add(buy("life-flask", best + " Life und Mana Flask holen", act.mage(), sinceShopping("gibt es größere. Sie füllen pro Schluck mehr auf.", "Das ist die beste Stufe für dein Level. Trägst du noch kleinere, füllen die pro Schluck weniger auf."), List.of(), 58));
+    if (!known && isNew("Flaschen")) out.add(buy("life-flask", best + " Life und Mana Flask holen", act.mage(), sinceShopping("gibt es größere. Sie füllen pro Schluck mehr auf.", "Die beste Stufe für dein Level."), List.of(), 58));
   }
 
   private void armour(List<Tip> out) {
@@ -270,9 +270,9 @@ final class Advice {
       }
       if (!bad) continue;
       String who = isJewellery(place) ? act.mage() : place == GearCheck.Place.BELT ? act.smith() + " oder " + act.mage() : act.smith();
-      out.add(buy(place.icon, place.title + " ersetzen", who, "Was du trägst, bringt auf deinem Level fast nichts mehr. Achte auf Leben und Resistenzen.", List.of(who + at(), "Beute: gelbe und blaue Teile"), 50));
+      out.add(buy(place.icon, place.title + " ersetzen", who, "Dein jetziges Teil ist zu schwach für dein Level. Es zählen Leben und Resistenzen.", List.of(who + at(), "Beute: gelbe und blaue Teile"), 50));
     }
-    if (own.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel")) out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), sinceShopping("sind bis " + possible + " % möglich.", "Auf deinem Level sind bis " + possible + " % möglich. Deine kennt Vadem nicht."), List.of(), 34));
+    if (own.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel")) out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), sinceShopping("sind bis " + possible + " % möglich.", "Auf deinem Level sind bis " + possible + " % möglich."), List.of(), 34));
   }
 
   /** Plätze, an denen sicher nichts getragen wird. Neben einer Waffe für zwei Hände bleibt die zweite Hand leer. */
@@ -289,7 +289,7 @@ final class Advice {
     boolean trinket = places.stream().anyMatch(Advice::isJewellery);
     boolean armour = places.stream().anyMatch(p -> !isJewellery(p));
     String who = armour && trinket ? act.smith() + " oder " + act.mage() : armour ? act.smith() : act.mage();
-    out.add(buy(places.getFirst().icon, places.size() == 1 ? names + " anlegen" : "Leere Plätze füllen", who, "Dort trägst du nichts: " + names + ". Jedes Teil ist besser als keins.",
+    out.add(buy(places.getFirst().icon, places.size() == 1 ? names + " anlegen" : "Leere Plätze füllen", who, "Leer: " + names + ". Jedes Teil ist besser als keins.",
         List.of(who + at(), "Beute: Heb jedes blaue und gelbe Teil für diese Plätze auf."), 78));
   }
 
@@ -299,7 +299,7 @@ final class Advice {
     if (missing.isEmpty()) return;
     boolean all = OTHERS.stream().noneMatch(p -> own.worn(p) != null) && own.worn(GearCheck.Place.WEAPON) == null;
     String names = String.join(", ", missing.stream().map(p -> p.title).toList());
-    out.add(new Tip(Topic.SHOW, "zweithand", all ? "Deine Ausrüstung zeigen" : "Die restlichen Teile zeigen", all ? "Geht mit Strg+C im Spiel" : names, all ? "Dann steht hier, was dir fehlt und woher du es bekommst." : "Diese kennt Vadem noch nicht: " + names + ". Vielleicht steckt dort noch eine leichte Verbesserung.", List.of(), 10, false, null));
+    out.add(new Tip(Topic.SHOW, "zweithand", all ? "Deine Ausrüstung zeigen" : "Die restlichen Teile zeigen", all ? "Geht mit Strg+C im Spiel" : names, all ? "Danach steht hier, was fehlt und woher du es bekommst." : "Diese kennt Vadem noch nicht: " + names + ". Vielleicht steckt dort noch eine leichte Verbesserung.", List.of(), 10, false, null));
   }
 
   /** Plätze, zu denen noch nichts gezeigt wurde. Bei einer Waffe für zwei Hände bleibt die zweite Hand leer. */
@@ -462,7 +462,7 @@ final class Advice {
       if (!gain.startsWith("+") && !ascent || elements.stream().anyMatch(e -> bonus(step, e) > 0)) continue;
       var todo = app.route().todo(step);
       out.add(new Tip(Topic.BONUS, "questgegenstand", gain.startsWith("+") ? gain + " nachholen" : "Aufstiegsklasse holen", todo.title() + ", " + todo.section().name(),
-          ascent ? "Das macht mehr aus als jeder andere Bonus der Kampagne." : "Den Bonus behältst du für immer.", List.of(), ascent ? 94 : gain.contains("Passivbaum") ? 70 : 48, false, todo));
+          ascent ? "Das macht mehr aus als jeder andere Bonus der Kampagne." : "", List.of(), ascent ? 94 : gain.contains("Passivbaum") ? 70 : 48, false, todo));
     }
   }
 

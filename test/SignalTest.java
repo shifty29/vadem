@@ -378,10 +378,10 @@ public class SignalTest {
 
   /** Was man weitergibt, wenn etwas nicht stimmt, nennt die Figur nicht beim Namen. */
   private static void report() throws Exception {
-    System.out.println("-- Stimmt nicht?");
+    System.out.println("-- Fehler melden");
     var rig = rig("G1_town", "G1_2");
     rig.line(": Alba has received +10% to [Resistances|Cold Resistance].");
-    rig.click("Stimmt nicht?");
+    rig.click("Fehler melden");
     rig.click("Text ist unklar");
     String text = Files.readString(rig.data.resolve("stimmt-nicht.txt"));
     Checks.check(!text.contains("Alba") && text.contains("Figur Level 4") && text.contains("Cold Resistance"), text.strip());
