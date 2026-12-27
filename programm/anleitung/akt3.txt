@@ -91,6 +91,7 @@ wenn: gebiet G3_4
   tipp: Ändern kannst du die Wahl später im Passivbaum (Taste P). Geht dir oft das Mana aus, nimm die Mana-Regeneration. Sonst Stun Threshold, dann wirst du seltener betäubt.
 
 == G3_2_1 | Infested Barrens
+nach: in die Infested Barrens
 level: 35
 von: G3_3
 weiter: G3_5
@@ -106,6 +107,7 @@ weiter: G3_5
   lohn: seltene Stiefel
 
 == G3_5 | Chimeral Wetlands
+nach: in die Chimeral Wetlands
 level: 36
 von: G3_2_1
 weiter: G3_6_1

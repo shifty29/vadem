@@ -576,8 +576,8 @@ public final class AimTest {
         "Clearfell Encampment  ·  Dein Ziel", "Für Varrics Werkbank zurück nach Clearfell");
     rig.has(true, "Dort Varric befreien.");
     rig.line("Varric: A word, if you have a moment...");
-    station(rig, "Ziel Varrics Werkbank, Varric ist frei", "Dein Ziel: Varrics Werkbank", "Für Varrics Werkbank zurück nach Mausoleum of the Praetor",
-        "Clearfell Encampment  ·  Dein Ziel", "Für Varrics Werkbank zurück nach Mausoleum of the Praetor");
+    station(rig, "Ziel Varrics Werkbank, Varric ist frei", "Dein Ziel: Varrics Werkbank", "Für Varrics Werkbank zurück ins Mausoleum of the Praetor",
+        "Clearfell Encampment  ·  Dein Ziel", "Für Varrics Werkbank zurück ins Mausoleum of the Praetor");
     rig.has(true, "Dort Forged in Blood. Am Blutbecken (Blood Basin) Varric rufen");
     rig.app.remember("haken G1_8/Forged in Blood");
     station(rig, "Hammer in der Tasche", "Dein Ziel: Varrics Werkbank", "Reforging Hammer zu Varric bringen",

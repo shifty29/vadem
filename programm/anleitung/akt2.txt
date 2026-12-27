@@ -1,6 +1,7 @@
 # Vadem, Akt 2. Aufbau siehe akt1.txt.
 
 == G2_1 | Vastiri Outskirts
+nach: in die Vastiri Outskirts
 level: 16
 von: G1_town
 erstmals: Der Hooded One im Clearfell Encampment bringt dich hin.
@@ -139,6 +140,7 @@ weiter: G2_5_1
   wenn: gebiet G2_2
 
 == G2_5_1 | Mastodon Badlands
+nach: in die Mastodon Badlands
 level: 21
 steigt: ja
 von: G2_town
@@ -239,6 +241,7 @@ weiter: G2_4_3
   lohn: Spirit Gem (Level 7)
 
 == G2_4_3 | Buried Shrines
+nach: in die Buried Shrines
 level: 23
 steigt: ja
 von: G2_4_2

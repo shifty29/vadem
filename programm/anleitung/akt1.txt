@@ -250,6 +250,7 @@ zaehlt: Una: Good. Now the others!
   lohn: Support Gem (Level 1)
 
 == G1_7 | Cemetery of the Eternals
+nach: zum Cemetery of the Eternals
 level: 7
 von: G1_6
 weiter: G1_11
@@ -300,6 +301,7 @@ weiter: G1_11
   lohn: Ring
 
 == G1_8 | Mausoleum of the Praetor
+nach: ins Mausoleum of the Praetor
 level: 8
 steigt: ja
 von: G1_7
@@ -340,6 +342,7 @@ wenn: geschafft Forged in Blood
   warum: An dieser Werkbank (Varric's Reforging Bench) verbesserst du Waffen.
 
 == G1_9 | Tomb of the Consort
+nach: in die Tomb of the Consort
 level: 8
 steigt: ja
 von: G1_7
