@@ -27,6 +27,8 @@ public final class Seite {
   private static final Path RELEASED = SITE.resolve("ausgabe.txt");
   /** Regeln für den Auszug aus einer Client.txt. Browser und Dienst lesen dieselbe Datei. */
   private static final Path RULES = SITE.resolve("auszug.txt");
+  /** Öffentlicher Schlüssel für IndexNow. Damit sagt man Bing und anderen Suchmaschinen Bescheid, dass sich etwas geändert hat. */
+  private static final String INDEX_KEY = "a30a796b6678d3cca5de98815288272d";
   private static final Map<Color, String> COLORS = Map.of(Theme.BOSS, "boss", Theme.ZONE, "gebiet", Theme.PERSON, "person", Theme.QUEST, "ding",
       Theme.FIRE, "feuer", Theme.COLD, "kaelte", Theme.LIGHTNING, "blitz", Theme.CHAOS, "chaos");
   /** Was in der Vorführung auf der Startseite passiert: Beschriftung des Knopfs und die Meldungen des Spiels. */
@@ -66,6 +68,7 @@ public final class Seite {
     Files.write(OUT.resolve("statisch/seiten.txt"), pages);
     Files.write(OUT.resolve("statisch/auszug.txt"), rules);
     Files.writeString(OUT.resolve("sitemap.xml"), listed.stream().map(p -> "<url><loc>" + App.WEBSITE + p + "</loc></url>\n").collect(Collectors.joining("", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n", "</urlset>\n")));
+    Files.writeString(OUT.resolve(INDEX_KEY + ".txt"), INDEX_KEY);
     Files.writeString(OUT.resolve("robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + App.WEBSITE + "/sitemap.xml\n");
   }
 

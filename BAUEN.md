@@ -96,7 +96,7 @@ Versionsnummer und Datum stehen nur in `App.java`. F체r eine neue Version dort �
 
 ## Website
 
-`website/bauen.sh` schreibt die fertige Seite nach `website/out`. Texte der Seiten liegen pro Sprache in einem Ordner, zum Beispiel `website/de`. Auf dem Server einmal `website/.env` mit `DOMAIN=...` und `ZUGANG=...` (der Code f체r das Postfach, mindestens 12 Zeichen) und `website/anschrift.txt` f체r das Impressum anlegen, danach bringt `git pull && docker compose up -d --build` im Ordner `website` die neue Fassung online.
+`website/bauen.sh` schreibt die fertige Seite nach `website/out`. Texte der Seiten liegen pro Sprache in einem Ordner, zum Beispiel `website/de`. Auf dem Server einmal `website/.env` mit `DOMAIN=...` und `ZUGANG=...` (der Code f체r das Postfach, mindestens 12 Zeichen) und `website/anschrift.txt` f체r das Impressum anlegen, danach bringt `git pull && docker compose up -d --build` im Ordner `website` die neue Fassung online. `website/melden.sh` sagt danach Bing und anderen Suchmaschinen Bescheid.
 
 ### Dienst: Besuche und Nachrichten
 
