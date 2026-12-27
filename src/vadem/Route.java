@@ -55,9 +55,12 @@ record Route(Guide guide, Progress progress) {
         .max(Comparator.comparingInt(s -> progress.lastVisit(s.section().id()))).orElse(null);
   }
 
-  /** Kam alles, was das Spiel vor diesem Kampf meldet? Sonst war man noch gar nicht dort. */
+  /**
+   * Kam alles, was das Spiel vor diesem Kampf meldet? Sonst war man noch gar nicht dort. Was erst mit demselben Satz
+   * endet wie der Kampf selbst, sagt darüber nichts.
+   */
   private boolean wasReached(Guide.Step fight) {
-    return fight.section().steps().stream().takeWhile(s -> !s.equals(fight)).noneMatch(s -> s.isStory() && !s.get("fertig").isEmpty() && progress.isOpen(s));
+    return fight.section().steps().stream().takeWhile(s -> !s.equals(fight)).noneMatch(s -> s.isStory() && !s.get("fertig").isEmpty() && !s.get("fertig").equals(fight.get("fertig")) && progress.isOpen(s));
   }
 
   List<Guide.Step> doneHere(boolean story) {

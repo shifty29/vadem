@@ -188,6 +188,11 @@ public class RouteTest {
         enter(Progress.isSide(section) ? section.get("von") : town(step));
         Checks.check0(step.equals(rig.app.route().unsure()), "Nach „" + step.key() + "“ kommt keine Frage, sondern " + rig.app.route().unsure());
         rig.click("Ja, weiter");
+        // Der Kampf ist aus, der Schritt aber nicht: Es fehlt noch, was danach zu tun ist.
+        if (!step.get("danach").isEmpty()) {
+          Checks.check0(!rig.app.progress().isDone(step), "Nach dem Sieg fehlt noch etwas: " + step.key());
+          rig.app.remember("haken " + step.key());
+        }
         section.steps().subList(0, section.steps().indexOf(step) + 1).stream().filter(Guide.Step::isStory).forEach(won::add);
         for (var s : rig.app.guide().sections()) for (var x : s.steps()) if (x.get("mit").equals(step.title())) won.add(x);
       } else rig.app.remember("haken " + step.key());
@@ -318,7 +323,7 @@ public class RouteTest {
       var app = player.rig.app;
       if (boss[0].equals("G2_4_3")) player.rig.line("Azarian, the Forsaken Son: She didn't... want me...");
       Checks.check0(player.next().section().id().equals(boss[0]), "Vor dem Sieg: " + player.next().key());
-      player.rig.line("Jemand: " + boss[1]);
+      player.rig.line((boss[0].equals("G2_3") ? "Jamanra, the Risen King" : "Jemand") + ": " + boss[1]);
       same(boss[2], player.next().title(), "Gleich nach dem Sieg in " + app.route().placeName());
       player.rig.has(true, "Portal in die Stadt, nach ");
       Checks.check0(app.route().unsure() == null, "Fragt trotz Meldung");

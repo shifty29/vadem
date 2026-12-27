@@ -30,6 +30,7 @@ public class SignalTest {
         older();
         heart();
         beast();
+        gates();
         side();
         tangle();
         skull();
@@ -340,6 +341,39 @@ public class SignalTest {
     rig = rig("G5_town");
     rig.line("Elwynian: Nice work!");
     Checks.check(!rig.app.progress().isHalfway(step(rig, "Heart of the Blight zerstören")), "In der Stadt sagt derselbe Satz nichts");
+  }
+
+  /** Jamanra am Tor: Sein Satz zählt nur von ihm und nur dort. Kommt er nicht oder von jemand anderem, fragt Vadem in der Stadt. */
+  private static void gates() throws Exception {
+    System.out.println("-- Jamanra in The Halani Gates");
+    String words = "We will finish this, but not today.";
+    String gate = "Asala rufen und drei Tore öffnen";
+    String fight = "Jamanra, the Risen King besiegen";
+    for (String who : List.of("Jamanra", "Jamanra, the Risen King")) {
+      var rig = rig("G2_1", "G2_town", "G2_10_1", "G2_10_2", "G2_town", "G2_2", "G2_3");
+      rig.line(who + ": " + words);
+      Checks.check(done(rig, gate) && done(rig, fight), "Von ihm selbst gesagt: " + who);
+      go(rig, "G2_town");
+      rig.has(false, "Ist Jamanra am Tor");
+    }
+    for (String line : List.of("Alva: " + words, "Asala: " + words, "", ": Alba has been slain.")) {
+      var rig = rig("G2_1", "G2_town", "G2_10_1", "G2_10_2", "G2_town", "G2_2", "G2_3");
+      if (!line.isEmpty()) rig.line(line);
+      Checks.check(!done(rig, gate) && !done(rig, fight), "Kein Sieg nach „" + line + "“");
+      go(rig, "G2_town");
+      rig.has(true, "Ist Jamanra am Tor in den Sandsturm geflohen?");
+      if (line.isEmpty()) {
+        rig.click("Ja, weiter");
+        Checks.check(done(rig, gate) && done(rig, fight), "Ja schließt Tore und Kampf ab");
+        next(rig, "Zarka und Asala ansprechen");
+      } else {
+        rig.click("Noch nicht");
+        next(rig, gate);
+      }
+    }
+    var rig = rig("G2_1", "G2_town", "G2_2");
+    rig.line("Jamanra, the Risen King: " + words);
+    Checks.check(!done(rig, fight), "Woanders sagt derselbe Satz nichts");
   }
 
   private static void beast() throws Exception {

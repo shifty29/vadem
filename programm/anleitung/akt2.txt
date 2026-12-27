@@ -102,13 +102,14 @@ von: G2_2
   ende: Beim ersten Tor sagt sie „Hold them back while I open the gate!“
   quest: The Trail of Corruption
   tipp: Asala hängt fest? Am Checkpoint neu starten (Esc), dann steht sie wieder bei dir.
-  fertig: We will finish this, but not today.
+  fertig: hier Jamanra: We will finish this, but not today.
 - STORY | Jamanra, the Risen King besiegen
   tun: Mit wenig Leben flieht er in den Sandsturm. Das gehört so.
   boss: Blitz. Raus aus dem dunklen Wirbel, bevor er platzt. Wirft er sein Schwert, stell dich in den kleinen Kreis daneben.
   ende: Er sagt „We will finish this, but not today.“ Danach Treppe runter und Portal in die Stadt.
   quest: The Trail of Corruption
-  fertig: We will finish this, but not today.
+  frage: Ist Jamanra am Tor in den Sandsturm geflohen?
+  fertig: hier Jamanra: We will finish this, but not today.
 
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_3
