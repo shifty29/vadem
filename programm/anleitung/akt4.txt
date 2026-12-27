@@ -211,7 +211,7 @@ von: G4_1_1
 - LOHNT | Krutog töten und Matiki befreien
   tun: Nach dem Boss den Käfig mit Matiki anklicken, dann auf dem Schiff mit ihm reden.
   weg: Folge der Lava gegen die Strömung.
-  boss: Leichen explodieren dort, wo sie landen. Seinem Atem seitlich ausweichen.
+  boss: Nicht dort stehen, wo Leichen landen, sie explodieren. Seinem Atem seitlich ausweichen.
   punkt: Weg macht einen Bogen zurück | Trotzdem auf dem breiten Weg bleiben. An der Wand entlang hilft hier nicht.
   ende: Eye of Hinekora lässt sich mit dem Schiff ansteuern.
   lohn: öffnet Eye of Hinekora
@@ -431,7 +431,7 @@ von: G4_11_1b
   check: Feuer, Kälte, Blitz
   ende: Er sagt „What... what have I done?“
   quest: The Search
-  tipp: Vorher die Truhen im Meeting House holen.
+  tipp: Vorher die Truhen im Meeting House holen. Der Kampf hat drei Phasen mit fünf Elementen.
   fertig: Tavakai: What... what have I done?
 
 == G4_town | Kingsmarch

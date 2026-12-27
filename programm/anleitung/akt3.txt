@@ -88,7 +88,7 @@ wenn: gebiet G3_4
   frage: Hast du Servi das Schlangengift gebracht?
   ring: 52660 Venom Draught
   quest: The Slithering Dead
-  tipp: Bei Manamangel die Mana-Regeneration, sonst Stun Threshold. Später im Passivbaum (Taste P) änderbar.
+  tipp: Bei Manamangel die Mana-Regeneration, sonst Stun Threshold, dann wirst du seltener betäubt. Später im Passivbaum (Taste P) änderbar.
 
 == G3_2_1 | Infested Barrens
 nach: in die Infested Barrens
@@ -98,7 +98,7 @@ weiter: G3_5
 - STORY | Ausgang zu Chimeral Wetlands finden
   tun: Dem Forscherlager helfen, es zeigt den Ausgang auf der Karte.
   weg: An der Außenwand entlang, nicht durch die Mitte.
-  punkt: Nester und Gänge | Das ist die Mitte. Zurück an die Außenwand und an ihr weiter.
+  punkt: Nester und Gänge | Das ist die Mitte. Zurück an die Außenwand und an ihr weiter, dort liegen auch die Checkpoints.
   quest: Legacy of the Vaal
 - KANN | Händler Sebastian Carroway
   karte: Lager
@@ -139,7 +139,7 @@ von: G3_5
   ort: The Trial of Chaos
   tun: Das Chimeral Inscribed Ultimatum von Xyclucian in das Temple Offering legen und vier Runden schaffen.
   punkt: Vorher | Ob der Schlüssel neue Punkte bringt, steht an ihm selbst.
-  punkt: Vor jeder Runde | Eine von drei Erschwernissen wählen. Sie sammeln sich an.
+  punkt: Vor jeder Runde | Von drei Erschwernissen die wählen, die dir am wenigsten schadet. Sie sammeln sich an.
   punkt: Nur ein Leben | Beim Tod ist der Lauf vorbei. Der Schlüssel aus der Quest kommt zurück, die Versuche sind nicht begrenzt. Honour gibt es hier nicht.
   ende: Die Punkte gibt es nach der vierten Runde. Abgehakt wird, sobald beide verteilt sind.
   lohn: +2 Punkte in der Aufstiegsklasse
@@ -266,7 +266,7 @@ weiter: G3_11
 - STORY | Eingang zu Apex of Filth finden
   tun: Zwei große Blöcke, dazwischen eine Engstelle mit Überfall.
   weg: Folge der Straße. Nach der Engstelle links oder rechts, dort ist der Eingang.
-  boss: Blaugrüne Kugeln töten, wenn du darin stehen bleibst.
+  boss: Weg von blaugrünen Kugeln. Darin stehen zu bleiben ist tödlich.
   punkt: Kein Eingang auf dieser Seite | An der hinteren Wand entlang zum anderen Ende.
   quest: Legacy of the Vaal
 - LOHNT | The Molten Vault: Wegpunkt holen
@@ -354,6 +354,7 @@ weiter: G3_16
   boss: Am Anfang auf die andere Seite der Schildwand.
   punkt: Reihen aus Speeren | Ihr tödlichster Angriff: nicht angreifen, im Takt hindurchrollen.
   punkt: Giftlache am Boden | Hinaus und warten, bis sie zu dir kommt. Die Lache bleibt lange.
+  tipp: Auf dem Weg zu ihr treffen die Kälte-Zauberer hart.
   ansage: Yaomac take you; Serpent's Bite; Serpent's bite | Speerstoß mit Gift | Sie wartet kurz, bevor sie zustößt. Roll also nicht zu früh.
   ansage: Storm of Xopec; Xopec's spear | Blitzspeer | Zur Seite rollen. Die Splitter kommen zurück.
   ansage: Bow to your Queen; The Viper strikes; I will not relent | mehrere Schläge hintereinander | Halt Abstand und roll beim letzten.
@@ -396,7 +397,7 @@ level: 45
 von: G3_16
 - STORY | Doryani töten
   tun: Endboss von Akt 3. Danach per Portal in die Stadt.
-  weg: In der Mitte geradeaus, die Brücken bauen sich vor dir auf.
+  weg: In der Mitte geradeaus durch drei Bereiche, die Brücken bauen sich vor dir auf.
   boss: Feuer und Blitz. In der Maschine rechts neben dem Laser stehen, er dreht im Uhrzeigersinn. Auf Blitzfallen achten.
   punkt: Rote Kristalle (Phase 1) | Gleich kommt ein breiter Blitz: weit weg oder um ihn herum.
   punkt: Beide Arme oben (Phase 2) | Weg von der Stelle, auf die er zielt. Der zweite Schlag ist der stärkere.

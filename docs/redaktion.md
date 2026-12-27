@@ -28,6 +28,8 @@ Vor jeder Zeile steht die Frage: Was weiß der Spieler danach, was er vorher auf
 
 Beurteilt wird immer die ganze Ansicht, nie der einzelne Satz.
 
+Nach jedem Kürzen wird die alte Fassung Schritt für Schritt danebengelegt: Jede Tatsache, die dort stand, muss noch irgendwo stehen, meist unter „Mehr dazu“. Und jeder gekürzte Satz wird darauf gelesen, ob man ihn falsch verstehen kann.
+
 ## Abläufe
 
 Was zusammengehört, steht in einer Zeile in der Reihenfolge, in der man es tut: „Kopf aufheben und im Inventar mit rechts anklicken.“ Eine neue Zeile beginnt, wenn ein neuer Ort oder eine neue Entscheidung kommt.

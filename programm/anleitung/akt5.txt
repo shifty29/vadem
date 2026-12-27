@@ -40,7 +40,7 @@ wp: nein
 - STORY | Abstieg zu The Cisterns finden
   tun: Kein Wegpunkt hier, also in einem Zug durch.
   weg: Am Rand entlang, am Waisenhaus (The Orphanage) vorbei. Kurz dahinter führt neben einem Checkpoint eine Leiter nach unten.
-  punkt: Kleiner Keller | Eins von drei Thieves' Hollows. Wieder hoch und weiter am Rand entlang.
+  punkt: Kleiner Keller | Eins von drei Thieves' Hollows, auch dort steht die Leiter neben einem Checkpoint. Wieder hoch und weiter am Rand entlang.
 - KANN | Ursea im Waisenhaus
   tun: Boss töten.
   boss: Zuerst die explodierenden Kinder, dann weg von ihrem Scherenschlag.
@@ -60,6 +60,7 @@ weiter: G5_5
   tun: Danach die Leiter hoch.
   weg: Am anderen Ende, direkt vor dem Ausgang.
   boss: Er trifft fast nur nach vorn: von der Seite kämpfen, dem Rollschlag ausweichen.
+  tipp: Vom Wasserrad in der Mitte aus weg vom Eingang.
   frage: Ist The Vermin Lord besiegt?
 
 == G5_town | The Hideaway
