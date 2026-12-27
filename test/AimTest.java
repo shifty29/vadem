@@ -620,7 +620,7 @@ public final class AimTest {
     app.remember("haken " + SKULL);
     app.refresh();
     show(rig, "Schädel benutzt");
-    rig.has(true, "Einen Uncut Spirit Gem gab es schon bei „Gembloom Skull benutzen“. Er liegt im Inventar oder in der Truhe.");
+    rig.has(true, "Einen Uncut Spirit Gem gab es schon bei „Gembloom Skull benutzen“. Sieh im Inventar und in der Truhe nach.");
     rig.has(false, "In Freythorn bekommst du ihn");
     rig.has(false, "Verfolgen");
     rig.zone("G1_town", 1, 1);

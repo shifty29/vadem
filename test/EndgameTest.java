@@ -385,6 +385,7 @@ public class EndgameTest {
     rig.has(false, "nur einen Versuch");
     rig.has(false, "Revives Available");
     rig.click("Mehr dazu");
+    rig.has(true, "Revives Available");
     rig.has(true, "Stirbst du, darfst du es noch einmal versuchen");
     map("MapNeueKarte_2", 1);
     rig.has(false, "nur einen Versuch");

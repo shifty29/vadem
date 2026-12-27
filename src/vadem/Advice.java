@@ -164,7 +164,7 @@ final class Advice {
   String whereFrom(String id) {
     var source = source(id);
     if (source == null) return "";
-    if (app.progress().isDone(source)) return "Einen Uncut " + app.gems().type(id) + " Gem gab es schon bei „" + source.title() + "“. Er liegt im Inventar oder in der Truhe.";
+    if (app.progress().isDone(source)) return "Einen Uncut " + app.gems().type(id) + " Gem gab es schon bei „" + source.title() + "“. Sieh im Inventar und in der Truhe nach.";
     return app.gems().type(id) + " Gem: " + (app.route().towards(source).equals(source) ? source.get("tun") : source.get("quelle"));
   }
 
