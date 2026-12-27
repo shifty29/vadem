@@ -35,6 +35,7 @@ final class Storage {
   private final Path builds;
   private final Path show;
   private final Path quit;
+  private final Path setup;
   private final Map<String, String> settings = new TreeMap<>();
   /** Zeilen des Verlaufs ohne brauchbaren Zeitpunkt oder ohne Text. */
   private final List<String> damaged = new ArrayList<>();
@@ -49,6 +50,7 @@ final class Storage {
     builds = this.folder.resolve("Builds");
     show = this.folder.resolve("zeigen");
     quit = this.folder.resolve("beenden");
+    setup = this.folder.resolve("Update/Vadem-Setup.exe");
     Files.createDirectories(builds);
     if (!builds.toRealPath().equals(builds)) throw new IOException("Der Ordner Builds ist nur ein Verweis: " + builds);
     lock = FileChannel.open(this.folder.resolve("laeuft.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE).tryLock();
@@ -101,6 +103,23 @@ final class Storage {
 
   Path folder() {
     return folder;
+  }
+
+  /** Legt das geladene Installationsprogramm ab, damit Windows es starten kann. */
+  Path keepSetup(byte[] program) throws IOException {
+    Files.createDirectories(setup.getParent());
+    if (!setup.getParent().toRealPath().equals(setup.getParent())) throw new IOException("Der Ordner Update ist nur ein Verweis: " + setup.getParent());
+    Files.deleteIfExists(setup);
+    return Files.write(setup, program, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
+  }
+
+  /** Räumt es beim nächsten Start weg. Läuft es da noch, geht das eben beim übernächsten. */
+  void dropSetup() {
+    try {
+      Files.deleteIfExists(setup);
+    } catch (IOException e) {
+      // Es stört nicht, wenn es noch liegt.
+    }
   }
 
   // ---------- Verlauf ----------

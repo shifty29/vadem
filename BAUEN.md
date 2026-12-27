@@ -34,12 +34,13 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `Builds` | gespeicherte Build-Dateien und welche für welchen Charakter gilt |
 | `Build`, `Gems`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Namen der Gems, Passivbaum und sein Bild, Ausrüstungsstufen |
 | `Updates` | fragt GitHub nach der neuesten Version, einzige Klasse mit Internetzugriff |
-| `Clip`, `Copied` | liest auf Tastendruck oder Klick einmal die Zwischenablage, einzige Klasse, die das kann, und sagt, was es war |
+| `Clip`, `Copied` | liest auf Tastendruck oder Klick einmal die Zwischenablage, einzige Klasse, die das kann, und sagt, was es war. Hinein legt sie nur den Suchtext |
 | `Snapshot`, `Importer`, `ImportPage` | Charakter aus einem Code von Path of Building lesen, übernehmen, Seite „Charakter einlesen“ |
 | `Item`, `Bases`, `GearCheck` | kopierten Gegenstand verstehen, Grundtypen und Erklärungen, Urteil und Vergleich |
 | `Advice` | eine einzige Liste: was den Charakter stärker macht und woher es kommt. Alle Stellen im Fenster zeigen Ausschnitte davon |
 | `Pictures` | Bilder aus `programm/bilder` |
-| `Keys`, `Native` | welche F-Taste was auslöst, und die sechs Windows-Funktionen für Tasten und die eigenen Fenster |
+| `Keys`, `Native` | welche F-Taste was auslöst, und die sieben Windows-Funktionen für Tasten und die eigenen Fenster |
+| `Panels` | welche Fenster des Spiels offen sind, erschlossen aus den Tasten, und wohin das eigene dann rückt |
 | `Opener`, `Tray` | Ordner, Webseiten und Dateiauswahl öffnen, Zeichen neben der Uhr |
 
 ## Anleitung ändern
@@ -65,7 +66,8 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh Rules
 ./test.sh Mitschnitt Client.txt   # spielt ein echtes Log Gebiet für Gebiet durch und schreibt auf, was Vadem dabei zeigt. Das Log nie ins Projekt legen
 ./test.sh Checks
-./test.sh UpdateCheck    # Frage nach neuen Versionen, mit "echt" gegen GitHub (Ordner bilder muss da sein)
+./test.sh UpdateCheck    # Frage nach neuen Versionen, Laden mit Prüfsumme, mit "echt" gegen GitHub (Ordner bilder muss da sein)
+./test.sh PanelsTest     # Tasten des Spiels, zur Seite rücken, Chat, Suche nach dem Log (Ordner bilder muss da sein)
 ./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)
 ./test.sh AdviceTest     # Tipps mit Bezugsquelle, Fragen zu Boni, neue Skills (Ordner bilder muss da sein)
 ./test.sh KnownTest      # Unbekanntes steht nie als leer, passend oder geschafft da (Ordner bilder muss da sein)

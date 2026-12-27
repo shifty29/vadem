@@ -26,6 +26,7 @@ public class SnapshotTest {
         nameless(folder);
         skills(folder);
         beside(folder);
+        values(folder);
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -35,11 +36,73 @@ public class SnapshotTest {
   }
 
   private static String code() throws Exception {
+    return pack(Files.readString(Path.of("test/charakter.xml")));
+  }
+
+  private static String pack(String xml) throws Exception {
     var out = new ByteArrayOutputStream();
     try (var zip = new DeflaterOutputStream(out)) {
-      zip.write(Files.readAllBytes(Path.of("test/charakter.xml")));
+      zip.write(xml.getBytes(StandardCharsets.UTF_8));
     }
     return Base64.getUrlEncoder().encodeToString(out.toByteArray());
+  }
+
+  /** Derselbe Charakter, wie ihn Path of Building mit seinen Zahlen schreibt. */
+  private static String computed(int level, int life, int fire, String config) throws Exception {
+    var stats = new StringBuilder();
+    for (String stat : List.of("Life=" + life, "TotalDPS=412.5678", "CombinedDPS=412.5678", "Mana=96", "Spirit=30", "SpiritUnreserved=-5", "Evasion=147", "Str=11", "Dex=61", "Int=12", "ReqStr=18", "ReqDex=40",
+        "FireResist=" + fire, "ColdResist=-41", "LightningResist=75", "ChaosResist=0", "TotalEHP=inf")) stats.append("<PlayerStat stat=\"").append(stat.replace("=", "\" value=\"")).append("\"/>\n");
+    return Files.readString(Path.of("test/charakter.xml")).replace("level=\"14\"", "level=\"" + level + "\"").replaceFirst("\\t</Build>", java.util.regex.Matcher.quoteReplacement(stats + "\t</Build>")).replace("<Config/>", config);
+  }
+
+  /** Path of Building schreibt mit, was es ausgerechnet hat. Vadem zeigt es und rechnet damit weiter. */
+  private static void values(Path folder) throws Exception {
+    System.out.println("-- Von Path of Building gerechnet");
+    var bases = bases();
+    Checks.check(Snapshot.read(code(), bases).values().isEmpty(), "Ohne Zahlen im Code gibt es keine");
+    var one = Snapshot.parse(computed(14, 205, -20, "<Config/>"), bases).values();
+    same(205, one.get("Life"), "Leben");
+    same(413, one.get("TotalDPS"), "Gerundet");
+    same(60, one.get(Snapshot.PENALTY), "Ohne Angabe zieht Path of Building ab wie im Endgame");
+    Checks.check(!one.containsKey("TotalEHP"), "Unendlich ist keine Zahl");
+    same(10, Snapshot.parse(computed(14, 205, -20, "<Config activeConfigSet=\"2\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"-30\"/></ConfigSet><ConfigSet id=\"2\"><Input number=\"-10\" name=\"resistancePenalty\"/></ConfigSet></Config>"), bases).values().get(Snapshot.PENALTY), "Sonst gilt der gewählte Satz");
+    var rig = new Rig(folder.resolve("werte"), folder.resolve("werte.txt"), true);
+    rig.app.allowUpdates(false);
+    rig.zone("G1_4", 5, 5);
+    rig.line(": Talvi (Ranger) is now level 14");
+    rig.click("Charakter");
+    rig.has(false, "Deine Werte");
+    take(rig, computed(14, 205, -20, "<Config/>"));
+    rig.has(true, "Deine Werte Schaden 413 pro Sekunde, Leben 205");
+    String[] fire = GearCheck.ELEMENTS[0];
+    same(40, rig.app.advice().resistance(fire), "Im ersten Akt zieht das Spiel nichts ab: 40 statt -20");
+    Checks.check(rig.app.advice().resistance(GearCheck.ELEMENTS[2]) >= 75, "An der Grenze weiß man nur, dass es wenigstens so viel ist");
+    rig.click("Deine Werte");
+    for (String text : List.of("Spirit 30, 5 zu wenig", "Stärke 11, gebraucht werden 18", "Geschick 61", "auf Level 14 gerechnet")) rig.has(true, text);
+    rig.has(false, "In Klammern");
+    rig.app.own().wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Magic\nRuby Ring\n--------\n+20% to Fire Resistance\n"));
+    int with = rig.app.advice().resistance(fire);
+    rig.app.own().wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Magic\nRuby Ring\n--------\n+30% to Fire Resistance\n"));
+    same(with + 10, rig.app.advice().resistance(fire), "Ein neuer Ring zählt gleich mit");
+    rig.app.allowItems(true);
+    rig.app.showItem(Copied.of(GearTest.BOOTS));
+    rig.has(true, "Beim letzten Einlesen auf Level 14 hattest du 61 Dex, das reicht.");
+    rig.app.showItem(Copied.of(GearTest.CROSSBOW));
+    rig.has(true, "hattest du 11 Str, 61 Dex. Das reichte noch nicht.");
+    rig.line(": Talvi (Ranger) is now level 16");
+    take(rig, computed(16, 1260, 10, "<Config/>"));
+    rig.click("Deine Werte");
+    rig.has(true, "1.260 (+1.055)");
+    rig.has(true, "Unterschied zu Level 14");
+    rig.has(true, "voll, 75 %");
+    Shots.save(Shots.shot(rig.app, false), "werte");
+    rig.app.importer().undo();
+    same(205, rig.app.own().values().get("Life"), "Zurücknehmen bringt auch die alten Zahlen wieder");
+  }
+
+  private static void take(Rig rig, String xml) throws Exception {
+    rig.app.showItem(Copied.of(pack(xml)));
+    rig.texts().stream().filter(t -> t.startsWith("Für ") && t.endsWith(" übernehmen")).findFirst().ifPresentOrElse(rig::click, () -> { throw new AssertionError(rig.texts().toString()); });
   }
 
   private static Bases bases() throws Exception {

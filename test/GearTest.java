@@ -134,6 +134,7 @@ public class GearTest {
     flasks();
     window();
     hands();
+    search();
     beginner();
     System.exit(0);
   }
@@ -200,6 +201,59 @@ public class GearTest {
         Checks.check(late.texts().stream().anyMatch(t -> t.matches("(?s).*Bis hierher 0 bestätigt, \\d+ unklar.*")), "Später Einstieg: bestätigt und unklar getrennt");
         late.has(false, "0 von ");
         Shots.save(Shots.shot(late.app, false), "charakter-spaet");
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
+  }
+
+  /** So sucht das Spiel: Groß und klein ist gleich, was in Anführungszeichen steht, ist ein Muster, und es zählt jede Zeile. */
+  private static boolean finds(String search, String item) {
+    var pattern = java.util.regex.Pattern.compile(search.substring(1, search.length() - 1), java.util.regex.Pattern.CASE_INSENSITIVE);
+    return item.lines().anyMatch(l -> pattern.matcher(l).find());
+  }
+
+  /** Der Suchtext für den Händler: nur was fehlt, höchstens so lang, wie das Spiel erlaubt, und er findet genau das. */
+  private static void search() throws Exception {
+    var folder = Files.createTempDirectory("suche");
+    EventQueue.invokeAndWait(() -> {
+      try {
+        var rig = new Rig(folder.resolve("daten"), folder.resolve("Client.txt"), true);
+        rig.app.allowUpdates(false);
+        rig.app.allowItems(true);
+        rig.zone("G1_1", 1, 5);
+        rig.line(": Talvi (Mercenary) is now level 20");
+        rig.zone("G2_town", 32, 1);
+        var names = rig.app.advice().wishes().stream().map(Advice.Wish::name).toList();
+        same(List.of("Stiefel mit Lauftempo", "Leben"), names, "Ohne gezeigte Teile sucht es nur, was jedem hilft");
+        rig.app.own().wear(GearCheck.Place.WEAPON, new Item(OLD_CROSSBOW));
+        rig.app.own().wear(GearCheck.Place.BOOTS, new Item(BOOTS));
+        var wishes = rig.app.advice().wishes();
+        String search = Advice.search(wishes);
+        System.out.println("    " + search);
+        Checks.check(wishes.getFirst().name().endsWith("Crossbow"), "Die Waffe zuerst: " + wishes.getFirst().name());
+        Checks.check(wishes.stream().anyMatch(w -> w.name().equals("Feuer-Resistenz")) && wishes.stream().noneMatch(w -> w.name().startsWith("Chaos")), "Fehlende Resistenzen sind dabei, Chaos nicht");
+        Checks.check(search.length() <= 250, "Es passt ins Suchfeld: " + search.length());
+        Checks.check(finds(search, RING) && !finds(search, WAND) && !finds(search, FLASK) && !finds(search, OLD_CROSSBOW), "Es findet den Ring mit Resistenzen, aber keinen Wand, keine Flasche und nicht die alte Waffe");
+        Checks.check(!finds("\"" + wishes.stream().filter(w -> w.name().startsWith("Stiefel")).findFirst().orElseThrow().find() + "\"", BOOTS), "Stiefel mit demselben Tempo wie die eigenen findet es nicht");
+        Checks.check(finds(search, "15% increased Movement Speed"), "Schnellere schon");
+        Checks.check(finds(search, "+12% to Fire and Lightning Resistances"), "Zwei Resistenzen in einer Zeile auch");
+        var many = java.util.stream.IntStream.range(0, 20).mapToObj(i -> new Advice.Wish("w" + i, "ein ziemlich langer Text " + i)).toList();
+        Checks.check(Advice.search(many).length() <= 250 && Advice.search(many).startsWith("\"ein ziemlich langer Text 0|"), "Zu viele Wünsche: Das Wichtigste bleibt");
+        same("", Advice.search(List.of()), "Kein Wunsch, kein Suchtext");
+        rig.click("Charakter");
+        rig.click("Ausrüstung");
+        rig.click("Suchtext für den Händler");
+        rig.has(true, search);
+        rig.click("Leben");
+        rig.has(false, search);
+        rig.click("Leben");
+        Shots.save(Shots.shot(rig.app, false), "suchtext");
+        rig.click("Kopieren");
+        same(search, java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().getData(java.awt.datatransfer.DataFlavor.stringFlavor), "Nach dem Klick liegt er in der Zwischenablage");
+        rig.has(true, "Suchtext kopiert");
+        rig.app.readCopied();
+        rig.has(false, "Kein Gegenstand erkannt");
       } catch (Exception e) {
         throw new RuntimeException(e);
       }

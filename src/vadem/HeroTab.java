@@ -2,7 +2,11 @@ package vadem;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -22,6 +26,8 @@ final class HeroTab {
   private final Board board;
   private final GuideWindow window;
   private final StepView steps;
+  /** Was der Spieler im Suchtext für den Händler nicht haben will. */
+  private final Set<String> unwanted = new HashSet<>();
 
   HeroTab(App app, Board board, GuideWindow window, StepView steps) {
     this.app = app;
@@ -40,6 +46,8 @@ final class HeroTab {
       }
       case "skills" -> skillsPage();
       case "teile" -> gearPage();
+      case GuideWindow.SEARCH -> searchPage();
+      case "werte" -> valuesPage();
       case "boni" -> bonusPage();
       case GuideWindow.BUILD -> buildPage();
       default -> overview();
@@ -89,6 +97,7 @@ final class HeroTab {
     int missing = app.advice().missing().size();
     int taken = own.takenAt();
     link(GuideWindow.IMPORT, "Charakter einlesen", taken == 0 ? "Alles auf einmal aus Path of Building" : "Zuletzt auf Level " + taken + (level() > taken ? ", du bist jetzt " + level() : ""));
+    if (!own.values().isEmpty()) link("werte", "Deine Werte", String.join(", ", valueLines().stream().filter(v -> v.name().equals("Leben") || v.name().equals("Schaden")).map(v -> v.name() + " " + v.text()).toList()));
     link("teile", "Ausrüstung", missing == places ? "Noch nichts gezeigt" : missing == 0 ? "Alles bekannt" : missing == 1 ? "1 Teil kennt Vadem noch nicht" : missing + " Teile kennt Vadem noch nicht");
     var due = due();
     long got = due.stream().filter(app.progress()::isDone).count();
@@ -128,6 +137,59 @@ final class HeroTab {
     long count = own.shownBefore(level() - GEAR_LASTS);
     if (count == own.shownBefore(level())) return "Vadem rechnet noch mit deinen Teilen von Level " + shown;
     return count == 1 ? "1 Teil kennt Vadem noch von Level " + shown : count + " Teile kennt Vadem noch von Level " + shown + " oder kurz danach";
+  }
+
+  // ---------- Werte aus Path of Building ----------
+
+  private record Line(String name, String text) {}
+
+  /** Eine Zahl und wie sie sich seit dem Einlesen davor geändert hat. */
+  private static String amount(Map<String, Integer> now, Map<String, Integer> before, String key, String unit) {
+    int change = before.containsKey(key) ? now.get(key) - before.get(key) : 0;
+    return whole(now.get(key)) + unit + (change == 0 ? "" : " (" + (change > 0 ? "+" : "−") + whole(Math.abs(change)) + ")");
+  }
+
+  private static String whole(int number) {
+    return String.format(Locale.GERMANY, "%,d", number);
+  }
+
+  private List<Line> valueLines() {
+    var now = own.values();
+    var before = own.valuesBefore();
+    var out = new ArrayList<Line>();
+    String damage = now.getOrDefault("CombinedDPS", 0) > 0 ? "CombinedDPS" : "TotalDPS";
+    if (now.getOrDefault(damage, 0) > 0) out.add(new Line("Schaden", amount(now, before, damage, " pro Sekunde")));
+    var names = new LinkedHashMap<String, String>();
+    names.put("Life", "Leben");
+    names.put("EnergyShield", "Energy Shield");
+    names.put("Mana", "Mana");
+    names.put("Armour", "Rüstung");
+    names.put("Evasion", "Evasion");
+    names.forEach((key, name) -> {
+      if (now.getOrDefault(key, 0) > 0) out.add(new Line(name, amount(now, before, key, "")));
+    });
+    if (now.getOrDefault("Spirit", 0) > 0)
+      out.add(new Line("Spirit", amount(now, before, "Spirit", "") + (now.containsKey("SpiritUnreserved") ? now.get("SpiritUnreserved") < 0 ? ", " + -now.get("SpiritUnreserved") + " zu wenig" : ", davon " + now.get("SpiritUnreserved") + " frei" : "")));
+    for (String[] need : new String[][] {{"Str", "Stärke"}, {"Dex", "Geschick"}, {"Int", "Intelligenz"}}) if (now.containsKey(need[0])) {
+      int wanted = now.getOrDefault("Req" + need[0], 0);
+      out.add(new Line(need[1], amount(now, before, need[0], "") + (wanted > now.get(need[0]) ? ", gebraucht werden " + wanted : "")));
+    }
+    return out;
+  }
+
+  /** Was Path of Building ausgerechnet hat. Vadem rechnet das nicht nach. */
+  private void valuesPage() {
+    var before = own.valuesBefore();
+    int level = own.values().getOrDefault(Belongings.LEVEL, 0);
+    board.heading("Deine Werte");
+    board.text("So hat Path of Building deinen Charakter auf Level " + level + " gerechnet." + (before.isEmpty() ? "" : " In Klammern steht der Unterschied zu Level " + before.get(Belongings.LEVEL) + "."), 13, false, Theme.TEXT);
+    board.gap(4);
+    for (var line : valueLines()) board.part(line.name(), line.text());
+    board.gap(3);
+    board.text("Der Schaden gilt für den Skill, der in Path of Building ausgewählt war." + (level() > level ? " Du bist jetzt Level " + level() + ". Lies deinen Charakter neu ein, dann stimmen die Zahlen wieder." : ""), 12.5, false, Theme.SOFT);
+    resistances();
+    board.gap(6);
+    board.buttons(0, List.of(new Board.Button("Charakter einlesen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT))));
   }
 
   private void link(String page, String title, String sub) {
@@ -400,6 +462,27 @@ final class HeroTab {
       for (var slot : wishes) board.part(slotName(slot.id()), slot.text());
     });
     section("achten", "Worauf du achten solltest", this::shoppingRules);
+    window.searchLink();
+  }
+
+  /** Alles, was dem Charakter fehlt, in einem Text für das Suchfeld beim Händler. */
+  private void searchPage() {
+    board.heading("Suchtext für den Händler");
+    board.text("Kopier ihn, klick beim Händler unten in das Suchfeld und drück Strg+V. Umrandet ist dann alles, was wenigstens eins davon hat.", 13, false, Theme.TEXT);
+    board.gap(6);
+    var wishes = app.advice().wishes();
+    for (var wish : wishes) {
+      board.toggle(wish.name(), !unwanted.contains(wish.name()), window.then(() -> {
+        if (!unwanted.remove(wish.name())) unwanted.add(wish.name());
+      }));
+      board.gap(3);
+    }
+    String text = Advice.search(wishes.stream().filter(w -> !unwanted.contains(w.name())).toList());
+    if (text.isEmpty()) return;
+    board.gap(3);
+    board.text(text, 12, false, Theme.SOFT);
+    board.gap(6);
+    board.buttons(0, List.of(new Board.Button("Kopieren", Board.Look.MAIN, () -> app.copySearch(text))));
   }
 
   private void section(String key, String title, Runnable body) {
@@ -446,10 +529,16 @@ final class HeroTab {
       return;
     }
     var values = new ArrayList<Board.Value>();
-    for (String[] element : GearCheck.ELEMENTS) if (!element[1].equals("Chaos")) values.add(new Board.Value(element[2], "etwa " + app.advice().resistance(element) + " %", element[1], Theme.TEXT));
+    for (String[] element : GearCheck.ELEMENTS) if (!element[1].equals("Chaos")) {
+      int value = app.advice().resistance(element);
+      // Mehr zählt das Spiel nicht, und an der Grenze ist jede größere Zahl nur geraten.
+      boolean full = value >= Advice.MOST_RESISTANCE;
+      values.add(new Board.Value(element[2], full ? "voll, " + Advice.MOST_RESISTANCE + " %" : "etwa " + value + " %", element[1], full ? Theme.GOOD : Theme.TEXT));
+    }
     board.values(values);
     board.gap(2);
-    board.text("Geschätzt aus den gezeigten Teilen, dem Passivbaum und deinen Boni. Den genauen Wert zeigt das Spiel mit Taste C.", 12.5, false, Theme.SOFT);
+    board.text(own.rest("Fire") == null ? "Geschätzt aus den gezeigten Teilen, dem Passivbaum und deinen Boni. Den genauen Wert zeigt das Spiel mit Taste C."
+        : "Berechnet aus dem letzten Einlesen und allem, was sich seitdem geändert hat.", 12.5, false, Theme.SOFT);
   }
 
   /** Was ein Teil auf diesem Level können sollte. */

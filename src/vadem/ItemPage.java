@@ -137,7 +137,7 @@ final class ItemPage {
     board.link(more ? "Weniger" : "Warum ist das wichtig?", 12, window.then(() -> more = !more));
   }
 
-  /** Stärke, Geschick und Intelligenz stehen nicht im Log. Vadem nennt nur, was gebraucht wird. */
+  /** Stärke, Geschick und Intelligenz stehen nicht im Log. */
   private void needs(Item item) {
     if (item.needs().isEmpty()) return;
     var parts = new ArrayList<String>();
@@ -148,7 +148,16 @@ final class ItemPage {
       default -> " Intelligenz (Int)";
     }));
     int last = parts.size() - 1;
-    board.fact("attribute", "Braucht " + (last == 0 ? parts.getFirst() : String.join(", ", parts.subList(0, last)) + " und " + parts.get(last)) + ". Wie viel du hast, siehst du im Spiel mit Taste C.", Theme.TEXT);
+    board.fact("attribute", "Braucht " + (last == 0 ? parts.getFirst() : String.join(", ", parts.subList(0, last)) + " und " + parts.get(last)) + ". " + enough(item), Theme.TEXT);
+  }
+
+  /** Beim Einlesen aus Path of Building erfährt Vadem auch, wie viel Stärke, Geschick und Intelligenz es waren. */
+  private String enough(Item item) {
+    var values = app.own().values();
+    if (!values.keySet().containsAll(item.needs().keySet())) return "Wie viel du hast, siehst du im Spiel mit Taste C.";
+    String had = item.needs().keySet().stream().map(n -> values.get(n) + " " + n).collect(Collectors.joining(", "));
+    boolean lacks = item.needs().entrySet().stream().anyMatch(e -> values.get(e.getKey()) < e.getValue());
+    return "Beim letzten Einlesen auf Level " + values.get(Belongings.LEVEL) + " hattest du " + had + (lacks ? ". Das reichte noch nicht. Den jetzigen Wert zeigt das Spiel mit Taste C." : ", das reicht.");
   }
 
   // ---------- Vergleich ----------

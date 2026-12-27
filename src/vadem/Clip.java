@@ -2,12 +2,13 @@ package vadem;
 
 import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
 
 /**
- * Liest die Zwischenablage. Die einzige Klasse, die das kann, und sie wird nur aufgerufen, wenn der Spieler die
- * Taste dafür drückt oder auf „Einfügen“ klickt: ein Druck, einmal lesen. Alles, was weder ein Gegenstand aus dem Spiel
+ * Die einzige Klasse, die an die Zwischenablage kommt. Sie liest nur, wenn der Spieler die Taste dafür drückt, auf „Einfügen“ klickt
+ * oder, falls er das erlaubt hat, im Spiel Strg+C drückt: ein Druck, einmal lesen. Hinein legt sie nur den Suchtext, wenn er auf „Kopieren“ klickt. Alles, was weder ein Gegenstand aus dem Spiel
  * noch ein Code aus Path of Building ist, bleibt hier.
  */
 final class Clip {
@@ -22,6 +23,16 @@ final class Clip {
       return Copied.OTHER;
     } catch (IOException | IllegalStateException e) {
       return Copied.LOCKED;
+    }
+  }
+
+  /** Legt einen Text hinein. Meldet, ob es ging, denn manchmal hält ein anderes Programm sie gerade fest. */
+  static boolean write(String text) {
+    try {
+      Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
+      return true;
+    } catch (IllegalStateException e) {
+      return false;
     }
   }
 }

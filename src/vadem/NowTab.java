@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Der Reiter „Jetzt“: was jetzt zu tun ist und wofür, darunter Hilfe, der Rest des Gebiets und Freiwilliges. */
@@ -333,8 +334,9 @@ final class NowTab {
   private void news() {
     String version = app.newVersion();
     if (!version.isEmpty()) {
-      ask("Vadem " + version + " ist da, du hast " + App.VERSION + ". Beim Aktualisieren bleibt dein Stand erhalten.",
-          new Board.Button("Zur neuen Version", Board.Look.MAIN, () -> app.opener().page(Updates.LATEST)), new Board.Button("Später", Board.Look.QUIET, () -> app.offerUpdate("")));
+      if (app.isUpdating()) ask("Vadem " + version + " wird geladen. Danach öffnet sich das Installationsprogramm.");
+      else ask("Vadem " + version + " ist da, du hast " + App.VERSION + ". Beim Aktualisieren bleibt dein Stand erhalten.",
+          new Board.Button("Aktualisieren", Board.Look.MAIN, app::update), new Board.Button("Was ist neu?", Board.Look.SECOND, () -> app.opener().page(Updates.LATEST)), new Board.Button("Später", Board.Look.QUIET, () -> app.offerUpdate("")));
     } else if (app.settings().isUpdateQuestionOpen()) {
       ask("Darf Vadem beim Start nachsehen, ob es eine neue Version gibt? Es fragt dafür nur bei GitHub nach und verschickt nichts über dich oder dein Spiel. GitHub sieht dabei deine IP-Adresse, wie jede Website.",
           new Board.Button("Ja", Board.Look.MAIN, () -> app.allowUpdates(true)), new Board.Button("Nein", Board.Look.SECOND, () -> app.allowUpdates(false)));
@@ -342,7 +344,15 @@ final class NowTab {
       ask(app.hero().isTranslated() ? "Dein Spiel läuft nicht auf Englisch. Gebiete, Level und Tode erkennt Vadem trotzdem. Bei Quests und Bossen fragt es dich, dort versteht es bisher nur die englische Fassung."
               : "Vadem sieht dein Level nicht. Läuft das Spiel auf Deutsch? Level, Punkte und Bosse erkennt es nur in der englischen Fassung. Die Gebiete stimmen trotzdem.",
           new Board.Button("Verstanden", Board.Look.SECOND, window.then(() -> app.settings().set("sprachhinweis", 0))));
+    } else if (app.settings().isKeyQuestionOpen() && app.hero().level() > 1 && app.route().isInTown()) {
+      ask("Vadem kann Platz machen, wenn du im Spiel das Inventar oder die Skills öffnest, und dir ein Teil gleich nach Strg+C zeigen. Dafür sieht es nach, ob du gerade " + letters()
+              + ", Strg, Alt, Enter oder Esc drückst, aber nur, solange das Spiel vorn ist. Gemerkt wird davon nichts.",
+          new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowKeys(true)), new Board.Button("Lieber nicht", Board.Look.SECOND, () -> app.allowKeys(false)));
     }
+  }
+
+  private String letters() {
+    return Panels.ALL.stream().map(app.keys()::letter).filter(c -> c != 0).map(c -> "" + (char) c.intValue()).collect(Collectors.joining(", "));
   }
 
   /**
@@ -457,6 +467,7 @@ final class NowTab {
   private void shopping(List<Advice.Tip> list) {
     board.heading("Hier einkaufen");
     window.tips(list);
+    window.searchLink();
     board.link("Schon eingekauft", 0, window.then(() -> app.remember("eingekauft")));
     board.gap(3);
   }

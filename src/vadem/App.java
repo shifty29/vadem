@@ -1,6 +1,7 @@
 package vadem;
 
 import java.awt.EventQueue;
+import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -23,6 +24,8 @@ public final class App {
   private static final int TICK = 250;
   /** So viele Takte lang bleibt ein Bild höchstens stehen, das ist eine Minute. Sonst veraltet, wann zuletzt gespielt wurde. */
   private static final int REDRAW = 240;
+  /** So lange braucht das Spiel höchstens, bis ein kopiertes Teil in der Zwischenablage liegt. */
+  private static final int COPYING = 150;
 
   private final Storage storage;
   private final Messages messages = new Messages();
@@ -42,7 +45,10 @@ public final class App {
   private final Opener opener;
   private final GuideWindow guideWindow;
   private final MapWindow mapWindow;
+  private final Panels panels = new Panels();
   private String newVersion = "";
+  /** Die neue Version wird gerade geladen. */
+  private boolean isUpdating;
   /** Das Spiel ist nicht im Vordergrund, und der Spieler will Vadem nur dort sehen. */
   private boolean away;
   private boolean guideOn = true;
@@ -68,7 +74,7 @@ public final class App {
     session = new Session(guide, storage, settings, messages, logFile, this::onFocus, this::refresh);
     builds = new Builds(storage, settings, messages, tiers, this::hero, this::refresh);
     own = new Belongings(settings, this::hero, builds, tree, tiers, gearCheck, this::refresh);
-    keys = new Keys(settings, this::onKey, this::refresh);
+    keys = new Keys(settings, this::onKey, this::onPress, this::refresh);
     opener = new Opener(programFolder, storage.folder(), messages, this::refresh);
     guideWindow = new GuideWindow(this);
     mapWindow = new MapWindow(this);
@@ -94,6 +100,7 @@ public final class App {
 
   void start() throws IOException {
     storage.wasAskedToQuit();
+    storage.dropSetup();
     Tray.add(this);
     refresh();
     lookForUpdate();
@@ -130,13 +137,16 @@ public final class App {
     String zone = progress().zone;
     if (!zone.equals(shownZone)) {
       shownZone = zone;
+      boolean isAside = panels.isOpen();
+      panels.reset();
+      if (isAside) guideWindow.placeAtStart();
       guideWindow.enterZone(guideOn);
     }
     guideWindow.render();
     // Wer seinen Charakter einliest oder einen Build lädt, arbeitet in einem anderen Programm. Die Anleitung dazu bleibt dabei stehen.
     guideWindow.window().show(guideOn && (!away || guideWindow.isForOutside()));
     mapWindow.render();
-    mapWindow.show(!away && settings.isAgreed() && !session.isReading() && settings.isMapOn());
+    mapWindow.show(!away && settings.isAgreed() && !session.isReading() && settings.isMapOn() && (!panels.isOpen() || mapWindow.isEditing()));
   }
 
   void showAgain() {
@@ -153,6 +163,7 @@ public final class App {
   }
 
   void resetWindows() {
+    panels.reset();
     for (String key : List.of("anleitung.x", "anleitung.y", "anleitung2.x", "anleitung2.y", "karte.x", "karte.y")) settings.set(key, -1);
     settings.set("platz", 1);
     guideWindow.placeAtStart();
@@ -160,6 +171,8 @@ public final class App {
   }
 
   void savePlace(String window, Overlay overlay) {
+    // Wer das Fenster selbst verschiebt, solange es zur Seite gerückt ist, will es dort haben.
+    panels.reset();
     var bounds = overlay.bounds();
     settings.change(Map.of(window + ".x", "" + bounds.x, window + ".y", "" + bounds.y));
     mapWindow.render();
@@ -217,6 +230,39 @@ public final class App {
     refresh();
   }
 
+  /** Lädt die neuere Version und startet ihr Installationsprogramm. Das beendet Vadem und bietet am Ende an, es wieder zu starten. */
+  void update() {
+    update(Updates.DOWNLOADS);
+  }
+
+  void update(String address) {
+    if (isUpdating || newVersion.isEmpty()) return;
+    isUpdating = true;
+    refresh();
+    Updates.fetch(address, newVersion, setup -> EventQueue.invokeLater(() -> install(setup)), () -> EventQueue.invokeLater(() -> notUpdated("Vadem ließ sich nicht laden.")));
+  }
+
+  private void install(byte[] setup) {
+    try {
+      opener.start(storage.keepSetup(setup));
+      isUpdating = false;
+      newVersion = "";
+      refresh();
+    } catch (IOException | RuntimeException e) {
+      notUpdated("Das Installationsprogramm ließ sich nicht starten.");
+    }
+  }
+
+  private void notUpdated(String why) {
+    isUpdating = false;
+    messages.hint(why + " Versuch es später noch einmal, oder hol es dir auf der Seite bei GitHub.");
+    refresh();
+  }
+
+  boolean isUpdating() {
+    return isUpdating;
+  }
+
   /** Die neuere Version, leer wenn es keine gibt oder der Hinweis weggeklickt ist. */
   String newVersion() {
     return newVersion;
@@ -251,6 +297,58 @@ public final class App {
     }
   }
 
+  /**
+   * Der Spieler hat im Spiel eine der Tasten gedrückt, bei denen Vadem nachsehen darf. Strg+C heißt: Er hat ein Teil kopiert. Alles andere
+   * öffnet oder schließt dort ein Fenster.
+   */
+  void onPress(Keys.Press press) {
+    if (press.isCopy()) {
+      if (settings.showsCopied()) later(this::readCopied);
+      return;
+    }
+    if (!settings.makesRoom()) return;
+    if (press.code() == Keys.ENTER) panels.enter();
+    else if (press.code() == KeyEvent.VK_ESCAPE ? panels.escape() : !press.control() && keys.panel(press.code()) != null && panels.toggle(keys.panel(press.code()))) {
+      guideWindow.placeAtStart();
+      refresh();
+    }
+  }
+
+  private static void later(Runnable what) {
+    var timer = new Timer(COPYING, e -> what.run());
+    timer.setRepeats(false);
+    timer.start();
+  }
+
+  /** Einmal nach Strg+C. War es kein Teil, bleibt alles, wie es ist, denn vielleicht hat der Spieler im Chat etwas kopiert. */
+  void readCopied() {
+    var copied = Clip.read();
+    if (copied.kind() == Copied.Kind.ITEM) showItem(copied);
+  }
+
+  /** Ein Klick auf „Kopieren“ legt den Suchtext für den Händler in die Zwischenablage. Einfügen muss ihn der Spieler selbst. */
+  void copySearch(String text) {
+    if (Clip.write(text)) messages.done("Suchtext kopiert. Klick beim Händler unten in das Suchfeld und drück Strg+V.");
+    else messages.hint("Kopieren ging gerade nicht. Versuch es noch einmal.");
+    refresh();
+  }
+
+  /** Darf Vadem bei Tasten des Spiels nachsehen? Die Antwort gilt für beides, einzeln lässt es sich in den Einstellungen ändern. */
+  void allowKeys(boolean allowed) {
+    settings.set("platzmachen", allowed ? 1 : 0);
+    if (allowed) settings.change(Map.of("gegenstaende", "1", "kopiertes", "1"));
+    keys.apply();
+    refresh();
+  }
+
+  void toggleKeys(String key) {
+    settings.set(key, settings.get(key, 0) == 1 ? 0 : 1);
+    panels.reset();
+    guideWindow.placeAtStart();
+    keys.apply();
+    refresh();
+  }
+
   /** Zeigt, was über das Kopierte zu sagen ist: ein Gegenstand, ein ganzer Charakter oder warum gerade nichts davon da ist. */
   void showItem(Copied copied) {
     guideOn = true;
@@ -267,6 +365,10 @@ public final class App {
 
   Messages messages() {
     return messages;
+  }
+
+  Panels panels() {
+    return panels;
   }
 
   Settings settings() {

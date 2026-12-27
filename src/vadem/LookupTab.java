@@ -300,9 +300,10 @@ final class LookupTab {
     board.heading(App.NAME + " " + App.VERSION);
     board.text(GuideWindow.AFFILIATION, 13, true, Theme.TEXT);
     board.part("Liest", "die Logdatei des Spiels (Client.txt), Build-Dateien, die du auswählst, und auf Wunsch aus der Zwischenablage einen kopierten Gegenstand oder deinen Charakter als Code aus Path of Building, einmal pro Tastendruck oder Klick. Sonst nichts. Chat wird sofort verworfen.");
+    board.part("Tasten", "Erlaubst du es, sieht Vadem nach, ob du im Spiel gerade die Taste für Inventar, Charakter, Skills, Passivbaum oder Weltkarte drückst, dazu Strg, Alt, Enter und Esc. Nur solange das Spiel vorn ist, und gemerkt wird davon nichts.");
     board.part("Merkt", "sich Gebiete, Level, Quests, Sätze von Bossen, deine Haken und, was du ihm von deinem Charakter zeigst, in einem eigenen Ordner.");
     board.part("Niemals", "schreibt es ins Spiel oder in seine Ordner, liest den Speicher oder Bildschirm aus, drückt Tasten für dich oder verschickt Daten über dich und dein Spiel.");
-    board.part("Internet", "nur für die Frage nach einer neuen Version bei GitHub, und nur wenn du sie in den Einstellungen erlaubst.");
+    board.part("Internet", "nur für die Frage nach einer neuen Version bei GitHub, und nur wenn du sie in den Einstellungen erlaubst. Klickst du dann auf „Aktualisieren“, lädt Vadem sie auch von dort.");
     board.part("Stand", "Path of Exile 2 1.0, " + App.DATE + ".");
     board.part("Quellen", "Wege nach poe2-leveling von domistae (MIT) und Guides zu 1.0, in eigenen Worten. Kartenskizzen aus Qutm (Apache 2.0, geändert). "
         + "Spieldaten aus Path of Building (MIT). Fakten zum Handbuch aus dem PoE2-Wiki. Alle Zeichen und Bilder sind selbst gestaltet, nichts stammt aus dem Spiel.");

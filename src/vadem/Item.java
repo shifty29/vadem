@@ -17,7 +17,7 @@ final class Item {
   private static final Pattern RANGE = Pattern.compile("([\\d,.]+)-([\\d,.]+)");
   private static final Pattern TIER = Pattern.compile("\\(Tier (\\d+)\\)$");
   private static final Pattern NEED = Pattern.compile("(\\d+) (Str|Dex|Int)\\b");
-  private static final Pattern RESISTANCE = Pattern.compile("^([+-]\\d+)% to (?!Maximum )(.*?) Resistances?\\b");
+  private static final Pattern RESISTANCE = Pattern.compile("^([+-]\\d+)% to (?!Maximum )(.*?) Resistances?\\b(?! per\\b)");
 
   private static final Pattern RECOVERS = Pattern.compile("^Recovers ([\\d,.]+) (Life|Mana) over ([\\d.]+) Seconds?");
   /** Zeilen, die Vadem versteht, oder die das Spiel schon in die Werte weiter oben eingerechnet hat. */

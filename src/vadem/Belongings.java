@@ -15,7 +15,7 @@ import java.util.stream.Stream;
  */
 final class Belongings {
   /** Womit alle Einträge beginnen, die zu einem Charakter gehören. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann ziehen sie um. */
-  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.");
+  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
   private static final Pattern OLD_NOTE = Pattern.compile(" ¶ \\s*Note:[^¶\t]*(?= ¶ |\t|$)");
@@ -183,8 +183,8 @@ final class Belongings {
 
   // ---------- Aus Path of Building ----------
 
-  /** Übernimmt, was der Plan nennt, und merkt sich, was vorher dastand. code ist der eingefügte Text, aus dem der Plan kommt. */
-  void take(Importer.Plan plan, String code) {
+  /** Übernimmt, was der Plan nennt, und merkt sich, was vorher dastand. code ist der eingefügte Text, aus dem der Plan kommt, rest gehört zu {@link #rest}. */
+  void take(Importer.Plan plan, String code, Map<String, Integer> rest) {
     int level = plan.code().level();
     var changes = new LinkedHashMap<String, String>();
     plan.gear().forEach((place, item) -> changes.put(key(place), line(item)));
@@ -194,6 +194,14 @@ final class Belongings {
     // Trägt er dort noch genau das, was der Code nennt, ist auch das jetzt wieder aktuell.
     if (plan.codeWins()) for (var place : plan.code().gear().keySet()) changes.put(shownKey(place), "" + level);
     if (plan.skills() != null) changes.put("gems." + name(), line(plan.skills()));
+    // Ist der Code älter als das, was Vadem schon weiß, sind es auch seine Zahlen.
+    if (!plan.code().values().isEmpty() && (plan.codeWins() || values().isEmpty())) {
+      if (!values().isEmpty() && values().get(LEVEL) < level) changes.put("davor." + name(), settings.get("werte." + name(), ""));
+      var values = new LinkedHashMap<String, Integer>(Map.of(LEVEL, level));
+      values.putAll(plan.code().values());
+      changes.put("werte." + name(), numbers(values));
+      changes.put("rest." + name(), numbers(rest));
+    }
     changes.put("eingelesen." + name(), "" + level);
     changes.put("code." + name(), digest(code));
     var all = new LinkedHashMap<String, String>();
@@ -231,6 +239,42 @@ final class Belongings {
       if (values.length == 2 && values[1].equals(mark(settings.get(target, null)))) changes.put(target, values[0].equals("-") ? null : values[0].substring(1));
     }
     settings.change(changes);
+  }
+
+  // ---------- Von Path of Building gerechnet ----------
+
+  /** Unter diesem Namen steht bei den Werten, auf welchem Level sie gerechnet wurden. */
+  static final String LEVEL = "Level";
+
+  /** Was Path of Building beim letzten Einlesen ausgerechnet hatte, leer wenn es nichts gibt. */
+  Map<String, Integer> values() {
+    return numbers(settings.get("werte." + name(), ""));
+  }
+
+  /** Dasselbe vom Einlesen auf einem Level davor, zum Vergleichen. */
+  Map<String, Integer> valuesBefore() {
+    return numbers(settings.get("davor." + name(), ""));
+  }
+
+  /**
+   * So viel Prozent Resistenz hat der Charakter mehr, als seine Teile, der Passivbaum und die Boni erklären, zum Beispiel aus der Aufstiegsklasse.
+   * Das ergab sich beim Einlesen. Null, wenn es dazu keine Zahlen gibt.
+   */
+  Integer rest(String element) {
+    return numbers(settings.get("rest." + name(), "")).get(element);
+  }
+
+  private static Map<String, Integer> numbers(String line) {
+    var out = new LinkedHashMap<String, Integer>();
+    for (String part : line.split(";")) {
+      int equals = part.indexOf('=');
+      if (equals > 0 && part.substring(equals + 1).matches("-?\\d{1,9}")) out.put(part.substring(0, equals), Integer.parseInt(part.substring(equals + 1)));
+    }
+    return out;
+  }
+
+  private static String numbers(Map<String, Integer> values) {
+    return values.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).collect(Collectors.joining(";"));
   }
 
   /** Kennt Vadem irgendein Teil, das der Charakter trägt? */

@@ -22,9 +22,18 @@ import java.util.zip.Inflater;
  * Path of Building. nodes sind die Nummern aller verteilten Punkte, auch der Boni aus der Kampagne. skills nennt zu
  * jedem Skill seine Support Gems. empty sind Plätze, die der Code ausdrücklich als leer nennt. broken sind Plätze, zu denen er
  * auf ein Teil verweist, das darin fehlt oder sich nicht lesen lässt. Von allen übrigen steht nichts im Code. blurred zählt
- * Skills, die der Code nennt, aber ohne lesbaren Namen.
+ * Skills, die der Code nennt, aber ohne lesbaren Namen. values ist, was Path of Building ausgerechnet und mitgeschrieben hat, dazu unter
+ * PENALTY, wie viel es dabei von den Resistenzen abgezogen hat.
  */
-record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken, Map<String, List<String>> skills, int blurred) {
+record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken, Map<String, List<String>> skills, int blurred, Map<String, Integer> values) {
+  static final String PENALTY = "Abzug";
+  /** Diese Zahlen von Path of Building benutzt Vadem, in der Reihenfolge, in der es sie zeigt. */
+  static final List<String> VALUES = List.of("CombinedDPS", "TotalDPS", "Life", "EnergyShield", "Mana", "Spirit", "SpiritUnreserved", "Armour", "Evasion",
+      "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt");
+  /** Ohne eigene Einstellung rechnet Path of Building wie im Endgame. */
+  private static final int USUAL_PENALTY = 60;
+  private static final Pattern PENALTY_INPUT = Pattern.compile("<Input\\b(?=[^>]*name=\"resistancePenalty\")[^>]*number=\"-?(\\d+)\"");
+  private static final Pattern NUMBER = Pattern.compile("-?\\d{1,9}(?:\\.\\d+)?");
   private static final int LONGEST_CODE = 1_000_000;
   private static final int LONGEST_TEXT = 8_000_000;
   private static final Pattern CODE = Pattern.compile("[A-Za-z0-9_-]{200,}={0,2}");
@@ -76,7 +85,22 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     gear(xml, bases, gear, empty, broken);
     var skills = new LinkedHashMap<String, List<String>>();
     int blurred = skills(xml, skills);
-    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred);
+    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred, values(xml));
+  }
+
+  /** Was Path of Building ausgerechnet hat. Leer, wenn der Code keine Resistenzen nennt, denn dann hat es nichts gerechnet. */
+  private static Map<String, Integer> values(String xml) {
+    var out = new LinkedHashMap<String, Integer>();
+    for (String[] stat : all(xml, "PlayerStat")) {
+      var parts = attributes(stat[0]);
+      String value = parts.getOrDefault("value", "");
+      if (VALUES.contains(parts.getOrDefault("stat", "")) && NUMBER.matcher(value).matches()) out.put(parts.get("stat"), (int) Math.round(Double.parseDouble(value)));
+    }
+    if (!out.keySet().containsAll(List.of("FireResist", "ColdResist", "LightningResist"))) return Map.of();
+    String config = chosen(xml, "Config", "activeConfigSet", "ConfigSet");
+    var penalty = PENALTY_INPUT.matcher(config.isEmpty() ? String.join("", all(xml, "Config").stream().map(c -> c[1]).toList()) : config);
+    out.put(PENALTY, penalty.find() ? Integer.parseInt(penalty.group(1)) : USUAL_PENALTY);
+    return out;
   }
 
   /**

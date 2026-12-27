@@ -49,9 +49,25 @@ final class SettingsPage {
     var refused = app.keys().refused();
     board.text(!refused.isEmpty() ? String.join(" und ", refused) + (refused.size() == 1 ? " ist blockiert, ein anderes Programm benutzt sie" : " sind blockiert, andere Programme benutzen sie") + " schon. Nimm eine andere."
         : "Die Tasten gelten nur, solange das Spiel im Vordergrund ist. Benutzt das Spiel eine davon schon, nimm eine andere.", 12.5, false, refused.isEmpty() ? Theme.SOFT : Theme.WARN);
+    board.heading("Fenster des Spiels");
+    board.toggle("Zur Seite rücken, wenn du sie öffnest", settings.makesRoom(), () -> app.toggleKeys("platzmachen"));
+    if (settings.makesRoom()) {
+      board.gap(3);
+      board.text("Stell hier dieselben Tasten ein wie im Spiel. Mit der Maus geschlossen? Dann rückt Vadem bei Esc oder im nächsten Gebiet zurück.", 12.5, false, Theme.SOFT);
+      board.gap(3);
+      for (var panel : Panels.ALL) {
+        int letter = app.keys().letter(panel);
+        board.stepper(panel.name(), letter == 0 ? "keine" : "" + (char) letter, () -> app.keys().changeLetter(panel, -1), () -> app.keys().changeLetter(panel, 1));
+        board.gap(3);
+      }
+    }
     board.heading("Programm");
     board.toggle("Gegenstände auf Tastendruck prüfen", settings.mayReadItems(), () -> app.allowItems(!settings.mayReadItems()));
     board.gap(3);
+    if (settings.mayReadItems()) {
+      board.toggle("Kopiertes Teil gleich zeigen", settings.showsCopied(), () -> app.toggleKeys("kopiertes"));
+      board.gap(3);
+    }
     board.toggle("Beim Start nach neuer Version sehen", settings.mayLookForUpdates(), () -> app.allowUpdates(!settings.mayLookForUpdates()));
     board.gap(3);
     board.toggle("Nur zeigen, wenn das Spiel im Vordergrund ist", settings.isOnlyInGame(), () -> app.toggle("nurimspiel"));

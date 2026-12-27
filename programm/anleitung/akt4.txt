@@ -154,6 +154,9 @@ reise: Schiff in Kingsmarch, Makoru
   tun: Truhe öffnen.
   weg: Seitenbereich mit Checkpoint (Smuggler's Stash).
   lohn: Torn Map Piece, eins von vier
+- KANN | Abandoned Ship
+  tun: Truhe auf dem Wrack öffnen.
+  lohn: mit Glück ein Lesser Jeweller's Orb
 
 == G4_2_2 | Journey's End
 level: 47

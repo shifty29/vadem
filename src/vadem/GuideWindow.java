@@ -20,6 +20,7 @@ final class GuideWindow {
   static final String ITEM = "gegenstand";
   static final String IMPORT = "einlesen";
   static final String BUILD = "build";
+  static final String SEARCH = "suchtext";
   private static final Board.Control CLOSE = new Board.Control("zu", false, App::quit);
   /** So weit führt „Zurück“ höchstens. */
   private static final int MOST_VIEWS = 30;
@@ -98,6 +99,9 @@ final class GuideWindow {
   void placeAtStart() {
     var start = place().equals("anleitung") ? START : new Point(window.screenRight() - Theme.px(WIDTH) - START.x, START.y);
     window.place(app.settings().get(place() + ".x", -1), app.settings().get(place() + ".y", -1), start);
+    var bounds = window.bounds();
+    int aside = app.panels().beside(bounds, window.screen());
+    if (aside != bounds.x) window.moveTo(new Point(aside, bounds.y));
   }
 
   /** Stellt das Fenster an den anderen gemerkten Platz, zum Beispiel weil das Inventar darunter liegt. */
@@ -201,6 +205,11 @@ final class GuideWindow {
   void showItem(Copied copied) {
     itemPage.set(copied);
     show(Tab.HERO, ITEM);
+  }
+
+  /** Zum Suchtext für den Händler. Die Suche im Spiel vergleicht mit dem Text der Teile, und den kennt Vadem nur auf Englisch. */
+  void searchLink() {
+    if (!app.hero().isTranslated()) board.link("Suchtext für den Händler", 0, () -> show(Tab.HERO, SEARCH));
   }
 
   boolean isOpen(String key) {
@@ -483,7 +492,7 @@ final class GuideWindow {
   }
 
   private String parent() {
-    return tab == Tab.LOOKUP ? lookupTab.parent(page) : page.equals(ITEM) ? "teile" : "";
+    return tab == Tab.LOOKUP ? lookupTab.parent(page) : page.equals(ITEM) || page.equals(SEARCH) ? "teile" : "";
   }
 
   // ---------- Tipps ----------

@@ -103,7 +103,7 @@
 == G2_town The Ardura Caravan
    Jetzt: Zarka und Asala ansprechen | Story: [Zarka und Asala ansprechen] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Eingang zu The Bone Pits finden | Karte: []
 == G2_4_1 Keth
-   Jetzt: Eingang zu The Lost City finden | Story: [Eingang zu The Lost City finden, Eingang zu The Bone Pits finden, Iktab und Ekbab töten, Stoßzähne nehmen] | Lohnt sich: [Kabala, Constrictor Queen töten, Kabala Clan Relic sammeln, The Shrine of Hotak] | Danach: Eingang zu Buried Shrines finden | Karte: [The Lost City]
+   Jetzt: Eingang zu The Lost City finden | Story: [Eingang zu The Lost City finden, Eingang zu The Bone Pits finden, Iktab und Ekbab töten, Stoßzähne nehmen] | Lohnt sich: [Kabala, Constrictor Queen töten, Kabala Clan Relic sammeln, The Shrine of Hotak, Abandoned Prayer] | Danach: Eingang zu Buried Shrines finden | Karte: [The Lost City]
 == G2_town The Ardura Caravan
    Jetzt: Eingang zu The Lost City finden | Hin: Falls freigeschaltet: Wegpunkt „Keth“ auf der Weltkarte anklicken. Sonst: Desert Map vorn am Wagen, Ziel Keth. | Story: [Eingang zu The Bone Pits finden, Eingang zu The Lost City finden, Drei Ancient Seals anklicken] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Zalmarath töten, Flame Ruby nehmen | Karte: [wegpunkt]
 == G2_5_1 Mastodon Badlands
@@ -115,9 +115,9 @@
 > !Ja, weiter
    Jetzt: Stoßzähne zu Zarka | Story: [Stoßzähne zu Zarka] | Lohnt sich: [Aufstiegsprüfung: Trial of the Sekhemas] | Danach: Eingang zu The Lost City finden | Karte: [Desert Map]
 == G2_4_1 Keth
-   Jetzt: Eingang zu The Lost City finden | Story: [Eingang zu The Lost City finden] | Lohnt sich: [Kabala, Constrictor Queen töten, Kabala Clan Relic sammeln, The Shrine of Hotak] | Danach: Eingang zu Buried Shrines finden | Karte: [The Lost City]
+   Jetzt: Eingang zu The Lost City finden | Story: [Eingang zu The Lost City finden] | Lohnt sich: [Kabala, Constrictor Queen töten, Kabala Clan Relic sammeln, The Shrine of Hotak, Abandoned Prayer] | Danach: Eingang zu Buried Shrines finden | Karte: [The Lost City]
 == G2_4_2 The Lost City
-   Jetzt: Eingang zu Buried Shrines finden | Story: [Eingang zu Buried Shrines finden] | Lohnt sich: [Sarkophag im Golden Tomb öffnen] | Danach: The Heart of Keth finden | Karte: [Buried Shrines]
+   Jetzt: Eingang zu Buried Shrines finden | Story: [Eingang zu Buried Shrines finden] | Lohnt sich: [Sarkophag im Golden Tomb öffnen, The Ninth Treasure of Keth] | Danach: The Heart of Keth finden | Karte: [Buried Shrines]
 == G2_4_3 Buried Shrines
    Jetzt: The Heart of Keth finden | Story: [The Heart of Keth finden, Azarian töten, Göttin anzünden, Essence of Water nehmen] | Lohnt sich: [Elemental Offering: Ring aussuchen, Bewachter Sarkophag] | Danach: Essence of Water zu Zarka | Karte: [The Heart of Keth]
 > Azarian, the Forsaken Son: She didn't... want me...
@@ -163,7 +163,7 @@
 == G3_2_1 Infested Barrens
    Jetzt: Ausgang zu Chimeral Wetlands finden | Story: [Ausgang zu Chimeral Wetlands finden] | Lohnt sich: [Händler Sebastian Carroway] | Danach: Xyclucian, the Chimera töten | Karte: [Chimeral Wetlands]
 == G3_5 Chimeral Wetlands
-   Jetzt: Xyclucian, the Chimera töten | Story: [Xyclucian, the Chimera töten] | Lohnt sich: [The Temple of Chaos: Wegpunkt holen, Ravaged Camp] | Danach: Erste Tür mit einem Small Soul Core öffnen | Karte: [Xyclucian]
+   Jetzt: Xyclucian, the Chimera töten | Story: [Xyclucian, the Chimera töten] | Lohnt sich: [The Temple of Chaos: Wegpunkt holen, Ravaged Camp, Toxic Bloom] | Danach: Erste Tür mit einem Small Soul Core öffnen | Karte: [Xyclucian]
 == G3_6_1 Jiquani's Machinarium
    Jetzt: Erste Tür mit einem Small Soul Core öffnen | Story: [Erste Tür mit einem Small Soul Core öffnen, Tür zu Jiquani's Sanctum öffnen] | Lohnt sich: [Blackjaw, the Remnant töten] | Danach: Zwei Generatoren einschalten | Karte: [Stone Altar, Stone Altar, Stone Altar]
 == G3_6_2 Jiquani's Sanctum
@@ -309,7 +309,7 @@
 == G5_10 Fallen Estates
    Jetzt: Zum versiegelten Tor | Story: [Zum versiegelten Tor] | Lohnt sich: [] | Danach: Vier Büsten sammeln
 == G5_11 Estate of the High Templar
-   Jetzt: Vier Büsten sammeln | Story: [Vier Büsten sammeln, Büsten aufstellen, Siro töten] | Lohnt sich: [Exhibit of Wealth] | Danach: Ausgang zu Cradle of the Nine finden
+   Jetzt: Vier Büsten sammeln | Story: [Vier Büsten sammeln, Büsten aufstellen, Siro töten] | Lohnt sich: [Exhibit of Wealth, Gemling Apparatus] | Danach: Ausgang zu Cradle of the Nine finden
 == G5_12 The Undercroft
    Jetzt: Ausgang zu Cradle of the Nine finden | Story: [Ausgang zu Cradle of the Nine finden] | Lohnt sich: [Rafe im Makeshift Prison] | Danach: Zeremonie ansehen, Paulius töten
 == G5_13 Cradle of the Nine

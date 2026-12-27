@@ -168,6 +168,21 @@ final class Settings {
     return get("gegenstaende", 0) == 1;
   }
 
+  /** Vor der Antwort sieht Vadem bei keiner Taste des Spiels nach. */
+  boolean isKeyQuestionOpen() {
+    return get("platzmachen", -1) < 0;
+  }
+
+  /** Rückt das Fenster zur Seite, wenn der Spieler im Spiel das Inventar oder ein anderes Fenster öffnet? */
+  boolean makesRoom() {
+    return get("platzmachen", -1) == 1;
+  }
+
+  /** Zeigt Vadem ein Teil gleich nach Strg+C, ohne eine zweite Taste? */
+  boolean showsCopied() {
+    return mayReadItems() && get("kopiertes", 0) == 1;
+  }
+
   boolean isMapOn() {
     return get("karte", 1) == 1;
   }

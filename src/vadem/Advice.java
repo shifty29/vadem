@@ -1,9 +1,13 @@
 package vadem;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -53,6 +57,8 @@ final class Advice {
   private static final int MOST_PIECES = 6;
   /** In den Karten zählen alle drei gleich, egal wer der Boss ist. */
   private static final List<String> IN_MAPS = List.of("Feuer", "Kälte", "Blitz");
+  /** Mehr zählt das Spiel ohne besondere Zusätze nicht. */
+  static final int MOST_RESISTANCE = 75;
   /** Nach jedem Akt zieht das Spiel so viel Prozent von allen drei Resistenzen ab. */
   private static final int LOSS_PER_ACT = 10;
   private static final List<GearCheck.Place> OTHERS = List.of(GearCheck.Place.BODY, GearCheck.Place.HELMET, GearCheck.Place.GLOVES, GearCheck.Place.BOOTS,
@@ -303,6 +309,50 @@ final class Advice {
         .filter(p -> p != GearCheck.Place.OFFHAND || weapon == null || !GearCheck.isTwoHanded(weapon)).toList();
   }
 
+  // ---------- Suche beim Händler ----------
+
+  /** Etwas, das ein Teil beim Händler haben soll: so steht es in Vadem, und daran erkennt es die Suche im Spiel. */
+  record Wish(String name, String find) {}
+
+  /** Mehr Zeichen nimmt das Suchfeld im Spiel nicht an. */
+  private static final int LONGEST_SEARCH = 250;
+
+  /** Was dem Charakter fehlt und am Text eines Teils zu erkennen ist, das Wichtigste zuerst. */
+  List<Wish> wishes() {
+    var out = new ArrayList<Wish>();
+    var item = own.worn(GearCheck.Place.WEAPON);
+    var base = base(item);
+    if (base != null && check(item, base).verdict() != GearCheck.Verdict.GOOD) {
+      var best = app.gearCheck().bases().best(base, level());
+      if (base.kind().equals("Sceptre")) out.add(new Wish("Sceptre, das Begleiter stärkt", "minions"));
+      else if (best == null || item.damage() == 0) out.add(new Wish("+ Level für Skills", "to level of all"));
+      else out.add(new Wish(best.name(), best.name().toLowerCase()));
+    }
+    for (var place : List.of(GearCheck.Place.LIFE_FLASK, GearCheck.Place.MANA_FLASK)) {
+      var flask = own.worn(place);
+      if (base(flask) == null || check(flask, base(flask)).verdict() == GearCheck.Verdict.GOOD) continue;
+      String name = app.tiers().flaskName(level()) + " " + place.title;
+      out.add(new Wish(name, name.toLowerCase()));
+    }
+    int possible = app.tiers().bootSpeed(level());
+    var boots = own.worn(GearCheck.Place.BOOTS);
+    var speeds = IntStream.iterate(10, s -> s <= possible, s -> s + 5).filter(s -> boots == null || s > boots.speed()).mapToObj(Integer::toString).toList();
+    if (!speeds.isEmpty()) out.add(new Wish("Stiefel mit Lauftempo" + (boots == null || boots.speed() == 0 ? "" : ", ab " + speeds.getFirst() + " %"), (speeds.size() == 1 ? speeds.getFirst() : "(" + String.join("|", speeds) + ")") + "% increased movement"));
+    if (hasAnyPiece()) {
+      for (String[] element : GearCheck.ELEMENTS) if (IN_MAPS.contains(element[1]) && resistance(element) < act.wanted()) out.add(new Wish(element[1] + "-Resistenz", element[0].toLowerCase() + "( and \\w+)? resistance"));
+      if (out.stream().anyMatch(w -> w.name().endsWith("-Resistenz"))) out.add(new Wish("Alle Resistenzen", "elemental resistances"));
+    }
+    out.add(new Wish("Leben", "to maximum life"));
+    return out;
+  }
+
+  /** Ein Text für das Suchfeld im Spiel. Es umrandet jedes Teil, auf das eins davon passt. Passt nicht alles hinein, fällt das Unwichtigste weg. */
+  static String search(List<Wish> wishes) {
+    var text = new StringBuilder();
+    for (var wish : wishes) if (text.length() + wish.find().length() + 3 <= LONGEST_SEARCH) text.append(text.isEmpty() ? "" : "|").append(wish.find());
+    return text.isEmpty() ? "" : "\"" + text + "\"";
+  }
+
   // ---------- Resistenzen ----------
 
   /** Die Resistenz, die für den Endboss fehlt. Gibt zurück, um welche es geht, damit kein Bonus doppelt auftaucht. */
@@ -344,9 +394,9 @@ final class Advice {
     return out;
   }
 
-  /** Kennt Vadem genug Teile, um die Resistenzen einzuschätzen? */
+  /** Kennt Vadem genug Teile, um die Resistenzen einzuschätzen, oder hat Path of Building sie ausgerechnet? */
   boolean knowsResistances() {
-    return knownPieces() >= MOST_PIECES;
+    return knownPieces() >= MOST_PIECES || knownPieces() > 0 && own.rest("Fire") != null;
   }
 
   /** Was zu einem Kampf dazugehört und Vadem nicht kennt oder nicht beurteilen kann. Ohne das kann es niemanden für bereit erklären. */
@@ -374,9 +424,15 @@ final class Advice {
 
   /** Geschätzt aus gezeigten Teilen, Passivbaum und geholten Boni, abzüglich dessen, was das Spiel nach jedem Akt wegnimmt. */
   int resistance(String[] element) {
-    int gear = OTHERS.stream().map(own::worn).filter(i -> i != null).mapToInt(i -> i.resistance(element[0])).sum();
-    int bonuses = app.route().bonuses().stream().filter(app.progress()::isDone).mapToInt(s -> bonus(s, element[1])).sum();
-    return gear + fromTree(element[0]) + bonuses - lossAt(app.progress().highestAct());
+    var worn = new EnumMap<GearCheck.Place, Item>(GearCheck.Place.class);
+    for (var place : OTHERS) if (own.worn(place) != null) worn.put(place, own.worn(place));
+    Integer rest = own.rest(element[0]);
+    return resistance(element, worn, app.progress().passives(), app.route().bonuses().stream().filter(app.progress()::isDone).toList()) + (rest == null ? 0 : rest) - lossAt(app.progress().highestAct());
+  }
+
+  /** Was diese Teile, Punkte und Boni zusammen geben, ohne Abzug. */
+  int resistance(String[] element, Map<GearCheck.Place, Item> worn, Collection<String> passives, List<Guide.Step> bonuses) {
+    return OTHERS.stream().map(worn::get).filter(i -> i != null).mapToInt(i -> i.resistance(element[0])).sum() + fromTree(element[0], passives) + bonuses.stream().mapToInt(s -> bonus(s, element[1])).sum();
   }
 
   /** So viel Prozent fehlen in diesem Akt an jeder Resistenz. In den Karten ist es so viel wie in einem siebten. */
@@ -384,9 +440,9 @@ final class Advice {
     return LOSS_PER_ACT * (act - 1);
   }
 
-  private int fromTree(String element) {
+  private int fromTree(String element, Collection<String> passives) {
     var pattern = Pattern.compile("\\+(\\d+)% to (?:all Elemental Resistances|" + element + " Resistance)");
-    return app.progress().passives().stream().map(app.tree()::node).filter(n -> n != null).flatMap(n -> Stream.of(n.stats().split(" / ")))
+    return passives.stream().map(app.tree()::node).filter(n -> n != null).flatMap(n -> Stream.of(n.stats().split(" / ")))
         .map(pattern::matcher).filter(m -> m.matches()).mapToInt(m -> Integer.parseInt(m.group(1))).sum();
   }
 

@@ -28,7 +28,7 @@ public class Rules {
       "java/lang/runtime", "java/nio/charset", "java/nio/file", "java/nio/file/attribute", "java/time", "java/time/format", "java/time/temporal", "java/util", "java/util/function", "java/util/regex",
       "java/util/stream", "javax/swing", "javax/swing/filechooser");
   private static final Set<String> TYPES = Set.of("java/io/File", "java/io/IOException", "java/io/InputStream", "java/io/Serializable", "java/io/UncheckedIOException", "java/net/URI", "java/net/URL",
-      "java/nio/channels/FileChannel", "java/nio/channels/FileLock", "java/util/zip/DataFormatException", "java/util/zip/Inflater", "java/security/CodeSource", "java/security/ProtectionDomain");
+      "java/nio/channels/FileChannel", "java/nio/channels/FileLock", "java/util/zip/DataFormatException", "java/util/zip/Inflater", "java/security/CodeSource", "java/security/MessageDigest", "java/security/NoSuchAlgorithmException", "java/security/ProtectionDomain");
   private static final Set<String> FORBIDDEN = Set.of("java/awt/Robot", "java/awt/Toolkit", "java/awt/MouseInfo", "java/lang/Process", "java/lang/ProcessBuilder", "java/lang/ProcessHandle", "java/lang/Runtime",
       "java/lang/ClassLoader", "java/lang/ModuleLayer", "java/util/ServiceLoader");
   /** Von diesen Klassen sind nur die genannten Funktionen erlaubt. */
@@ -41,25 +41,29 @@ public class Rules {
       "java/lang/System", Set.of("exit", "getProperty", "getenv"),
       "java/awt/Desktop", Set.of("browse", "getDesktop", "open"),
       "java/nio/channels/FileChannel", Set.of());
-  /** Ins Internet darf nur Updates, und nur damit. Ohne diese Funktionen kann es nichts hochladen. */
+  /** Ins Internet darf nur Updates, und nur damit. Zum Hochladen fehlt ihm getOutputStream. */
   private static final Map<String, Set<String>> NETWORK = Map.of(
       "java/net/URI", Set.of("create", "toURL"),
-      "java/net/URL", Set.of("openConnection"),
-      "java/net/HttpURLConnection", Set.of("setRequestMethod", "setInstanceFollowRedirects", "setConnectTimeout", "setReadTimeout", "getHeaderField", "disconnect"));
-  /** Alle Texte in Updates: eine einzige Adresse, und gefragt wird nur nach dem Kopf der Antwort. */
-  private static final Set<String> UPDATES = Set.of("https://github.com/shifty29/vadem/releases/latest", "HEAD", "Location", "Update", "", "\\.", "/tag/v(\\d+(?:\\.\\d+){1,3})$");
-  /** Die Zwischenablage liest nur Clip, nur mit diesen Aufrufen, und nur App ruft Clip auf. Hineinschreiben oder lauschen kann es nicht. */
+      "java/net/URL", Set.of("openConnection", "getHost"),
+      "java/net/HttpURLConnection", Set.of("getInputStream", "getURL", "setRequestMethod", "setInstanceFollowRedirects", "setConnectTimeout", "setReadTimeout", "getHeaderField", "disconnect"));
+  /** Alle Texte in Updates: die Seite der neuesten Version, der Ordner mit dem Installationsprogramm und seine Prüfsumme. */
+  private static final Set<String> UPDATES = Set.of("https://github.com/shifty29/vadem/releases/latest", "https://github.com/shifty29/vadem/releases/download/v", "/Vadem-Setup.exe", "/Vadem-Setup.exe.sha256", ".githubusercontent.com", "SHA-256", "\\s+",
+      "Prüfsumme stimmt nicht", "Fremde Adresse", "Zu groß", "HEAD", "Location", "Update", "", "\\.", "/tag/v(\\d+(?:\\.\\d+){1,3})$");
+  /** Die Zwischenablage liest nur Clip, nur mit diesen Aufrufen, und nur App ruft Clip auf. Hinein kommt nur ein Text, lauschen kann es nicht. */
   private static final Map<String, Set<String>> CLIPBOARD = Map.of(
       "java/awt/Toolkit", Set.of("getDefaultToolkit", "getSystemClipboard"),
-      "java/awt/datatransfer/Clipboard", Set.of("getData"),
+      "java/awt/datatransfer/Clipboard", Set.of("getData", "setContents"),
+      "java/awt/datatransfer/StringSelection", Set.of("<init>"),
+      "java/awt/datatransfer/Transferable", Set.of(),
+      "java/awt/datatransfer/ClipboardOwner", Set.of(),
       "java/awt/datatransfer/DataFlavor", Set.of("stringFlavor"),
       "java/awt/datatransfer/UnsupportedFlavorException", Set.of());
-  /** Gelesen wird genau einmal je Taste oder Klick: In App gibt es nur diese beiden Aufrufe, einen bei der Taste und einen beim Knopf „Einfügen“. */
-  private static final Map<String, Integer> READS = Map.of("onKey", 1, "pasteCharacter", 1);
+  /** Gelesen wird genau einmal je Taste oder Klick: In App gibt es nur diese drei Aufrufe: bei der Taste, beim Knopf „Einfügen“ und, wenn erlaubt, nach Strg+C im Spiel. Der vierte legt den Suchtext hinein. */
+  private static final Map<String, Integer> READS = Map.of("onKey", 1, "pasteCharacter", 1, "readCopied", 1, "copySearch", 1);
   /** Schreiben darf nur Storage, und nur damit. */
   private static final Set<String> STORAGE = Set.of("copy", "createDirectories", "deleteIfExists", "move", "write", "open", "tryLock");
-  /** Alle Texte in Native: die sechs Windows-Funktionen und was sonst noch darin steht. */
-  private static final Set<String> WINDOWS = Set.of("RegisterHotKey", "UnregisterHotKey", "PeekMessageW", "FindWindowW", "GetWindowLongPtrW", "SetWindowLongPtrW",
+  /** Alle Texte in Native: die sieben Windows-Funktionen und was sonst noch darin steht. */
+  private static final Set<String> WINDOWS = Set.of("RegisterHotKey", "UnregisterHotKey", "GetAsyncKeyState", "PeekMessageW", "FindWindowW", "GetWindowLongPtrW", "SetWindowLongPtrW",
       "user32", "os.name", "Windows", "Tasten", "Fenstereinstellung nicht möglich");
 
   private static final Pattern TYPE = Pattern.compile("L([^;]+);");
@@ -102,7 +106,8 @@ public class Rules {
       }
       if (entry instanceof StringEntry text && name.startsWith("Native") && !WINDOWS.contains(text.stringValue()))
         bad.add("Native kennt " + text.stringValue());
-      if (entry instanceof StringEntry text && name.startsWith("Updates") && !UPDATES.contains(text.stringValue())) bad.add("Updates kennt " + text.stringValue());
+      // Setzt Java einen Text zusammen, steht im Programm an jeder Lücke ein Zeichen mit der Nummer 1.
+      if (entry instanceof StringEntry text && name.startsWith("Updates") && !UPDATES.contains(text.stringValue().replace("\u0001", ""))) bad.add("Updates kennt " + text.stringValue());
     }
     if (!name.equals("Clip")) for (var method : model.methods()) method.code().ifPresent(code -> code.forEach(part -> {
       if (part instanceof InvokeInstruction call && call.owner().asInternalName().equals("vadem/Clip")) reads.merge(method.methodName().stringValue(), 1, Integer::sum);

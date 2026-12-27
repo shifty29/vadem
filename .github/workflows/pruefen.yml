@@ -46,6 +46,8 @@ jobs:
         run: test/alltag.sh
       - name: Weg durch die Kampagne mit Niederlagen und in freier Reihenfolge
         run: ./test.sh RouteTest
+      - name: Tasten des Spiels, zur Seite rücken, Suche nach dem Log
+        run: ./test.sh PanelsTest
       - name: Eigenes Ziel, Abstecher und ein echter Spielabend
         run: ./test.sh AimTest
       - name: Mehrere Charaktere, Vorschau und Zurücknehmen beim Einlesen

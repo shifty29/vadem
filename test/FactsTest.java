@@ -121,7 +121,7 @@ public class FactsTest {
   /** Die Website nennt die Tasten, die ohne eigene Wahl gelten. */
   private static void keys() throws Exception {
     var settings = new Settings(new Storage(Files.createTempDirectory("vadem-tasten")), new Messages());
-    var keys = new Keys(settings, k -> { }, () -> { });
+    var keys = new Keys(settings, k -> { }, p -> { }, () -> { });
     String help = Files.readString(Path.of("website/de/hilfe.html"));
     String wanted = "F" + keys.number("karte") + " für die Karte, F" + keys.number("anleitung") + " für die Anleitung";
     Checks.check(help.contains(wanted), "Hilfe auf der Website: " + wanted);

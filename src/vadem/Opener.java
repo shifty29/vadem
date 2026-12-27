@@ -59,6 +59,11 @@ final class Opener {
     }
   }
 
+  /** Startet das geladene Installationsprogramm, so als hätte der Spieler es selbst doppelt angeklickt. */
+  void start(Path program) throws IOException {
+    Desktop.getDesktop().open(program.toFile());
+  }
+
   /** Eine Seite im Browser des Spielers. Das Programm selbst lädt sie nicht. */
   void page(String address) {
     try {

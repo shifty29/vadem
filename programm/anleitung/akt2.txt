@@ -224,6 +224,9 @@ weiter: G2_4_2
 - KANN | The Shrine of Hotak
   tun: Liegt abseits vom Weg. Wo ungefähr, zeigt die Karte.
   lohn: blaues Amulett
+- KANN | Abandoned Prayer
+  tun: Kleiner Nebenraum mit einer Truhe. Lohnt nur, wenn dir ein gutes Amulett fehlt.
+  lohn: blaues Amulett
 
 == G2_4_2 | The Lost City
 level: 22
@@ -240,6 +243,9 @@ weiter: G2_4_3
   tun: Sarkophag öffnen.
   weg: Neben einem Checkpoint.
   lohn: Spirit Gem (Level 7)
+- KANN | The Ninth Treasure of Keth
+  tun: Ein seltener Käfer. Töten und den Jewel aufheben.
+  lohn: Jewel für den Passivbaum
 
 == G2_4_3 | Buried Shrines
 nach: in die Buried Shrines

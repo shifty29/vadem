@@ -127,6 +127,9 @@ weiter: G3_6_1
   karte: Lager
   tun: Truhen öffnen.
   lohn: seltene Rüstung
+- KANN | Toxic Bloom
+  tun: Den seltenen Gegner dort töten. Lohnt nur, wenn dir ein gutes Amulett fehlt.
+  lohn: blaues Amulett
 
 == G3_10_Airlock | The Temple of Chaos
 level: 38

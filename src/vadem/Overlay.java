@@ -63,6 +63,11 @@ final class Overlay {
     frame.setLocation(visible ? new Point(x, y) : otherwise);
   }
 
+  /** Der Bildschirm, auf dem das Fenster liegt. */
+  Rectangle screen() {
+    return frame.getGraphicsConfiguration().getBounds();
+  }
+
   /** Höhe des Bildschirms, auf dem das Fenster liegt. */
   int screenHeight() {
     return frame.getGraphicsConfiguration().getBounds().height;

@@ -51,6 +51,23 @@ final class Importer {
     return app.route().bonuses().stream().filter(s -> !s.marks().isEmpty() && s.marks().stream().allMatch(m -> snapshot.nodes().contains(m.node()))).toList();
   }
 
+  /**
+   * Was Path of Building an Resistenz ausgerechnet hat, verglichen mit dem, was Vadem aus denselben Teilen, Punkten und Boni zusammenzählt. Bei 75 % hört
+   * das Spiel auf zu zählen, dann weiß Vadem nur, dass es wenigstens so viel ist.
+   */
+  private Map<String, Integer> rest(Snapshot code) {
+    var out = new LinkedHashMap<String, Integer>();
+    if (code.values().isEmpty()) return out;
+    for (String[] element : GearCheck.ELEMENTS) {
+      Integer value = code.values().get(element[0] + "Resist");
+      if (value == null || element[1].equals("Chaos")) continue;
+      int known = app.advice().resistance(element, code.gear(), points(code), bonuses(code));
+      int extra = value + code.values().get(Snapshot.PENALTY) - known;
+      out.put(element[0], value >= Advice.MOST_RESISTANCE ? Math.max(0, extra) : extra);
+    }
+    return out;
+  }
+
   /** So viele Punkte nennt der Code, die weder im Passivbaum noch unter den dauerhaften Boni vorkommen. Punkte der Aufstiegsklasse kennt Vadem nie, mit ihr sagt die Zahl nichts. */
   int unknownPoints(Snapshot snapshot) {
     if (!snapshot.ascendancy().isEmpty()) return 0;
@@ -211,7 +228,7 @@ final class Importer {
   // ---------- Übernehmen ----------
 
   void take(Plan plan, String code) {
-    app.own().take(plan, code);
+    app.own().take(plan, code, rest(plan.code()));
     app.remember("einlesen\t" + String.join("\t", plan.commands()));
     app.refresh();
   }

@@ -232,6 +232,10 @@ weiter: G5_12
 - KANN | Exhibit of Wealth
   tun: Glaskasten so lange anklicken, bis er zerbricht.
   lohn: Exalted, Regal und Alchemy Orb
+- KANN | Gemling Apparatus
+  tun: Die Maschine anklicken.
+  weg: Erdgeschoss, neben einem Checkpoint.
+  lohn: Gemcutter's Prism
 
 == G5_12 | The Undercroft
 level: 58

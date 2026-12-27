@@ -25,6 +25,46 @@ public class UpdateCheck {
     Checks.check(wanted.equals(is), what + ": " + is);
   }
 
+  private static String fetch(String address, String version) throws Exception {
+    var found = new SynchronousQueue<String>();
+    Updates.fetch(address, version, setup -> found.offer("geladen: " + new String(setup)), () -> found.offer("nichts"));
+    return found.poll(8, TimeUnit.SECONDS);
+  }
+
+  /** Das Installationsprogramm: Nur mit passender Prüfsumme, und nur von dort, wo gefragt wurde. */
+  private static void load(HttpServer server) throws Exception {
+    byte[] program = "Programm".getBytes();
+    String sum = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(program));
+    for (var file : java.util.Map.of("/v1.0.0/Vadem-Setup.exe", "Programm", "/v1.0.0/Vadem-Setup.exe.sha256", sum + "  Vadem-Setup.exe\r\n",
+        "/v2.0.0/Vadem-Setup.exe", "Programn", "/v2.0.0/Vadem-Setup.exe.sha256", sum, "/v3.0.0/Vadem-Setup.exe", "Programm", "/v3.0.0/Vadem-Setup.exe.sha256", "x".repeat(2000)).entrySet())
+      server.createContext(file.getKey(), exchange -> {
+        exchange.sendResponseHeaders(200, file.getValue().length());
+        try (var out = exchange.getResponseBody()) {
+          out.write(file.getValue().getBytes());
+        }
+      });
+    int port = server.getAddress().getPort();
+    server.createContext("/v4.0.0", exchange -> {
+      exchange.getResponseHeaders().add("Location", "http://localhost:" + port + exchange.getRequestURI().getPath().replace("v4", "v1"));
+      exchange.sendResponseHeaders(302, -1);
+      exchange.close();
+    });
+    String address = "http://127.0.0.1:" + port + "/v";
+    expect("geladen: Programm", fetch(address, "1.0.0"), "Mit passender Prüfsumme");
+    expect("nichts", fetch(address, "2.0.0"), "Ein beschädigtes Programm wird nicht gestartet");
+    expect("nichts", fetch(address, "3.0.0"), "Eine unsinnige Prüfsumme auch nicht");
+    expect("nichts", fetch(address, "4.0.0"), "Zu einer fremden Adresse folgt es nicht");
+    answer = "";
+    expect("nichts", fetch(address, "5.0.0"), "Gibt es die Datei nicht, geschieht nichts");
+    var folder = Files.createTempDirectory("setup");
+    var storage = new Storage(folder);
+    var kept = storage.keepSetup(program);
+    storage.keepSetup(program);
+    Checks.check(Files.readString(kept).equals("Programm") && kept.startsWith(folder.toRealPath()), "Es liegt im eigenen Ordner: " + folder.toRealPath().relativize(kept));
+    storage.dropSetup();
+    Checks.check(!Files.exists(kept), "Beim nächsten Start ist es weg");
+  }
+
   public static void main(String[] args) throws Exception {
     Thread.setDefaultUncaughtExceptionHandler((t, e) -> { e.printStackTrace(); System.exit(1); });
     if (args.length > 0) {
@@ -52,10 +92,12 @@ public class UpdateCheck {
       answer = odd;
       expect("nichts", ask(address, "1.3.0"), "Seltsame Antwort \"" + odd + "\"");
     }
+    load(server);
     server.stop(0);
     expect("nichts", ask(address, "1.3.0"), "Ohne Verbindung");
 
     var folder = Files.createTempDirectory("vadem");
+    var waiting = new ArrayList<Rig>();
     java.awt.EventQueue.invokeAndWait(() -> {
       try {
         var log = folder.resolve("Client.txt");
@@ -72,6 +114,22 @@ public class UpdateCheck {
         rig.app.offerUpdate("9.9.9");
         rig.has(true, "Vadem 9.9.9 ist da");
         Shots.save(Shots.shot(rig.app, false), "update-hinweis");
+        rig.has(true, "Aktualisieren");
+        rig.app.update("http://127.0.0.1:1/v");
+        rig.has(true, "Vadem 9.9.9 wird geladen");
+        rig.has(false, "Aktualisieren");
+        waiting.add(rig);
+      } catch (Exception e) {
+        throw new IllegalStateException(e);
+      }
+    });
+    for (int i = 0; i < 100 && waiting.getFirst().app.isUpdating(); i++) Thread.sleep(50);
+    java.awt.EventQueue.invokeAndWait(() -> {
+      try {
+        var log = folder.resolve("Client.txt");
+        var rig = waiting.getFirst();
+        rig.has(true, "Vadem ließ sich nicht laden.");
+        rig.has(true, "Aktualisieren");
         rig.click("Später");
         rig.has(false, "Vadem 9.9.9 ist da");
         var again = new Rig(folder.resolve("daten2"), log, true);
