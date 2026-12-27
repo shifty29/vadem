@@ -167,13 +167,26 @@ public class LogTest {
     german.line(": Talvi (Jägerin) ist jetzt Stufe 38");
     german.has(true, "Läuft das Spiel auf Deutsch?");
     // So klingt es in anderen Sprachen. Erfundene Namen, der Satzbau stammt aus offenen Projekten für Path of Exile 1.
-    for (String line : List.of(": Talvi (Jägerin) hat Stufe 36 erreicht.", ": Talvi (Chasseuse) a atteint le niveau 36", ": Talvi (Cazadora) es ahora nivel 36", ": Talvi (Caçadora) chegou no nível 36", ": Talvi (Охотница) достигает 36 уровня", ": Talvi（ハントレス）は現在レベル36です")) {
+    for (String line : List.of(": Talvi (Chasseuse) a atteint le niveau 36", ": Talvi (Cazadora) es ahora nivel 36", ": Talvi (Caçadora) chegou no nível 36", ": Talvi (Охотница) достигает 36 уровня", ": Talvi（ハントレス）は現在レベル36です")) {
       var other = rig();
       other.zone("G3_town", 33, 1);
       other.line(line);
       other.has(true, "Läuft das Spiel auf Deutsch?");
       Checks.check(other.app.hero().level() == 0, "Kein Level aus einer Sprache, die Vadem nicht liest");
     }
+    // Deutsch versteht Vadem zum Teil: Level, Klasse und Tod ja, Quests und Bosse nicht. Darauf weist es hin.
+    var known = rig();
+    known.zone("G1_2", 2, 1);
+    known.line(": Talvi (Söldner) hat Stufe 3 erreicht.");
+    Checks.check(known.app.hero().level() == 3 && known.app.hero().type().equals("Mercenary") && known.app.hero().name().equals("Talvi"), "Level, Klasse und Name aus dem deutschen Spiel");
+    known.has(true, "Dein Spiel läuft nicht auf Englisch.");
+    known.line(": Talvi wurde getötet.");
+    known.line(": Mira wurde getötet.");
+    Checks.check(known.app.progress().deaths() == 1, "Der eigene Tod zählt, der von anderen nicht");
+    known.line("Mira: Talvi (Hexe) hat Stufe 9 erreicht.");
+    known.line("#Mira: : Talvi (Hexe) hat Stufe 9 erreicht.");
+    Checks.check(known.app.hero().level() == 3, "Im Gespräch steht der Satz nicht am Anfang und zählt nicht");
+    Checks.check(journal(known).contains("is now level 3"), "Gemerkt wird der englische Wortlaut");
     var plain = rig();
     plain.zone("G3_town", 33, 1);
     for (String line : List.of(": Talvi (Huntress) is now level 36", ": Mira has joined the area.", ": Talvi has been slain.", ": 3 Death Crystals remaining")) plain.line(line);

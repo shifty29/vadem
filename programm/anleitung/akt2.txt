@@ -64,6 +64,7 @@ von: G2_10_1
   tun: Käfig neben dem Boss, danach Portal.
   quest: The Trail of Corruption
   frage: Ist Rudja besiegt und Risu frei?
+  fertig: hier Risu: Winds praise you!
 
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_10_2
@@ -443,6 +444,7 @@ reise: Desert Map vorn am Wagen
   check: Blitz
   quest: The Trail of Corruption
   frage: Ist Jamanra besiegt?
+  fertig: hier Sekhema Asala: It is done.
 
 == G2_town | The Ardura Caravan
 wenn: gebiet G2_12

@@ -133,6 +133,12 @@ final class Roster {
   /** Verarbeitet einen Eintrag und meldet, ob sich dadurch etwas geändert hat. */
   boolean accept(Entry entry) {
     String text = entry.text();
+    String english = guide.language().english(text);
+    if (!english.equals(text)) {
+      // Level und Tod versteht Vadem so auch, Quests und Bosse aber nicht. Deshalb bleibt gemerkt, dass das Spiel anders spricht.
+      boolean changed = accept(new Entry(entry.time(), english));
+      return current.hearsTranslated() || changed;
+    }
     if (text.startsWith("!charakter ")) {
       choose(text.substring(11));
       return keep(entry);

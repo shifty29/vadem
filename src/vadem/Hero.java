@@ -43,6 +43,7 @@ final class Hero {
   /** In welcher Sprache das Spiel zuletzt etwas gemeldet hat, das es übersetzt. */
   private boolean isEnglish;
   private boolean isOther;
+  private boolean isTranslated;
 
   /** Die Nummer zählt Charaktere mit demselben Namen: Wird einer gelöscht und neu angelegt, ist der neue die Nummer 2. */
   Hero(Guide guide, Set<String> strangers, int number) {
@@ -227,9 +228,23 @@ final class Hero {
   /** Eine Meldung auf Englisch oder in einer anderen Sprache. Meldet, ob sich dadurch etwas ändert. */
   boolean hears(boolean english) {
     boolean was = isForeign();
+    isTranslated = false;
     isEnglish = english;
     isOther = !english;
     return was != isForeign();
+  }
+
+  /** Eine Meldung in einer Sprache, die Vadem zum Teil versteht. */
+  boolean hearsTranslated() {
+    boolean was = isTranslated;
+    hears(false);
+    isTranslated = true;
+    return !was;
+  }
+
+  /** Versteht Vadem wenigstens Level und Tod, obwohl das Spiel nicht auf Englisch läuft? */
+  boolean isTranslated() {
+    return isTranslated;
   }
 
   /**

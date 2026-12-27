@@ -23,6 +23,7 @@ public class SignalTest {
     folder = Files.createTempDirectory("saetze");
     EventQueue.invokeAndWait(() -> {
       try {
+        ends();
         dreams();
         silent();
         king();
@@ -41,6 +42,34 @@ public class SignalTest {
     });
     System.out.println("Alles stimmt");
     System.exit(0);
+  }
+
+  /** Sätze, die in zwei echten Mitschnitten nach dem Sieg fielen: Gebiet, Titel des Schritts, was dort zu hören ist. */
+  private static final List<String[]> ENDS = List.of(
+      new String[] {"G2_10_2", "Risu im Käfig ansprechen, dann in die Stadt", "Risu, Faridun Defector: Winds praise you!"},
+      new String[] {"G2_12", "Jamanra, the Abomination töten", "Sekhema Asala: It is done."},
+      new String[] {"G3_12", "Ketzuli ganz oben töten", "Alva: These runes... I can make out symbols for 'blood' and 'offering'..."},
+      new String[] {"G3_17", "Doryani töten", "Alva: Best you start talking then. My friend here isn't exactly the peacemaking type..."},
+      new String[] {"G4_3_2", "Diamora, Song of Death töten", "Diamora, the Song of Death: We could have been... so much more."},
+      new String[] {"G4_5_2", "The Prisoner töten", "The Prisoner: Ah, yes!", "The Prisoner: You cannot wound me... I cannot die..."},
+      new String[] {"G4_7", "Scourge of the Skies töten", "Matiki: Now I'm getting out of this bloody nest! Over here, will you?"},
+      new String[] {"G4_10", "Benedictus töten", "Tavakai: I will fix this... The Karui way!"});
+
+  private static void ends() throws Exception {
+    System.out.println("-- Bosse, bei denen Vadem nicht mehr fragen muss");
+    for (var end : ENDS) {
+      var rig = rig(end[0]);
+      var step = step(rig, end[1]);
+      for (int i = 2; i < end.length; i++) rig.line("Mira: " + end[i]);
+      Checks.check(!rig.app.progress().isDone(step), end[1] + ": Sagt ein Spieler den Satz, zählt er nicht");
+      var other = rig("G1_2");
+      for (int i = 2; i < end.length; i++) other.line(end[i]);
+      Checks.check(!other.app.progress().isDone(step(other, end[1])), end[1] + ": In einem anderen Gebiet auch nicht");
+      for (int i = 2; i < end.length; i++) rig.line(end[i]);
+      Checks.check(rig.app.progress().isDone(step), end[1] + ": Nach dem Satz ist er geschafft");
+      Checks.check(again(rig).app.progress().isDone(step), end[1] + ": auch nach einem Neustart");
+      for (var window : java.awt.Window.getWindows()) window.dispose();
+    }
   }
 
   private static Rig rig(String... zones) throws Exception {

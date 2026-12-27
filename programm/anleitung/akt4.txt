@@ -77,6 +77,7 @@ gruppe: Inseln
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist Diamora besiegt?
+  fertig: hier Diamora: We could have been... so much more.
 - KANN | Beckoning Clam
   tun: Humming Pearl nehmen und Rog in der Stadt geben.
   lohn: Amulett mit allen Resistenzen
@@ -95,6 +96,7 @@ gruppe: Inseln
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist der Scourge of the Skies besiegt?
+  fertig: hier Matiki: Now I'm getting out of this bloody nest!
 - LOHNT | Kartenstück im Corpse Nest
   tun: Aufgespießten Karui (Impaled Karui) anklicken.
   weg: Höhle mit einem Checkpoint davor.
@@ -134,6 +136,8 @@ gruppe: Inseln
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist The Prisoner besiegt?
+  fertig: hier The Prisoner: Ah, yes! -> hier The Prisoner: You cannot wound me... I cannot die...
+  vorschnell: ja
 
 == G4_2_1 | Kedge Bay
 level: 46
@@ -374,6 +378,7 @@ weiter: G4_11_1b
   punkt: Sackgasse? | Lauf an der Wand daneben weiter bis zum Durchgang. In der Mitte ist ein Checkpoint, von dort geht es an den hinteren Rand.
   quest: The Search
   frage: Ist Benedictus besiegt?
+  fertig: hier Tavakai: I will fix this... The Karui way!
 
 == G4_town | Kingsmarch
 wenn: gebiet G4_10

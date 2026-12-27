@@ -22,6 +22,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `Guide`, `Route`, `Lead` | Anleitung einlesen, nächsten Schritt bestimmen, und was davon groß dasteht: Hauptweg, eigenes Ziel oder Abstecher |
 | `Purpose` | „Muss ich das machen?“: welche Schritte zu einer Person oder Quest gehören |
 | `Travel` | der Weg in ein anderes Gebiet: der Satz unter „Hin“ und der goldene Ring aus derselben Regel |
+| `Language` | übersetzt Meldungen eines Spiels auf Deutsch in den englischen Wortlaut, danach kennt das Programm nur noch den (`programm/daten/spielsprachen.txt`) |
 | `Areas`, `Terms` | Gebiete ohne eigene Schritte, Begriffe von A bis Z |
 | `Atlas` | die Karten im Endgame: Name, Boss, Stufe, Besonderheiten |
 | `Maps`, `MapWindow`, `Labels` | Kartenskizzen, Kartenfenster und Namen, die sich nicht verdecken |
@@ -62,6 +63,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ```
 ./build.sh
 ./test.sh Rules
+./test.sh Mitschnitt Client.txt   # spielt ein echtes Log Gebiet für Gebiet durch und schreibt auf, was Vadem dabei zeigt. Das Log nie ins Projekt legen
 ./test.sh Checks
 ./test.sh UpdateCheck    # Frage nach neuen Versionen, mit "echt" gegen GitHub (Ordner bilder muss da sein)
 ./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)

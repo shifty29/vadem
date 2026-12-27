@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Die Anleitung aus den Textdateien eines Ordners: Abschnitte in Reihenfolge der Story, darin die Schritte. */
-record Guide(List<Section> sections, List<String> signals, List<Step> callers, List<String> bosses, List<String> people, Map<Step, Step> finds, Areas areas, Atlas atlas) {
+record Guide(List<Section> sections, List<String> signals, List<Step> callers, List<String> bosses, List<String> people, Map<Step, Step> finds, Areas areas, Atlas atlas, Language language) {
   /** So heißt ein Gebiet, das weder in der Anleitung noch in den Daten steht, zum Beispiel nach einem Update des Spiels. Die Kennung daneben hilft niemandem weiter. */
   static final String UNKNOWN = "Unbekanntes Gebiet";
   static final String HELP = "HILFE";
@@ -419,7 +419,8 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       }
     }
     return new Guide(sections, signals(sections), sections.stream().flatMap(s -> s.steps().stream()).filter(s -> !s.get("ansage").isEmpty()).toList(), bosses(folder.resolveSibling("daten").resolve("namen.txt"), sections),
-        people(folder.resolveSibling("daten").resolve("namen.txt")), finds(sections), new Areas(folder.resolveSibling("daten").resolve("gebiete.txt")), new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")));
+        people(folder.resolveSibling("daten").resolve("namen.txt")), finds(sections), new Areas(folder.resolveSibling("daten").resolve("gebiete.txt")), new Atlas(folder.resolveSibling("daten").resolve("atlas.txt")),
+        new Language(folder.resolveSibling("daten").resolve("spielsprachen.txt")));
   }
 
   /** Zu jeder Abgabe der Schritt mit dem Fund, aus dem Feld „fund“. */

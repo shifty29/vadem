@@ -1,0 +1,52 @@
+# So schreibt das Spiel seine Meldungen ins Log, wenn es nicht auf Englisch läuft. Vadem übersetzt sie beim Einlesen ins
+# Englische, danach kennt das Programm nur noch einen Wortlaut. Hier steht nur, was belegt ist.
+#   == Kennung | Name
+#   meldung: Muster | englische Meldung mit $1, $2 für die Teile in Klammern
+#   klasse: englischer Name | Namen in dieser Sprache, mehrere mit ; getrennt
+# Gebiete, verteilte Punkte im Passivbaum und Anmeldungen schreibt das Spiel in jeder Sprache gleich.
+
+== de | Deutsch
+# Belegt durch zwei offene Projekte (poe-log-events, loyd-overlay), beide nach echten Logdateien.
+meldung: ^: (\S+) \(([^)]+)\) hat Stufe (\d{1,3}) erreicht\.?$ | : $1 ($2) is now level $3
+meldung: ^: (\S+) wurde getötet\.?$ | : $1 has been slain.
+# Der Wortlaut aus dem ersten Teil von Path of Exile (poe-log-events).
+meldung: ^: (\S+) hat das Gebiet betreten\.?$ | : $1 has joined the area.
+meldung: ^: (\S+) hat das Gebiet verlassen\.?$ | : $1 has left the area.
+# Klassen wie auf 4fansites.de, vgtimes.com, metabot.gg und raiddex.com. Wo die sich nicht einig sind, stehen alle Namen da.
+klasse: Warrior | Krieger
+klasse: Titan | Titan
+klasse: Warbringer | Kriegsbringer
+klasse: Smith of Kitava | Schmied von Kitava
+klasse: Ranger | Waldläuferin
+klasse: Deadeye | Scharfschützin
+klasse: Pathfinder | Pfadfinderin
+klasse: Huntress | Jägerin
+klasse: Amazon | Amazone
+klasse: Spirit Walker | Geistläuferin
+klasse: Ritualist | Ritualistin
+klasse: Witch | Hexe
+klasse: Infernalist | Infernalistin
+klasse: Blood Mage | Blutmagierin
+klasse: Lich | Lich
+klasse: Abyssal Lich | Abgründiger Lich
+klasse: Sorceress | Zauberin
+klasse: Stormweaver | Sturmweberin
+klasse: Chronomancer | Chronomantin
+klasse: Disciple of Varashta | Jüngerin von Varashta
+klasse: Mercenary | Söldner
+klasse: Tactician | Taktiker
+klasse: Witchhunter | Hexenjäger
+klasse: Gemling Legionnaire | Gemmling-Legionär; Gemmenlegionär
+klasse: Monk | Mönch
+klasse: Martial Artist | Kampfkunstmeister
+klasse: Invoker | Erwecker
+klasse: Acolyte of Chayula | Akolyth von Chayula
+klasse: Druid | Druide
+klasse: Oracle | Orakel
+klasse: Shaman | Schamane
+klasse: Duelist | Duellant
+klasse: Master at Arms | Waffenmeister
+klasse: Knight | Ritter
+klasse: Shadow | Schatten
+klasse: Assassin | Assassine
+klasse: Infiltrator | Infiltrator; Spion

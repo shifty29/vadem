@@ -331,6 +331,7 @@ wp: nein
   punkt: Ein Riss im Boden? | Im zweiten Stock teilt er manchmal die Fläche. Kommst du hinüber, ist die Arena meist auf der anderen Seite. Sonst prüf die übrigen Ecken.
   quest: Legacy of the Vaal
   frage: Ist Ketzuli besiegt?
+  fertig: hier Alva: These runes... I can make out symbols
 
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_12
@@ -400,6 +401,7 @@ von: G3_16
   check: Feuer, Blitz
   quest: Legacy of the Vaal
   frage: Ist Doryani besiegt?
+  fertig: hier Alva: Best you start talking then.
 
 == G3_town | Ziggurat Encampment
 wenn: gebiet G3_17

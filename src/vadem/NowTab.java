@@ -339,7 +339,8 @@ final class NowTab {
       ask("Darf Vadem beim Start nachsehen, ob es eine neue Version gibt? Es fragt dafür nur bei GitHub nach und verschickt nichts über dich oder dein Spiel. GitHub sieht dabei deine IP-Adresse, wie jede Website.",
           new Board.Button("Ja", Board.Look.MAIN, () -> app.allowUpdates(true)), new Board.Button("Nein", Board.Look.SECOND, () -> app.allowUpdates(false)));
     } else if (app.hero().isForeign() && app.settings().get("sprachhinweis", 1) == 1) {
-      ask("Vadem sieht dein Level nicht. Läuft das Spiel auf Deutsch? Level, Punkte und Bosse erkennt es nur in der englischen Fassung. Die Gebiete stimmen trotzdem.",
+      ask(app.hero().isTranslated() ? "Dein Spiel läuft nicht auf Englisch. Gebiete, Level und Tode erkennt Vadem trotzdem. Bei Quests und Bossen fragt es dich, dort versteht es bisher nur die englische Fassung."
+              : "Vadem sieht dein Level nicht. Läuft das Spiel auf Deutsch? Level, Punkte und Bosse erkennt es nur in der englischen Fassung. Die Gebiete stimmen trotzdem.",
           new Board.Button("Verstanden", Board.Look.SECOND, window.then(() -> app.settings().set("sprachhinweis", 0))));
     }
   }

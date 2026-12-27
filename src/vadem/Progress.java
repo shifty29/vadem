@@ -123,6 +123,8 @@ final class Progress {
   private int logStart = Integer.MAX_VALUE;
   /** Punkte, die schon verteilt waren, ohne dass Vadem es gesehen hat. */
   private int pointsBefore;
+  /** So viele Punkte sind mehr verteilt, als der Charakter hat. Das geht nur mit Punkten, die nur für ein Waffenset gelten. */
+  private int setPoints;
   private boolean pointsUnclear;
   private int maxAct;
   private int reached;
@@ -232,6 +234,8 @@ final class Progress {
     if (passive.find()) {
       if (passive.group(1).equals("allocated")) passives.add(passive.group(2));
       else passives.remove(passive.group(2));
+      // Für welches Waffenset ein Punkt gilt, meldet das Spiel nicht. Dass es solche gibt, zeigt sich erst, wenn sonst keiner mehr frei wäre.
+      if (fromStart && level > 0) setPoints = Math.max(setPoints, spentPoints().size() + pointsBefore - points());
       if (passive.group(2).startsWith("Ascendancy")) ascend();
       int points = (int) passives.stream().filter(id -> id.startsWith("Ascendancy") && !id.endsWith("Start")).count();
       if (points > ascendancyPoints) {
@@ -907,10 +911,11 @@ final class Progress {
         passives.clear();
         passives.addAll(List.of(words));
         pointsBefore = 0;
+        setPoints = Math.max(0, spentPoints().size() - points());
         pointsUnclear = false;
       }
       case "verteilt" -> {
-        pointsBefore += freePoints(0);
+        pointsBefore = points() + setPoints - spentPoints().size();
         pointsUnclear = false;
       }
       case "aufstieg" -> ascend();
@@ -1029,11 +1034,12 @@ final class Progress {
 
   /** Freie Skillpunkte oder -1, wenn das Log den Charakter nicht von Anfang an kennt. */
   int freePoints() {
-    return !fromStart || level == 0 ? -1 : Math.max(0, freePoints(pointsBefore));
+    return !fromStart || level == 0 ? -1 : Math.max(0, points() + setPoints - spentPoints().size() - pointsBefore);
   }
 
-  private int freePoints(int before) {
-    return level - 1 + questPoints - spentPoints().size() - before;
+  /** Alle Punkte aus Leveln und Büchern. */
+  private int points() {
+    return level - 1 + questPoints;
   }
 
   /** Die verteilten Punkte im Passivbaum, ohne die der Aufstiegsklasse. */

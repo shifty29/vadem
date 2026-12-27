@@ -422,6 +422,28 @@ public class RosterTest {
     rig.has(false, "Punkt frei");
     rig.has(false, "Punkte unklar");
     same(0, again(rig).app.progress().freePoints(), "Nach dem Neustart noch richtig");
+    // Eine zweite Lücke darf die Punkte der ersten nicht noch einmal abziehen.
+    rig.line(": Talvi (Ranger) is now level 14");
+    rig.click("Punkte unklar");
+    rig.click("Alle verteilt");
+    rig.line(": Talvi (Ranger) is now level 15");
+    rig.has(true, "1 Punkt frei");
+
+    System.out.println("-- Punkte, die nur für ein Waffenset gelten");
+    var sets = rig();
+    sets.zone("G1_1", 1, 5);
+    sets.rise("Talvi", "Ranger", 2, 4);
+    sets.line(": You have received 2 Passive Skill Points.");
+    sets.line(": You have received 2 Weapon Set Passive Skill Points.");
+    same(5, sets.app.progress().freePoints(), "Drei Level und ein Buch");
+    var ids = sets.app.tree().nodes().stream().filter(n -> n.type().isEmpty()).limit(8).map(Tree.Node::id).toList();
+    for (String id : ids.subList(0, 7)) sets.line("Successfully allocated passive skill id: " + id + ", name: Attribute");
+    same(0, sets.app.progress().freePoints(), "Zwei davon gelten nur für ein Waffenset, frei ist keiner mehr");
+    sets.line(": Talvi (Ranger) is now level 5");
+    same(1, sets.app.progress().freePoints(), "Der nächste Aufstieg bringt trotzdem wieder einen");
+    same(1, again(sets).app.progress().freePoints(), "Auch nach einem Neustart");
+    sets.line("Successfully allocated passive skill id: " + ids.getLast() + ", name: Attribute");
+    same(0, sets.app.progress().freePoints(), "Verteilt ist er weg");
   }
 
   // ---------- Einlesen ----------
