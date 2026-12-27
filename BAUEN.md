@@ -64,6 +64,7 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh RosterTest     # mehrere Charaktere, unbekannte Namen, Vorschau und Zurücknehmen beim Einlesen (Ordner bilder muss da sein)
 ./test.sh BonusTest      # dauerhafte Boni: gefunden, abgegeben, vergessen, Log mitten in der Kampagne (Ordner bilder muss da sein)
 ./test.sh BookTest       # Bücher mit Punkten: am Fundort, mitgenommen, mehrdeutig, unbekannt, Neustart, ältere Fassung (Ordner bilder muss da sein)
+./test.sh NameTest       # Boni von Mitspielern, Figur ohne Namen, keine Namen in Meldungen (Ordner bilder muss da sein)
 ./test.sh SignalTest     # Schlusssätze nur vom richtigen Sprecher am richtigen Ort, Fragen im kleinen Fenster, Nebengebiete (Ordner bilder muss da sein)
 ./test.sh RetryTest      # der zweite Versuch am selben Boss: Ansagen, Resistenz, „bereit“ (Ordner bilder muss da sein)
 ./test.sh BackTest       # nachlesen und zurück an dieselbe Stelle, Begriffe von A bis Z, Gebietsnamen, Vorschau, Legende (Ordner bilder muss da sein)
@@ -76,6 +77,10 @@ Unter Linux mit JDK 25 und `xvfb`:
 test/alltag.sh
 ./test.sh Shots          # Bilder aller Ansichten im Ordner bilder
 ```
+
+## Testpaket bauen
+
+`setup/testpaket.sh ZIELORDNER` baut ein ZIP, das ohne Installation läuft. Darin startet `Vadem testen.bat` das Programm mit einem eigenen Ordner `Testdaten`. Beim ersten Start kopiert sie Verlauf, Einstellungen und Builds dorthin, prüft jede Datei und benutzt die Kopie erst dann. Das installierte Vadem ändert sie nicht.
 
 ## Setup-Datei bauen
 

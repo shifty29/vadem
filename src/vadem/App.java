@@ -13,8 +13,8 @@ import javax.swing.Timer;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.12.0";
-  static final String DATE = "26.12.2026";
+  static final String VERSION = "1.12.1";
+  static final String DATE = "27.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
   static final String PATH_OF_BUILDING = "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/latest";

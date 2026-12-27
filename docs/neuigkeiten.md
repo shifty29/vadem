@@ -3,10 +3,13 @@ Vadem behauptet jetzt nur noch, was es weiß, und hilft dir in Akt 5, Akt 6 und 
 **Bücher mit Punkten**
 
 - **Welches Buch war das?** Liest du ein Buch erst in der Stadt, fragt Vadem einmal, woher es war, statt das falsche abzuhaken. Weißt du es nicht mehr, steht unter „Dauerhafte Boni“, woran du es im Spiel erkennst
+- **Deine Antwort gilt nur für das Buch, nach dem gefragt wurde.** Ein anderes, das du schon abgehakt hast, bleibt unberührt
 - Hat eine ältere Version vielleicht das falsche Buch abgehakt, fragt Vadem auch danach
 
 **Siege und Fragen**
 
+- **Gewonnen, aber noch etwas offen?** Nach The Beast, Heart of the Blight und den drei Tests in Akt 4 steht nur noch da, was fehlt: die Truhe, der Schädel oder das Tattoo. Ein Sieg gilt als Sieg, und dein Tattoo gilt erst als gewählt, wenn du es gewählt hast
+- **Jamanra am Tor in Akt 2** zählt nur, wenn er selbst es sagt. Sonst fragt Vadem in der Stadt einmal nach
 - **Die drei Träume in Akt 6** hakt Vadem jetzt selbst ab, dazu den King in the Mists bei jedem seiner Schlusssätze
 - **Die drei Tests in Akt 4** stehen einzeln da. Nach zwei geschafften steht da, welcher noch fehlt
 - **Auch das kleine Fenster fragt**, wenn der nächste Schritt an deiner Antwort hängt
@@ -15,6 +18,8 @@ Vadem behauptet jetzt nur noch, was es weiß, und hilft dir in Akt 5, Akt 6 und 
 
 **Mehrere Charaktere**
 
+- **Boni von Mitspielern** landen nicht mehr bei einem neuen Charakter, dessen Namen Vadem noch nicht kennt
+- **Meldungen über „Stimmt nicht?“ nennen keine Namen mehr**, weder deinen noch den von Mitspielern
 - **Jeder Charakter behält seinen Build und seine Ausrüstung.** Zwei Builds mit demselben Dateinamen überschreiben sich nicht mehr. Lädst du eine neuere Fassung, fragt Vadem, ob sie die alte ersetzen soll. Spielt noch jemand anderes danach, behält er sie
 - **Neuer Charakter, noch ohne Levelaufstieg?** Was du bis dahin zeigst, zieht zu ihm um, auch wenn du Vadem zwischendurch neu startest
 
