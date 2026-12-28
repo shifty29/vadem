@@ -36,8 +36,13 @@ final class Rig {
   }
 
   void line(String text) throws Exception {
-    Files.writeString(log, LocalDateTime.now().plusSeconds(ahead).format(TIME) + " 1 abc [INFO Client 1] " + text + "\r\n", StandardOpenOption.APPEND);
+    write(text);
     app.tick();
+  }
+
+  /** Das Spiel hat die Zeile geschrieben, Vadem hat noch nicht nachgesehen. */
+  void write(String text) throws Exception {
+    Files.writeString(log, LocalDateTime.now().plusSeconds(ahead).format(TIME) + " 1 abc [INFO Client 1] " + text + "\r\n", StandardOpenOption.APPEND);
   }
 
   void zone(String id, int level, int seed) throws Exception {

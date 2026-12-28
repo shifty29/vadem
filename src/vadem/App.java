@@ -54,6 +54,11 @@ public final class App {
   private boolean guideOn = true;
   private String shownZone = "";
   private int ticks;
+  /** Läuft zwischen Strg+C und dem einen Blick in die Zwischenablage. */
+  private final Timer copying = new Timer(COPYING, e -> copied());
+  /** Ist das Spiel vorn? Zählt außerdem, wie oft sich das oder die Erlaubnis geändert hat: Ein Auftrag von davor gilt nicht mehr. */
+  private boolean isPlaying;
+  private int changes;
 
   App(Path programFolder, Storage storage, Path logFile) throws IOException {
     this.storage = storage;
@@ -71,6 +76,7 @@ public final class App {
     terms = new Terms(data.resolve("begriffe.txt"), gearCheck.bases());
     maps = new Maps(data.resolve("karten.txt"));
     names = new Names(data.resolve("namen.txt"), guide);
+    copying.setRepeats(false);
     session = new Session(guide, storage, settings, messages, logFile, this::onFocus, this::refresh);
     builds = new Builds(storage, settings, messages, tiers, this::hero, this::refresh);
     own = new Belongings(settings, this::hero, builds, tree, tiers, gearCheck, this::refresh);
@@ -157,6 +163,8 @@ public final class App {
 
   /** Nach dem Spiel richten sich Fenster und Tasten. */
   void onFocus(boolean inFront) {
+    isPlaying = inFront;
+    forgetCopy();
     away = !inFront && settings.isOnlyInGame();
     if (inFront) guideWindow.showResult(false);
     keys.setActive(inFront);
@@ -210,6 +218,7 @@ public final class App {
 
   void allowItems(boolean allowed) {
     settings.set("gegenstaende", allowed ? 1 : 0);
+    forgetCopy();
     keys.apply();
     refresh();
   }
@@ -303,7 +312,7 @@ public final class App {
    */
   void onPress(Keys.Press press) {
     if (press.isCopy()) {
-      if (settings.showsCopied()) later(this::readCopied);
+      if (isPlaying && settings.showsCopied()) copying.restart();
       return;
     }
     if (!settings.makesRoom()) return;
@@ -314,14 +323,26 @@ public final class App {
     }
   }
 
-  private static void later(Runnable what) {
-    var timer = new Timer(COPYING, e -> what.run());
-    timer.setRepeats(false);
-    timer.start();
+  /** Seit Strg+C ist etwas dazwischengekommen. Dann liest Vadem nicht mehr, auch wenn der Spieler gleich wieder im Spiel ist. */
+  private void forgetCopy() {
+    copying.stop();
+    changes++;
+  }
+
+  /** Wartet nach Strg+C noch ein Blick in die Zwischenablage? */
+  boolean isCopying() {
+    return copying.isRunning();
+  }
+
+  /** Vor dem Lesen kommt, was das Spiel inzwischen gemeldet hat. Hat der Spieler es verlassen, kann in der Zwischenablage schon etwas anderes liegen. */
+  void copied() {
+    int before = changes;
+    tick();
+    if (isPlaying && changes == before && settings.showsCopied()) readCopied();
   }
 
   /** Einmal nach Strg+C. War es kein Teil, bleibt alles, wie es ist, denn vielleicht hat der Spieler im Chat etwas kopiert. */
-  void readCopied() {
+  private void readCopied() {
     var copied = Clip.read();
     if (copied.kind() == Copied.Kind.ITEM) showItem(copied);
   }
@@ -337,12 +358,14 @@ public final class App {
   void allowKeys(boolean allowed) {
     settings.set("platzmachen", allowed ? 1 : 0);
     if (allowed) settings.change(Map.of("gegenstaende", "1", "kopiertes", "1"));
+    forgetCopy();
     keys.apply();
     refresh();
   }
 
   void toggleKeys(String key) {
     settings.set(key, settings.get(key, 0) == 1 ? 0 : 1);
+    forgetCopy();
     panels.reset();
     guideWindow.placeAtStart();
     keys.apply();

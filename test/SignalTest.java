@@ -24,6 +24,7 @@ public class SignalTest {
     EventQueue.invokeAndWait(() -> {
       try {
         ends();
+        halves();
         parts();
         dreams();
         silent();
@@ -54,7 +55,42 @@ public class SignalTest {
       new String[] {"G4_3_2", "Diamora, Song of Death töten", "Diamora, the Song of Death: We could have been... so much more."},
       new String[] {"G4_5_2", "The Prisoner töten", "The Prisoner: Ah, yes!", "The Prisoner: You cannot wound me... I cannot die..."},
       new String[] {"G4_7", "Scourge of the Skies töten", "Matiki: Now I'm getting out of this bloody nest! Over here, will you?"},
-      new String[] {"G4_10", "Benedictus töten", "Tavakai: I will fix this... The Karui way!"});
+      new String[] {"G4_10", "Benedictus töten", "Tavakai: I will fix this... The Karui way!"},
+      new String[] {"G2_10_2", "Rudja, the Dread Engineer töten", "Risu: Winds praise you!"},
+      new String[] {"G4_3_2", "Diamora, Song of Death töten", "Matiki: Good work!"},
+      new String[] {"G4_3_2", "Diamora, Song of Death töten", "The Hooded One: Now, we must find the others."},
+      new String[] {"G4_5_2", "The Prisoner töten", "The Hooded One: Look for the last piece."},
+      new String[] {"G4_7", "Scourge of the Skies töten", "The Hooded One: This is the final piece. We have succeeded."},
+      new String[] {"G5_1", "Odyg, the Watch Sergeant töten", "Cedrus: It could've been different, Odyg... but you made your choice."},
+      new String[] {"G5_14", "Nero, Pontifex of Utopia töten", "Nero, Pontifex of Utopia: Ugh! No! <i>{Noo!} I will not yield!"},
+      new String[] {"G5_16", "Lumerius, the Saviour töten", "Lumerius: Ugh! I have failed you... mother."});
+
+  /** Gebiet, Titel, der Satz zum Sieg, was danach groß dasteht, und was den Rest beendet: ein Satz oder ein Gebiet. */
+  private static final List<String[]> HALVES = List.of(
+      new String[] {"G4_1_2", "Krutog töten und Matiki befreien", "Matiki: Open this bloody cage!", "Matiki aus dem Käfig befreien", "G4_4_1"},
+      new String[] {"G5_6", "Thrax töten, Veronica mitnehmen", "Thrax: Ugh... no... Thrax...", "Figur Veronica aufheben", ""},
+      new String[] {"G5_13", "Zeremonie ansehen, Paulius töten", "Essie: You can't die! You're supposed to protect me!", "Sarkophag untersuchen, mit Innocence reden", "Innocence: You... are the best of us, brother."},
+      new String[] {"G5_15", "Magnus töten, Hebel ziehen", "Cedrus: Now... let's drop that bloody thing.", "Hebel am Sea Gate ziehen", "Cedrus: Time to join our allies. To war!"});
+
+  /** Der Sieg ist gemeldet, der Rest nicht: Vadem nennt nur noch den Rest und hakt nichts voreilig ab. */
+  private static void halves() throws Exception {
+    System.out.println("-- Sieg und Rest getrennt");
+    for (var one : HALVES) {
+      var rig = rig(one[0]);
+      var step = step(rig, one[1]);
+      rig.line("Mira: " + one[2]);
+      Checks.check0(!rig.app.progress().isHalfway(step), one[1] + ": Sagt ein Spieler den Satz, zählt er nicht");
+      rig.line(one[2]);
+      Checks.check(rig.app.progress().isHalfway(step) && !rig.app.progress().isDone(step) && step.left().equals(one[3]), one[1] + ": offen ist nur noch „" + step.left() + "“");
+      Checks.check0(again(rig).app.progress().isHalfway(step), one[1] + ": auch nach einem Neustart");
+      if (!one[4].isEmpty()) {
+        if (one[4].contains(": ")) rig.line(one[4]);
+        else go(rig, one[4]);
+        Checks.check0(rig.app.progress().isDone(step), one[1] + ": Der Rest ist auch geschafft");
+      }
+      for (var window : java.awt.Window.getWindows()) window.dispose();
+    }
+  }
 
   private static void ends() throws Exception {
     System.out.println("-- Bosse, bei denen Vadem nicht mehr fragen muss");
@@ -83,7 +119,7 @@ public class SignalTest {
     rig.app.refresh();
     Checks.check(rig.lead().equals("Doryani töten, Kokon öffnen"), "Der Kampf steht weiter vorn: " + rig.lead());
     rig.line("The Hooded One: The Thaumaturge endures...");
-    Checks.check(rig.app.progress().isDone(step), "Der Satz nach dem Kampf schon");
+    Checks.check(rig.app.progress().isHalfway(step) && !rig.app.progress().isDone(step), "Der Satz nach dem Kampf ist der Sieg, Kokon und Gespräch bleiben offen");
     String one = "The Hooded One: He still lives";
     Checks.check(Guide.says(one + ".", one) && Guide.says(one + "...", one) && Guide.says(one, one) && Guide.says("The Hooded One: Good. He still lives.", one), "Satzzeichen und ein Satz davor stören nicht");
     Checks.check(!Guide.says(one + " within.", one) && !Guide.says(one + "!s", one + "s") && !Guide.says("The Hooded One: Maybe He still lives.", one) && !Guide.says("Alva: He still lives.", one), "Mehr Worte, andere Worte und andere Sprecher schon");
@@ -166,10 +202,18 @@ public class SignalTest {
         rig.line("The Hooded One: " + DREAMS.get((order[i] + 1) % 3).get(second));
         Checks.check0(!done(rig, title), "Der falsche Satz zählt: " + title);
         rig.line("The Hooded One: " + dream.get(second));
-        Checks.check0(done(rig, title), "Der Satz zählt nicht: " + title);
+        Checks.check0(rig.app.progress().isHalfway(step(rig, title)) && !done(rig, title), "Der Satz zählt nicht als Sieg: " + title);
+        next(rig, "Kokon öffnen, mit " + dream.get(0) + " reden");
+        rig.has(false, "Boss");
+        // Nach dem Gespräch sagt der Hooded One noch etwas. Wer es überspringt, ist mit der Rückkehr fertig, ohne Klick.
+        if (i == 1) {
+          rig.line("The Hooded One: Press on. You must find the others.");
+          Checks.check0(done(rig, title), "Das Ende des Gesprächs zählt nicht: " + title);
+        }
         String wanted = i == 2 ? "Nach allen drei Träumen: Oriana's Dream" : DREAMS.get(java.util.stream.IntStream.range(i + 1, 3).map(k -> order[k]).min().orElseThrow()).get(0) + "'s Dream machen";
-        next(rig, wanted, "Zurück nach Corrupted Expanse");
+        if (i == 1) next(rig, wanted, "Zurück nach Corrupted Expanse");
         go(rig, "G6_1");
+        Checks.check0(done(rig, title), "Nach der Rückkehr noch offen: " + title);
         next(rig, wanted);
         Checks.check0(rig.app.route().unsure() == null, "Fragt trotzdem noch: " + rig.app.route().unsure());
       }

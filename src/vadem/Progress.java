@@ -34,7 +34,7 @@ final class Progress {
   /** Diesen Satz nennt das Spiel mit Namen, also vielleicht auch für Mitspieler in der Gruppe. */
   static final Pattern RECEIVED = Pattern.compile("^: (\\S+) has received ");
   static final Pattern POINTS = Pattern.compile("^: You have received (\\d{1,3}) Passive Skill Points?");
-  static final Pattern SLAIN = Pattern.compile("^: (\\S+) has been slain");
+  static final Pattern SLAIN = Pattern.compile("^: (\\S+) has (?:been slain|committed suicide)\\b");
   private static final Pattern COUNT = Pattern.compile("^(\\d+)x (.+)$");
 
   /** So viele Sekunden nach einer Ansage gilt ein Tod noch als Folge davon. */

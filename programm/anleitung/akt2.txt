@@ -60,6 +60,7 @@ von: G2_10_1
   boss: Feuer. Raus aus Giftgas und Öl, ihr Flammenwerfer zündet das Öl an.
   quest: The Trail of Corruption
   tipp: Ein Ruby Charm oder Feuer-Resistenz hilft.
+  fertig: hier Risu: Winds praise you!
 - STORY | Risu im Käfig ansprechen, dann in die Stadt
   tun: Der Käfig steht neben dem Boss.
   quest: The Trail of Corruption

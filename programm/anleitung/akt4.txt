@@ -79,7 +79,7 @@ gruppe: Inseln
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist Diamora besiegt?
-  fertig: hier Diamora: We could have been... so much more.
+  fertig: hier Diamora: We could have been... so much more. || hier Matiki: Good work! || hier The Hooded One: Now, we must find the others || hier The Hooded One: Look for the last piece || hier The Hooded One: This is the final piece
 - KANN | Beckoning Clam
   tun: Humming Pearl nehmen und Rog in der Stadt geben.
   lohn: Amulett mit allen Resistenzen
@@ -98,7 +98,7 @@ gruppe: Inseln
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist der Scourge of the Skies besiegt?
-  fertig: hier Matiki: Now I'm getting out of this bloody nest!
+  fertig: hier Matiki: Now I'm getting out of this bloody nest! || hier The Hooded One: Now, we must find the others || hier The Hooded One: Look for the last piece || hier The Hooded One: This is the final piece
 - LOHNT | Kartenstück im Corpse Nest
   tun: Aufgespießten Karui (Impaled Karui) anklicken.
   weg: Höhle mit einem Checkpoint davor.
@@ -138,7 +138,7 @@ gruppe: Inseln
   ende: Die Questliste zählt ein Waffenteil mehr.
   quest: The Search
   frage: Ist The Prisoner besiegt?
-  fertig: hier The Prisoner: Ah, yes! -> hier The Prisoner: You cannot wound me... I cannot die...
+  fertig: hier The Prisoner: Ah, yes! -> hier The Prisoner: You cannot wound me... I cannot die... || hier The Hooded One: Now, we must find the others || hier The Hooded One: Look for the last piece || hier The Hooded One: This is the final piece
   vorschnell: ja
 
 == G4_2_1 | Kedge Bay
@@ -215,6 +215,9 @@ von: G4_1_1
   punkt: Weg macht einen Bogen zurück | Trotzdem auf dem breiten Weg bleiben. An der Wand entlang hilft hier nicht.
   ende: Eye of Hinekora lässt sich mit dem Schiff ansteuern.
   lohn: öffnet Eye of Hinekora
+  zwischen: hier Matiki: Open this bloody cage!
+  danach: Matiki aus dem Käfig befreien
+  dann: Krutog ist besiegt. Klick noch den Käfig an, dann fährt Matiki mit. | Krutog ist besiegt. Hast du auch Matiki aus dem Käfig befreit?
   fertig: gebiet G4_4_1
 - KANN | Volcanic Nest
   tun: Zwei Golems töten. Stirbt der Blitz-Golem zuerst, bekommst du einen Ruby Ring, stirbt der Feuer-Golem zuerst, einen Topaz Ring.

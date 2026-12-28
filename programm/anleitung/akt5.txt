@@ -14,7 +14,7 @@ weiter: G5_town
   tun: Danach die Treppe hoch ins Versteck, The Hideaway.
   weg: Am Wasser entlang.
   boss: Bei seinem Schildlauf zur Seite rollen, beim Flammenwerfer neben oder hinter ihn.
-  fertig: gebiet G5_town
+  fertig: gebiet G5_town || hier Cedrus: It could've been different, Odyg... but you made your choice.
 - KANN | The Fair Marylene
   tun: Admiral Korvan im Bootshaus töten, mit seinem Schlüssel die Truhe auf dem Schiff öffnen.
   lohn: drei Juwelen
@@ -108,6 +108,9 @@ von: G5_5
   boss: Roten Angriffen ausweichen. Später brennt seine Kugel, Feuer-Resistenz hilft.
   lohn: danach +2 Punkte im Passivbaum
   quest: Dear Veronica
+  zwischen: hier Thrax: Ugh... no... Thrax...
+  danach: Figur Veronica aufheben
+  dann: Thrax ist besiegt. Nimm die Figur mit, Cedrus in der Stadt will sie haben. | Thrax ist besiegt. Hast du die Figur Veronica aufgehoben?
   fertig: in G5_town You have received 2 Passive Skill Points
 - KANN | Cassius, the Wounded
   tun: Der Mann an der Wand, nimm seine Ausrüstung.
@@ -266,6 +269,10 @@ weiter: G5_14
   weg: Folge der Stimme bis zur Ceremonial Hall.
   boss: Nicht von seinen Barrieren einsperren lassen. Holt er mit dem großen Kolben aus, raus aus dem Bereich.
   frage: Ist Paulius besiegt?
+  zwischen: hier Essie: You can't die! You're supposed to protect me!
+  danach: Sarkophag untersuchen, mit Innocence reden
+  dann: Paulius ist besiegt. Danach noch mit dem Hooded One reden. | Paulius ist besiegt. Hast du danach mit Innocence und dem Hooded One geredet?
+  fertig: hier Innocence: You... are the best of us, brother.
 - KANN | Twilight Doctrine in der Bibliothek
   tun: Buch aus einem unteren Regal nehmen und lesen.
   lohn: viel Erfahrung
@@ -279,6 +286,7 @@ weiter: G5_15
   weg: Eine gerade Halle.
   boss: Weg von der Kugel, bevor sie dich ansaugt. Leuchtender Boden explodiert. Er ist fast immun gegen Blitz.
   frage: Ist Nero besiegt?
+  fertig: hier Nero: I will not yield!
 
 == G5_15 | Noble Terraces
 level: 60
@@ -289,6 +297,10 @@ weiter: G5_16
   weg: Runde Plattform oben an einer Treppe, auf der Minikarte „Gatehouse“.
   boss: Kälte. Runter vom leuchtenden Boden, aus seinem Wirbel herausrollen.
   frage: Ist Magnus besiegt und der Hebel gezogen?
+  zwischen: hier Cedrus: let's drop that bloody thing.
+  danach: Hebel am Sea Gate ziehen
+  dann: Magnus ist besiegt. Der Hebel öffnet das Tor. | Magnus ist besiegt. Hast du auch den Hebel gezogen?
+  fertig: hier Cedrus: Time to join our allies.
 - KANN | Drei Glocken
   tun: Alle drei anklicken.
   lohn: Währung
@@ -305,3 +317,4 @@ weiter: G6_town
   punkt: Kreise folgen dir | Weiterlaufen, bis der große kommt, danach angreifen.
   check: Blitz, Feuer
   tipp: Vorher alle Belohnungen im Hideaway abholen: Trank, Buch und Skill Gem.
+  fertig: hier Lumerius: I have failed you... mother.

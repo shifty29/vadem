@@ -498,7 +498,7 @@ public class RouteTest {
       if (big.section().isTown()) Checks.check0(shown.add(big), "Steht zum zweiten Mal groß da: " + big.key() + " nach " + section.name());
       else Checks.check0(ahead || waysOut || question != null && question.section().index() >= big.section().index(), "Nach " + section.name() + " steht „" + big.key() + "“ groß da, und Vadem fragt " + (question == null ? "nichts" : question.get("frage")));
     }
-    Checks.check(stops > 60 && asked > 25, stops + " Halte ohne einen Klick, " + asked + "-mal gefragt, nie etwas Erledigtes groß");
+    Checks.check(stops > 60 && asked > 20, stops + " Halte ohne einen Klick, " + asked + "-mal gefragt, nie etwas Erledigtes groß");
   }
 
   /** Beim ersten Besuch nach Lachlann steht die Abgabe groß, danach fragt Vadem nur noch und zeigt groß den Weg. */

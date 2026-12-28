@@ -41,7 +41,10 @@ seite: ja
   boss: Kälte. Weg von den Eiswänden, bevor sie platzen. Dem Pfeilregen ausweichen.
   punkt: Zurück | Nach dem Gespräch reist du direkt in die Corrupted Expanse. In der Stadt bietet sie dann Glücksspiel an.
   frage: Ist Asala frei?
-  fertig: hier The Hooded One: Good. You made it in time || hier The Hooded One: I shall free her
+  zwischen: hier The Hooded One: Good. You made it in time || hier The Hooded One: I shall free her
+  danach: Kokon öffnen, mit Asala reden
+  dann: Asala ist besiegt. Falls noch offen: Kokon öffnen und mit ihr reden. | Asala ist besiegt. Hast du danach auch den Kokon geöffnet und mit ihr geredet?
+  fertig: hier The Hooded One: Press on. || hier The Hooded One: Good. You made it in time -> gebiet G6_1 || hier The Hooded One: I shall free her -> gebiet G6_1
 - LOHNT | Kaladi, the Water Priestess
   tun: „Take Gift“ wählen und ein Unique aussuchen.
   weg: Eingang neben einem Wasserfall, in der Nähe eines Checkpoints.
@@ -57,7 +60,10 @@ seite: ja
   boss: Erst Blitz, dann Feuer. Laser und Flammenwerfer wegrollen, weg von Kristallen und Säulen.
   punkt: Zurück | Nach dem Gespräch reist du direkt in die Corrupted Expanse. In der Stadt verkauft er dann Ausrüstung für Zauberer und Schmuck.
   frage: Ist Doryani frei?
-  fertig: hier The Hooded One: The Thaumaturge endures || hier The Hooded One: I will untether him
+  zwischen: hier The Hooded One: The Thaumaturge endures || hier The Hooded One: I will untether him
+  danach: Kokon öffnen, mit Doryani reden
+  dann: Doryani ist besiegt. Falls noch offen: Kokon öffnen und mit ihm reden. | Doryani ist besiegt. Hast du danach auch den Kokon geöffnet und mit ihm geredet?
+  fertig: hier The Hooded One: Press on. || hier The Hooded One: The Thaumaturge endures -> gebiet G6_1 || hier The Hooded One: I will untether him -> gebiet G6_1
 
 == G6_4 | Tavakai's Dream
 level: 61
@@ -69,7 +75,10 @@ seite: ja
   boss: Runter von der Jade am Boden, sie explodiert. Nach seinem Sprung ausweichen.
   punkt: Zurück | Nach dem Gespräch reist du direkt in die Corrupted Expanse. In der Stadt verkauft er dann Waffen.
   frage: Ist Tavakai frei?
-  fertig: hier The Hooded One: He still lives || hier The Hooded One: I will free him
+  zwischen: hier The Hooded One: He still lives || hier The Hooded One: I will free him
+  danach: Kokon öffnen, mit Tavakai reden
+  dann: Tavakai ist besiegt. Falls noch offen: Kokon öffnen und mit ihm reden. | Tavakai ist besiegt. Hast du danach auch den Kokon geöffnet und mit ihm geredet?
+  fertig: hier The Hooded One: Press on. || hier The Hooded One: He still lives -> gebiet G6_1 || hier The Hooded One: I will free him -> gebiet G6_1
 
 == G6_1 | Corrupted Expanse
 level: 61
@@ -79,6 +88,7 @@ weiter: G6_5
   ausgang: ja
   tun: Mit dem Hooded One reden, dann hinein.
   weg: Direkt neben dem Wegpunkt.
+  punkt: Eingang bleibt zu | Dann fehlt noch ein Kokon. Die Questliste nennt den Traum.
 
 == G6_5 | Oriana's Dream
 level: 63

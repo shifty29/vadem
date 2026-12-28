@@ -251,12 +251,54 @@ public class GearTest {
         rig.click("Kopieren");
         same(search, java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().getData(java.awt.datatransfer.DataFlavor.stringFlavor), "Nach dem Klick liegt er in der Zwischenablage");
         rig.has(true, "Suchtext kopiert");
-        rig.app.readCopied();
-        rig.has(false, "Kein Gegenstand erkannt");
+        copies(rig);
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
     });
+  }
+
+  /** Strg+C gilt nur, solange der Spieler im Spiel bleibt. Danach kann in der Zwischenablage stehen, was niemanden etwas angeht. */
+  private static void copies(Rig rig) throws Exception {
+    var press = new Keys.Press(java.awt.event.KeyEvent.VK_C, true);
+    var clipboard = java.awt.Toolkit.getDefaultToolkit().getSystemClipboard();
+    rig.app.allowKeys(true);
+    rig.app.onPress(press);
+    Checks.check(!rig.app.isCopying(), "Ist das Spiel nicht vorn, wartet kein Blick in die Zwischenablage");
+    rig.line("[WINDOW] Gained focus");
+    rig.app.onPress(press);
+    Checks.check(rig.app.isCopying(), "Im Spiel schon");
+    rig.app.copied();
+    rig.has(false, "Kein Gegenstand erkannt");
+    clipboard.setContents(new java.awt.datatransfer.StringSelection(RING), null);
+    String sees = "Ring erkannt";
+    rig.app.onPress(press);
+    rig.line("[WINDOW] Lost focus");
+    Checks.check(!rig.app.isCopying(), "Wer das Spiel verlässt, nimmt den Auftrag zurück");
+    rig.app.copied();
+    Checks.check0(rig.texts().stream().noneMatch(t -> t.contains(sees)), "Gelesen, obwohl das Spiel nicht mehr vorn ist");
+    rig.line("[WINDOW] Gained focus");
+    Checks.check(!rig.app.isCopying(), "Zurück im Spiel lebt der alte Auftrag nicht wieder auf");
+    // Das Spiel hat schon gemeldet, dass es nicht mehr vorn ist, Vadem hat die Zeile aber noch nicht gelesen.
+    for (String quick : List.of("[WINDOW] Lost focus", "[WINDOW] Lost focus\n[WINDOW] Gained focus")) {
+      rig.app.onPress(press);
+      for (String line : quick.split("\n")) rig.write(line);
+      rig.app.copied();
+      Checks.check(rig.texts().stream().noneMatch(t -> t.contains(sees)), "Vor dem Lesen kommt das Log: " + quick.replace("\n", ", "));
+      rig.line("[WINDOW] Gained focus");
+    }
+    rig.app.onPress(press);
+    rig.app.toggleKeys("kopiertes");
+    rig.app.toggleKeys("kopiertes");
+    Checks.check(!rig.app.isCopying(), "Aus und wieder an: Der alte Auftrag gilt nicht mehr");
+    rig.app.onPress(press);
+    rig.app.allowItems(false);
+    rig.app.copied();
+    Checks.check(!rig.app.isCopying() && rig.texts().stream().noneMatch(t -> t.contains(sees)), "Ohne Erlaubnis liest es nicht");
+    rig.app.allowItems(true);
+    rig.app.onPress(press);
+    rig.app.copied();
+    rig.has(true, sees);
   }
 
   /** Was eine Waffe kostet: der Schild in der anderen Hand, eine andere Waffenart, zu wenig Stärke. */

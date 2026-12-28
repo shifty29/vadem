@@ -20,6 +20,8 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
   /** So schreibt das Spiel einen Erfolg ins Log. */
   private static final String ACHIEVED = "Achivement stored: ";
   private static final String STOPS = ".!?…,";
+  /** So hebt das Spiel einzelne Wörter hervor: You <i>{will} fall. */
+  private static final Pattern MARKUP = Pattern.compile("<\\w+>\\{([^{}]*)}");
   static final String HELP = "HILFE";
   static final String MANUAL = "HANDBUCH";
   static final String ENDGAME = "ENDGAME";
@@ -112,9 +114,9 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       return get("danach");
     }
 
-    /** Fragt Vadem hier erst nach dem Sieg und dann nach dem Rest? In der Story meint „frage“ nur den Kampf, bei einem Bonus gleich beides. */
+    /** Fragt Vadem hier erst nach dem Sieg und dann nach dem Rest? Nur wo „frage“ allein den Kampf meint: „Ist The Beast besiegt?“. Sonst meint sie gleich beides. */
     boolean isWonFirst() {
-      return isStory() && !left().isEmpty();
+      return isStory() && !left().isEmpty() && get("frage").endsWith(" besiegt?");
     }
 
     /** Was noch zu tun bleibt, wenn der Kampf gewonnen und die Belohnung noch nicht sicher ist (Feld „dann“). */
@@ -333,6 +335,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
    */
   static boolean says(String text, String signal) {
     int name = signal.indexOf(": ");
+    text = MARKUP.matcher(text).replaceAll("$1");
     int colon = text.indexOf(": ");
     if (name < 1) return signal.endsWith(":") ? text.startsWith(signal) : (colon < 1 || text.startsWith(ACHIEVED)) && text.contains(signal);
     if (colon < 1) return false;
