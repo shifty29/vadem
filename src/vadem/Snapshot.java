@@ -165,7 +165,10 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     if (specs.isEmpty()) return out;
     int active = number(attributes(first(xml, "Tree")).get("activeSpec"));
     var spec = specs.get(Math.clamp(active, 1, specs.size()) - 1);
-    for (String id : attributes(spec[0]).getOrDefault("nodes", "").split(",")) if (number(id) > 0) out.add(number(id));
+    var lists = new ArrayList<String>(List.of(attributes(spec[0]).getOrDefault("nodes", "")));
+    // Punkte nur für einen Waffensatz stehen meist auch in der großen Liste, aber nicht jedes Werkzeug schreibt sie dort hinein.
+    for (int set = 1; set <= 3; set++) for (var part : all(spec[1], "WeaponSet" + set)) lists.add(attributes(part[0]).getOrDefault("nodes", ""));
+    for (String list : lists) for (String id : list.split(",")) if (number(id) > 0) out.add(number(id));
     return out;
   }
 

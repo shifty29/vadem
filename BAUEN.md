@@ -34,11 +34,14 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `StepView`, `ItemPage`, `SettingsPage` | ein Schritt der Anleitung, ein kopierter Gegenstand, die Einstellungen |
 | `Belongings` | was Vadem sonst über den Charakter weiß: Ausrüstung, Skills, Ziel im Passivbaum |
 | `Builds` | gespeicherte Build-Dateien und welche für welchen Charakter gilt |
+| `Stages` | macht aus mehreren Stufen eines Guides einen Build, in dem jeder Eintrag nur für die Level seiner Stufe gilt |
 | `Build`, `Gems`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Namen der Gems, Passivbaum und sein Bild, Ausrüstungsstufen |
 | `Updates` | fragt GitHub nach der neuesten Version, einzige Klasse mit Internetzugriff |
-| `Clip`, `Copied` | liest auf Tastendruck oder Klick einmal die Zwischenablage, einzige Klasse, die das kann, und sagt, was es war. Hinein legt sie nur den Suchtext |
+| `Clip`, `Copied` | liest auf Tastendruck oder Klick einmal die Zwischenablage, einzige Klasse, die das kann, und sagt, was es war. Hinein legt sie nur, was der Spieler mit „Kopieren“ anklickt: den Suchtext oder seine vorgemerkten Fehler |
 | `Snapshot`, `Importer`, `ImportPage` | Charakter aus einem Code von Path of Building lesen, übernehmen, Seite „Charakter einlesen“ |
 | `Item`, `Bases`, `GearCheck` | kopierten Gegenstand verstehen, Grundtypen und Erklärungen, Urteil und Vergleich |
+| `Swap` | was nach einem Tausch nicht mehr geht und womit es sich ausgleichen lässt |
+| `Perils` | was die Zeilen auf einem Waystone für den Spieler heißen (`programm/daten/kartenzeilen.txt`) |
 | `Advice` | eine einzige Liste: was den Charakter stärker macht und woher es kommt. Alle Stellen im Fenster zeigen Ausschnitte davon |
 | `Pictures` | Bilder aus `programm/bilder` |
 | `Keys`, `Native` | welche F-Taste was auslöst, und die sieben Windows-Funktionen für Tasten und die eigenen Fenster |

@@ -8,7 +8,7 @@ import java.io.IOException;
 
 /**
  * Die einzige Klasse, die an die Zwischenablage kommt. Sie liest nur, wenn der Spieler die Taste dafür drückt, auf „Einfügen“ klickt
- * oder, falls er das erlaubt hat, im Spiel Strg+C drückt: ein Druck, einmal lesen. Hinein legt sie nur den Suchtext, wenn er auf „Kopieren“ klickt. Alles, was weder ein Gegenstand aus dem Spiel
+ * oder, falls er das erlaubt hat, im Spiel Strg+C drückt: ein Druck, einmal lesen. Hinein legt sie nur, was er mit „Kopieren“ anklickt: den Suchtext oder seine vorgemerkten Fehler. Alles, was weder ein Gegenstand aus dem Spiel
  * noch ein Code aus Path of Building ist, bleibt hier.
  */
 final class Clip {

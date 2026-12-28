@@ -1,42 +1,33 @@
-Vadem sieht neu aus, macht im Spiel Platz, zeigt dir kopierte Teile gleich und kennt jetzt deine echten Werte.
+Vadem sagt dir jetzt, was ein Tausch kostet, lädt Builds mit mehreren Stufen und erklärt deine Waystones.
 
-**Neues Aussehen**
+**Ausrüstung**
 
-- **Dein Weg steht am Rand:** Eine Linie führt vom Schritt, an dem du bist, zum nächsten. Verfolgst du ein eigenes Ziel oder machst einen Abstecher, zweigt sie ab, und unten siehst du, wo es zurück auf den Hauptweg geht
-- **Weniger Kästen:** Text und Zeichen stehen auf einem Blatt, die Kopfzeile hat für jedes Gebiet eigene Höhenlinien
-- **Weniger Text auf einmal:** Im Fenster steht, was jetzt zu tun ist und wo. Tipps, Gründe, einzelne Angriffe und „Fehler melden“ stehen unter „Mehr dazu“. „Muss ich das machen?“ heißt jetzt „Personen und Quests“
+- **Was danach nicht mehr geht, steht zuerst:** Fehlt dir nach einem Tausch Stärke, Geschick, Intelligenz, Spirit, eine Resistenz oder ein Platz für einen Charm, siehst du es vor dem Vergleich der Zahlen. Fehlt nur wenig, steht dabei, welche Rune oder wie viele Punkte im Passivbaum es ausgleichen
+- **Alle Waffensätze:** Aus Path of Building liest Vadem jetzt auch den zweiten und dritten Waffensatz, den dritten Ring und alle Charms
+- **Runen:** Hat ein Teil einen freien Platz, steht da, welche Rune darin hilft
+- **Waystones:** Woran man in der Karte stirbt, steht einzeln da, in normalen Worten. Was sie nur mühsamer macht, passt in eine Zeile
 
-**Im Spiel**
+**Builds**
 
-- **Platz für das Inventar:** Öffnest du Inventar, Charakter oder Skills, rückt das Fenster zur Seite und danach zurück. Vadem fragt vorher, ob es dafür auf wenige Tasten achten darf. Welche das sind, steht dabei, und du kannst sie ändern
-- **Strg+C genügt:** Ein kopiertes Teil erscheint gleich, ohne zweite Taste. F6 geht weiter
-- **Suchtext für den Händler:** Vadem schreibt dir auf, was deinem Charakter fehlt. Kopieren, beim Händler ins Suchfeld einfügen, und das Passende ist umrandet
+- **Builds mit mehreren Stufen:** Viele Guides liefern ein ZIP mit einer Datei für jeden Abschnitt. Vadem lädt es, ohne dass du es entpackst, und wechselt mit deinem Level zur passenden Stufe. Früher oder später wechseln kannst du selbst
+- **Mehrere dauerhafte Skills:** Vadem zählt zusammen, wie viel Spirit sie brauchen, und schickt dich für den zweiten nicht noch einmal zum selben Fundort
+
+**Der Weg**
+
+- **Acht weitere Siege** erkennt Vadem am letzten Satz des Bosses
+- **Sieg und Rest getrennt:** Nach Paulius, Magnus, Krutog, Thrax und in den drei Träumen in Akt 6 steht nur noch da, was wirklich offen ist, zum Beispiel der Kokon
+- Bist du mehrmals an derselben Stelle gestorben, zeigt das Fenster weniger auf einmal
+- Liegt ein Gebiet weit unter deinem Level, sagt Vadem, dass du nur durchlaufen sollst
 
 **Behoben**
 
-- Doryani in Akt 6 galt schon beim Betreten von Doryani's Dream als besiegt. Ein Satz zählt jetzt nur ganz und nur von der richtigen Person
-- Zwei Boni aus der Expedition haken in Akt 4 und 5 nichts mehr ab, das dieselben Werte gibt
+- Nach Strg+C liest Vadem nichts mehr, sobald du das Spiel verlässt, auch wenn du gleich zurückkommst
+- Manche magischen Teile hielt Vadem für etwas anderes, zum Beispiel eine Crown Mace für einen Helm
+- Teile, deren Anforderungen du nicht erfüllst, liest Vadem jetzt richtig
+- Quarterstaff und Trap brauchen beide Hände
+- „Fehler melden“ merkt nur vor. Das steht jetzt auch so da, und du kannst die Liste kopieren und selbst weitergeben
 
-**Dein Charakter**
-
-- **Deine Werte:** Nach dem Einlesen siehst du Schaden, Leben, Spirit, Stärke, Geschick und Intelligenz so, wie Path of Building sie gerechnet hat, und was sich seit dem letzten Mal geändert hat
-- **Resistenzen sind genauer**, weil sie auf diesen Werten aufbauen
-- **Reicht deine Stärke?** Bei einem neuen Teil steht, ob du genug hattest
-- **Freie Punkte** stimmen auch, nachdem du Punkte für ein Waffen-Set bekommen hast
-
-**Spieldaten**
-
-- Stand der Daten ist jetzt PoE2 1.0.1. Waffen mit Feuer-, Kälte- oder Blitzschaden werden richtig gerechnet
-- Vier dauerhafte Boni aus der Expedition und fünf kleine Funde in der Kampagne sind dazugekommen
-- Acht weitere Siege erkennt Vadem jetzt am letzten Satz des Bosses
-- **Läuft dein Spiel auf Deutsch**, erkennt Vadem jetzt Level, Klasse und Tod. Bei Quests und Bossen fragt es dich weiter
-
-**Programm**
-
-- **Aktualisieren per Klick:** Gibt es eine neue Version, lädt Vadem sie auf deinen Klick und öffnet das Installationsprogramm
-- Path of Exile 2 findet es auch auf anderen Laufwerken
-
-Was davor neu war, steht bei [Vadem 1.13.1](https://github.com/shifty29/vadem/releases/tag/v1.13.1).
+Was davor neu war, steht bei [Vadem 1.15.0](https://github.com/shifty29/vadem/releases/tag/v1.15.0).
 
 **Vadem-Setup.exe** ist die Datei zum Installieren, auch zum Aktualisieren. Dein Stand bleibt. Wie es geht, steht in der [Anleitung](https://github.com/shifty29/vadem#installieren).
 
