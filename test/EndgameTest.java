@@ -534,6 +534,10 @@ public class EndgameTest {
     home();
     rig.zone("MapWillow", 75, 101);
     for (var one : List.of(rig, again(rig))) ok(one.app.progress().deathsInMap() == 1 && one.app.progress().mapsOpened() == 2 && one.app.progress().bestTier() == 12, "Zurück in der ersten gilt ihr eigener Stand");
+    rig.zone("MapWillow", 75, 101);
+    rig.line(": ICH has committed suicide.");
+    ok(rig.app.progress().deathsInMap() == 2, "Auch „has committed suicide“ zählt als Tod");
+    home();
     rig.zone("EndgameDoodad_BeastGroundZero", 70, 5);
     rig.has(true, "The Chained Beast");
     rig.has(false, "EndgameDoodad");

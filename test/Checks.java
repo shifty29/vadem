@@ -26,7 +26,40 @@ public final class Checks {
     }
   }
 
+  /** Hält ein anderes Programm die Datei kurz fest, klappt das Speichern trotzdem. Ein Ordner mit Inhalt an ihrer Stelle verhindert den Tausch genauso. */
+  private static void held() throws Exception {
+    var folder = Files.createTempDirectory("fest");
+    var storage = new Storage(folder);
+    var file = folder.resolve("einstellungen.txt");
+    storage.set("a", 1);
+    for (boolean isShort : new boolean[] {true, false}) {
+      Files.delete(file);
+      Files.createDirectory(file);
+      Files.writeString(file.resolve("x"), "x");
+      var free = Thread.ofPlatform().start(() -> {
+        try {
+          Thread.sleep(isShort ? 60 : 600);
+          Files.delete(file.resolve("x"));
+          Files.delete(file);
+        } catch (Exception e) {
+          throw new IllegalStateException(e);
+        }
+      });
+      boolean saved = true;
+      try {
+        storage.set("a", isShort ? 2 : 3);
+      } catch (java.io.IOException e) {
+        saved = false;
+      }
+      check(saved == isShort, isShort ? "Kurz festgehalten: gespeichert" : "Lange festgehalten: Der Fehler kommt an");
+      free.join();
+      if (!isShort) return;
+      check(Files.readString(file).contains("a=2"), "Der neue Wert steht in der Datei");
+    }
+  }
+
   public static void main(String[] a) throws Exception {
+    held();
     var g = Guide.load(Path.of("programm/anleitung"));
     var fields = Set.of("tun", "weg", "ende", "boss", "check", "warum", "tipp", "quest", "lohn", "bonus", "wenn", "fertig", "zaehler", "bleibt", "vorschnell", "karte", "punkt", "frage", "nachsehen", "hiess", "herkunft", "ring", "ansage", "mit", "fund", "dabei", "ort", "versuche", "worte", "zwischen", "dann", "danach", "zusammen", "rest",
         "vorher", "ziel", "kurz", "ueberall", "ausgang", "gem", "quelle", "genau", "liga", "kennung");
