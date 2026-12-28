@@ -32,12 +32,33 @@ public class Damage {
     Files.createDirectories(bomb.resolve("Builds"));
     Files.writeString(bomb.resolve("Builds/x.build"), "[".repeat(200_000));
     check("Startet mit kaputtem Build", () -> start(bomb, log).builds().problem().startsWith("x.build lässt sich nicht lesen"));
+    held();
     settings();
     missingLog(log);
     links();
     largeLog(log);
     System.out.println(errors == 0 ? "Alles übersteht es" : errors + " FEHLER");
     System.exit(errors == 0 ? 0 : 1);
+  }
+
+  /** Hält ein anderes Programm die Einstellungen kurz fest, klappt das Speichern trotzdem. Hier versperrt ein Ordner den Platz, unter Windows wäre es ein Virenscanner. */
+  private static void held() throws Exception {
+    Path data = data();
+    var app = start(data, null);
+    Path file = data.resolve("einstellungen.txt");
+    Files.deleteIfExists(file);
+    Files.createDirectories(file.resolve("x"));
+    Thread.ofPlatform().start(() -> {
+      try {
+        Thread.sleep(70);
+        Files.delete(file.resolve("x"));
+        Files.delete(file);
+      } catch (Exception e) {
+        throw new IllegalStateException(e);
+      }
+    });
+    app.settings().set("schrift", 110);
+    check("Eine kurz gesperrte Datei kostet keine Einstellung", () -> Files.isRegularFile(file) && Files.readString(file).contains("schrift=110") && app.messages().problem().isEmpty());
   }
 
   /** Zeilen mit einem Zeitpunkt, den es nicht gibt, zwischen gültigen Nachbarn, dazu Zeilen in falscher Reihenfolge und ein leerer Verlauf. */

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -27,6 +28,9 @@ import java.util.stream.Stream;
 final class Storage {
   private static final Pattern GAME = Pattern.compile("path\\s*of\\s*exile", Pattern.CASE_INSENSITIVE);
   private static final String BUILD = ".build";
+  /** So oft versucht Vadem den Tausch noch einmal, und so viele Millisekunden wartet es dazwischen. */
+  private static final int SWAPS = 5;
+  private static final int SWAP_WAIT = 30;
   /** Mehrere Stufen eines Builds in einer Datei, wie viele Guides sie anbieten. */
   private static final String ZIP = ".zip";
   private static final String CLEAN = "# Ab hier schreibt Vadem keine Namen von Figuren auf.";
@@ -184,7 +188,23 @@ final class Storage {
   private void replace(Path file, List<String> lines) throws IOException {
     Path fresh = folder.resolve(file.getFileName().toString().replace(".txt", ".neu"));
     Files.write(fresh, lines);
-    Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+    swap(fresh, file);
+  }
+
+  /** Hält ein Virenscanner die alte Datei gerade fest, lehnt Windows den Tausch ab. Das dauert nur Augenblicke, deshalb ein paar kurze Versuche. */
+  private static void swap(Path fresh, Path old) throws IOException {
+    for (int left = SWAPS;; left--) try {
+      Files.move(fresh, old, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+      return;
+    } catch (FileSystemException e) {
+      if (left == 0) throw e;
+      try {
+        Thread.sleep(SWAP_WAIT);
+      } catch (InterruptedException stop) {
+        Thread.currentThread().interrupt();
+        throw e;
+      }
+    }
   }
 
   // ---------- Gemeldete Fehler ----------
@@ -264,7 +284,7 @@ final class Storage {
   /** Die neue Fassung eines gespeicherten Builds ersetzt die alte und behält deren Dateinamen. Beide liegen schon im eigenen Ordner. */
   void replaceBuild(Path old, Path fresh) throws IOException {
     if (!old.getParent().equals(builds) || !fresh.getParent().equals(builds)) throw new IOException("Kein eigener Build: " + old);
-    Files.move(fresh, old, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+    swap(fresh, old);
   }
 
   List<Path> builds() throws IOException {
