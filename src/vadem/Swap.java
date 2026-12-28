@@ -1,0 +1,156 @@
+package vadem;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/**
+ * Was es auslöst, ein Teil anzulegen: Kann der Charakter es überhaupt tragen, geht danach noch alles andere, reicht der
+ * Spirit, fällt eine Resistenz unter das, was dieser Akt verlangt? Das steht vor dem Vergleich der Zahlen, denn ein
+ * Teil mit besseren Werten hilft nicht, wenn danach die Waffe ausfällt. Kennt Vadem eine Zahl nicht, sagt es das und rät nicht.
+ */
+final class Swap {
+  /** Eine Folge. stops ist wahr, wenn danach etwas nicht mehr geht oder das Teil selbst noch nicht zu tragen ist. */
+  record Effect(String icon, String text, boolean stops) {}
+
+  private static final Map<String, String> ATTRIBUTES = attributes();
+  /** Weniger Verlust als das ist bei unbekannten Werten keine Zeile wert. */
+  private static final int NOTABLE = 5;
+
+  private final App app;
+  private final Belongings own;
+  private final GearCheck.Place place;
+  private final Item next;
+  /** Was dafür weicht: das Teil am selben Platz und vielleicht eins in der anderen Hand. */
+  private final List<Item> gone;
+  /** Was der Charakter danach außer dem neuen Teil noch trägt. */
+  private final Map<GearCheck.Place, Item> rest = new LinkedHashMap<>();
+  private final List<Effect> effects = new ArrayList<>();
+
+  private Swap(App app, GearCheck.Place place, Item next) {
+    this.app = app;
+    this.place = place;
+    this.next = next;
+    own = app.own();
+    var now = own.worn(place);
+    var lost = own.displaced(place, next);
+    gone = Stream.of(now, lost).filter(i -> i != null).toList();
+    for (var p : GearCheck.Place.values()) if (p != place && own.worn(p) != null && own.worn(p) != lost && (lost == null || !own.worn(p).text().equals(lost.text()))) rest.put(p, own.worn(p));
+  }
+
+  private static Map<String, String> attributes() {
+    var out = new LinkedHashMap<String, String>();
+    out.put("Str", "Stärke");
+    out.put("Dex", "Geschick");
+    out.put("Int", "Intelligenz");
+    return out;
+  }
+
+  static String attribute(String name) {
+    return ATTRIBUTES.get(name);
+  }
+
+  /** Alle Folgen, die schwersten zuerst. */
+  static List<Effect> of(App app, GearCheck.Place place, Item next) {
+    var swap = new Swap(app, place, next);
+    int level = app.own().level();
+    if (next.level() > level && level > 0) swap.stop("pruefen", "Ab Level " + next.level() + " tragbar, du bist " + level + ".");
+    for (String name : ATTRIBUTES.keySet()) swap.attribute(name, app.gearCheck().bases().needs(next).getOrDefault(name, 0));
+    swap.spirit();
+    swap.resistances();
+    swap.charms();
+    return Stream.concat(swap.effects.stream().filter(Effect::stops), swap.effects.stream().filter(e -> !e.stops())).toList();
+  }
+
+  private void stop(String icon, String text) {
+    effects.add(new Effect(icon, text, true));
+  }
+
+  private void note(String icon, String text) {
+    effects.add(new Effect(icon, text, false));
+  }
+
+  // ---------- Attribute ----------
+
+  private void attribute(String name, int need) {
+    int lost = gone.stream().mapToInt(i -> i.attribute(name)).sum();
+    int gained = next.attribute(name);
+    Integer now = own.now(name);
+    boolean lacks = next.lacks().contains(name);
+    // Was das Spiel beim Kopieren sagt, ist neuer als jede eingelesene Zahl.
+    if (now != null && need > 0 && (lacks ? now >= need : now < need)) now = null;
+    wear(name, need, now, lost, lacks);
+    if (gained < lost) others(name, now, lost - gained);
+  }
+
+  /** Das neue Teil selbst. Was es an Attributen mitbringt, hilft erst, wenn es schon angelegt ist, und das alte liegt dann nicht mehr an. */
+  private void wear(String name, int need, Integer now, int lost, boolean lacks) {
+    if (need == 0) return;
+    String wanted = "Zum Tragen brauchst du " + need + " " + ATTRIBUTES.get(name) + ". ";
+    if (lacks) stop("attribute", wanted + "So viel hast du laut Spiel gerade nicht.");
+    else if (lost > 0 && now != null && now - lost < need) stop("attribute", wanted + "Ohne " + (gone.size() > 1 ? "die alten Teile" : "das alte Teil") + " hast du " + about() + (now - lost) + ".");
+    else if (lost > 0 && now == null) note("attribute", wanted + "Vom alten Teil kommen " + lost + " davon. Ob es ohne reicht, zeigt Taste C.");
+  }
+
+  /** Alles, was sonst noch angelegt ist, und die Skills. */
+  private void others(String name, Integer now, int less) {
+    String what = ATTRIBUTES.get(name);
+    var bases = app.gearCheck().bases();
+    var hungry = rest.entrySet().stream().max(java.util.Comparator.comparingInt(e -> bases.needs(e.getValue()).getOrDefault(name, 0))).orElse(null);
+    int need = hungry == null ? 0 : bases.needs(hungry.getValue()).getOrDefault(name, 0);
+    // Path of Building nennt den höchsten Bedarf von allem zusammen. Steckt er in keinem Teil, gehört er zu einem Skill.
+    int all = own.values().getOrDefault("Req" + name, 0);
+    boolean skill = all > need && gone.stream().allMatch(i -> bases.needs(i).getOrDefault(name, 0) < all);
+    int most = skill ? all : need;
+    if (now != null) {
+      int after = now - less;
+      if (after >= most) return;
+      if (skill && after >= need) stop("attribute", "Danach hast du " + about() + after + " " + what + ". Ein Skill oder Support Gem braucht " + all + " und fällt dann aus.");
+      else stop("attribute", "Danach hast du " + about() + after + " " + what + (now < need ? ", noch weniger als jetzt" : "") + ". " + name(hungry) + " braucht " + need + (now < need ? "." : " und wirkt dann nicht mehr."));
+    } else if (most > 0) note("attribute", less + " " + what + " weniger. " + (skill ? "Ein Skill oder Support Gem braucht " + all : name(hungry) + " braucht " + need) + ". Ob es noch reicht, zeigt Taste C.");
+    else if (less >= NOTABLE) note("attribute", less + " " + what + " weniger. Sieh danach nach, ob noch alle Skills und Support Gems gehen.");
+  }
+
+  private static String name(Map.Entry<GearCheck.Place, Item> piece) {
+    String title = piece.getKey().title;
+    return title.replaceFirst(" (?:links|rechts)$", "") + " „" + piece.getValue().name() + "“";
+  }
+
+  /** Seit dem Einlesen sind vielleicht Punkte im Passivbaum dazugekommen. Dann ist die Zahl nur ungefähr richtig. */
+  private String about() {
+    return own.isExact() ? "" : "etwa ";
+  }
+
+  // ---------- Spirit, Resistenzen, Charms ----------
+
+  private void spirit() {
+    int less = gone.stream().mapToInt(Item::spirit).sum() - next.spirit();
+    if (less <= 0) return;
+    Integer free = own.now("SpiritUnreserved");
+    if (free == null) note("spirit", less + " Spirit weniger. Braucht ein dauerhafter Skill davon etwas, geht er aus.");
+    else if (free < less) stop("spirit", "Danach fehlen dir " + about() + (less - Math.max(0, free)) + " Spirit. Ein dauerhafter Skill geht dann aus.");
+  }
+
+  /** Nur wenn Vadem die Resistenzen kennt, und nur, wenn eine damit unter das fällt, was in diesem Akt gut ist. */
+  private void resistances() {
+    var advice = app.advice();
+    if (!advice.knowsResistances()) return;
+    int wanted = advice.wantedResistance();
+    for (String[] element : GearCheck.ELEMENTS) {
+      if (element[1].equals("Chaos")) continue;
+      int change = next.resistance(element[0]) - gone.stream().mapToInt(i -> i.resistance(element[0])).sum();
+      int now = advice.resistance(element);
+      if (change >= 0 || now < wanted || now + change >= wanted) continue;
+      note(element[2], element[1] + "-Resistenz danach etwa " + (now + change) + " %. Gut sind hier " + wanted + " %.");
+    }
+  }
+
+  private void charms() {
+    if (place != GearCheck.Place.BELT || gone.isEmpty()) return;
+    int before = gone.getFirst().charmSlots();
+    int after = next.charmSlots();
+    if (before > after && after > 0) note("charm", after + (after == 1 ? " Platz" : " Plätze") + " für Charms statt " + before + ".");
+  }
+}

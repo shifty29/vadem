@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.ToIntFunction;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -38,6 +39,8 @@ final class GearCheck {
   private static final int EARLY = 16;
   /** So viele Zeilen, die Vadem nicht bewertet, stehen beim Vergleich höchstens da. */
   private static final int MOST_UNREAD = 3;
+  /** Ab diesem Abstand in der Qualität lohnt sich ein Hinweis. */
+  private static final int QUALITY_COUNTS = 10;
   /** So viel Spirit hat jedes Sceptre von sich aus. */
   private static final int PLAIN_SPIRIT = 100;
 
@@ -60,8 +63,11 @@ final class GearCheck {
     return List.of(Place.values()).stream().filter(p -> p.icon.equals(base.place())).toList();
   }
 
+  /** Neben diesen bleibt die zweite Hand leer. */
+  private static final List<String> BOTH_HANDS = List.of("Crossbow", "Quarterstaff", "Staff", "Talisman", "Trap");
+
   static boolean isTwoHanded(Bases.Base base) {
-    return base.group().equals("Crossbow") || base.group().startsWith("Two Hand") || base.group().startsWith("Staff") || base.group().startsWith("Talisman");
+    return base.group().startsWith("Two Hand") || BOTH_HANDS.contains(base.group());
   }
 
   /**
@@ -194,7 +200,7 @@ final class GearCheck {
     boolean slow = boots && item.speed() == 0 && level >= 10;
     var verdict = points >= (level < EARLY ? 2 : 3) && !old && !slow ? Verdict.GOOD : points <= 0 ? Verdict.BAD : Verdict.CHECK;
     String summary = slow ? "kein Lauftempo" : old ? "zu schwach für dein Level" : item.life() == 0 && resistances == 0 && other.isEmpty() ? "ohne nützliche Werte"
-        : verdict == Verdict.GOOD ? "gut für dein Level" : item.life() == 0 ? "gibt kein Leben" : resistances == 0 ? "gibt keine Resistenz" : "in Ordnung";
+        : verdict == Verdict.GOOD ? (item.level() > level ? "gut ab Level " + item.level() : "gut für dein Level") : item.life() == 0 ? "gibt kein Leben" : resistances == 0 ? "gibt keine Resistenz" : "in Ordnung";
     return new Result(verdict, summary, findings);
   }
 
@@ -220,7 +226,8 @@ final class GearCheck {
   /** Ebenso, wenn für das neue Teil mehrere alte weichen, zum Beispiel Schwert und Schild für eine große Keule. */
   static List<Change> compare(List<Item> now, Item next) {
     var out = new ArrayList<Change>();
-    double damage = now.stream().mapToDouble(Item::damage).sum();
+    // Mit zwei Waffen schlagen die Hände abwechselnd zu. Es zählt also der Durchschnitt und nicht die Summe.
+    double damage = now.stream().mapToDouble(Item::damage).filter(d -> d > 0).average().orElse(0);
     if (damage > 0 && Math.round(damage) != Math.round(next.damage())) {
       long percent = Math.round(100 * (next.damage() / damage - 1));
       out.add(new Change("schaden", "Schaden " + Math.round(next.damage()) + " statt " + Math.round(damage) + " (" + (percent > 0 ? "+" : "") + percent + " %)", next.damage() > damage));
@@ -230,6 +237,47 @@ final class GearCheck {
       int before = now.stream().mapToInt(value.of()::applyAsInt).sum();
       int after = value.of().applyAsInt(next);
       if (before != after) out.add(new Change(value.icon(), value.name() + " " + after + value.unit() + " statt " + before + value.unit(), after > before));
+    }
+    for (var pair : pairs(now, next)) if (HELPS.matcher(pair.next()).find() && pair.change() != 0) out.add(new Change("schaden", pair.text(), pair.change() > 0));
+    return out;
+  }
+
+  /** Zwei Zeilen derselben Art, die sich nur in der Zahl unterscheiden, zum Beispiel +2 und +1 to Level of all Projectile Skills. */
+  private record Pair(String next, String now) {
+    private static final Pattern NUMBERS = Pattern.compile("[+-]?\\d[\\d.]*%?(?: to \\d[\\d.]*)?");
+
+    static String kind(String line) {
+      return NUMBERS.matcher(line).replaceAll("#");
+    }
+
+    private static double value(String line) {
+      return Pattern.compile("\\d[\\d.]*").matcher(first(line)).results().mapToDouble(m -> Double.parseDouble(m.group().replaceFirst("\\.$", ""))).average().orElse(0);
+    }
+
+    private static String first(String line) {
+      var match = NUMBERS.matcher(line);
+      return match.find() ? match.group() : "";
+    }
+
+    double change() {
+      return value(next) - value(now);
+    }
+
+    String text() {
+      return next + " statt " + first(now);
+    }
+  }
+
+  /** Bei diesen Zeilen ist mehr immer besser. */
+  private static final Pattern HELPS = Pattern.compile("to Level of all|^Adds |as Extra |\\bincreased (?!.*(?:Requirements|Cost|Reload|taken)).*(?:Damage|Speed|Chance|Rate|Life|Mana|Bonus)\\b|Accuracy Rating$|Regeneration per second$|per enemy killed$|^Leeche?s? |^Grants \\d+ (?:Life|Mana)|Stun Threshold$|Critical (?:Hit Chance|Damage Bonus)$");
+
+  /** Zeilen, die es auf beiden Seiten genau einmal gibt. Gleiche fallen heraus. */
+  private static List<Pair> pairs(List<Item> now, Item next) {
+    var mine = now.stream().flatMap(i -> i.unread().stream()).toList();
+    var out = new ArrayList<Pair>();
+    for (String line : next.unread()) {
+      var same = mine.stream().filter(l -> Pair.kind(l).equals(Pair.kind(line))).toList();
+      if (same.size() == 1 && !same.getFirst().equals(line) && next.unread().stream().filter(l -> Pair.kind(l).equals(Pair.kind(line))).count() == 1) out.add(new Pair(line, same.getFirst()));
     }
     return out;
   }
@@ -253,10 +301,19 @@ final class GearCheck {
     if (flask && (next.refill() == null || now.stream().allMatch(i -> i.refill() == null)))
       out.add("Erholung nicht verglichen: " + (next.refill() == null ? "Auf dieser Flasche" : "Bei deiner jetzigen") + " fehlen Vadem Menge und Dauer." + (next.refill() == null ? "" : " Zeig sie einmal mit Strg+C."));
     var mine = now.stream().flatMap(i -> i.unread().stream()).toList();
-    var gained = next.unread().stream().filter(l -> !mine.contains(l)).limit(MOST_UNREAD).toList();
-    var lost = mine.stream().filter(l -> !next.unread().contains(l)).limit(MOST_UNREAD).toList();
+    var pairs = pairs(now, next);
+    var changed = pairs.stream().filter(p -> !HELPS.matcher(p.next()).find()).map(Pair::text).limit(MOST_UNREAD).toList();
+    var gained = next.unread().stream().filter(l -> !mine.contains(l) && pairs.stream().noneMatch(p -> p.next().equals(l))).limit(MOST_UNREAD).toList();
+    var lost = mine.stream().filter(l -> !next.unread().contains(l) && pairs.stream().noneMatch(p -> p.now().equals(l))).limit(MOST_UNREAD).toList();
+    if (!changed.isEmpty()) out.add("Anders wäre: " + String.join(", ", changed) + ".");
     if (!gained.isEmpty()) out.add("Neu dabei wäre: „" + String.join("“, „", gained) + "“.");
     if (!lost.isEmpty()) out.add("Weg wäre: „" + String.join("“, „", lost) + "“.");
+    // Runen und Qualität lassen sich am neuen Teil nachholen. Sonst sieht jedes frische Teil schlechter aus, als es ist.
+    var runes = now.stream().flatMap(i -> i.runes().stream()).toList();
+    if (!runes.isEmpty() && next.sockets() > 0 && next.runes().isEmpty())
+      out.add("In deinem " + (now.size() > 1 ? "alten Teil" : "jetzigen Teil") + " steckt durch Runen: " + String.join(", ", runes) + ". Das neue hat " + (next.sockets() == 1 ? "einen freien Platz" : next.sockets() + " freie Plätze") + " dafür.");
+    int quality = now.stream().mapToInt(Item::quality).max().orElse(0);
+    if (!flask && quality >= next.quality() + QUALITY_COUNTS) out.add("Deins hat " + quality + " % Qualität, das neue " + next.quality() + " %. Das lässt sich nachholen und macht Schaden oder Schutz größer.");
     return out;
   }
 
@@ -296,7 +353,10 @@ final class GearCheck {
     out.add(new Value("lauftempo", "Lauftempo", " %", Item::speed));
     out.add(new Value("mana", "Mana", "", Item::mana));
     out.add(new Value("spirit", "Spirit", "", Item::spirit));
-    out.add(new Value("attribute", "Attribute", "", Item::attributes));
+    out.add(new Value("energieschild", "Runic Ward", "", Item::ward));
+    out.add(new Value("charm", "Charm-Plätze", "", Item::charmSlots));
+    // Einzeln, denn 22 Stärke ersetzen keine 22 Geschick.
+    for (String name : List.of("Str", "Dex", "Int")) out.add(new Value("attribute", Swap.attribute(name), "", i -> i.attribute(name)));
     return out;
   }
 }

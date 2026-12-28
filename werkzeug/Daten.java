@@ -32,7 +32,7 @@ final class Daten {
     String version = Files.readString(pob.resolve("manifest.xml")).replaceAll("(?s).*<Version number=\"([^\"]+)\".*", "$1");
     var tree = new Table(Files.readString(Path.of(args[1], "data.json"))).json();
     write("basen.txt", List.of(
-        "# Grundtypen der Ausrüstung: Platz|Art|ab Level|Name|Wert ohne Zusätze (Waffen: Schaden je Sekunde, Rüstung: Rüstung + Ausweichen + doppelter Energieschild)|nur Waffen für Angriffe: Angriffe je Sekunde|mittlerer Treffer mit körperlichem Schaden|dasselbe mit Feuer, Kälte, Blitz und Chaos, wenn der Grundtyp das hat",
+        "# Grundtypen der Ausrüstung: Platz|Art|ab Level|Name|Wert ohne Zusätze (Waffen: Schaden je Sekunde, Rüstung: Rüstung + Ausweichen + doppelter Energieschild)|nur Waffen für Angriffe: Angriffe je Sekunde|mittlerer Treffer mit körperlichem Schaden|dasselbe mit Feuer, Kälte, Blitz und Chaos, wenn der Grundtyp das hat. Ganz hinten steht, wie viel Str, Dex und Int man zum Tragen braucht",
         "# Ein Strich heißt: zählt nicht als Vergleich. Quelle: Spieldaten aus Path of Building (" + version + "). Erzeugt mit werkzeug/Daten.java, nicht von Hand ändern."), bases(data));
     write("gemmen.txt", List.of(
         "# Gems aus Path of Building (" + version + ", MIT, Daten von GGG): Kennung | Name | Stufe, ab der ein Uncut Gem dafür reicht | Art (Skill, Support, Spirit). Bei Spirit Gems dahinter, was die erste Stufe verlangt: Level | Attribute | freier Spirit | Waffe, wenn das Gem eine bestimmte braucht.",
@@ -88,6 +88,8 @@ final class Daten {
     var line = new ArrayList<>(List.of(place, group, "" + (need == null ? 0 : whole(need.get("level"))), (String) base.get("name"), isCommon ? tenth(value) : "-"));
     if (hit + other > 0) line.addAll(List.of(short_(speed), tenth(hit)));
     if (other > 0) line.add(tenth(other));
+    var needs = need == null ? List.<String>of() : List.of("str", "dex", "int").stream().filter(n -> whole(need.get(n)) > 0).map(n -> n.substring(0, 1).toUpperCase() + n.substring(1) + " " + whole(need.get(n))).toList();
+    if (!needs.isEmpty()) line.add(String.join(", ", needs));
     return line.toArray(String[]::new);
   }
 

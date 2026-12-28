@@ -1,6 +1,7 @@
 package vadem;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -10,8 +11,6 @@ final class ItemPage {
   private final App app;
   private final Board board;
   private final GuideWindow window;
-  /** Ab mehr Unterschieden als diesen steht das Wichtigste vorweg in einem Satz. */
-
   private Copied copied = Copied.OTHER;
   /** Beim letzten Druck lag noch genau derselbe Text dort wie beim Druck davor. */
   private boolean isAgain;
@@ -73,10 +72,11 @@ final class ItemPage {
 
   /** Erkannt heißt nicht gespeichert. Das steht deshalb über allem anderen, bis der Spieler auf „Trage ich“ klickt. */
   private void state(Item item, Bases.Base base) {
-    var places = GearCheck.places(base);
+    var places = places(base);
     boolean isWorn = places.stream().map(app.own()::worn).anyMatch(w -> w != null && w.text().equals(item.text()));
+    boolean isKnown = places.stream().map(app.own()::worn).anyMatch(w -> w != null && w.isSamePiece(item));
     String kind = places.isEmpty() ? base.name() : places.size() > 1 ? "Ring" : places.getFirst().title;
-    board.text(kind + " erkannt, " + (item.isUnidentified() ? "noch nicht identifiziert" : isWorn ? "schon gemerkt" : "noch nicht gespeichert"), 13, true, isWorn ? Theme.GOOD : Theme.GOLD);
+    board.text(kind + " erkannt, " + (item.isUnidentified() ? "noch nicht identifiziert" : isWorn ? "schon gemerkt" : isKnown ? "gemerkt, inzwischen aber verändert" : "noch nicht gespeichert"), 13, true, isWorn ? Theme.GOOD : Theme.GOLD);
   }
 
   /** 0, solange Vadem es nicht kennt. Aus dem Gebiet lässt es sich nicht ablesen. */
@@ -90,11 +90,15 @@ final class ItemPage {
     boolean other = !isOwnKind(base);
     boolean usable = !other || app.own().worn(GearCheck.Place.WEAPON) == null;
     var result = app.gearCheck().check(item, base, level(), usable);
-    var places = GearCheck.places(base);
+    var places = places(base);
+    var effects = item.isUnidentified() || item.isIgnored() ? List.<Swap.Effect>of() : effects(item, places);
+    boolean stops = effects.stream().anyMatch(Swap.Effect::stops);
     // Kostet es etwas in der anderen Hand, ist ein grüner Haken zu viel versprochen.
     boolean costs = places.size() == 1 && (app.own().displaced(places.getFirst(), item) != null || mayCostHand(item, places.getFirst()));
-    var verdict = result.verdict() == GearCheck.Verdict.GOOD && costs ? GearCheck.Verdict.CHECK : result.verdict();
+    var verdict = result.verdict() == GearCheck.Verdict.GOOD && (costs || stops || item.isIgnored()) ? GearCheck.Verdict.CHECK : result.verdict();
     board.card(new Board.Card(base.place(), item.name(), result.summary(), "", HeroTab.sign(verdict), HeroTab.color(verdict)), true, null);
+    if (item.isIgnored()) board.fact("schlecht", "Du trägst es, aber es wirkt gerade nicht. " + (item.lacks().isEmpty() ? "Eine Anforderung ist nicht erfüllt." : "Es fehlt: " + String.join(", ", item.lacks().stream().map(l -> l.equals("Level") ? l : Swap.attribute(l)).toList()) + "."), Theme.WARN);
+    for (var effect : effects) board.fact(effect.icon(), effect.text(), effect.stops() ? Theme.WARN : Theme.TEXT);
     if (other) otherKind(base);
     if (places.size() == 1) otherHand(item, places.getFirst());
     if (!item.isUnidentified()) for (var place : places) compare(item, place, places.size() > 1, usable);
@@ -104,7 +108,7 @@ final class ItemPage {
     for (var finding : result.findings()) {
       boolean isGood = finding.verdict() == GearCheck.Verdict.GOOD;
       if (isCompared && isGood && (told.contains(finding.icon()) || finding.icon().equals("ruestung"))) continue;
-      if (finding.text().equals(GearCheck.tooLow(item)) && !item.needs().isEmpty()) continue;
+      if (finding.text().equals(GearCheck.tooLow(item))) continue;
       board.fact(finding.icon(), finding.text(), finding.verdict() == GearCheck.Verdict.BAD ? Theme.WARN : Theme.TEXT);
     }
     needs(item);
@@ -115,12 +119,35 @@ final class ItemPage {
     board.gap(6);
     var buttons = new ArrayList<Board.Button>();
     for (var place : places)
-      buttons.add(new Board.Button(places.size() == 1 ? "Trage ich" : "Trage ich, " + place.title.toLowerCase().replace("ring ", ""), Board.Look.MAIN, () -> window.forHero(() -> {
+      buttons.add(new Board.Button(places.size() == 1 ? "Trage ich" : "Trage ich, " + button(place), Board.Look.MAIN, () -> window.forHero(() -> {
         window.leave(GuideWindow.Tab.HERO, "teile");
         app.messages().done(place.title + ": " + item.name() + ". Für " + (app.hero().name().isEmpty() ? "diese Figur" : app.hero().name()) + " als getragen gemerkt.");
         app.own().wear(place, item);
       })));
     if (!buttons.isEmpty()) board.buttons(buttons);
+  }
+
+  /** Wer zwei Waffen trägt, kann eine neue in jede Hand nehmen. */
+  private List<GearCheck.Place> places(Bases.Base base) {
+    var own = app.own();
+    var second = own.worn(GearCheck.Place.OFFHAND);
+    var held = second == null ? null : app.gearCheck().bases().of(second);
+    if (base.place().equals("waffe") && !GearCheck.isTwoHanded(base) && !base.kind().equals("Bow") && held != null && held.place().equals("waffe")) return List.of(GearCheck.Place.WEAPON, GearCheck.Place.OFFHAND);
+    return GearCheck.places(base);
+  }
+
+  private static String button(GearCheck.Place place) {
+    return switch (place) {
+      case WEAPON -> "erste Hand";
+      case OFFHAND -> "zweite Hand";
+      default -> place.title.toLowerCase().replace("ring ", "");
+    };
+  }
+
+  /** Was der Tausch auslöst. Passt das Teil an zwei Plätze, zählt der, an dem es am wenigsten kostet, denn dorthin gehört es dann. */
+  private List<Swap.Effect> effects(Item item, List<GearCheck.Place> places) {
+    var all = places.stream().filter(p -> app.own().worn(p) == null || !app.own().worn(p).isSamePiece(item)).map(p -> Swap.of(app, p, item)).toList();
+    return all.stream().min(Comparator.comparingLong((List<Swap.Effect> e) -> e.stream().filter(Swap.Effect::stops).count()).thenComparingInt(List::size)).orElse(List.of());
   }
 
   // ---------- Waffenart und Anforderungen ----------
@@ -161,11 +188,10 @@ final class ItemPage {
 
   /** Beim Einlesen aus Path of Building erfährt Vadem auch, wie viel Stärke, Geschick und Intelligenz es waren. */
   private String enough(Item item) {
-    var values = app.own().values();
-    if (!values.keySet().containsAll(item.needs().keySet())) return "Deine Werte zeigt Taste C.";
-    String had = item.needs().keySet().stream().map(n -> values.get(n) + " " + n).collect(Collectors.joining(", "));
-    boolean lacks = item.needs().entrySet().stream().anyMatch(e -> values.get(e.getKey()) < e.getValue());
-    return "Eingelesen auf Level " + values.get(Belongings.LEVEL) + ": " + had + (lacks ? ", zu wenig. Den jetzigen Wert zeigt Taste C." : ", das reicht.");
+    var own = app.own();
+    if (!item.lacks().isEmpty()) return "";
+    if (item.needs().keySet().stream().anyMatch(n -> own.now(n) == null || own.now(n) < item.needs().get(n))) return "Deine Werte zeigt Taste C.";
+    return "Du hast " + (own.isExact() ? "" : "etwa ") + item.needs().keySet().stream().map(n -> own.now(n) + " " + Swap.attribute(n)).collect(Collectors.joining(" und ")) + ".";
   }
 
   // ---------- Vergleich ----------
@@ -176,17 +202,18 @@ final class ItemPage {
     if (now == null) return;
     var lost = app.own().displaced(place, item);
     String where = twice ? " (" + place.title + ")" : "";
-    if (now.text().equals(item.text())) {
-      board.part("", "Das trägst du gerade" + where + ".");
-      return;
+    if (now.isSamePiece(item)) {
+      board.part("", "Das trägst du gerade" + where + (now.text().equals(item.text()) ? "." : ". Gemerkt ist noch der alte Stand, „Trage ich“ holt ihn nach."));
+      if (now.text().equals(item.text())) return;
     }
     board.gap(3);
     var changes = changes(item, place);
     long better = changes.stream().filter(GearCheck.Change::better).count();
+    boolean stops = effects(item, List.of(place)).stream().anyMatch(Swap.Effect::stops);
     String mine = lost == null ? "dein jetziges Teil" + where : "beides zusammen";
     var open = GearCheck.open(lost == null ? List.of(now) : List.of(now, lost), item, place.icon.endsWith("flask"));
     board.part("", changes.isEmpty() ? open.isEmpty() ? "Genauso gut wie " + mine + "." : "In den verglichenen Werten kein Unterschied zu " + (lost == null ? "deinem jetzigen Teil" + where : "beidem zusammen") + "." : !usable ? "Die Werte gegen " + mine + ":"
-        : better == changes.size() ? "Besser als " + mine + ":" : better == 0 ? "Schlechter als " + mine + ":" : "Teils besser, teils schlechter als " + mine + ":");
+        : better == changes.size() ? (stops ? "Bessere Werte als " : "Besser als ") + mine + ":" : better == 0 ? "Schlechter als " + mine + ":" : "Teils besser, teils schlechter als " + mine + ":");
     for (var change : changes) board.fact(change.icon(), change.text(), change.better() ? Theme.GOOD : Theme.WARN);
     for (int i = 0; i < open.size(); i++) board.part(i == 0 ? "Offen" : " ", open.get(i));
   }

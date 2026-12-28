@@ -15,7 +15,7 @@ import java.util.stream.Stream;
  */
 final class Belongings {
   /** Womit alle Einträge beginnen, die zu einem Charakter gehören. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann ziehen sie um. */
-  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.");
+  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.", "seit.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
   private static final Pattern OLD_NOTE = Pattern.compile(" ¶ \\s*Note:[^¶\t]*(?= ¶ |\t|$)");
@@ -93,12 +93,31 @@ final class Belongings {
    * gewählte Art. Was nicht mehr in die andere Hand passt, trägt der Charakter nicht mehr, und was dort jetzt ist, weiß Vadem nicht.
    */
   void wear(GearCheck.Place place, Item item) {
+    shift(place, item);
     if (place == GearCheck.Place.WEAPON) settings.forget("waffe." + name());
     settings.set(key(place), item == null ? "" : line(item));
     settings.set(shownKey(place), item == null ? 0 : level());
     if (saved(GearCheck.Place.OFFHAND) != null && worn(GearCheck.Place.OFFHAND) == null)
       settings.forget(key(place == GearCheck.Place.OFFHAND ? GearCheck.Place.WEAPON : GearCheck.Place.OFFHAND));
     changed.run();
+  }
+
+  /** Ändert die eingelesenen Attribute und den Spirit um das, was dieser Wechsel ausmacht. */
+  private void shift(GearCheck.Place place, Item next) {
+    if (values().isEmpty()) return;
+    var since = new LinkedHashMap<>(numbers(settings.get("seit." + name(), "")));
+    var gone = worn(place);
+    var lost = next == null ? null : displaced(place, next);
+    if (gone == null && !isBare(place)) since.put(UNSURE, 1);
+    for (String key : MOVING) {
+      int change = amount(next, key) - amount(gone, key) - amount(lost, key);
+      if (change != 0) since.merge(key, change, Integer::sum);
+    }
+    settings.set("seit." + name(), numbers(since));
+  }
+
+  private static int amount(Item item, String key) {
+    return item == null ? 0 : key.equals("Spirit") || key.equals("SpiritUnreserved") ? item.spirit() : item.attribute(key);
   }
 
   /** Was der Charakter ablegen muss, wenn er dieses Teil anlegt, weil es nicht mehr in die andere Hand passt. Sonst null. */
@@ -201,6 +220,7 @@ final class Belongings {
       values.putAll(plan.code().values());
       changes.put("werte." + name(), numbers(values));
       changes.put("rest." + name(), numbers(rest));
+      changes.put("seit." + name(), null);
     }
     changes.put("eingelesen." + name(), "" + level);
     changes.put("code." + name(), digest(code));
@@ -249,6 +269,22 @@ final class Belongings {
   /** Was Path of Building beim letzten Einlesen ausgerechnet hatte, leer wenn es nichts gibt. */
   Map<String, Integer> values() {
     return numbers(settings.get("werte." + name(), ""));
+  }
+
+  /** Diese Zahlen ändern sich mit jedem Teil, das der Spieler danach anlegt. */
+  private static final List<String> MOVING = List.of("Str", "Dex", "Int", "Spirit", "SpiritUnreserved");
+  /** Steht dabei, wenn seitdem ein Teil dazukam, dessen Vorgänger Vadem nicht kannte. */
+  private static final String UNSURE = "Unsicher";
+
+  /** Eine dieser Zahlen mit allem, was seit dem Einlesen angelegt wurde. Null, wenn Vadem sie nicht kennt. */
+  Integer now(String key) {
+    var value = values().get(key);
+    return value == null ? null : value + numbers(settings.get("seit." + name(), "")).getOrDefault(key, 0);
+  }
+
+  /** Ist seit dem Einlesen nichts passiert, was diese Zahlen auf anderem Weg ändert? */
+  boolean isExact() {
+    return level() <= values().getOrDefault(LEVEL, 0) && !numbers(settings.get("seit." + name(), "")).containsKey(UNSURE);
   }
 
   /** Dasselbe vom Einlesen auf einem Level davor, zum Vergleichen. */

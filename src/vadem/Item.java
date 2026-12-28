@@ -2,28 +2,39 @@ package vadem;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** Ein Gegenstand, so wie ihn das Spiel mit Strg+C als Text ausgibt. */
 final class Item {
   private static final int LONGEST = 6000;
-  /** Mit Strg+Alt+C stehen hinter jeder Zahl ihre Grenzen in Klammern. */
-  private static final Pattern LIMITS = Pattern.compile("(?<=\\d)\\(-?[\\d.]+(?:-[\\d.]+)?\\)");
+  /** Mit Strg+Alt+C stehen hinter jeder Zahl ihre Grenzen in Klammern, manchmal mit Vorzeichen: +15(-20-+30)%. */
+  private static final Pattern LIMITS = Pattern.compile("(?<=\\d)\\([+-]?[\\d.]+(?:-[+-]?[\\d.]+)?\\)");
+  /** Steht vor dem Namen, wenn die Figur das Teil trägt, ihr dafür aber gerade etwas fehlt. */
+  private static final Pattern IGNORED = Pattern.compile("(?m)^\\s*You cannot use this item\\b.*\\R(?:\\s*-{4,}\\s*\\R)?");
+  /** So vermerkt das Spiel an einer Anforderung, dass sie nicht erfüllt ist, oder dass das Teil selbst sie verändert hat. */
+  private static final Pattern REMARK = Pattern.compile(" ?\\((?:unmet|augmented)\\)");
+  private static final Pattern REQUIRES = Pattern.compile("(?m)^\\s*Requires:? .*$");
   private static final Pattern DAMAGE = Pattern.compile("^(?:Physical|Elemental|Fire|Cold|Lightning|Chaos) Damage: (.*)");
   private static final Pattern RANGE = Pattern.compile("([\\d,.]+)-([\\d,.]+)");
   private static final Pattern TIER = Pattern.compile("\\(Tier (\\d+)\\)$");
-  private static final Pattern NEED = Pattern.compile("(\\d+) (Str|Dex|Int)\\b");
+  /** Ist es nur ein Wert, schreibt das Spiel ihn manchmal aus: 78 Intelligence. */
+  private static final Pattern NEED = Pattern.compile("(\\d+) (Str|Dex|Int)(?:ength|terity|elligence)?\\b");
   private static final Pattern RESISTANCE = Pattern.compile("^([+-]\\d+)% to (?!Maximum )(.*?) Resistances?\\b(?! per\\b)");
 
+  private static final Pattern ATTRIBUTE = Pattern.compile("^\\+(\\d+) to ((?:Strength|Dexterity|Intelligence)(?: and (?:Strength|Dexterity|Intelligence))?|all Attributes)\\b");
   private static final Pattern RECOVERS = Pattern.compile("^Recovers ([\\d,.]+) (Life|Mana) over ([\\d.]+) Seconds?");
   /** Zeilen, die Vadem versteht, oder die das Spiel schon in die Werte weiter oben eingerechnet hat. */
   private static final Pattern READ = Pattern.compile("^\\+\\d+ to (?:maximum (?:Life|Mana)|Spirit|Strength|Dexterity|Intelligence|all Attributes|Armour|Evasion Rating|maximum Energy Shield)\\b"
       + "|^[+-]\\d+% to (?!Maximum ).*Resistances?\\b|^\\d+% increased (?:Movement Speed|Attack Speed|Physical Damage|Armour|Evasion|Energy Shield)\\b|^Adds [\\d.]+ to [\\d.]+ \\w+ Damage(?: \\(\\w+\\))?$"
-      + "|(?:Amount Recovered|Recovery [Rr]ate|Charges per use|Charges used|increased Charges)$|^Quality");
+      + "|(?:Amount Recovered|Recovery [Rr]ate|Charges per use|Charges used|increased Charges)$|^Quality|^Has \\d+ Charm Slots?\\b|^(?:Runic Ward|Charm Slots): |reduced Attribute Requirements");
   /** Eine Notiz, die der Spieler selbst an das Teil geschrieben hat, meist ein Preis. Vadem braucht sie nicht und behält sie nicht. */
   private static final Pattern NOTE = Pattern.compile("(?m)^\\s*Note:.*\\R?");
   private final String text;
@@ -32,9 +43,14 @@ final class Item {
   private final String rarity;
   private final String name;
   private final String baseLine;
+  /** Was der Figur laut Spiel beim Kopieren zum Tragen gefehlt hat: Str, Dex, Int oder Level. Das gilt nur für den Moment und wird nicht gemerkt. */
+  private final Set<String> lacks = new LinkedHashSet<>();
+  private final boolean isIgnored;
 
   Item(String text) {
-    this.text = NOTE.matcher(text.replace("\r", "")).replaceAll("").strip();
+    String plain = NOTE.matcher(text.replace("\r", "")).replaceAll("");
+    isIgnored = IGNORED.matcher(plain).find();
+    this.text = REQUIRES.matcher(IGNORED.matcher(plain).replaceAll("")).replaceAll(m -> Matcher.quoteReplacement(remember(m.group()))).strip();
     for (String line : this.text.split("\n")) {
       String clean = LIMITS.matcher(line.strip()).replaceAll("");
       if (!clean.isEmpty() && !clean.startsWith("{")) lines.add(clean);
@@ -46,6 +62,26 @@ final class Item {
     while (end < lines.size() && !lines.get(end).startsWith("---")) end++;
     name = head < end ? lines.get(head) : "";
     baseLine = head < end ? lines.get(end - 1).replaceFirst("^Superior ", "") : "";
+  }
+
+  /** Merkt sich, was laut Spiel fehlt, und gibt die Zeile ohne Vermerke zurück. */
+  private String remember(String line) {
+    for (String part : line.split(",")) {
+      if (!part.contains("(unmet)")) continue;
+      var need = NEED.matcher(REMARK.matcher(part).replaceAll(""));
+      lacks.add(need.find() ? need.group(2) : "Level");
+    }
+    return REMARK.matcher(line).replaceAll("");
+  }
+
+  /** Str, Dex, Int oder Level, soweit das Spiel beim Kopieren gesagt hat, dass es dafür nicht reicht. */
+  Set<String> lacks() {
+    return lacks;
+  }
+
+  /** Die Figur trägt es, aber das Spiel lässt seine Werte weg, weil eine Anforderung nicht erfüllt ist. */
+  boolean isIgnored() {
+    return isIgnored;
   }
 
   static boolean isItem(String text) {
@@ -220,7 +256,52 @@ final class Item {
   }
 
   int attributes() {
-    return (int) (sum("^\\+(\\d+) to (?:Strength|Dexterity|Intelligence)") + 3 * sum("^\\+(\\d+) to all Attributes"));
+    return attribute("Str") + attribute("Dex") + attribute("Int");
+  }
+
+  /** So viel gibt das Teil davon. name ist das Kürzel des Spiels: Str, Dex oder Int. */
+  int attribute(String name) {
+    int total = 0;
+    for (String line : lines) {
+      var match = ATTRIBUTE.matcher(line);
+      if (match.find() && (match.group(2).startsWith("all") || match.group(2).contains(name))) total += Integer.parseInt(match.group(1));
+    }
+    return total;
+  }
+
+  /** Plätze für Charms, die ein Belt mitbringt, 0, wenn nichts dasteht. */
+  int charmSlots() {
+    return (int) Math.max(sum("^Charm Slots: (\\d+)"), sum("^Has (\\d+) Charm Slots?\\b"));
+  }
+
+  /** Runic Ward, die Verteidigung, die es seit 1.0 zusätzlich gibt. */
+  int ward() {
+    return (int) sum("^Runic Ward: ([\\d,]+)");
+  }
+
+  int quality() {
+    return (int) sum("^Quality: \\+(\\d+)%");
+  }
+
+  int sockets() {
+    return lines.stream().filter(l -> l.startsWith("Sockets: ")).mapToInt(l -> (int) l.chars().filter(c -> c == 'S').count() - 1).findFirst().orElse(0);
+  }
+
+  /** Was die eingesetzten Runen geben, ohne den Vermerk dahinter. */
+  List<String> runes() {
+    return lines.stream().filter(l -> l.endsWith(" (rune)")).map(l -> l.replaceFirst(" \\(rune\\)$", "")).toList();
+  }
+
+  /** Ist es genau dasselbe Teil, vielleicht mit einer anderen Rune oder besserer Qualität? */
+  boolean isSamePiece(Item other) {
+    return !name.isEmpty() && name.equals(other.name) && baseLine.equals(other.baseLine) && rarity.equals(other.rarity) && own().equals(other.own()) && (!own().isEmpty() || text.equals(other.text));
+  }
+
+  /** Die Zeilen, die zum Teil selbst gehören: alles nach dem Item Level, was keine Rune ist. */
+  private Set<String> own() {
+    int start = 0;
+    for (int i = 0; i < lines.size(); i++) if (lines.get(i).startsWith("Item Level: ")) start = i + 1;
+    return start == 0 ? Set.of() : lines.subList(start, lines.size()).stream().filter(l -> l.matches(".*\\d.*") && !l.endsWith(" (rune)")).collect(Collectors.toSet());
   }
 
   /** element ist Fire, Cold, Lightning oder Chaos. */
@@ -253,6 +334,6 @@ final class Item {
 
   /** Wahr, wenn es Plätze für Runen hat und in keinem eine steckt. */
   boolean hasFreeSocket() {
-    return has("^Sockets: S") && !has("\\(rune\\)");
+    return has("^Sockets: S") && runes().isEmpty();
   }
 }
