@@ -40,6 +40,7 @@ public class EndgameTest {
         book();
         firstMap();
         onlyOnce();
+        perils();
         unknownLevel();
         instances();
         accounts();
@@ -403,6 +404,25 @@ public class EndgameTest {
     rig.app.allowItems(true);
     rig.app.showItem(Copied.of(GearTest.WAYSTONE));
     rig.has(true, "Derelict Mansion, Sacred Reservoir, Sealed Vault, The Jade Isles, The Matriarch Halls, The Patriarch Halls");
+  }
+
+  /** Was auf dem Waystone steht, heißt für den Spieler etwas. Tödliches steht einzeln da, der Rest in einer Zeile, Unbekanntes im Wortlaut. */
+  private static void perils() throws Exception {
+    System.out.println("-- Zeilen auf einem Waystone");
+    String lines = "Monster Damage Penetrates 14(12-15)% Elemental Resistances\n-7% maximum Player Resistances\n31(25-35)% more Monster Life\nMonsters are Armoured\nMonsters deal 22% of Damage as Extra Fire\nPlayers are periodically Cursed with Temporal Chains — Unscalable Value\n18% increased Rarity of Items found in this Area\nMonsters sing out of tune";
+    String text = GearTest.WAYSTONE.replace("20% more Monster Life", lines);
+    var known = rig.app.perils().of(new Item(text));
+    Checks.check(known.stream().filter(Perils.Peril::isDeadly).count() == 2 && known.getFirst().isDeadly(), "Zwei Zeilen sind gefährlich und stehen vorn");
+    Checks.check(rig.app.perils().unknown(new Item(text)).equals(List.of("Monsters sing out of tune")), "Beute zählt nicht als Gefahr, Unbekanntes schon: " + rig.app.perils().unknown(new Item(text)));
+    rig.app.allowItems(true);
+    rig.app.showItem(Copied.of(text));
+    rig.has(true, "Gegen Feuer, Kälte und Blitz zählt deine Resistenz 14 % weniger.");
+    rig.has(true, "Deine höchste mögliche Resistenz sinkt um 7 %.");
+    rig.has(true, "Schwerer Gegner halten mehr aus, mehr Feuerschaden, du bist zeitweise langsamer.");
+    rig.has(true, "Außerdem Monsters sing out of tune.");
+    Shots.save(Shots.shot(rig.app, false), "endgame-waystone-gefahr");
+    rig.app.showItem(Copied.of(GearTest.WAYSTONE.replace("20% more Monster Life", "18% increased Rarity of Items found in this Area")));
+    rig.has(true, "Keine macht diese Karte gefährlicher.");
   }
 
   /** Ohne Levelmeldung rechnet Vadem keinen persönlichen Abstand aus, und es leitet ihn auch nicht aus dem Gebiet ab. */

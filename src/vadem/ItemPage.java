@@ -327,6 +327,7 @@ final class ItemPage {
       else board.fact("gut", "Für dein Level gut machbar.", Theme.TEXT);
     }
     if (item.isUnidentified()) board.fact("pruefen", "Nicht identifiziert. So nimmt ihn das Map Device nicht.", Theme.WARN);
+    perils(item);
     int revives = item.revives();
     if (revives == 0) board.part("Versuche", "Nur einer. Beim ersten Tod ist die Karte verloren.");
     else if (revives > 0) board.part("Versuche", "Du kannst dich dort " + revives + "-mal wiederbeleben. Beim Tod danach ist die Karte verloren.");
@@ -338,6 +339,27 @@ final class ItemPage {
     if (needed == 0) board.part("Quest", "Für " + quest + " reicht jede Stufe.");
     else if (tier >= needed) board.part("Quest", "Reicht für " + quest + ". Dafür brauchst du Stufe " + needed + " oder mehr.");
     else if (tier > 0) board.part("Quest", "Für " + quest + " brauchst du Stufe " + needed + " oder mehr. Spiel diesen auf dem Weg dorthin.");
+  }
+
+  /** Woran man in dieser Karte stirbt, steht einzeln da. Was sie nur mühsamer macht, passt in eine Zeile. */
+  private void perils(Item item) {
+    var all = app.perils().of(item);
+    for (var peril : all) if (peril.isDeadly()) board.fact("unique", peril.text() + own(peril), Theme.WARN);
+    var rest = all.stream().filter(p -> !p.isDeadly()).toList();
+    if (!rest.isEmpty()) board.part("Schwerer", String.join(", ", rest.stream().map(Perils.Peril::text).toList()) + "." + rest.stream().map(this::own).filter(t -> !t.isEmpty()).collect(Collectors.joining()));
+    var unknown = app.perils().unknown(item);
+    if (!unknown.isEmpty()) board.part("Außerdem", String.join(", ", unknown) + ".");
+    if (all.isEmpty() && unknown.isEmpty() && !item.isUnidentified()) board.part("Zeilen", "Keine macht diese Karte gefährlicher.");
+  }
+
+  /** Reicht die eigene Resistenz dagegen nicht, steht es dabei. */
+  private String own(Perils.Peril peril) {
+    if (peril.element().isEmpty() || !app.advice().knowsResistances()) return "";
+    for (String[] element : GearCheck.ELEMENTS) if (element[0].equals(peril.element())) {
+      int value = app.advice().resistance(element);
+      if (value < (element[0].equals("Chaos") ? 0 : Advice.MOST_RESISTANCE)) return " Deine " + element[1] + "-Resistenz liegt nur bei etwa " + value + " %.";
+    }
+    return "";
   }
 
   /** Welche Skills der Build gerade vorsieht. Auf die gehört ein gutes Gem zuerst. */

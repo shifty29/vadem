@@ -1,0 +1,59 @@
+# Was die Zeilen auf einem Waystone für den Spieler heißen. Aufbau: Muster | Art | Erklärung mit $1 für die Zahl | welche Resistenz dagegen hilft
+#   gefahr    daran stirbt man oder der Build geht nicht mehr. Steht als ganzer Satz da
+#   schwerer  macht die Karte nur mühsamer. Steht mit den anderen in einer Zeile, deshalb nur ein paar Worte
+# Die Muster stehen so auf Waystones aus 1.0. Was hier nicht vorkommt, nennt Vadem im Wortlaut des Spiels.
+^Monster(?: Damage|s) Penetrates? (\d+)% Elemental Resistances | gefahr | Gegen Feuer, Kälte und Blitz zählt deine Resistenz $1 % weniger.
+^Monsters Penetrate (\d+)% Chaos Resistance | gefahr | Gegen Chaos zählt deine Resistenz $1 % weniger. | Chaos
+^(?:Players have )?-(\d+)% (?:to )?(?:all )?[Mm]aximum (?:Player )?Resistances | gefahr | Deine höchste mögliche Resistenz sinkt um $1 %. Sonst sind es 75 %.
+^Players cannot [Rr]egenerate Life, Mana or Energy Shield | gefahr | Leben und Mana füllen sich nicht von selbst auf. Ohne Flaschen oder Leech geht dir beides aus.
+^Players cannot [Rr]egenerate Life$ | gefahr | Leben füllt sich nicht von selbst auf. Du brauchst Flaschen oder Leech.
+^Players have (\d+)% (?:less|reduced) Recovery Rate of Life and Energy Shield | gefahr | Alles, was dich heilt, wirkt $1 % schwächer.
+^Monsters reflect (\d+)% of Elemental Damage | gefahr | Machst du Feuer-, Kälte- oder Blitzschaden, bekommst du $1 % davon selbst ab. Mit so einem Build nicht hinein.
+^Monsters reflect (\d+)% of Physical Damage | gefahr | Machst du körperlichen Schaden, bekommst du $1 % davon selbst ab. Mit so einem Build nicht hinein.
+^Monsters cannot be Leeched from | gefahr | Leech geht hier nicht. Lebst du davon, nimm einen anderen Waystone.
+^Players are (?:periodically )?[Cc]ursed with Elemental Weakness | gefahr | Ein Fluch nimmt dir zeitweise Resistenz gegen Feuer, Kälte und Blitz.
+^Players are Marked for Death | gefahr | Du bekommst zeitweise deutlich mehr Schaden.
+^Monsters deal (\d+)% (?:of Damage as Extra|extra Damage as) Chaos | gefahr | Gegner machen $1 % ihres Schadens noch einmal als Chaos. | Chaos
+^Monsters deal (\d+)% (?:of Damage as Extra|extra [Dd]amage as) Fire | schwerer | mehr Feuerschaden | Fire
+^Monsters deal (\d+)% (?:of Damage as Extra|extra [Dd]amage as) Cold | schwerer | mehr Kälteschaden | Cold
+^Monsters deal (\d+)% (?:of Damage as Extra|extra [Dd]amage as) Lightning | schwerer | mehr Blitzschaden | Lightning
+^(\d+)% increased Monster Damage | schwerer | mehr Schaden
+^Monsters deal (\d+)% increased Damage | schwerer | mehr Schaden
+^Monsters have \+?(\d+)% (?:increased Critical Hit Chance|(?:to )?Critical Damage Bonus|to Critical Hit Chance) | schwerer | mehr kritische Treffer
+^\+(\d+)% to Monster Critical Damage Bonus | schwerer | mehr kritische Treffer
+^Monsters have (\d+)% increased (?:Attack|Movement)(?:,| Speed| and) | schwerer | schnellere Gegner
+^(\d+)% increased Monster (?:Movement|Attack|Cast) Speed | schwerer | schnellere Gegner
+^Monsters have (\d+)% increased Area of Effect | schwerer | größere Angriffe
+^Monsters fire (\d+) additional Projectiles | schwerer | mehr Geschosse
+^Monsters have (\d+)% chance to (?:inflict Bleeding|Poison) | schwerer | Gift oder Blutung
+^Monsters Poison on Hit | schwerer | Gift oder Blutung
+^Monsters? ha(?:ve|s) (\d+)% increased (?:Elemental Ailment Application|Freeze Buildup|Shock Chance|Stun Buildup) | schwerer | du wirst öfter betäubt, eingefroren oder geschockt
+^Monsters cause (\d+)% increased Stun Buildup | schwerer | du wirst öfter betäubt, eingefroren oder geschockt
+^Monsters inflict (\d+)% increased Flammability | schwerer | du brennst öfter
+^Monsters Break Armour | schwerer | Gegner brechen Rüstung
+^Players have (\d+)% less (?:Armour|Block) | schwerer | weniger Schutz
+^Players have (\d+)% reduced Maximum Life | gefahr | Du hast $1 % weniger Leben.
+^Players are (?:periodically )?[Cc]ursed with Temporal Chains | schwerer | du bist zeitweise langsamer
+^Players are (?:periodically )?[Cc]ursed with Enfeeble | schwerer | du machst zeitweise weniger Schaden
+^Players deal no Damage for | gefahr | Du machst immer wieder kurz gar keinen Schaden. Halt dann Abstand.
+^Players gain (\d+)% reduced Flask Charges | schwerer | Flaschen füllen sich langsamer
+^Players have (\d+)% less Cooldown Recovery Rate | schwerer | längere Abklingzeiten
+^Players have (\d+)% slower start of Energy Shield Recharge | schwerer | Energieschild lädt später
+^Area has patches of (?:Ignited|Burning) Ground | schwerer | brennender Boden
+^Area has patches of Chilled Ground | schwerer | kalter Boden, der dich bremst
+^Area has patches of Shocked Ground | schwerer | geladener Boden: Darauf bekommst du mehr Schaden
+^Area has patches of Desecrated Ground | schwerer | Boden mit Chaosschaden
+^Players in Area are (\d+)% Delirious | schwerer | Delirium: mehr und stärkere Gegner
+^Rare Monsters have (\d+) additional Modifier | schwerer | stärkere seltene Gegner
+^(\d+)% (?:more|increased) Monster Life | schwerer | Gegner halten mehr aus
+^Monsters have (\d+)% increased (?:Maximum )?Life | schwerer | Gegner halten mehr aus
+^Monsters are (?:Armoured|Evasive) | schwerer | Gegner halten mehr aus
+^(\d+)% increased Monster Armour | schwerer | Gegner halten mehr aus
+^Monsters have (\d+)% increased (?:Armour|Ailment Threshold|Stun Threshold) | schwerer | Gegner halten mehr aus
+^Monsters gain (\d+)% of [Mm]aximum Life as Extra [Mm]aximum Energy Shield | schwerer | Gegner halten mehr aus
+^\+(\d+)% Monster Elemental Resistances | schwerer | Gegner halten mehr aus
+^Monsters have \+(\d+)% to Maximum Elemental Resistances | schwerer | Gegner halten mehr aus
+^Monsters take (\d+)% reduced Extra Damage from Critical | schwerer | deine kritischen Treffer zählen weniger
+^(\d+)% less effect of Curses on Monsters | schwerer | Flüche wirken schwächer
+^Monsters have (\d+)% increased Accuracy Rating | schwerer | Gegner treffen öfter
+^Monsters gain Frenzy Charges | schwerer | schnellere Gegner

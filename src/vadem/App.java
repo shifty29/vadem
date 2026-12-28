@@ -34,6 +34,7 @@ public final class App {
   private final Guide guide;
   private final Tree tree;
   private final Tiers tiers;
+  private final Perils perils;
   private final Gems gems;
   private final GearCheck gearCheck;
   private final Terms terms;
@@ -72,6 +73,7 @@ public final class App {
     guide = Guide.load(programFolder.resolve("anleitung"));
     tree = new Tree(data.resolve("baum.txt"));
     tiers = new Tiers(data.resolve("stufen.txt"));
+    perils = new Perils(data.resolve("kartenzeilen.txt"));
     gems = new Gems(data.resolve("gemmen.txt"));
     gearCheck = new GearCheck(new Bases(data.resolve("basen.txt"), data.resolve("gegenstaende.txt")), tiers);
     terms = new Terms(data.resolve("begriffe.txt"), gearCheck.bases());
@@ -458,6 +460,10 @@ public final class App {
 
   Tree tree() {
     return tree;
+  }
+
+  Perils perils() {
+    return perils;
   }
 
   Tiers tiers() {
