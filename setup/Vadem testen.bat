@@ -63,16 +63,23 @@ set "ALT=%APPDATA%\Vadem"
 if not exist "%ALT%\verlauf.txt" echo Kein gespeicherter Stand gefunden. Der Test beginnt von vorn.
 if exist "%ALT%\verlauf.txt" copy /b /y "%ALT%\verlauf.txt" "%NEU%\verlauf.txt" >nul || goto kopierfehler
 if exist "%ALT%\einstellungen.txt" copy /b /y "%ALT%\einstellungen.txt" "%NEU%\einstellungen.txt" >nul || goto kopierfehler
-if not exist "%ALT%\Builds\*.build" goto pruefen
-mkdir "%NEU%\Builds"
-copy /b /y "%ALT%\Builds\*.build" "%NEU%\Builds\" >nul || goto kopierfehler
+rem Builds gibt es einzeln oder mehrere zusammen in einem ZIP.
+for %%E in (build zip) do if exist "%ALT%\Builds\*.%%E" (
+  if not exist "%NEU%\Builds\" mkdir "%NEU%\Builds"
+  copy /b /y "%ALT%\Builds\*.%%E" "%NEU%\Builds\" >nul || goto kopierfehler
+)
 
 :pruefen
 rem Jede Datei muss angekommen und Byte fuer Byte gleich sein.
 set "FALSCH="
 if not defined APPDATA goto fertig
 for %%F in (verlauf.txt einstellungen.txt) do if exist "%ALT%\%%F" fc /b "%ALT%\%%F" "%NEU%\%%F" >nul 2>nul || set "FALSCH=1"
-for %%F in ("%ALT%\Builds\*.build") do fc /b "%%F" "%NEU%\Builds\%%~nxF" >nul 2>nul || set "FALSCH=1"
+if not exist "%ALT%\Builds\" goto geprueft
+set "HIER=%CD%"
+pushd "%ALT%\Builds" || goto kopierfehler
+for %%F in (*.build *.zip) do fc /b "%%F" "%HIER%\%NEU%\Builds\%%F" >nul 2>nul || set "FALSCH=1"
+popd
+:geprueft
 if defined FALSCH goto kopierfehler
 
 :fertig
