@@ -27,6 +27,8 @@ import java.util.stream.Stream;
 final class Storage {
   private static final Pattern GAME = Pattern.compile("path\\s*of\\s*exile", Pattern.CASE_INSENSITIVE);
   private static final String BUILD = ".build";
+  /** Mehrere Stufen eines Builds in einer Datei, wie viele Guides sie anbieten. */
+  private static final String ZIP = ".zip";
   private static final String CLEAN = "# Ab hier schreibt Vadem keine Namen von Figuren auf.";
   private final Path folder;
   private final Path journal;
@@ -249,10 +251,11 @@ final class Storage {
    */
   Path keepBuild(Path chosen) throws IOException {
     String name = chosen.getFileName().toString();
-    if (!name.toLowerCase().endsWith(BUILD)) name += BUILD;
-    String start = name.substring(0, name.length() - BUILD.length());
+    String end = name.toLowerCase().endsWith(ZIP) ? ZIP : BUILD;
+    if (!name.toLowerCase().endsWith(end)) name += end;
+    String start = name.substring(0, name.length() - end.length());
     for (int number = 1;; number++) {
-      Path target = builds.resolve(number == 1 ? name : start + " (" + number + ")" + BUILD);
+      Path target = builds.resolve(number == 1 ? name : start + " (" + number + ")" + end);
       if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return Files.copy(chosen, target);
       if (Arrays.equals(Files.readAllBytes(chosen), Files.readAllBytes(target))) return target;
     }
@@ -266,7 +269,7 @@ final class Storage {
 
   List<Path> builds() throws IOException {
     try (Stream<Path> files = Files.list(builds)) {
-      return files.filter(f -> f.toString().toLowerCase().endsWith(BUILD)).sorted().toList();
+      return files.filter(f -> f.toString().toLowerCase().endsWith(BUILD) || f.toString().toLowerCase().endsWith(ZIP)).sorted().toList();
     }
   }
 }

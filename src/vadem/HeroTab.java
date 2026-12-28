@@ -234,6 +234,9 @@ final class HeroTab {
     board.picture(TreeView.HEIGHT, view);
     board.part("Bringt", goal.stats());
     board.part("Finden", view.directions());
+    var sets = path.stream().filter(n -> planned.contains(n.id())).map(n -> build.setOf(n.id(), level())).distinct().toList();
+    if (sets.size() == 1 && sets.getFirst() > 0) board.part("Waffensatz", "Im Build gilt das nur für Waffensatz " + sets.getFirst() + ". Nimm dafür die Punkte, die das Spiel eigens für einen Waffensatz gibt.");
+    else if (build.setOf(goal.id(), level()) > 0) board.part("Waffensatz", "Im Build gilt „" + goal.name() + "“ nur für Waffensatz " + build.setOf(goal.id(), level()) + ".");
     pathParts(path);
     if (path.stream().anyMatch(n -> n.name().equals("Attribute")))
       board.part("Attribute", "Zur Wahl stehen Strength (Stärke), Dexterity (Geschick) und Intelligence (Intelligenz). Nimm, was deinen Skills oder deiner Waffe fehlt.");
@@ -689,6 +692,24 @@ final class HeroTab {
     board.buttons(List.of(new Board.Button("Build laden", Board.Look.MAIN, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.BUILD))));
   }
 
+  /** Die Stufen eines Builds, die gerade gültige zuerst erkennbar. Vadem wechselt nach dem Level, der Spieler darf es früher oder später tun. */
+  private void stages(Build build) {
+    if (build.stages() == null) return;
+    int now = app.builds().stage();
+    board.heading("Stufen");
+    board.text("Vadem wechselt nach deinem Level. Bist du schneller oder langsamer, klick deine Stufe an.", 12.5, false, Theme.SOFT);
+    board.gap(5);
+    var all = build.stages().all();
+    for (int i = 0; i < all.size(); i++) {
+      var stage = all.get(i);
+      int chosen = i;
+      String note = stage.from() == 0 ? "Wechsle selbst, wenn du so weit bist" : "Ab Level " + stage.from();
+      if (i == now) board.point(stage.name(), "Gilt gerade.");
+      else board.card(new Board.Card("", stage.name(), note, "", "", Theme.GOLD), false, () -> app.builds().chooseStage(chosen));
+      board.gap(5);
+    }
+  }
+
   private void buildPage() {
     var build = app.build();
     board.heading("Build");
@@ -707,8 +728,9 @@ final class HeroTab {
         section("beschreibung", "Beschreibung", () -> board.part("", build.description()));
       }
       if (!build.link().isEmpty()) board.link("Seite zum Build öffnen (" + build.site() + ")", () -> app.opener().page(build.link()));
+      stages(build);
     } else board.text(app.builds().all().isEmpty() ? "Noch keiner geladen." : "Für " + (app.hero().type().isEmpty() ? "diesen Charakter" : app.hero().type()) + " ist noch keiner geladen.", 13, false, Theme.TEXT);
-    var others = app.builds().all().stream().filter(b -> b != build).toList();
+    var others = app.builds().all().stream().filter(b -> build == null || !b.file().equals(build.file()) && !(build.stages() != null && b.stages() == null && Stages.belong(b, build.stages().all().getFirst().build()))).toList();
     if (!others.isEmpty()) {
       board.heading("Zu einem anderen wechseln");
       board.text("Gilt nur für den Charakter, den du gerade spielst.", 12.5, false, Theme.SOFT);
@@ -720,12 +742,12 @@ final class HeroTab {
       }
     }
     board.heading(build == null ? "Build laden" : "Neuen Build laden");
-    board.part("1", "Eine Datei mit der Endung .build herunterladen, auf mobalytics.gg über „Build Planner Export“.");
+    board.part("1", "Eine Datei mit der Endung .build herunterladen, auf mobalytics.gg über „Build Planner Export“. Ein ZIP mit mehreren Stufen geht auch, ohne es zu entpacken.");
     board.part("2", "Hier auswählen.");
     board.gap(6);
     board.buttons(List.of(new Board.Button("Datei auswählen", Board.Look.MAIN, app::chooseBuild)));
     board.heading("Auch im Spiel anzeigen");
-    board.part("1", "Dieselbe Datei in den Ordner des Spiels legen.");
+    board.part("1", build != null && build.file().toString().toLowerCase().endsWith(".zip") ? "Das ZIP entpacken und die Dateien daraus in den Ordner des Spiels legen." : "Dieselbe Datei in den Ordner des Spiels legen.");
     board.gap(6);
     board.buttons(List.of(new Board.Button("Ordner öffnen", Board.Look.SECOND, app.opener()::gameBuilds)));
     board.part("2", "Im Spiel Taste P, oben links das blaue Symbol anklicken und den Build wählen.");

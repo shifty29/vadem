@@ -140,7 +140,7 @@ final class Belongings {
     var base = worn == null ? null : gearCheck.bases().of(worn);
     var build = builds.current();
     String carried = base == null ? "" : base.kind();
-    String planned = build == null ? "" : build.gear().stream().filter(g -> g.id().startsWith("Weapon"))
+    String planned = build == null ? "" : build.gear().stream().filter(g -> g.id().startsWith("Weapon") && g.isFor(level()))
         .flatMap(g -> tiers.weapons().stream().filter(w -> Pattern.compile("\\b" + w + "\\b").matcher(g.text()).find())).findFirst().orElse("");
     return settings.get("waffe." + name(), !carried.isEmpty() ? carried : planned.isEmpty() ? tiers.usual(hero.get().type()) : planned);
   }

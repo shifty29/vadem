@@ -286,7 +286,7 @@ public final class App {
   }
 
   void chooseBuild() {
-    Path chosen = Opener.choose("Build-Datei auswählen (.build)", "*.build", Path.of(System.getProperty("user.home"), "Downloads"));
+    Path chosen = Opener.choose("Build-Datei auswählen (.build oder .zip)", "*.build;*.zip", Path.of(System.getProperty("user.home"), "Downloads"));
     if (chosen != null) builds.add(chosen);
   }
 

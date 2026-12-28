@@ -78,7 +78,34 @@ final class Builds {
     all = found;
     keepOldChoice();
     current = named(ownKey()).or(() -> named("klassenbuild." + tiers.baseClass(hero.get().type())))
-        .or(() -> found.stream().filter(this::fits).findFirst()).orElse(null);
+        .or(() -> found.stream().filter(this::fits).findFirst()).map(this::staged).orElse(null);
+  }
+
+  /** Hat der Build mehrere Stufen, gilt für jedes Level die passende. Einzelne Dateien gehören dafür zusammen, wenn sie vom selben Guide stammen. */
+  private Build staged(Build build) {
+    var parts = build.stages() != null ? build.stages() : Stages.of(all.stream().filter(b -> b == build || b.stages() == null && !b.name().equals(build.name()) && Stages.belong(b, build)).toList());
+    return parts.all().size() < 2 ? build : parts.merged(build.file(), build.stages() != null ? build.name() : "", choice());
+  }
+
+  private String stageKey() {
+    return "stufe." + hero.get().key();
+  }
+
+  private Stages.Choice choice() {
+    String[] parts = settings.get(stageKey(), "").split(" ");
+    return parts.length == 2 && parts[0].matches("\\d{1,3}") && parts[1].matches("\\d{1,3}") ? new Stages.Choice(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])) : null;
+  }
+
+  /** Die Stufe, die gerade gilt, oder -1, wenn der Build nur eine hat. */
+  int stage() {
+    return current == null || current.stages() == null ? -1 : current.stages().at(hero.get().level(), choice());
+  }
+
+  /** Der Spieler wechselt selbst in eine andere Stufe, weil er schneller oder langsamer ist als der Guide. */
+  void chooseStage(int stage) {
+    settings.set(stageKey(), stage + " " + hero.get().level());
+    read();
+    changed.run();
   }
 
   private String ownKey() {
@@ -106,6 +133,7 @@ final class Builds {
   }
 
   void use(Build chosen) {
+    settings.forget(stageKey());
     settings.set(ownKey(), chosen.file().getFileName());
     read();
     changed.run();
@@ -128,7 +156,10 @@ final class Builds {
     var file = storage.keepBuild(chosen).getFileName();
     var hero = this.hero.get();
     if (!fresh.type().isEmpty()) settings.set("klassenbuild." + fresh.type(), file);
-    if (fits(fresh)) settings.set(ownKey(), file);
+    if (fits(fresh)) {
+      settings.forget(stageKey());
+      settings.set(ownKey(), file);
+    }
     else messages.hint("„" + fresh.name() + "“ ist gespeichert, aber für " + fresh.type() + ". " + hero.name() + " ist " + hero.type() + ". Spielst du einen Charakter dieser Klasse, nimmt Vadem den Build automatisch.");
     boolean again = before != null && !before.file().getFileName().equals(file) && before.name().equals(fresh.name()) && before.type().equals(fresh.type()) && fits(fresh);
     older = again ? before : null;
