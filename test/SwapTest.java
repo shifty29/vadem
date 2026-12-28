@@ -97,7 +97,11 @@ public class SwapTest {
     String quick = chest("Quick Coat", "+22 to Dexterity", "+60 to maximum Life").replace("148", "160");
 
     values(rig, "Level=20;Str=30;Dex=61;Int=15;ReqDex=40;Spirit=60;SpiritUnreserved=10");
-    same(List.of("! Danach hast du 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr."), effects(rig, GearCheck.Place.BODY, strong), "Der Tausch nimmt der Waffe das Geschick");
+    same(List.of("! Danach hast du 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, strong), "Der Tausch nimmt der Waffe das Geschick");
+    // Ein freier Platz für eine Rune gleicht es auch aus, im neuen Teil aber erst, wenn es angelegt ist.
+    String open = strong.replace("Requires", "Sockets: S \n--------\nRequires");
+    same(List.of("! Danach hast du 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum oder einer Lesser Adept Rune im neuen Teil."), effects(rig, GearCheck.Place.BODY, open), "Oder mit einer Rune");
+    same(List.of("! Zum Tragen brauchst du 40 Geschick. Ohne das alte Teil hast du 39. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, quick.replace("21 Dex", "40 Dex").replace("Requires", "Sockets: S \n--------\nRequires")), "Im neuen Teil hilft sie noch nicht");
     same(List.of(), effects(rig, GearCheck.Place.BODY, quick), "Gleich viel Geschick: keine Warnung");
     rig.app.showItem(Copied.of(strong));
     rig.has(true, "Danach hast du 39 Geschick.");
@@ -107,16 +111,16 @@ public class SwapTest {
     rig.has(true, "Besser als dein jetziges Teil:");
     rig.has(false, "Danach hast du");
 
-    same(List.of("! Zum Tragen brauchst du 40 Geschick. Ohne das alte Teil hast du 39."), effects(rig, GearCheck.Place.BODY, quick.replace("21 Dex", "40 Dex")), "Das alte Teil zählt nicht mehr, das neue noch nicht");
+    same(List.of("! Zum Tragen brauchst du 40 Geschick. Ohne das alte Teil hast du 39. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, quick.replace("21 Dex", "40 Dex")), "Das alte Teil zählt nicht mehr, das neue noch nicht");
     same(List.of("! Zum Tragen brauchst du 70 Stärke. So viel hast du laut Spiel gerade nicht."), effects(rig, GearCheck.Place.BODY, quick.replace("21 Dex", "21 Dex, 70 (unmet) Str")), "Das Spiel weiß es am besten");
     values(rig, "Level=20;Dex=61;ReqDex=58");
-    same(List.of("! Danach hast du 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr."), effects(rig, GearCheck.Place.BODY, strong), "Ein Teil geht vor dem Skill");
+    same(List.of("! Danach hast du 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, strong), "Ein Teil geht vor dem Skill");
     values(rig, "Level=20;Dex=75;ReqDex=58");
-    same(List.of("! Danach hast du 53 Geschick. Ein Skill oder Support Gem braucht 58 und fällt dann aus."), effects(rig, GearCheck.Place.BODY, strong), "Der höchste Bedarf steckt in keinem Teil");
+    same(List.of("! Danach hast du 53 Geschick. Ein Skill oder Support Gem braucht 58 und fällt dann aus. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, strong), "Der höchste Bedarf steckt in keinem Teil");
     values(rig, "Level=20;Dex=30;ReqDex=40");
     same("! Danach hast du 8 Geschick, noch weniger als jetzt. Waffe „Gale Arch“ braucht 40.", effects(rig, GearCheck.Place.BODY, strong).getLast(), "Schon vorher zu wenig");
     values(rig, "Level=12;Dex=61;ReqDex=40");
-    same("! Danach hast du etwa 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr.", effects(rig, GearCheck.Place.BODY, strong).getFirst(), "Eingelesen vor acht Leveln: nur etwa");
+    same("! Danach hast du etwa 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum.", effects(rig, GearCheck.Place.BODY, strong).getFirst(), "Eingelesen vor acht Leveln: nur etwa");
     rig.app.settings().forget("werte.Talvi");
     same(List.of("22 Geschick weniger. Waffe „Gale Arch“ braucht 40. Ob es noch reicht, zeigt Taste C."), effects(rig, GearCheck.Place.BODY, strong).stream().filter(t -> !t.startsWith("Zum Tragen")).toList(), "Ohne Zahlen: kein Urteil");
 

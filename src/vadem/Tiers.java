@@ -18,9 +18,22 @@ final class Tiers {
   record Act(String smith, String mage, String resistance, int wanted) {}
 
   /** Womit sich eine Resistenz gezielt erhöhen lässt. */
-  record Element(String key, String ring, int level, String percent, String rune, int runePercent) {}
+  record Element(String key, String ring, int level, String percent) {}
+
+  /** Eine Rune in einer bestimmten Stufe und wie viel sie dort gibt. */
+  record Rune(String name, int amount, String what) {
+    String gives() {
+      return amount + " " + what;
+    }
+  }
+
+  private record Runes(String name, String use, List<Integer> amounts, String what) {}
+
+  /** Die vier Stufen einer Rune und ab welchem Level man sie einsetzen kann. */
+  private static final List<Tier> RUNE_TIERS = List.of(new Tier(1, "Lesser "), new Tier(15, ""), new Tier(30, "Greater "), new Tier(50, "Perfect "));
 
   private final List<Element> elements = new ArrayList<>();
+  private final List<Runes> runes = new ArrayList<>();
   private final List<Integer> supports = new ArrayList<>();
   private final List<Tier> flasks = new ArrayList<>();
   private final List<Tier> boots = new ArrayList<>();
@@ -43,7 +56,8 @@ final class Tiers {
         case "klasse" -> {
           for (String name : value.split("\\s*[|,]\\s*")) classes.put(name, parts[0]);
         }
-        case "element" -> elements.add(new Element(parts[0], parts[1], Integer.parseInt(parts[2]), parts[3], parts[4], Integer.parseInt(parts[5])));
+        case "element" -> elements.add(new Element(parts[0], parts[1], Integer.parseInt(parts[2]), parts[3]));
+        case "rune" -> runes.add(new Runes(parts[0], parts[1], List.of(parts[2].split(" ")).stream().map(Integer::parseInt).toList(), parts[3]));
         case "support" -> List.of(value.split(" ")).forEach(l -> supports.add(Integer.parseInt(l)));
         default -> throw new IOException("stufen.txt nicht verstanden: " + line);
       }
@@ -70,6 +84,23 @@ final class Tiers {
 
   Element element(String key) {
     return elements.stream().filter(e -> e.key().equals(key)).findFirst().orElse(null);
+  }
+
+  /** Alle Stufen der Rune für diesen Zweck, die auf diesem Level schon gehen, die kleinste zuerst. */
+  List<Rune> runes(String use, int level) {
+    var out = new ArrayList<Rune>();
+    for (var rune : runes) if (rune.use().equals(use)) for (int i = 0; i < RUNE_TIERS.size(); i++)
+      if (RUNE_TIERS.get(i).level() <= Math.max(1, level)) out.add(new Rune(RUNE_TIERS.get(i).name() + rune.name(), rune.amounts().get(i), rune.what()));
+    return out;
+  }
+
+  /** Die beste und die kleinste Stufe in einem Satz, denn welche man hat, weiß Vadem nicht. */
+  String runeText(String use, int level) {
+    var all = runes(use, level);
+    if (all.isEmpty()) return "";
+    var least = all.getFirst();
+    var best = all.getLast();
+    return best.name() + " gibt " + best.gives() + (all.size() == 1 ? "" : ", " + least.name() + " " + least.gives()) + ".";
   }
 
   /** Ab welchem Gebietslevel Support Gems dieser Stufe fallen. */

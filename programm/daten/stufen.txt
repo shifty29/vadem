@@ -37,9 +37,19 @@ akt: 5 | Cedrus | Elwynian | Feuer, für Lumerius dann Blitz. | 70
 akt: 6 | Tavakai, sobald er befreit ist | Doryani, sobald er befreit ist | Alle drei auf 75 %. | 75
 # Nach der Kampagne. Namen aus dem PoE2-Wiki.
 akt: 7 | Zelina | Zolin | Alle drei auf 75 %, danach Chaos. | 75
-# Resistenz | Ring, der sie immer hat | tragbar ab Level | so viel Prozent | Rune für Rüstung | so viel Prozent. Quelle: Spieldaten wie oben.
-element: Fire | Ruby Ring | 8 | 20 bis 30 | Lesser Desert Rune | 10
-element: Cold | Sapphire Ring | 12 | 20 bis 30 | Lesser Glacial Rune | 10
-element: Lightning | Topaz Ring | 16 | 20 bis 30 | Lesser Storm Rune | 10
+# Resistenz | Ring, der sie immer hat | tragbar ab Level | so viel Prozent. Quelle: Spieldaten wie oben.
+element: Fire | Ruby Ring | 8 | 20 bis 30
+element: Cold | Sapphire Ring | 12 | 20 bis 30
+element: Lightning | Topaz Ring | 16 | 20 bis 30
+# Rune | wofür | so viel als Lesser (ab Level 1), ohne Zusatz (15), Greater (30) und Perfect (50) | was sie gibt. Quelle wie oben.
+rune: Iron Rune | Waffe | 14 16 18 20 | % mehr physischen Schaden
+rune: Iron Rune | Zauberwaffe | 25 40 50 60 | % mehr Zauberschaden
+rune: Body Rune | Rüstung | 30 60 75 90 | Leben
+rune: Robust Rune | Str | 6 9 12 15 | Stärke
+rune: Adept Rune | Dex | 6 9 12 15 | Geschick
+rune: Resolve Rune | Int | 6 9 12 15 | Intelligenz
+rune: Desert Rune | Fire | 10 14 18 22 | %
+rune: Glacial Rune | Cold | 10 14 18 22 | %
+rune: Storm Rune | Lightning | 10 14 18 22 | %
 # Ab diesem Gebietslevel fallen Uncut Support Gems der Stufe 1, 2, 3, 4 und 5
 support: 1 16 33 45 55

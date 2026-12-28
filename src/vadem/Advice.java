@@ -414,10 +414,10 @@ final class Advice {
     for (var step : app.route().missedBonuses()) if (bonus(step, element[1]) > 0) out.add(app.route().todo(step).section().name() + ": " + app.route().todo(step).title() + ", gibt +" + bonus(step, element[1]) + " % für immer.");
     boolean room = RINGS.stream().map(own::worn).anyMatch(r -> r == null || r.resistance(element[0]) < 15);
     if (source != null && room && level() >= source.level()) out.add(app.route().isInTown() ? 0 : out.size(), act.mage() + at() + ": " + source.ring() + ", hat immer " + source.percent() + " %.");
-    if (source != null) for (var place : OTHERS) {
+    for (var place : OTHERS) {
       var item = own.worn(place);
       if (item != null && item.hasFreeSocket()) {
-        out.add("Freier Runen-Platz (" + place.title + "): " + source.rune() + ", gibt " + source.runePercent() + " %.");
+        out.add("Freier Runen-Platz (" + place.title + "): " + app.tiers().runeText(element[0], level()));
         break;
       }
     }

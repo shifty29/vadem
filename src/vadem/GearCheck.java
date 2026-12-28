@@ -129,8 +129,14 @@ final class GearCheck {
       findings.add(new Finding("unique", "Unique: Die besonderen Zeilen kann Vadem nicht bewerten, sie können den Ausschlag geben.", Verdict.CHECK));
       if (verdict == Verdict.BAD) verdict = Verdict.CHECK;
     }
-    if (item.hasFreeSocket()) findings.add(new Finding("rune", "Freier Platz für eine Rune.", Verdict.CHECK));
+    if (item.hasFreeSocket()) findings.add(new Finding("rune", ("Freier Platz für eine Rune. " + rune(base, level)).strip(), Verdict.CHECK));
     return new Result(verdict, result.summary(), findings);
+  }
+
+  /** Was in einem freien Platz bei dieser Art Teil allen hilft. Bei einem Sceptre hängt es vom Begleiter ab. */
+  private String rune(Bases.Base base, int level) {
+    if (!base.place().equals("waffe")) return tiers.runeText("Rüstung", level);
+    return base.kind().equals("Sceptre") ? "" : tiers.runeText(base.kind().equals("Wand") || base.kind().equals("Staff") ? "Zauberwaffe" : "Waffe", level);
   }
 
   /** Ein Sceptre ist für Begleiter da. Schaden und Zauberschaden hat es fast nie, das ist kein Mangel. */

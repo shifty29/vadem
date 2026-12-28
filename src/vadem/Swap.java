@@ -18,6 +18,10 @@ final class Swap {
   private static final Map<String, String> ATTRIBUTES = attributes();
   /** Weniger Verlust als das ist bei unbekannten Werten keine Zeile wert. */
   private static final int NOTABLE = 5;
+  /** So viel gibt jeder Punkt „Attribute“ im Passivbaum. */
+  private static final int ATTRIBUTE_POINT = 5;
+  /** Mehr gleicht man nicht nebenbei aus. */
+  private static final int MENDABLE = 15;
 
   private final App app;
   private final Belongings own;
@@ -90,7 +94,7 @@ final class Swap {
     if (need == 0) return;
     String wanted = "Zum Tragen brauchst du " + need + " " + ATTRIBUTES.get(name) + ". ";
     if (lacks) stop("attribute", wanted + "So viel hast du laut Spiel gerade nicht.");
-    else if (lost > 0 && now != null && now - lost < need) stop("attribute", wanted + "Ohne " + (gone.size() > 1 ? "die alten Teile" : "das alte Teil") + " hast du " + about() + (now - lost) + ".");
+    else if (lost > 0 && now != null && now - lost < need) stop("attribute", wanted + "Ohne " + (gone.size() > 1 ? "die alten Teile" : "das alte Teil") + " hast du " + about() + (now - lost) + "." + wayOut(name, need - now + lost, false));
     else if (lost > 0 && now == null) note("attribute", wanted + "Vom alten Teil kommen " + lost + " davon. Ob es ohne reicht, zeigt Taste C.");
   }
 
@@ -107,10 +111,19 @@ final class Swap {
     if (now != null) {
       int after = now - less;
       if (after >= most) return;
-      if (skill && after >= need) stop("attribute", "Danach hast du " + about() + after + " " + what + ". Ein Skill oder Support Gem braucht " + all + " und fällt dann aus.");
-      else stop("attribute", "Danach hast du " + about() + after + " " + what + (now < need ? ", noch weniger als jetzt" : "") + ". " + name(hungry) + " braucht " + need + (now < need ? "." : " und wirkt dann nicht mehr."));
+      if (skill && after >= need) stop("attribute", "Danach hast du " + about() + after + " " + what + ". Ein Skill oder Support Gem braucht " + all + " und fällt dann aus." + wayOut(name, all - after, true));
+      else stop("attribute", "Danach hast du " + about() + after + " " + what + (now < need ? ", noch weniger als jetzt" : "") + ". " + name(hungry) + " braucht " + need + (now < need ? "." : " und wirkt dann nicht mehr.") + wayOut(name, need - after, true));
     } else if (most > 0) note("attribute", less + " " + what + " weniger. " + (skill ? "Ein Skill oder Support Gem braucht " + all : name(hungry) + " braucht " + need) + ". Ob es noch reicht, zeigt Taste C.");
     else if (less >= NOTABLE) note("attribute", less + " " + what + " weniger. Sieh danach nach, ob noch alle Skills und Support Gems gehen.");
+  }
+
+  /** Fehlt nur wenig, lässt es sich ausgleichen: im Passivbaum oder mit einer Rune. Im neuen Teil hilft sie erst, wenn es schon angelegt ist (worn). */
+  private String wayOut(String name, int missing, boolean worn) {
+    if (missing <= 0 || missing > MENDABLE) return "";
+    int points = Math.ceilDiv(missing, ATTRIBUTE_POINT);
+    String socket = worn && next.hasFreeSocket() ? "im neuen Teil" : rest.entrySet().stream().filter(e -> e.getValue().hasFreeSocket()).map(e -> "im freien Platz (" + e.getKey().title + ")").findFirst().orElse(null);
+    var rune = socket == null ? null : app.tiers().runes(name, own.level()).stream().filter(r -> r.amount() >= missing).findFirst().orElse(null);
+    return " Ausgleichen kannst du das mit " + (points == 1 ? "einem Attribute-Punkt" : points + " Attribute-Punkten") + " im Passivbaum" + (rune == null ? "" : " oder einer " + rune.name() + " " + socket) + ".";
   }
 
   private static String name(Map.Entry<GearCheck.Place, Item> piece) {
