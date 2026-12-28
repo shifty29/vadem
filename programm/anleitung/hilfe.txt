@@ -21,8 +21,9 @@
   punkt: Charakter | Was dich stärker macht und woher du es bekommst. Darunter Passivbaum, Skills, Ausrüstung und Boni. Am Reiter steht, wie viele Tipps gerade offen sind.
   punkt: Nachschlagen | „Personen und Quests“ mit allen, die ein Ausrufezeichen haben, Begriffe von A bis Z, alle Gebiete, das Handbuch und diese Hilfe.
   punkt: Oben rechts | Fünf Zeichen, von links: Karte ein- oder ausblenden, Fenster an den zweiten Platz stellen, Einstellungen, verkleinern, beenden. Mit dem Kreuz ist Vadem ganz aus. Zurück kommt es über das Startmenü.
-  punkt: Mehr dazu | Tipps, Gründe, Sonderfälle und einzelne Angriffe zu einem Schritt. Dort lässt sich auch ein Fehler melden.
+  punkt: Mehr dazu | Tipps, Gründe, Sonderfälle und einzelne Angriffe zu einem Schritt. Dort lässt sich auch ein Fehler vormerken. Verschickt wird er erst, wenn du es selbst tust.
   punkt: Tasten im Spiel | F8 blendet das Fenster aus und ein, F7 die Karte, F6 prüft ein kopiertes Teil. Ändern lassen sie sich in den Einstellungen.
+  punkt: Tasten reagieren nicht | Läuft Path of Exile 2 als Administrator, gibt Windows die Tasten nicht an Vadem weiter. Nimm dafür den Haken bei „Programm als Administrator ausführen“ weg: Rechtsklick auf das Spiel, Eigenschaften, Kompatibilität.
   punkt: Zwei Plätze | Schieb das Fenster an eine Stelle, klick auf die beiden Pfeile und schieb es an eine zweite. Danach springt es mit einem Klick hin und her, zum Beispiel wenn dein Inventar offen ist.
   punkt: Verkleinert | Oben steht, wofür der Schritt ist, darunter der Schritt und höchstens eine Zeile dazu. Ein grüner Stern heißt: In diesem Gebiet ist noch ein dauerhafter Bonus offen, oder hier liegt etwas, das du für einen abgibst.
   punkt: Was wieder zuklappt | Eine Zeile, die du unter „Jetzt“ aufgeklappt hast, schließt sich, wenn du in ein anderes Gebiet gehst. Offen bleibt sie in der Stadt und dort, wo sie hingehört. Ein Ziel, das du verfolgst, bleibt immer.

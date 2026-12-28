@@ -42,7 +42,7 @@ public class Everyday {
             rig.click("Fehler melden");
             rig.has(true, "Was ist falsch?");
             rig.click("Weg stimmt nicht");
-            rig.click("Gemeldet");
+            rig.click("Vorgemerkt");
             rig.has(true, "Weg stimmt nicht: G1_13_1, Eingang zu Ogham Village finden");
             System.out.println("    " + Files.readString(data.resolve("stimmt-nicht.txt")).strip());
             rig.click("Charakter");
@@ -124,7 +124,7 @@ public class Everyday {
               rig.has(true, "‹ Zurück");
             }
             rig.has(true, GuideWindow.AFFILIATION);
-            rig.click("Gemeldete Fehler");
+            rig.click("Vorgemerkte Fehler");
             rig.has(true, "Weg stimmt nicht: G1_13_1");
             rig.click("‹ Zurück");
             rig.has(true, GuideWindow.AFFILIATION);

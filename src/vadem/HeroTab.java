@@ -240,7 +240,8 @@ final class HeroTab {
     pathParts(path);
     if (path.stream().anyMatch(n -> n.name().equals("Attribute")))
       board.part("Attribute", "Zur Wahl stehen Strength (Stärke), Dexterity (Geschick) und Intelligence (Intelligenz). Nimm, was deinen Skills oder deiner Waffe fehlt.");
-    var extra = owned.stream().filter(id -> !planned.contains(id) && tree.node(id) != null).map(id -> tree.node(id).name()).distinct().toList();
+    // Was erst eine spätere Stufe des Builds vorsieht, ist kein Fehler.
+    var extra = owned.stream().filter(id -> !planned.contains(id) && tree.node(id) != null && build.passives().stream().noneMatch(e -> e.id().equals(id) && e.from() > level())).map(id -> tree.node(id).name()).distinct().toList();
     if (!extra.isEmpty()) {
       board.gap(6);
       board.text("Nicht aus deinem Build: " + String.join(", ", extra) + ". Zurücknehmen geht beim Hooded One in der Stadt, gegen Gold.", 12.5, false, Theme.SOFT);

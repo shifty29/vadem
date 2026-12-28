@@ -956,7 +956,7 @@ public final class Gegenproben {
       s.gebiet("G3_2_1", 34, 6);
       s.gebiet("G3_5", 35, 7);
       s.gebiet("G3_6_1", 36, 8);
-      return je(!s.steht("Deutsch"), s.steht("Deutsch"), s.texte().stream().skip(5).limit(6).toList());
+      return je(!s.steht("nicht auf Englisch"), s.steht("nicht auf Englisch"), s.texte().stream().skip(5).limit(6).toList());
     });
     probe("E35", "Eine falsch ausgewählte Logdatei führt zu einem Hinweis.", () -> {
       var datei = Files.createTempDirectory("falsch").resolve("brief.txt");
@@ -1140,7 +1140,7 @@ public final class Gegenproben {
       s.app.own().wear(GearCheck.Place.WEAPON, new Item(SCHWERT));
       s.app.own().wear(GearCheck.Place.OFFHAND, new Item(SCHILD));
       s.app.showItem(Copied.of(SCHWERT2));
-      return schutz(!passt(s.alles(), "Schild ab|verlierst|Zweithand"), s.seite());
+      return schutz(!passt(s.alles(), "Schild ab|verlierst|fällt (?:er|es) weg|beide Hände"), s.seite());
     });
     probe("S08-V04", "Ogham Village: erst The Executioner, dann Leitis bei ihm, dann The Manor Ramparts.", () -> {
       var s = new Spiel();

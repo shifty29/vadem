@@ -18,6 +18,7 @@ public final class App {
   static final String VERSION = "1.15.0";
   static final String DATE = "27.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
+  static final String CONTACT = WEBSITE + "/mitmachen/";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
   static final String PATH_OF_BUILDING = "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/latest";
 
@@ -349,7 +350,12 @@ public final class App {
 
   /** Ein Klick auf „Kopieren“ legt den Suchtext für den Händler in die Zwischenablage. Einfügen muss ihn der Spieler selbst. */
   void copySearch(String text) {
-    if (Clip.write(text)) messages.done("Suchtext kopiert. Klick beim Händler unten in das Suchfeld und drück Strg+V.");
+    copy(text, "Suchtext kopiert. Klick beim Händler unten in das Suchfeld und drück Strg+V.");
+  }
+
+  /** Legt einen Text in die Zwischenablage, den der Spieler gerade vor sich sieht. */
+  void copy(String text, String done) {
+    if (Clip.write(text)) messages.done(done);
     else messages.hint("Kopieren ging gerade nicht. Versuch es noch einmal.");
     refresh();
   }

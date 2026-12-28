@@ -67,8 +67,31 @@ final class Bases {
   /** Der Grundtyp eines Gegenstands, oder null wenn es keine Ausrüstung ist. */
   Base of(Item item) {
     if (List.of("Currency", "Gem", "Quest").contains(item.rarity()) || item.itemClass().contains("Quest")) return null;
+    // Magische Teile heißen „Heavy Crown Mace of the Bear“. Heavy ist ein Zusatz, trotzdem steckt darin auch ein Helm namens Heavy Crown.
+    // Deshalb zählt erst die Art, die das Spiel darüber schreibt, dann der Name, der weiter hinten endet, dann der längere.
     String line = " " + item.baseLine() + " ";
-    return bases.stream().filter(b -> line.contains(" " + b.name() + " ")).max(Comparator.comparingInt(b -> b.name().length())).orElse(null);
+    int end = line.indexOf(" of ");
+    var found = named(line);
+    var front = end < 0 ? found : named(line.substring(0, end + 1));
+    String kind = kind(item.itemClass());
+    return (front.isEmpty() ? found : front).stream().max(Comparator.comparing((Base b) -> !kind.isEmpty() && b.group().startsWith(kind))
+        .thenComparingInt(b -> line.lastIndexOf(" " + b.name() + " ") + b.name().length()).thenComparingInt(b -> b.name().length())).orElse(null);
+  }
+
+  private List<Base> named(String line) {
+    return bases.stream().filter(b -> line.contains(" " + b.name() + " ")).toList();
+  }
+
+  /** Aus „Two Hand Maces“ wird „Two Hand Mace“, so heißt die Art in den Spieldaten. */
+  private static String kind(String itemClass) {
+    return switch (itemClass) {
+      case "Staves" -> "Staff";
+      case "Quarterstaves" -> "Quarterstaff";
+      case "Foci" -> "Focus";
+      case "Bucklers" -> "Shield";
+      case "Gloves", "Boots" -> itemClass;
+      default -> itemClass.endsWith("Flasks") ? "Flask" : itemClass.replaceFirst("s$", "");
+    };
   }
 
   /** Wie viel Str, Dex und Int man zum Tragen braucht. Aus Path of Building steht das nicht am Teil, dann gilt der Grundtyp. */

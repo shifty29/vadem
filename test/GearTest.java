@@ -67,6 +67,7 @@ public class GearTest {
     same(List.of(10, 22, 14, 0), List.of(boots.speed(), boots.life(), boots.resistance("Cold"), boots.resistance("Fire")), "Tempo, Leben, Kälte, Feuer");
     var ring = new Item(RING);
     same("Iron Ring", bases.of(ring).name(), "Ring heißt Rune Loop, ist aber ein Iron Ring");
+    mistaken(bases);
     same(List.of(21, 21, 9, 0), List.of(ring.resistance("Fire"), ring.resistance("Cold"), ring.resistance("Lightning"), ring.resistance("Chaos")), "Kombinierte Resistenzen");
     same("Laced Boots", bases.of(new Item(BARE_BOOTS)).name(), "Superior stört nicht");
     Checks.check(bases.of(new Item(QUEST)) == null && bases.of(new Item(AUGMENTATION)) == null, "Questring und Währung sind keine Ausrüstung");
@@ -256,6 +257,15 @@ public class GearTest {
         throw new RuntimeException(e);
       }
     });
+  }
+
+  /** Der Zusatz eines magischen Teils ergibt mit dem Grundtyp manchmal den Namen eines ganz anderen. Die Zeile darüber sagt, was es ist. */
+  private static void mistaken(Bases bases) {
+    for (String[] one : new String[][] {{"One Hand Maces", "Heavy Crown Mace of the Bear", "Crown Mace"}, {"Belts", "Heavy Plate Belt", "Plate Belt"}, {"Flails", "Sapphire Ring Flail", "Ring Flail"}, {"Two Hand Swords", "Sapphire Khanda of Needling", "Khanda"},
+        {"Gloves", "Abyssal Signet Cuffs", "Signet Cuffs"}, {"Jewels", "Sapphire Diamond", "Diamond"}, {"Helmets", "Heavy Crown", "Heavy Crown"}, {"Rings", "Sapphire Ring of the Fox", "Sapphire Ring"}}) {
+      var base = bases.of(new Item("Item Class: " + one[0] + "\nRarity: Magic\n" + one[1] + "\n--------\nItem Level: 40\n--------\n+20 to maximum Life\n"));
+      same(one[2], base == null ? "nichts" : base.name(), one[1]);
+    }
   }
 
   /** Strg+C gilt nur, solange der Spieler im Spiel bleibt. Danach kann in der Zwischenablage stehen, was niemanden etwas angeht. */

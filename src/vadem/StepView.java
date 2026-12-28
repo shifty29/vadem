@@ -310,7 +310,7 @@ final class StepView {
     var goal = aim != null && app.guide().chain(aim).contains(step) ? aim : app.guide().goalOf(step);
     if (step.isChoice() && !done && (goal.equals(aim) || !unclear && (aim == null || rare))) buttons.add(pursue(goal));
     boolean reported = app.progress().isReported(step);
-    if (rare || reported) buttons.add(new Board.Button(reported ? "Gemeldet" : "Fehler melden", Board.Look.QUIET, () -> {
+    if (rare || reported) buttons.add(new Board.Button(reported ? "Vorgemerkt" : "Fehler melden", Board.Look.QUIET, () -> {
       if (reported) window.show(GuideWindow.Tab.LOOKUP, "meldungen");
       else {
         reporting = reporting.equals(step.key()) ? "" : step.key();
@@ -344,6 +344,7 @@ final class StepView {
     board.gap(6);
     board.buttons(REASONS.stream().map(reason -> new Board.Button(reason, Board.Look.SECOND, () -> {
       app.session().report(step, reason);
+      app.messages().done("Lokal vorgemerkt. Noch nichts verschickt.");
       reporting = "";
       if (reason.equals(REASONS.getFirst())) app.remember("haken " + step.key());
       app.refresh();

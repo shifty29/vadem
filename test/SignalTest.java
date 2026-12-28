@@ -427,6 +427,7 @@ public class SignalTest {
     rig.line(": Alba has received +10% to [Resistances|Cold Resistance].");
     rig.click("Fehler melden");
     rig.click("Text ist unklar");
+    rig.has(true, "Lokal vorgemerkt. Noch nichts verschickt.");
     String text = Files.readString(rig.data.resolve("stimmt-nicht.txt"));
     Checks.check(!text.contains("Alba") && text.contains("Figur Level 4") && text.contains("Cold Resistance"), text.strip());
   }

@@ -275,25 +275,36 @@ final class LookupTab {
   }
 
   private void reports() {
-    board.heading("Gemeldete Fehler");
+    board.heading("Vorgemerkte Fehler");
     var reports = app.session().reports();
     if (reports.isEmpty()) {
-      board.text("Noch nichts gemeldet. Bei jedem Schritt geht das unter „Mehr dazu“.", 13, false, Theme.TEXT);
+      board.text("Noch keine. Bei jedem Schritt geht das unter „Mehr dazu“.", 13, false, Theme.TEXT);
       return;
     }
-    board.text("Diese Liste liegt nur auf deinem PC. Für alle berichtigt wird ein Fehler erst, wenn er auf GitHub steht.", 12.5, false, Theme.SOFT);
+    board.text("Diese Liste liegt nur auf deinem PC, verschickt ist noch nichts. Berichtigt wird ein Fehler, wenn du ihn weitergibst.", 12.5, false, Theme.SOFT);
     board.gap(4);
     for (String report : reports.reversed()) {
       String[] parts = report.split(" \\| ");
-      if (parts.length > 2) board.part("", parts[1] + ": " + parts[2].replace("/", ", "));
+      if (parts.length > 2) board.part("", readable(parts));
     }
     if (app.session().hasOldReports()) {
       board.gap(6);
       board.notice("Ältere Einträge in der Datei „stimmt-nicht.txt“ können Namen von Figuren enthalten. Sieh sie durch, bevor du die Datei weitergibst.", Theme.TEXT, List.of());
     }
-    board.gap(8);
-    board.buttons(List.of(new Board.Button("Auf GitHub eintragen", Board.Look.MAIN, () -> app.opener().page(App.REPORTS)),
-        new Board.Button("Ordner öffnen", Board.Look.SECOND, app.opener()::ownFolder)));
+    board.heading("Weitergeben");
+    board.part("1", "Die Liste kopieren. Es geht nur mit, was hier steht, und kein Name einer Figur.");
+    board.gap(6);
+    board.buttons(List.of(new Board.Button("Liste kopieren", Board.Look.MAIN, () -> app.copy(String.join("\n", reports.reversed().stream().map(r -> r.split(" \\| ")).filter(p -> p.length > 2).map(LookupTab::readable).toList()),
+        "Kopiert. Verschickt ist noch nichts."))));
+    board.part("2", "Mit Strg+V einfügen: privat in das Formular auf der Website oder öffentlich auf GitHub.");
+    board.gap(6);
+    board.buttons(List.of(new Board.Button("Privates Formular", Board.Look.SECOND, () -> app.opener().page(App.CONTACT)),
+        new Board.Button("GitHub", Board.Look.SECOND, () -> app.opener().page(App.REPORTS)), new Board.Button("Ordner öffnen", Board.Look.QUIET, app.opener()::ownFolder)));
+  }
+
+  /** Eine Meldung in einem Satz: was falsch ist, bei welchem Schritt und in welcher Lage. */
+  private static String readable(String[] parts) {
+    return parts[1] + ": " + parts[2].replace("/", ", ") + (parts.length > 5 ? ". " + parts[3] + ", " + parts[4] + ", " + parts[5] : "") + ".";
   }
 
   private void about() {
@@ -308,7 +319,7 @@ final class LookupTab {
     board.part("Quellen", "Wege nach poe2-leveling von domistae (MIT) und Guides zu 1.0, in eigenen Worten. Kartenskizzen aus Qutm (Apache 2.0, geändert). "
         + "Spieldaten aus Path of Building (MIT). Fakten zum Handbuch aus dem PoE2-Wiki. Alle Zeichen und Bilder sind selbst gestaltet, nichts stammt aus dem Spiel.");
     board.gap(8);
-    link("meldungen", "Gemeldete Fehler", app.session().reports().isEmpty() ? "Noch keine" : "" + app.session().reports().size());
+    link("meldungen", "Vorgemerkte Fehler", app.session().reports().isEmpty() ? "Noch keine" : "" + app.session().reports().size());
     board.gap(3);
     board.buttons(List.of(new Board.Button("Meine Daten", Board.Look.SECOND, app.opener()::ownFolder),
         new Board.Button("Website", Board.Look.SECOND, () -> app.opener().page(App.WEBSITE)),

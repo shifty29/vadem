@@ -516,7 +516,12 @@ final class NowTab {
     var good = open.stream().filter(s -> s.kind() == Guide.Kind.LOHNT && !app.progress().isSeen(s)).toList();
     boolean hidden = app.progress().isLeagueHidden();
     var minor = open.stream().filter(s -> !good.contains(s) && !(hidden && s.kind() == Guide.Kind.LIGA)).toList();
-    if (!good.isEmpty()) {
+    // Wer hier mehrmals gestorben ist, braucht erst Hilfe beim Kampf. Der Rest bleibt mit einem Klick erreichbar.
+    if (app.route().stuck() != null && good.size() > 1) {
+      board.gap(4);
+      fold("Lohnt sich hier", good.size(), () -> steps.rows(good, false));
+      board.gap(4);
+    } else if (!good.isEmpty()) {
       board.heading("Lohnt sich hier");
       steps.rows(good, false);
     }

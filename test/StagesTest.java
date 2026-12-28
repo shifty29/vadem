@@ -134,6 +134,9 @@ public class StagesTest {
     rig.click("Build Probe Ranger");
     rig.has(true, "Level 15-28 (Act 2) Gilt gerade.");
     Shots.save(Shots.shot(rig.app, true), "stufen");
+    // Ein Punkt, den erst eine spätere Stufe vorsieht, ist keine Abweichung.
+    rig.app.remember("punkte dexterity97 dexterity98");
+    Checks.check(rig.app.build().passives().stream().noneMatch(e -> e.id().equals("dexterity98") && e.from() <= 15), "Den zweiten Punkt sieht erst das Endgame vor");
     rig.click("Endgame");
     same(2, rig.app.builds().stage(), "Ein Klick wechselt früher");
     rig.has(true, "Endgame Gilt gerade.");

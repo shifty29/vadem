@@ -73,6 +73,9 @@ Unter Linux mit JDK 25 und `xvfb`:
 ./test.sh UpdateCheck    # Frage nach neuen Versionen, Laden mit Prüfsumme, mit "echt" gegen GitHub (Ordner bilder muss da sein)
 ./test.sh PanelsTest     # Tasten des Spiels, zur Seite rücken, Chat, Suche nach dem Log (Ordner bilder muss da sein)
 ./test.sh GearTest       # Gegenstände verstehen und beurteilen (Ordner bilder muss da sein)
+./test.sh SwapTest       # was nach einem Tausch nicht mehr geht: Attribute, Spirit, Resistenzen, Charms, und womit es sich ausgleichen lässt
+./test.sh StagesTest     # Builds in mehreren Stufen, als ZIP und als einzelne Dateien (Ordner bilder muss da sein)
+./test.sh LanguageTest   # eine übersetzte Anleitung behält Haken, Antworten und Ziel in beide Richtungen
 ./test.sh AdviceTest     # Tipps mit Bezugsquelle, Fragen zu Boni, neue Skills (Ordner bilder muss da sein)
 ./test.sh KnownTest      # Unbekanntes steht nie als leer, passend oder geschafft da (Ordner bilder muss da sein)
 ./test.sh AimTest        # eigenes Ziel, Abstecher, zwei Bücher, Skill mit Quelle, Teile prüfen, „Personen und Quests“, ein echter Abend. Mit "zeigen" steht der Text jeder Station da (Ordner bilder muss da sein)

@@ -30,6 +30,18 @@ jobs:
         run: mkdir -p bilder && ./test.sh UpdateCheck
       - name: Ausrüstung
         run: ./test.sh GearTest
+      - name: Folgen eines Tauschs
+        run: ./test.sh SwapTest
+      - name: Builds in mehreren Stufen
+        run: ./test.sh StagesTest
+      - name: Übersetzte Anleitung behält den Stand
+        run: ./test.sh LanguageTest
+      - name: Schlusssätze der Bosse
+        run: ./test.sh SignalTest
+      - name: Bücher mit Punkten
+        run: ./test.sh BookTest
+      - name: Keine Namen in Meldungen
+        run: ./test.sh NameTest
       - name: Tipps, Fragen und neue Skills
         run: ./test.sh AdviceTest
       - name: Charakter einlesen, Ansagen der Bosse

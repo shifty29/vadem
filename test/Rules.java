@@ -59,7 +59,7 @@ public class Rules {
       "java/awt/datatransfer/DataFlavor", Set.of("stringFlavor"),
       "java/awt/datatransfer/UnsupportedFlavorException", Set.of());
   /** Gelesen wird genau einmal je Taste oder Klick: In App gibt es nur diese drei Aufrufe: bei der Taste, beim Knopf „Einfügen“ und, wenn erlaubt, nach Strg+C im Spiel. Der vierte legt den Suchtext hinein. */
-  private static final Map<String, Integer> READS = Map.of("onKey", 1, "pasteCharacter", 1, "readCopied", 1, "copySearch", 1);
+  private static final Map<String, Integer> READS = Map.of("onKey", 1, "pasteCharacter", 1, "readCopied", 1, "copy", 1);
   /** Schreiben darf nur Storage, und nur damit. */
   private static final Set<String> STORAGE = Set.of("copy", "createDirectories", "deleteIfExists", "move", "write", "open", "tryLock");
   /** Alle Texte in Native: die sieben Windows-Funktionen und was sonst noch darin steht. */
