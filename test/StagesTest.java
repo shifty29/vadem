@@ -26,6 +26,7 @@ public class StagesTest {
       try {
         plays();
         files();
+        mixed();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -143,6 +144,70 @@ public class StagesTest {
     rig.click("Level 1-14 (Act 1)");
     same(0, rig.app.builds().stage(), "Und zurück");
     rig.has(true, "Das ZIP entpacken und die Dateien daraus in den Ordner des Spiels legen.");
+  }
+
+  private static String of(String type, String name, String link, int gem, String node) {
+    return part(name, link, gem, node).replace("Ranger1", type);
+  }
+
+  private static Path packed(String... files) throws Exception {
+    var all = new LinkedHashMap<String, String>();
+    for (int i = 0; i < files.length; i++) all.put("Teil " + (i + 1) + ".build", files[i]);
+    return Files.write(Files.createTempDirectory("laden").resolve("Reise.zip"), zip(all));
+  }
+
+  /** Was in einem ZIP liegt, muss zusammengehören. Sonst wechselt der Plan mitten im Spiel zu einer anderen Klasse. */
+  private static void mixed() throws Exception {
+    System.out.println("-- Ein ZIP mit fremden Builds");
+    String early = of("Ranger1", "Level 1-14 - Probe", LINK, 0, "dexterity96");
+    String late = of("Ranger1", "Level 15-28 - Probe", LINK, 1, "dexterity97");
+    var rig = rig();
+    rig.app.builds().add(packed(early, late));
+    var kept = rig.app.build().file();
+    Object[][] wrong = {{"Klasse", "verschiedene Klassen: Ranger, Warrior", of("Warrior1", "Level 15-28 - Probe", LINK, 1, "dexterity97")}, {"Guide", "2 verschiedenen Guides", of("Ranger1", "Level 15-28 - Probe", "https://mobalytics.gg/poe-2/builds/anderer", 1, "dexterity97")},
+        {"Guide, eine ohne Klasse", "2 verschiedenen Guides", of("", "Level 15-28 - Probe", "https://maxroll.gg/poe2/anderer", 1, "dexterity97")}};
+    for (var one : wrong) {
+      rig.app.builds().add(packed(early, (String) one[2]));
+      Checks.check(rig.app.builds().problem().contains((String) one[1]) && rig.app.builds().problem().contains("Entpack das ZIP"), "Abgelehnt, " + one[0] + ": " + rig.app.builds().problem());
+      Checks.check(rig.app.build().file().equals(kept) && rig.app.build().planned(15).equals(Set.of("dexterity97")) && rig.app.builds().all().size() == 1, "Der bisherige Build gilt weiter");
+    }
+    rig.click("Charakter");
+    rig.has(true, "Entpack das ZIP und wähl nur die Dateien aus");
+    rig.app.settings().set("problem", "");
+    for (var fine : List.of(of("", "Level 15-28 - Probe", LINK, 1, "dexterity97"), of("Ranger1", "Level 15-28 - Probe", "", 1, "dexterity97"), of("Ranger1", "Level 15-28 - Probe", LINK.replace("https://", "https://www.") + "/?ref=x", 1, "dexterity97"))) {
+      var build = Build.load(packed(early, fine));
+      Checks.check(build.stages().all().size() == 2 && build.type().equals("Ranger") && build.planned(15).equals(Set.of("dexterity97")), "Fehlt nur eine Angabe oder ist der Link anders geschrieben, gehört es zusammen");
+    }
+    rig.app.builds().add(packed(early, "{\"name\": ", late));
+    Checks.check(rig.app.build().stages().all().size() == 2 && rig.app.builds().problem().isEmpty(), "Eine kaputte Stufe nimmt den anderen nichts");
+    rig.has(true, "In Reise.zip lässt sich nicht lesen: Teil 2.");
+    var twins = Build.load(packed(early, early.replace("Level 1-14 - Probe", "Level 1-14 - Probe neu").replace("dexterity96", "dexterity95"), late));
+    same(List.of("Level 1-14", "Level 1-14 - Probe neu", "Level 15-28"), twins.stages().all().stream().map(Stages.Stage::name).toList(), "Zwei Fassungen desselben Abschnitts lassen sich unterscheiden");
+    same(List.of(Set.of("dexterity96"), Set.of("dexterity96"), Set.of("dexterity97")), java.util.stream.Stream.of(1, 14, 15).map(twins::planned).toList(), "Und nur die erste gilt ohne Klick");
+    choices(rig());
+  }
+
+  /** Eigene Wahl vor und nach der Grenze, bis zur nächsten, auch nach einem Neustart. */
+  private static void choices(Rig rig) throws Exception {
+    String[] parts = {of("Ranger1", "Level 1-14 - Probe", LINK, 0, "dexterity96"), of("Ranger1", "Level 15-28 - Probe", LINK, 1, "dexterity97"), of("Ranger1", "Level 29-45 - Probe", LINK, 2, "dexterity98")};
+    var stages = Build.load(packed(parts)).stages();
+    for (var choice : List.of(new Stages.Choice(1, 10), new Stages.Choice(0, 17))) {
+      var build = stages.merged(Path.of("x"), "", choice);
+      for (int level = 1; level <= 100; level++) {
+        int wanted = level >= 29 ? 2 : level >= choice.level() ? choice.stage() : level >= 15 ? 1 : 0;
+        Checks.check0(build.planned(level).equals(Set.of("dexterity" + (96 + wanted))) && stages.at(level, choice) == wanted, choice + ", Level " + level);
+      }
+      System.out.println("ok  Stufe " + (choice.stage() + 1) + " ab Level " + choice.level() + " gewählt: stimmt auf allen 100 Leveln");
+    }
+    rig.app.builds().add(packed(parts));
+    rig.rise("Talvi", "Ranger", 13, 17);
+    rig.app.builds().chooseStage(0);
+    var again = new Rig(Rig.copy(rig.data), rig.log, true);
+    same(0, again.app.builds().stage(), "Die Wahl gilt nach einem Neustart weiter");
+    again.rise("Talvi", "Ranger", 18, 28);
+    same(0, again.app.builds().stage(), "Bis Level 28");
+    again.rise("Talvi", "Ranger", 29, 29);
+    same(2, again.app.builds().stage(), "Ab 29 gilt die dritte");
   }
 
   private static void files() throws Exception {

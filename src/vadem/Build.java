@@ -29,17 +29,36 @@ record Build(Path file, String name, String author, String type, String descript
   private static final int MAX_STAGES = 40;
   private static final Pattern PAGE = Pattern.compile("https://(?:www\\.)?([a-z0-9-]+(?:\\.[a-z0-9-]+)+)(?:/(?:[\\w./?=&#+~-]|%[0-9A-Fa-f]{2})*)?");
 
+  /** In einem ZIP liegen Builds, die nicht zusammengehören. Die Nachricht sagt, welche. */
+  static final class Mixed extends IllegalArgumentException {
+    private static final long serialVersionUID = 1;
+
+    Mixed(String what) {
+      super(what);
+    }
+  }
+
   static Build load(Path file) throws IOException {
     if (Files.size(file) > MAX_SIZE) throw new IllegalArgumentException("Zu groß für einen Build");
     byte[] bytes = Files.readAllBytes(file);
     if (bytes.length < 4 || bytes[0] != 'P' || bytes[1] != 'K') return parse(file, file.getFileName().toString(), new String(bytes, StandardCharsets.UTF_8));
-    var parts = unpack(file, bytes);
+    var parts = unpack(file, bytes, new ArrayList<>());
     if (parts.isEmpty()) throw new IllegalArgumentException("In diesem ZIP liegt kein Build");
+    var clash = Stages.clash(parts);
+    if (!clash.isEmpty()) throw new Mixed(clash);
     return parts.size() == 1 ? parts.getFirst() : Stages.of(parts).merged(file, "", null);
   }
 
-  /** Liest alle Build-Dateien aus einem ZIP, nur im Speicher. Was darin sonst noch liegt oder sich nicht lesen lässt, zählt nicht. */
-  private static List<Build> unpack(Path file, byte[] bytes) throws IOException {
+  /** Die Build-Dateien in einem ZIP, die sich nicht lesen lassen. Leer bei einer einzelnen Datei. */
+  static List<String> broken(Path file) throws IOException {
+    var out = new ArrayList<String>();
+    byte[] bytes = Files.readAllBytes(file);
+    if (bytes.length > 1 && bytes[0] == 'P' && bytes[1] == 'K') unpack(file, bytes, out);
+    return out;
+  }
+
+  /** Liest alle Build-Dateien aus einem ZIP, nur im Speicher. Was darin sonst noch liegt, zählt nicht, und was sich nicht lesen lässt, steht danach in broken. */
+  private static List<Build> unpack(Path file, byte[] bytes, List<String> broken) throws IOException {
     var out = new ArrayList<Build>();
     int left = (int) MAX_SIZE;
     try (var zip = new ZipInputStream(new ByteArrayInputStream(bytes), StandardCharsets.ISO_8859_1)) {
@@ -55,6 +74,7 @@ record Build(Path file, String name, String author, String type, String descript
           out.add(Stages.isStage(build) || Stages.from(name) == 0 ? build : build.named(name));
         } catch (IllegalArgumentException e) {
           // Eine kaputte Stufe nimmt den anderen nichts.
+          broken.add(name);
         }
       }
     }

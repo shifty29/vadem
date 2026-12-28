@@ -36,6 +36,19 @@ final class Rig {
     app.refresh();
   }
 
+  /** Eine Kopie des Datenordners. Damit startet dasselbe Profil noch einmal, während das erste Programm im Test noch läuft. */
+  static Path copy(Path data) throws Exception {
+    var out = Files.createTempDirectory("kopie");
+    try (var all = Files.walk(data)) {
+      for (var file : all.toList()) if (Files.isRegularFile(file) && !file.toString().matches(".*(?:lock|sperre).*")) {
+        var to = out.resolve(data.relativize(file).toString());
+        Files.createDirectories(to.getParent());
+        Files.copy(file, to);
+      }
+    }
+    return out;
+  }
+
   void pass(int seconds) {
     ahead += seconds;
   }

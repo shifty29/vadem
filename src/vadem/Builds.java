@@ -69,7 +69,7 @@ final class Builds {
         try {
           found.add(Build.load(file));
         } catch (IOException | RuntimeException e) {
-          problem = file.getFileName() + " lässt sich nicht lesen. Wähl die Datei noch einmal aus.";
+          problem = e instanceof Build.Mixed ? mixed(file, e) : file.getFileName() + " lässt sich nicht lesen. Wähl die Datei noch einmal aus.";
         }
       }
     } catch (IOException e) {
@@ -144,14 +144,19 @@ final class Builds {
     try {
       keep(chosen);
     } catch (IOException | RuntimeException e) {
-      problem = chosen.getFileName() + " lässt sich nicht lesen. Lade die Datei noch einmal herunter.";
+      problem = e instanceof Build.Mixed ? mixed(chosen, e) : chosen.getFileName() + " lässt sich nicht lesen. Lade die Datei noch einmal herunter.";
     }
     changed.run();
+  }
+
+  private static String mixed(Path file, Exception e) {
+    return "In " + file.getFileName() + " liegen " + e.getMessage() + ". Entpack das ZIP und wähl nur die Dateien aus, die zu deinem Charakter gehören.";
   }
 
   /** Speichert eine Build-Datei neben den anderen. Passt sie nicht zur Klasse, wartet sie auf einen Charakter, zu dem sie passt. */
   void keep(Path chosen) throws IOException {
     var fresh = Build.load(chosen);
+    var broken = Build.broken(chosen);
     var before = current;
     var file = storage.keepBuild(chosen).getFileName();
     var hero = this.hero.get();
@@ -161,6 +166,7 @@ final class Builds {
       settings.set(ownKey(), file);
     }
     else messages.hint("„" + fresh.name() + "“ ist gespeichert, aber für " + fresh.type() + ". " + hero.name() + " ist " + hero.type() + ". Spielst du einen Charakter dieser Klasse, nimmt Vadem den Build automatisch.");
+    if (!broken.isEmpty()) messages.hint("In " + chosen.getFileName() + " lässt sich nicht lesen: " + String.join(", ", broken) + ". Für diesen Abschnitt gilt die Stufe davor.");
     boolean again = before != null && !before.file().getFileName().equals(file) && before.name().equals(fresh.name()) && before.type().equals(fresh.type()) && fits(fresh);
     older = again ? before : null;
     read();

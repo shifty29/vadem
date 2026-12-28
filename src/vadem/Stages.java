@@ -35,6 +35,19 @@ record Stages(List<Stage> all) {
     return !one.link().isEmpty() && one.link().equals(other.link()) && one.type().equals(other.type()) && isStage(one) && isStage(other);
   }
 
+  /** Warum diese Dateien kein gemeinsamer Build sein können: verschiedene Klassen oder verschiedene Guides. Fehlt die Angabe in einer, spricht nichts dagegen. Sonst leer. */
+  static String clash(List<Build> parts) {
+    var types = parts.stream().map(Build::type).filter(t -> !t.isEmpty()).distinct().toList();
+    if (types.size() > 1) return "Builds für verschiedene Klassen: " + String.join(", ", types);
+    var pages = parts.stream().map(b -> page(b.link())).filter(p -> !p.isEmpty()).distinct().toList();
+    return pages.size() > 1 ? "Builds aus " + pages.size() + " verschiedenen Guides" : "";
+  }
+
+  /** Dieselbe Seite, egal mit welchem Anhang sie verlinkt ist. */
+  private static String page(String link) {
+    return link.replaceFirst("[?#].*$", "").replaceFirst("^https://www\\.", "https://").replaceFirst("/+$", "").toLowerCase();
+  }
+
   static boolean isStage(Build build) {
     return from(build.name()) > 0 || MAPS_TOO.matcher(build.name()).find();
   }
@@ -46,10 +59,14 @@ record Stages(List<Stage> all) {
     int last = 0;
     for (var part : sorted) {
       int from = from(part.name());
+      // Zwei Fassungen desselben Abschnitts: Es gilt die erste, die andere nimmt nur, wer sie auswählt.
+      boolean isTwin = from > 0 && !out.isEmpty() && from == from(sorted.get(out.size() - 1).name()) && to(part.name()) == to(sorted.get(out.size() - 1).name());
+      if (isTwin) from = 0;
       // Zwei Stufen ab demselben Level: Die zweite folgt, wenn die erste zu Ende ist.
       if (from > 0 && from <= last) from = Math.max(last + 1, to(sorted.get(out.size() - 1).name()) + 1);
       if (from > 0) last = from;
-      out.add(new Stage(label(part.name()), from, part));
+      String label = label(part.name());
+      out.add(new Stage(out.stream().anyMatch(s -> s.name().equals(label)) ? part.name() : label, from, part));
     }
     return new Stages(List.copyOf(out));
   }
