@@ -245,7 +245,7 @@ section.gebiet:has(.skizzen) .schritte { grid-column: 1; grid-row: 2; }
   .skizzen { max-width: 24rem; margin-bottom: 1rem; }
 }
 @media (max-width: 56rem) {
-  .halt { grid-template-columns: minmax(0, 1fr); }
+  .halt, .halt.abzweig { grid-template-columns: minmax(0, 1fr); }
   .akt { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .akt aside { position: static; max-height: none; }
   .sprungliste summary { display: list-item; cursor: pointer; }
@@ -269,7 +269,7 @@ section.gebiet:has(.skizzen) .schritte { grid-column: 1; grid-row: 2; }
   .schritt dl > .punkt { padding-block: .35rem; }
   .schritt:not(.story):has(> input) { padding-left: 3.3rem; }
   .schritt:not(.story) > input { left: 1.4rem; }
-  .kopf nav { gap: .2rem .95rem; font-size: .92rem; }
+  .kopf nav { width: 100%; justify-content: space-between; gap: .2rem .6rem; font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print { .kopf nav, .fuss, .suche, aside { display: none; } }
