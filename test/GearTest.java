@@ -297,6 +297,7 @@ public class GearTest {
       Checks.check(rig.texts().stream().noneMatch(t -> t.contains(sees)), "Vor dem Lesen kommt das Log: " + quick.replace("\n", ", "));
       rig.line("[WINDOW] Gained focus");
     }
+    unsure(rig, press, sees);
     rig.app.onPress(press);
     rig.app.toggleKeys("kopiertes");
     rig.app.toggleKeys("kopiertes");
@@ -309,6 +310,50 @@ public class GearTest {
     rig.app.onPress(press);
     rig.app.copied();
     rig.has(true, sees);
+  }
+
+  /** Fehlt das Log, liegt dort ein anderes oder fängt es von vorn an, weiß Vadem nicht mehr, ob das Spiel vorn ist. Der Auftrag von davor verfällt, und ein neuer zählt erst, wenn das Spiel sich wieder meldet. */
+  private static void unsure(Rig rig, Keys.Press press, String sees) throws Exception {
+    var aside = rig.log.resolveSibling("beiseite.txt");
+    for (String fall : List.of("fehlt", "ersetzt, darin verlassen", "ersetzt, darin noch vorn", "gekürzt", "gekürzt und weitergeschrieben", "fehlt kurz")) {
+      // Gleiche Zeilen aus derselben Sekunde gelten nach dem Kürzen als bekannt. Im Spiel vergeht dazwischen Zeit.
+      rig.pass(2);
+      rig.app.onPress(press);
+      Checks.check0(rig.app.isCopying(), "Auftrag wartet: " + fall);
+      String before = Files.readString(rig.log);
+      switch (fall) {
+        case "fehlt", "fehlt kurz" -> Files.move(rig.log, aside);
+        case "gekürzt" -> Files.writeString(rig.log, "");
+        case "gekürzt und weitergeschrieben" -> {
+          Files.writeString(rig.log, "");
+          rig.write("Neu begonnen");
+        }
+        default -> {
+          Files.writeString(rig.log, before.replace("1 abc", "2 xyz"));
+          for (int i = 0; i < 5; i++) rig.write("Andere Zeile " + i);
+          rig.write(fall.endsWith("verlassen") ? "[WINDOW] Lost focus" : "[WINDOW] Gained focus");
+        }
+      }
+      if (fall.equals("fehlt kurz")) {
+        rig.app.tick();
+        Files.move(aside, rig.log);
+      }
+      rig.app.copied();
+      Checks.check(!rig.app.isCopying() && rig.texts().stream().noneMatch(t -> t.contains(sees)), "Log " + fall + ": Der Auftrag verfällt");
+      if (fall.equals("fehlt")) Files.move(aside, rig.log);
+      rig.app.tick();
+      rig.app.copied();
+      rig.app.onPress(press);
+      Checks.check(!rig.app.isCopying() && rig.texts().stream().noneMatch(t -> t.contains(sees)), "Danach holt Vadem nichts nach, und eine neue Taste zählt noch nicht");
+      rig.pass(2);
+      rig.line("[WINDOW] Gained focus");
+      Checks.check(!rig.app.isCopying(), "Meldet sich das Spiel, lebt der alte Auftrag nicht wieder auf");
+      rig.app.onPress(press);
+      Checks.check0(rig.app.isCopying(), "Ein neuer zählt wieder: " + fall);
+      rig.app.copied();
+      rig.has(true, sees);
+      rig.click("‹ Zurück");
+    }
   }
 
   /** Was eine Waffe kostet: der Schild in der anderen Hand, eine andere Waffenart, zu wenig Stärke. */

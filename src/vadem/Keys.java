@@ -114,6 +114,11 @@ final class Keys {
     keyboard.setActive(active);
   }
 
+  /** Ob das Spiel noch vorn ist, steht gerade nicht fest. */
+  void stopWatching() {
+    keyboard.stopWatching();
+  }
+
   /** Alle Tasten, die Windows sicher abgelehnt hat, zum Beispiel „F7“. */
   List<String> refused() {
     return ACTIONS.stream().filter(a -> number(a) != 0 && keyboard.isRefused(ACTIONS.indexOf(a))).map(this::name).toList();

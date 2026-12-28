@@ -229,6 +229,15 @@ public class PanelsTest {
       keyboard.look(state, down);
       same(3, presses.size(), "Mit Alt zählt es nicht");
       KEYBOARD.clear();
+      keyboard.stopWatching();
+      ASKED.clear();
+      KEYBOARD.put((int) KeyEvent.VK_I, held);
+      keyboard.look(state, down);
+      Checks.check(ASKED.isEmpty() && presses.size() == 3, "Steht nicht fest, ob das Spiel vorn ist, fragt es auch nach keiner Taste");
+      keyboard.setActive(true);
+      keyboard.look(state, down);
+      same(3, presses.size(), "Und was in der Zwischenzeit gedrückt wurde, zählt nicht nachträglich");
+      KEYBOARD.clear();
       keyboard.setActive(false);
       keyboard.look(state, down);
       ASKED.clear();

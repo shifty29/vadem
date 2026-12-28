@@ -32,6 +32,7 @@ final class Session {
   private final Settings settings;
   private final Messages messages;
   private final Consumer<Boolean> onFocus;
+  private final Runnable onUnsure;
   private final Runnable onRead;
   /** Namen, zu denen der Spieler gesagt hat, dass er sie nicht spielt. Sie gelten bis zum Beenden und werden nicht gespeichert. */
   private final Set<String> denied = new HashSet<>();
@@ -41,13 +42,14 @@ final class Session {
   private boolean reading;
   private int ticks;
 
-  /** Ohne Datei wird das Log gesucht. onFocus erfährt, ob das Spiel vorn ist, onRead, wann ein großes Log fertig gelesen ist. */
-  Session(Guide guide, Storage storage, Settings settings, Messages messages, Path file, Consumer<Boolean> onFocus, Runnable onRead) {
+  /** Ohne Datei wird das Log gesucht. onFocus erfährt, ob das Spiel vorn ist, onUnsure, wenn das nicht mehr feststeht, onRead, wann ein großes Log fertig gelesen ist. */
+  Session(Guide guide, Storage storage, Settings settings, Messages messages, Path file, Consumer<Boolean> onFocus, Runnable onUnsure, Runnable onRead) {
     this.guide = guide;
     this.storage = storage;
     this.settings = settings;
     this.messages = messages;
     this.onFocus = onFocus;
+    this.onUnsure = onUnsure;
     this.onRead = onRead;
     this.file = file != null ? file : find();
     roster = new Roster(guide, denied, booksSince());
@@ -106,6 +108,7 @@ final class Session {
   /** Baut den Stand neu auf. Fehlt das Log, gilt das Gemerkte, und {@link #tick} versucht es wieder. */
   void replay() {
     roster = new Roster(guide, denied, booksSince());
+    if (log != null) onUnsure.run();
     log = null;
     Path from = file;
     try {
@@ -234,9 +237,21 @@ final class Session {
 
   // ---------- Neues einlesen ----------
 
+  /** Ist das Log unterbrochen, gilt nicht mehr, was es zuletzt über das Fenster des Spiels gesagt hat. Neue Zeilen danach gelten wieder. */
+  private List<String> newLines() throws IOException {
+    boolean whole = false;
+    try {
+      var lines = log.readNewLines();
+      whole = !log.wasCut() && !log.wasReplaced();
+      return lines;
+    } finally {
+      if (!whole) onUnsure.run();
+    }
+  }
+
   private boolean readLog() throws IOException {
     boolean changed = false;
-    for (var lines = log.readNewLines(); !lines.isEmpty(); lines = log.readNewLines()) {
+    for (var lines = newLines(); !lines.isEmpty(); lines = newLines()) {
       changed |= !messages.problem().isEmpty();
       messages.problem("");
       for (String line : lines) {

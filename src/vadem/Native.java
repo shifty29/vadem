@@ -44,6 +44,7 @@ final class Native {
   /** Die Tasten des Spiels, bei denen es nachsieht. Leer, solange der Spieler das nicht erlaubt hat. */
   private volatile Set<Integer> watched = Set.of();
   private volatile boolean active;
+  private volatile boolean isWatching;
   /** Die Nummern der Tasten, die Windows abgelehnt hat, weil ein anderes Programm sie schon hat. */
   private volatile Set<Integer> refused = Set.of();
   private volatile boolean isBroken;
@@ -67,6 +68,12 @@ final class Native {
   /** Tasten gelten nur, solange das Spiel vorn ist. */
   void setActive(boolean active) {
     this.active = active;
+    isWatching = active;
+  }
+
+  /** Bis das Spiel wieder meldet, dass es vorn ist, sieht Vadem bei keiner Taste nach. Die angemeldeten bleiben, denn die drückt der Spieler eigens für Vadem. */
+  void stopWatching() {
+    isWatching = false;
   }
 
   /** Hat Windows genau diese Taste abgelehnt? Solange das Spiel noch nie vorn war, steht das nicht fest. */
@@ -120,7 +127,7 @@ final class Native {
    * zählt nicht: Beim ersten Blick danach merkt es sich nur den Stand.
    */
   void look(MethodHandle state, Map<Integer, Boolean> down) throws Throwable {
-    var codes = active ? watched : Set.<Integer>of();
+    var codes = active && isWatching ? watched : Set.<Integer>of();
     if (codes.isEmpty()) {
       down.clear();
       return;

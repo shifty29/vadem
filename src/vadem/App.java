@@ -15,7 +15,7 @@ import javax.swing.Timer;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.20.0";
+  static final String VERSION = "1.20.1";
   static final String DATE = "28.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String CONTACT = WEBSITE + "/mitmachen/";
@@ -80,7 +80,7 @@ public final class App {
     maps = new Maps(data.resolve("karten.txt"));
     names = new Names(data.resolve("namen.txt"), guide);
     copying.setRepeats(false);
-    session = new Session(guide, storage, settings, messages, logFile, this::onFocus, this::refresh);
+    session = new Session(guide, storage, settings, messages, logFile, this::onFocus, this::onUnsure, this::refresh);
     builds = new Builds(storage, settings, messages, tiers, this::hero, this::refresh);
     own = new Belongings(settings, this::hero, builds, tiers, gearCheck, this::refresh);
     keys = new Keys(settings, this::onKey, this::onPress, this::refresh);
@@ -171,6 +171,13 @@ public final class App {
     away = !inFront && settings.isOnlyInGame();
     if (inFront) guideWindow.showResult(false);
     keys.setActive(inFront);
+  }
+
+  /** Das Log fehlt, ist ein anderes oder fängt von vorn an. Ob das Spiel noch vorn ist, weiß Vadem erst wieder, wenn es das selbst meldet. */
+  void onUnsure() {
+    isPlaying = false;
+    forgetCopy();
+    keys.stopWatching();
   }
 
   void resetWindows() {

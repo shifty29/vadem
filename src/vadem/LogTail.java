@@ -35,6 +35,8 @@ final class LogTail {
   private final Set<String> atLast = new HashSet<>();
   /** Die Datei wurde kürzer. Bis zur ersten neueren Zeile ist alles schon bekannt. */
   private boolean again;
+  /** Beim letzten Lesen war die Datei kürzer als davor. */
+  private boolean cut;
 
   LogTail(Path file) {
     this.file = file;
@@ -44,7 +46,8 @@ final class LogTail {
   List<String> readNewLines() throws IOException {
     long size = Files.size(file);
     if (replaced) return List.of();
-    if (size < position) {
+    cut = size < position;
+    if (cut) {
       position = 0;
       skipping = false;
       head = tail = new byte[0];
@@ -67,6 +70,11 @@ final class LogTail {
   /** Liegt inzwischen eine andere Datei an dieser Stelle? Dann liest dieser Leser nichts mehr, damit sich zwei Logs nicht vermischen. */
   boolean wasReplaced() {
     return replaced;
+  }
+
+  /** Dazwischen kann etwas fehlen, was Vadem nie gesehen hat. */
+  boolean wasCut() {
+    return cut;
   }
 
   /** Steht am Anfang und vor der Lesestelle noch, was dort schon stand? Das Spiel hängt nur an. */
