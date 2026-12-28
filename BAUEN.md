@@ -114,6 +114,8 @@ Versionsnummer und Datum stehen nur in `App.java`. Für eine neue Version dort �
 
 ## Website
 
+Das Zeichen ist die Raute mit dem Weg und dem Stern (`website/statisch/mark.svg`, im Schriftzug `vadem.svg` und in `symbol.png`). Es bleibt bei jeder Überarbeitung. Nur wo es kleiner als etwa 32 Pixel ist, steht die einfache Raute aus `favicon.svg`.
+
 `website/bauen.sh` schreibt die fertige Seite nach `website/out`. Texte der Seiten liegen pro Sprache in einem Ordner, zum Beispiel `website/de`. Auf dem Server einmal `website/.env` mit `DOMAIN=...` und `ZUGANG=...` (der Code für das Postfach, mindestens 12 Zeichen) und `website/anschrift.txt` für das Impressum anlegen, danach bringt `git pull && docker compose up -d --build` im Ordner `website` die neue Fassung online. `website/melden.sh` sagt danach Bing und anderen Suchmaschinen Bescheid.
 
 ### Dienst: Besuche und Nachrichten
