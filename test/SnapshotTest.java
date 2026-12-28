@@ -27,6 +27,7 @@ public class SnapshotTest {
         skills(folder);
         beside(folder);
         values(folder);
+        sets(folder);
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -86,9 +87,10 @@ public class SnapshotTest {
     same(with + 10, rig.app.advice().resistance(fire), "Ein neuer Ring zählt gleich mit");
     rig.app.allowItems(true);
     rig.app.showItem(Copied.of(GearTest.BOOTS));
-    rig.has(true, "Eingelesen auf Level 14: 61 Dex, das reicht.");
+    rig.has(true, "Du hast 61 Geschick.");
+    rig.has(false, "Requires: Level 0");
     rig.app.showItem(Copied.of(GearTest.CROSSBOW));
-    rig.has(true, ": 11 Str, 61 Dex, zu wenig.");
+    rig.has(true, "Deine Werte zeigt Taste C.");
     rig.line(": Talvi (Ranger) is now level 16");
     take(rig, computed(16, 1260, 10, "<Config/>"));
     rig.click("Deine Werte");
@@ -98,6 +100,51 @@ public class SnapshotTest {
     Shots.save(Shots.shot(rig.app, false), "werte");
     rig.app.importer().undo();
     same(205, rig.app.own().values().get("Life"), "Zurücknehmen bringt auch die alten Zahlen wieder");
+  }
+
+  /** Seit 1.0 gibt es drei Waffensätze, manche Figuren haben einen dritten Ring, und ein Belt kann drei Charms tragen. */
+  private static void sets(Path folder) throws Exception {
+    var bases = bases();
+    String xml = Files.readString(Path.of("test/charakter.xml"));
+    String id = java.util.regex.Pattern.compile("<Slot\\b[^>]*name=\"Weapon 1\"[^>]*>").matcher(xml).results().findFirst().orElseThrow().group().replaceAll("(?s).*itemId=\"(\\d+)\".*", "$1");
+    String slot = "<Slot name=\"%s\" itemId=\"%s\"/>";
+    for (String other : List.of("Weapon 1 Swap", "Weapon 1 Set 3")) {
+      var moved = Snapshot.parse(xml.replaceAll("<Slot\\b[^>]*name=\"Weapon 1\"[^>]*/>", slot.formatted("Weapon 1", 0) + slot.formatted(other, id)), bases);
+      Checks.check(moved.gear().get(GearCheck.Place.WEAPON) != null && !moved.empty().contains(GearCheck.Place.WEAPON), "Die einzige Waffe steckt in „" + other + "“ und zählt als Waffe");
+    }
+    String staff = "<Item id=\"901\">\nRarity: RARE\nLong Reach\nWrapped Quarterstaff\nItem Level: 12\nQuality: 0\nImplicits: 0\n</Item><Item id=\"902\">\nRarity: RARE\nOdd Loop\nIron Ring\nItem Level: 12\nImplicits: 0\n+31% to Fire Resistance\n</Item>";
+    String more = xml.replaceFirst("<Item id=", java.util.regex.Matcher.quoteReplacement(staff) + "<Item id=").replaceFirst("(<Slot\\b)", java.util.regex.Matcher.quoteReplacement(slot.formatted("Weapon 1 Swap", 901) + slot.formatted("Ring 3", 902)) + "$1");
+    var both = Snapshot.parse(more, bases);
+    same("Long Reach", both.gear().get(GearCheck.Place.WEAPON2).name(), "Waffe im zweiten Satz");
+    var rig = start(folder, "saetze");
+    var app = rig.app;
+    int before = app.advice().resistance(GearCheck.ELEMENTS[0]);
+    app.importer().take(app.importer().plan(both, true), "");
+    same("Odd Loop", app.own().worn(GearCheck.Place.RING3).name(), "Dritter Ring");
+    app.importer().undo();
+    app.importer().take(app.importer().plan(Snapshot.parse(xml, bases), true), "");
+    int without = app.advice().resistance(GearCheck.ELEMENTS[0]);
+    app.importer().take(app.importer().plan(both, true), "");
+    same(31, app.advice().resistance(GearCheck.ELEMENTS[0]) - without, "Er zählt bei den Resistenzen mit");
+    same(List.of(), app.advice().barePlaces().stream().filter(p -> !p.isUsual()).toList(), "Plätze, die nicht jeder hat, gelten nie als leer");
+    app.allowItems(true);
+    app.showItem(Copied.of("Item Class: Quarterstaves\nRarity: Magic\nWrapped Quarterstaff\n--------\nPhysical Damage: 90-90\nAttacks per Second: 1.40\n--------\nItem Level: 14\n"));
+    rig.has(false, "Andere Waffenart");
+    rig.has(true, "Trage ich");
+    rig.click("Trage ich");
+    same(90 * 1.4, app.own().worn(GearCheck.Place.WEAPON2).damage(), "Ein neuer Quarterstaff kommt in den zweiten Satz");
+    Checks.check(app.own().worn(GearCheck.Place.WEAPON).name().contains("Crossbow") || app.own().worn(GearCheck.Place.WEAPON).baseLine().contains("Crossbow"), "Die Armbrust bleibt");
+    rig.click("Charakter");
+    rig.click("Ausrüstung");
+    rig.has(true, "Waffe in Satz II");
+    app.importer().take(app.importer().plan(Snapshot.parse(xml, bases), true), "");
+    rig.has(false, "Waffe in Satz II");
+    try {
+      Snapshot.parse("<PathOfBuilding><Build level=\"90\"/></PathOfBuilding>", bases);
+      throw new AssertionError("PoE1 angenommen");
+    } catch (IllegalArgumentException e) {
+      same("Dieser Code stammt aus Path of Building für PoE1", e.getMessage(), "Absage");
+    }
   }
 
   private static void take(Rig rig, String xml) throws Exception {

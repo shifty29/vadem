@@ -107,7 +107,7 @@ public class KnownTest {
     name(fresh, 14);
     fresh.app.guideWindow().showCharacter(Copied.of(code(true, false)));
     fresh.click("Für Talvi übernehmen");
-    same(GearCheck.Place.values().length, fresh.app.advice().missing().size(), "Ohne Teile im Code bleibt jeder Platz unbekannt");
+    same(GearCheck.Place.USUAL.size(), fresh.app.advice().missing().size(), "Ohne Teile im Code bleibt jeder Platz unbekannt");
     same(0, fresh.app.advice().barePlaces().size(), "und keiner gilt als leer");
   }
 

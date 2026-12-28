@@ -236,7 +236,7 @@ final class Item {
   List<String> unread() {
     int start = 0;
     for (int i = 0; i < lines.size(); i++) if (lines.get(i).startsWith("Item Level: ")) start = i + 1;
-    return start == 0 ? List.of() : lines.subList(start, lines.size()).stream().filter(l -> l.matches(".*\\d.*") && !l.startsWith("Right click") && !READ.matcher(l).find()).map(l -> l.replaceFirst(" \\((?:implicit|rune|enchant|crafted|desecrated|fractured)\\)$", "")).toList();
+    return start == 0 ? List.of() : lines.subList(start, lines.size()).stream().filter(l -> l.matches(".*\\d.*") && !l.startsWith("Right click") && !l.startsWith("Requires") && !READ.matcher(l).find()).map(l -> l.replaceFirst(" \\((?:implicit|rune|enchant|crafted|desecrated|fractured)\\)$", "")).toList();
   }
 
   /** So viel Prozent der Treffer blockt ein Schild. */

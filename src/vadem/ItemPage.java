@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Die Seite zu einem Gegenstand, den der Spieler im Spiel kopiert hat: was er macht, was er taugt, was sich ändert. */
 final class ItemPage {
@@ -75,7 +76,7 @@ final class ItemPage {
     var places = places(base);
     boolean isWorn = places.stream().map(app.own()::worn).anyMatch(w -> w != null && w.text().equals(item.text()));
     boolean isKnown = places.stream().map(app.own()::worn).anyMatch(w -> w != null && w.isSamePiece(item));
-    String kind = places.isEmpty() ? base.name() : places.size() > 1 ? "Ring" : places.getFirst().title;
+    String kind = places.isEmpty() ? base.name() : places.size() > 1 ? places.getFirst().title.replaceFirst(" links$", "") : places.getFirst().title;
     board.text(kind + " erkannt, " + (item.isUnidentified() ? "noch nicht identifiziert" : isWorn ? "schon gemerkt" : isKnown ? "gemerkt, inzwischen aber verändert" : "noch nicht gespeichert"), 13, true, isWorn ? Theme.GOOD : Theme.GOLD);
   }
 
@@ -127,19 +128,38 @@ final class ItemPage {
     if (!buttons.isEmpty()) board.buttons(buttons);
   }
 
-  /** Wer zwei Waffen trägt, kann eine neue in jede Hand nehmen. */
+  /** Wohin das Teil bei diesem Charakter passt. Eine Waffe gehört zuerst dorthin, wo er schon eine derselben Art trägt, auch in einem anderen Waffensatz. */
   private List<GearCheck.Place> places(Bases.Base base) {
-    var own = app.own();
-    var second = own.worn(GearCheck.Place.OFFHAND);
-    var held = second == null ? null : app.gearCheck().bases().of(second);
-    if (base.place().equals("waffe") && !GearCheck.isTwoHanded(base) && !base.kind().equals("Bow") && held != null && held.place().equals("waffe")) return List.of(GearCheck.Place.WEAPON, GearCheck.Place.OFFHAND);
-    return GearCheck.places(base);
+    if (base.place().equals("waffe")) {
+      var same = Stream.of(GearCheck.Place.values()).filter(p -> (p.isWeapon() || p.isOffhand() && isOneHanded(base)) && kindAt(p).equals(base.kind())).toList();
+      var second = kindAt(GearCheck.Place.OFFHAND);
+      return !same.isEmpty() ? same : isOneHanded(base) && !second.isEmpty() ? List.of(GearCheck.Place.WEAPON, GearCheck.Place.OFFHAND) : List.of(GearCheck.Place.WEAPON);
+    }
+    var out = new ArrayList<>(GearCheck.places(base));
+    var belt = app.own().worn(GearCheck.Place.BELT);
+    int charms = belt == null ? 0 : belt.charmSlots();
+    for (var place : GearCheck.Place.values()) if (!place.isUsual() && place.icon.equals(base.place()) && (app.own().worn(place) != null || place == GearCheck.Place.CHARM2 && charms > 1 || place == GearCheck.Place.CHARM3 && charms > 2)) out.add(place);
+    return out;
+  }
+
+  private static boolean isOneHanded(Bases.Base base) {
+    return !GearCheck.isTwoHanded(base) && !base.kind().equals("Bow");
+  }
+
+  /** Die Art der Waffe an diesem Platz, leer, wenn dort keine bekannt ist. */
+  private String kindAt(GearCheck.Place place) {
+    var item = app.own().worn(place);
+    var base = item == null ? null : app.gearCheck().bases().of(item);
+    return base == null ? "" : base.kind();
   }
 
   private static String button(GearCheck.Place place) {
     return switch (place) {
       case WEAPON -> "erste Hand";
       case OFFHAND -> "zweite Hand";
+      case WEAPON2, OFFHAND2 -> "Satz II";
+      case WEAPON3, OFFHAND3 -> "Satz III";
+      case CHARM, CHARM2, CHARM3 -> "Platz " + (place == GearCheck.Place.CHARM ? 1 : place == GearCheck.Place.CHARM2 ? 2 : 3);
       default -> place.title.toLowerCase().replace("ring ", "");
     };
   }
@@ -160,7 +180,7 @@ final class ItemPage {
   }
 
   private boolean isOwnKind(Bases.Base base) {
-    return base.kind().isEmpty() || ownKind().isEmpty() || base.kind().equals(ownKind());
+    return base.kind().isEmpty() || Stream.of(GearCheck.Place.values()).anyMatch(p -> kindAt(p).equals(base.kind())) || ownKind().isEmpty() || base.kind().equals(ownKind());
   }
 
   /** Mehr Schaden heißt bei einer fremden Waffe noch nicht, dass sie besser ist. Das steht deshalb zuerst da. */
@@ -240,7 +260,7 @@ final class ItemPage {
   private boolean mayCostHand(Item item, GearCheck.Place place) {
     var own = app.own();
     var now = own.worn(place);
-    if (place != GearCheck.Place.WEAPON || own.worn(GearCheck.Place.OFFHAND) != null || own.isBare(GearCheck.Place.OFFHAND)) return false;
+    if (place != GearCheck.Place.WEAPON || own.worn(place.otherHand()) != null || own.isBare(place.otherHand())) return false;
     return now == null ? !own.leavesHandFree(item) || isBow(item) : own.leavesHandFree(now) && (!own.leavesHandFree(item) || isBow(now) != isBow(item));
   }
 

@@ -62,7 +62,7 @@ final class Advice {
   /** Nach jedem Akt zieht das Spiel so viel Prozent von allen drei Resistenzen ab. */
   private static final int LOSS_PER_ACT = 10;
   private static final List<GearCheck.Place> OTHERS = List.of(GearCheck.Place.BODY, GearCheck.Place.HELMET, GearCheck.Place.GLOVES, GearCheck.Place.BOOTS,
-      GearCheck.Place.BELT, GearCheck.Place.AMULET, GearCheck.Place.RING, GearCheck.Place.RING2, GearCheck.Place.OFFHAND);
+      GearCheck.Place.BELT, GearCheck.Place.AMULET, GearCheck.Place.RING, GearCheck.Place.RING2, GearCheck.Place.RING3, GearCheck.Place.OFFHAND);
   private static final List<GearCheck.Place> RINGS = List.of(GearCheck.Place.RING, GearCheck.Place.RING2);
 
   private final App app;
@@ -278,7 +278,7 @@ final class Advice {
   /** Plätze, an denen sicher nichts getragen wird. Neben einer Waffe für zwei Hände bleibt die zweite Hand leer. */
   List<GearCheck.Place> barePlaces() {
     var weapon = base(own.worn(GearCheck.Place.WEAPON));
-    return Stream.of(GearCheck.Place.values()).filter(own::isBare).filter(p -> p != GearCheck.Place.OFFHAND || weapon != null && !GearCheck.isTwoHanded(weapon)).toList();
+    return GearCheck.Place.USUAL.stream().filter(own::isBare).filter(p -> p != GearCheck.Place.OFFHAND || weapon != null && !GearCheck.isTwoHanded(weapon)).toList();
   }
 
   /** An einem leeren Platz hilft jedes Teil. */
@@ -305,7 +305,7 @@ final class Advice {
   /** Plätze, zu denen noch nichts gezeigt wurde. Bei einer Waffe für zwei Hände bleibt die zweite Hand leer. */
   List<GearCheck.Place> missing() {
     var weapon = base(own.worn(GearCheck.Place.WEAPON));
-    return Stream.of(GearCheck.Place.values()).filter(p -> base(own.worn(p)) == null && !own.isBare(p))
+    return GearCheck.Place.USUAL.stream().filter(p -> base(own.worn(p)) == null && !own.isBare(p))
         .filter(p -> p != GearCheck.Place.OFFHAND || weapon == null || !GearCheck.isTwoHanded(weapon)).toList();
   }
 
@@ -419,7 +419,7 @@ final class Advice {
   }
 
   private long knownPieces() {
-    return OTHERS.stream().filter(p -> base(own.worn(p)) != null || own.isBare(p)).count();
+    return OTHERS.stream().filter(p -> base(own.worn(p)) != null || p.isUsual() && own.isBare(p)).count();
   }
 
   /** Geschätzt aus gezeigten Teilen, Passivbaum und geholten Boni, abzüglich dessen, was das Spiel nach jedem Akt wegnimmt. */

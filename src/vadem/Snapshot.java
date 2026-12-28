@@ -44,7 +44,9 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
   private static final Map<String, GearCheck.Place> SLOTS = Map.ofEntries(Map.entry("Weapon 1", GearCheck.Place.WEAPON), Map.entry("Weapon 2", GearCheck.Place.OFFHAND),
       Map.entry("Helmet", GearCheck.Place.HELMET), Map.entry("Body Armour", GearCheck.Place.BODY), Map.entry("Gloves", GearCheck.Place.GLOVES), Map.entry("Boots", GearCheck.Place.BOOTS),
       Map.entry("Belt", GearCheck.Place.BELT), Map.entry("Amulet", GearCheck.Place.AMULET), Map.entry("Ring 1", GearCheck.Place.RING), Map.entry("Ring 2", GearCheck.Place.RING2),
-      Map.entry("Flask 1", GearCheck.Place.LIFE_FLASK), Map.entry("Flask 2", GearCheck.Place.MANA_FLASK), Map.entry("Charm 1", GearCheck.Place.CHARM));
+      Map.entry("Flask 1", GearCheck.Place.LIFE_FLASK), Map.entry("Flask 2", GearCheck.Place.MANA_FLASK), Map.entry("Charm 1", GearCheck.Place.CHARM),
+      Map.entry("Weapon 1 Swap", GearCheck.Place.WEAPON2), Map.entry("Weapon 2 Swap", GearCheck.Place.OFFHAND2), Map.entry("Weapon 1 Set 3", GearCheck.Place.WEAPON3), Map.entry("Weapon 2 Set 3", GearCheck.Place.OFFHAND3),
+      Map.entry("Ring 3", GearCheck.Place.RING3), Map.entry("Charm 2", GearCheck.Place.CHARM2), Map.entry("Charm 3", GearCheck.Place.CHARM3));
 
   static boolean isCode(String text) {
     return text != null && text.length() < LONGEST_CODE && CODE.matcher(text.strip()).matches();
@@ -76,6 +78,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
   }
 
   static Snapshot parse(String xml, Bases bases) {
+    if (xml.contains("<PathOfBuilding>")) throw new IllegalArgumentException("Dieser Code stammt aus Path of Building für PoE1");
     if (!xml.contains("<PathOfBuilding2>")) throw new IllegalArgumentException("Das ist kein Charakter aus Path of Building für PoE2");
     var build = attributes(first(xml, "Build"));
     String ascendancy = build.getOrDefault("ascendClassName", "");
@@ -202,6 +205,22 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       if (item != null && !item.name().isEmpty()) gear.put(place, item);
       else (id.equals("0") ? empty : broken).add(place);
     }
+    firstSet(gear, empty, broken);
+  }
+
+  /** Ist der erste Waffensatz leer und ein anderer nicht, rückt dieser vor. Sonst sähe es aus, als trüge der Charakter keine Waffe. */
+  private static void firstSet(Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken) {
+    for (var weapon : List.of(GearCheck.Place.WEAPON2, GearCheck.Place.WEAPON3)) {
+      if (gear.containsKey(GearCheck.Place.WEAPON) || gear.containsKey(GearCheck.Place.OFFHAND) || broken.contains(GearCheck.Place.WEAPON) || !gear.containsKey(weapon)) continue;
+      gear.put(GearCheck.Place.WEAPON, gear.remove(weapon));
+      empty.remove(GearCheck.Place.WEAPON);
+      empty.add(weapon);
+      var second = gear.remove(weapon.otherHand());
+      if (second == null) continue;
+      gear.put(GearCheck.Place.OFFHAND, second);
+      empty.remove(GearCheck.Place.OFFHAND);
+      empty.add(weapon.otherHand());
+    }
   }
 
   /** Schreibt einen Gegenstand so um, wie ihn das Spiel mit Strg+C ausgibt. */
@@ -223,7 +242,9 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
         if (out.size() < 4 && !out.contains("--------")) out.add("--------");
         switch (key) {
           case "Armour", "Evasion", "Energy Shield", "Sockets", "Item Level" -> out.add(line);
-          case "LevelReq" -> out.add("Requires: Level " + line.substring(colon + 2));
+          case "LevelReq" -> {
+            if (number(line.substring(colon + 2)) > 0) out.add("Requires: Level " + line.substring(colon + 2));
+          }
           case "Quality" -> quality = number(line.substring(colon + 2));
           case "Implicits" -> inMods = true;
           default -> { }

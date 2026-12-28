@@ -93,7 +93,7 @@ final class HeroTab {
       link("baum", "Passivbaum", planned.stream().filter(app.progress().passives()::contains).count() + " von " + planned.size() + " Punkten aus dem Build");
       link("skills", "Skills", String.join(", ", build.skills().stream().filter(s -> s.isFor(level())).map(s -> app.gems().name(s.id())).distinct().toList()));
     }
-    int places = GearCheck.Place.values().length;
+    int places = GearCheck.Place.USUAL.size();
     int missing = app.advice().missing().size();
     int taken = own.takenAt();
     if (taken > 0) link(GuideWindow.IMPORT, "Charakter einlesen", "Zuletzt auf Level " + taken + (level() > taken ? ", du bist jetzt " + level() : ""));

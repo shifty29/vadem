@@ -75,7 +75,11 @@ final class Bases {
   Map<String, Integer> needs(Item item) {
     if (!item.needs().isEmpty()) return item.needs();
     var base = of(item);
-    return base == null || item.text().contains("Item Class: ") ? Map.of() : base.needs();
+    if (base == null || item.text().contains("Item Class: ")) return Map.of();
+    double share = 1 - item.total("^(\\d+)% reduced Attribute Requirements") / 100;
+    var out = new LinkedHashMap<String, Integer>();
+    base.needs().forEach((name, amount) -> out.put(name, (int) (amount * share)));
+    return out;
   }
 
   /** Die Erklärung zu einem anderen Gegenstand, oder null. Fertige Gems heißen manchmal wie etwas anderes. */

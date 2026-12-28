@@ -131,7 +131,7 @@ final class Importer {
         continue;
       }
       if (now == null && next == null) {
-        if (plan.codeWins() && !own.isBare(place)) plan.bare().add(place);
+        if (place.isUsual() && plan.codeWins() && !own.isBare(place)) plan.bare().add(place);
       } else if (now == null) {
         fresh++;
         plan.gear().put(place, next);

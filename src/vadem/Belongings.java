@@ -66,7 +66,7 @@ final class Belongings {
   /** Was der Charakter dort trägt, soweit es bekannt ist, sonst null. Neben einer Waffe für zwei Hände zählt in der zweiten nichts. */
   Item worn(GearCheck.Place place) {
     var item = saved(place);
-    return place == GearCheck.Place.OFFHAND && item != null && !gearCheck.fits(saved(GearCheck.Place.WEAPON), item, hasGiantsBlood()) ? null : item;
+    return place.isOffhand() && item != null && !gearCheck.fits(saved(place.otherHand()), item, hasGiantsBlood()) ? null : item;
   }
 
   private Item saved(GearCheck.Place place) {
@@ -97,8 +97,8 @@ final class Belongings {
     if (place == GearCheck.Place.WEAPON) settings.forget("waffe." + name());
     settings.set(key(place), item == null ? "" : line(item));
     settings.set(shownKey(place), item == null ? 0 : level());
-    if (saved(GearCheck.Place.OFFHAND) != null && worn(GearCheck.Place.OFFHAND) == null)
-      settings.forget(key(place == GearCheck.Place.OFFHAND ? GearCheck.Place.WEAPON : GearCheck.Place.OFFHAND));
+    var offhand = place.isOffhand() ? place : place.otherHand();
+    if (offhand != null && saved(offhand) != null && worn(offhand) == null) settings.forget(key(place.otherHand()));
     changed.run();
   }
 
@@ -122,9 +122,9 @@ final class Belongings {
 
   /** Was der Charakter ablegen muss, wenn er dieses Teil anlegt, weil es nicht mehr in die andere Hand passt. Sonst null. */
   Item displaced(GearCheck.Place place, Item item) {
-    if (place != GearCheck.Place.WEAPON && place != GearCheck.Place.OFFHAND) return null;
-    boolean weapon = place == GearCheck.Place.WEAPON;
-    var other = worn(weapon ? GearCheck.Place.OFFHAND : GearCheck.Place.WEAPON);
+    if (place.otherHand() == null) return null;
+    boolean weapon = place.isWeapon();
+    var other = worn(place.otherHand());
     return other == null || gearCheck.fits(weapon ? item : other, weapon ? other : item, hasGiantsBlood()) ? null : other;
   }
 

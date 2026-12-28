@@ -14,11 +14,19 @@ import java.util.stream.Stream;
 final class GearCheck {
   enum Verdict { GOOD, CHECK, BAD }
 
-  /** Ein Ausrüstungsplatz: Kürzel zum Merken, Bild und Name. */
+  /** Ein Ausrüstungsplatz: Kürzel zum Merken, Bild und Name. Die letzten hat nicht jeder. Sie tauchen nur auf, wenn dort etwas steckt. */
   enum Place {
     WEAPON("waffe", "Waffe"), OFFHAND("zweithand", "Zweithand"), HELMET("helm", "Helm"), BODY("brust", "Brust"), GLOVES("handschuhe", "Handschuhe"),
     BOOTS("stiefel", "Stiefel"), BELT("guertel", "Gürtel"), AMULET("amulett", "Amulett"), RING("ring", "Ring links"), RING2("ring", "Ring rechts"),
-    LIFE_FLASK("life-flask", "Life Flask"), MANA_FLASK("mana-flask", "Mana Flask"), CHARM("charm", "Charm");
+    LIFE_FLASK("life-flask", "Life Flask"), MANA_FLASK("mana-flask", "Mana Flask"), CHARM("charm", "Charm"),
+    WEAPON2("waffe", "Waffe in Satz II"), OFFHAND2("zweithand", "Zweithand in Satz II"), WEAPON3("waffe", "Waffe in Satz III"), OFFHAND3("zweithand", "Zweithand in Satz III"),
+    RING3("ring", "Dritter Ring"), CHARM2("charm", "Zweiter Charm"), CHARM3("charm", "Dritter Charm");
+
+    /** Die Plätze, die jeder Charakter hat. */
+    static final List<Place> USUAL = Stream.of(values()).filter(p -> p.ordinal() <= CHARM.ordinal()).toList();
+    /** Waffe und zweite Hand gehören paarweise zusammen, für jeden Waffensatz eins. */
+    private static final List<Place> WEAPONS = List.of(WEAPON, WEAPON2, WEAPON3);
+    private static final List<Place> OFFHANDS = List.of(OFFHAND, OFFHAND2, OFFHAND3);
 
     final String icon;
     final String title;
@@ -26,6 +34,23 @@ final class GearCheck {
     Place(String icon, String title) {
       this.icon = icon;
       this.title = title;
+    }
+
+    boolean isUsual() {
+      return USUAL.contains(this);
+    }
+
+    boolean isWeapon() {
+      return WEAPONS.contains(this);
+    }
+
+    boolean isOffhand() {
+      return OFFHANDS.contains(this);
+    }
+
+    /** Die andere Hand im selben Waffensatz, null, wenn es kein Platz für eine Hand ist. */
+    Place otherHand() {
+      return isWeapon() ? OFFHANDS.get(WEAPONS.indexOf(this)) : isOffhand() ? WEAPONS.get(OFFHANDS.indexOf(this)) : null;
     }
   }
 
@@ -58,9 +83,9 @@ final class GearCheck {
     return bases;
   }
 
-  /** Alle Plätze, auf die ein Grundtyp passt. */
+  /** Alle Plätze, auf die ein Grundtyp passt und die jeder hat. */
   static List<Place> places(Bases.Base base) {
-    return List.of(Place.values()).stream().filter(p -> p.icon.equals(base.place())).toList();
+    return Place.USUAL.stream().filter(p -> p.icon.equals(base.place())).toList();
   }
 
   /** Neben diesen bleibt die zweite Hand leer. */
