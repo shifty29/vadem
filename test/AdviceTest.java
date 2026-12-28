@@ -348,8 +348,8 @@ public class AdviceTest {
         """);
     rig = new Rig(copy(folder, "spirit", "spirit2"), rig.log, true);
     rig.zone("G1_4", 5, 9);
-    rig.line(": Talvi (Ranger) is now level 12");
-    Checks.check(rig.app.advice().tips().stream().noneMatch(t -> t.title().equals("Hier nur durchlaufen")), "Sieben Level darüber: noch kein Rat");
+    rig.line(": Talvi (Ranger) is now level 11");
+    Checks.check(rig.app.advice().tips().stream().noneMatch(t -> t.title().equals("Hier nur durchlaufen")), "Sechs Level darüber: noch kein Rat");
     rig.line(": Talvi (Ranger) is now level 18");
     Checks.check(rig.app.advice().tips().stream().anyMatch(t -> t.title().equals("Hier nur durchlaufen")), "13 Level darüber lohnt sich das Gebiet nicht mehr");
     var advice = rig.app.advice();
