@@ -23,10 +23,15 @@ final class Rig {
   }
 
   Rig(Path data, Path log, boolean agreed) throws Exception {
+    this(Path.of("programm"), data, log, agreed);
+  }
+
+  /** Mit einer anderen Fassung der Anleitung, zum Beispiel einer Übersetzung. */
+  Rig(Path program, Path data, Path log, boolean agreed) throws Exception {
     this.data = data;
     this.log = log;
     if (!Files.exists(log)) Files.writeString(log, "");
-    app = new App(Path.of("programm").toAbsolutePath(), new Storage(data), log);
+    app = new App(program.toAbsolutePath(), new Storage(data), log);
     if (agreed && !app.settings().isAgreed()) app.agree();
     app.refresh();
   }

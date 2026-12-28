@@ -159,20 +159,20 @@ public class LogTest {
     var german = rig();
     german.zone("G3_town", 33, 1);
     german.zone("G3_3", 34, 5);
-    german.has(false, "Vermutlich läuft das Spiel auf Deutsch");
+    german.has(false, "Dein Spiel läuft nicht auf Englisch.");
     german.line(": Talvi (Jägerin) ist jetzt Stufe 36");
-    german.has(true, "Vermutlich läuft das Spiel auf Deutsch");
+    german.has(true, "Dein Spiel läuft nicht auf Englisch.");
     Checks.check(!journal(german).contains("Talvi"), "Die fremde Meldung wird nicht gemerkt");
     german.line(": Talvi (Ranger) is now level 37");
-    german.has(false, "Vermutlich läuft das Spiel auf Deutsch");
+    german.has(false, "Dein Spiel läuft nicht auf Englisch.");
     german.line(": Talvi (Jägerin) ist jetzt Stufe 38");
-    german.has(true, "Vermutlich läuft das Spiel auf Deutsch");
+    german.has(true, "Dein Spiel läuft nicht auf Englisch.");
     // So klingt es in anderen Sprachen. Erfundene Namen, der Satzbau stammt aus offenen Projekten für Path of Exile 1.
     for (String line : List.of(": Talvi (Chasseuse) a atteint le niveau 36", ": Talvi (Cazadora) es ahora nivel 36", ": Talvi (Caçadora) chegou no nível 36", ": Talvi (Охотница) достигает 36 уровня", ": Talvi（ハントレス）は現在レベル36です")) {
       var other = rig();
       other.zone("G3_town", 33, 1);
       other.line(line);
-      other.has(true, "Vermutlich läuft das Spiel auf Deutsch");
+      other.has(true, "Dein Spiel läuft nicht auf Englisch.");
       Checks.check(other.app.hero().level() == 0, "Kein Level aus einer Sprache, die Vadem nicht liest");
     }
     // Deutsch versteht Vadem zum Teil: Level, Klasse und Tod ja, Quests und Bosse nicht. Darauf weist es hin.
@@ -191,18 +191,20 @@ public class LogTest {
     var plain = rig();
     plain.zone("G3_town", 33, 1);
     for (String line : List.of(": Talvi (Huntress) is now level 36", ": Mira has joined the area.", ": Talvi has been slain.", ": 3 Death Crystals remaining")) plain.line(line);
-    plain.has(false, "Vermutlich läuft das Spiel auf Deutsch");
+    plain.has(false, "Dein Spiel läuft nicht auf Englisch.");
     var zones = List.of("G3_1", "G3_3", "G3_2_1", "G3_5", "G3_6_1", "G3_6_2", "G3_7");
     var silent = rig();
     for (int i = 0; i < 5; i++) silent.zone(zones.get(i), 35, 10 + i);
-    silent.has(false, "Vermutlich läuft das Spiel auf Deutsch");
+    silent.has(false, "Dein Level stand noch nicht im Log.");
     silent.zone(zones.get(5), 35, 15);
-    silent.has(true, "Vermutlich läuft das Spiel auf Deutsch");
+    silent.has(true, "Dein Level stand noch nicht im Log.");
+    silent.has(false, "nicht auf Englisch");
     var english = rig();
     english.zone(zones.get(0), 35, 10);
     english.line(": Freundin has joined the area.");
     for (int i = 1; i < zones.size(); i++) english.zone(zones.get(i), 35, 10 + i);
-    english.has(false, "Vermutlich läuft das Spiel auf Deutsch");
+    english.has(false, "Dein Spiel läuft nicht auf Englisch.");
+    english.has(false, "Dein Level stand noch nicht im Log.");
   }
 
   private static void wrongFile() throws Exception {

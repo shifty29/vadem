@@ -719,7 +719,7 @@ final class Progress {
     var delivery = guide.deliveryOf(step);
     if (delivery != null && isDone(delivery)) return true;
     String with = step.get("mit");
-    if (!with.isEmpty() && guide.sections().stream().flatMap(s -> s.steps().stream()).anyMatch(s -> s.title().equals(with) && isDone(s))) return true;
+    if (!with.isEmpty() && guide.sections().stream().flatMap(s -> s.steps().stream()).anyMatch(s -> s.id().equals(with) && isDone(s))) return true;
     return doneCache.computeIfAbsent(step, this::isDoneByLog);
   }
 
@@ -1104,7 +1104,7 @@ final class Progress {
 
   /** Die Stelle im Verlauf, an der ein Schritt geschafft war, vom Spieler abgehakt oder vom Spiel gemeldet, oder -1. */
   private int doneAt(String title) {
-    var step = guide.sections().stream().flatMap(s -> s.steps().stream()).filter(s -> s.title().equals(title)).findFirst().orElse(null);
+    var step = guide.sections().stream().flatMap(s -> s.steps().stream()).filter(s -> s.id().equals(title)).findFirst().orElse(null);
     if (step == null) return -1;
     if (ticked.containsKey(step.key())) return ticked.get(step.key());
     String signals = step.get("fertig");

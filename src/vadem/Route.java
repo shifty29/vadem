@@ -14,6 +14,8 @@ import java.util.stream.Stream;
 record Route(Guide guide, Progress progress) {
   private static final int MANY_DEATHS = 2;
   private static final int FAR_BEHIND = 3;
+  /** So viele Zeichen passen im kleinen Fenster in zwei Zeilen. */
+  private static final int NOTE = 72;
   /** Wo man nachsieht: Boni mit eigenem Symbol stehen im Ring des Passivbaums, Punkte haben dort keins und stehen nur auf der Weltkarte. */
   static final String IN_RING = "Drück im Spiel P. In der Mitte des Passivbaums liegen rund um das Bild deiner Klasse kleine Symbole für dauerhafte Boni. ";
   static final String ON_MAP = "Öffne im Spiel die Weltkarte (Taste U). Orte mit dauerhaftem Bonus haben dort ein kleines Zeichen. ";
@@ -211,7 +213,7 @@ record Route(Guide guide, Progress progress) {
       var next = towards(detour);
       boolean isUndecided = progress.isUndecided(detour);
       if (isHere(next) || (isGoalUndecided ? isUndecided : !isHere(step))) return isUndecided ? check(Lead.Kind.DETOUR, detour) : asksOnTheWay(next, detour) ? ask(Lead.Kind.DETOUR, next, detour)
-          : new Lead(Lead.Kind.DETOUR, next, detour, title(next, detour), way(next) == Lead.Way.HERE && !next.get("kurz").isEmpty() ? next.get("kurz") : "Danach zurück zu " + guide.nameOf(goal) + ".", null, way(next));
+          : new Lead(Lead.Kind.DETOUR, next, detour, title(next, detour), way(next) == Lead.Way.HERE ? brief(next.get("kurz"), "Danach zurück zu " + guide.nameOf(goal) + ".") : "Danach zurück zu " + guide.nameOf(goal) + ".", null, way(next));
     }
     if (isGoalUndecided) return check(Lead.Kind.AIM, goal);
     var story = next();
@@ -220,6 +222,11 @@ record Route(Guide guide, Progress progress) {
     if (asksOnTheWay(step, goal)) return ask(Lead.Kind.AIM, step, goal);
     var offer = offer(goal, step);
     return new Lead(Lead.Kind.AIM, step, goal, title(step, goal), isHere(step) ? alongside(step, story, offer) : offer == null ? "" : opportunity(offer), offer, way(step));
+  }
+
+  /** Rat und Rückweg zusammen, wenn beides in zwei kurze Zeilen passt. Sonst ist der Rat wichtiger. */
+  private static String brief(String advice, String back) {
+    return advice.isEmpty() || back.isEmpty() ? advice + back : advice.length() + back.length() < NOTE ? advice + " " + back : advice;
   }
 
   /** Vielleicht hat er es schon. Dann schickt ihn niemand los, und abgehakt ist es deshalb auch nicht. Das gilt für das Ziel und für den Abstecher gleich. */
@@ -245,7 +252,7 @@ record Route(Guide guide, Progress progress) {
   private Lead withoutAim() {
     var side = side();
     var story = next();
-    if (side != null) return new Lead(Lead.Kind.SIDE, side, sideGoal(), headline(side), !side.get("kurz").isEmpty() ? side.get("kurz") : story == null ? "" : "Hauptweg: " + headline(story), null, Lead.Way.HERE);
+    if (side != null) return new Lead(Lead.Kind.SIDE, side, sideGoal(), headline(side), brief(side.get("kurz"), story == null ? "" : "Hauptweg: " + headline(story)), null, Lead.Way.HERE);
     if (story == null) return null;
     // In einer Prüfung steht ein freiwilliger Schritt da.
     return new Lead(story.isStory() ? Lead.Kind.MAIN : Lead.Kind.SIDE, story, story.isStory() ? null : story, headline(story), "", null, way(story));
@@ -415,7 +422,7 @@ record Route(Guide guide, Progress progress) {
     for (var section : guide.sections()) {
       if (section.index() < last || Progress.isSide(section) || !section.isPlace()) continue;
       for (var step : section.steps()) if (step.isStory() && !shown.contains(step) && !progress.isDone(step))
-        return guide.before(section).stream().allMatch(s -> progress.isDone(s) || shown.stream().anyMatch(x -> x.equals(s) || x.get("mit").equals(s.title()))) ? step
+        return guide.before(section).stream().allMatch(s -> progress.isDone(s) || shown.stream().anyMatch(x -> x.equals(s) || x.get("mit").equals(s.id()))) ? step
             : ahead(openElsewhere().stream().filter(s -> !shown.contains(s)).toList());
     }
     return null;
@@ -579,7 +586,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Führt der Schritt nur in das nächste Gebiet? */
   static boolean isWayOut(Guide.Step step) {
-    return (step.get("ausgang").equals("ja") || step.title().matches(".*(Eingang|Ausgang|Weiter|Durch|Abstieg).*")) && !step.section().get("weiter").isEmpty();
+    return (step.get("ausgang").equals("ja") || step.id().matches(".*(Eingang|Ausgang|Weiter|Durch|Abstieg).*")) && !step.section().get("weiter").isEmpty();
   }
 
   /** Wie man in das Gebiet kommt, je nachdem was schon besucht wurde. */

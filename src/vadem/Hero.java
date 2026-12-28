@@ -247,6 +247,11 @@ final class Hero {
     return isTranslated;
   }
 
+  /** Kam wirklich eine Meldung, die nicht englisch ist? Sonst ist die andere Sprache nur eine Vermutung. */
+  boolean isSurelyForeign() {
+    return isOther;
+  }
+
   /**
    * Läuft das Spiel in einer anderen Sprache? Sicher ist es nach einer Meldung, die nicht englisch ist. Sonst spricht
    * dafür, dass nie ein Levelaufstieg kam: Im ersten Gebiet steigt man schon auf, später dauert ein Level länger.

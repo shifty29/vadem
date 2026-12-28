@@ -163,9 +163,40 @@ final class Advice {
   /** Wo es dieses Gem sicher gibt, je nachdem, wie weit man dort schon ist. Was im Inventar liegt, weiß Vadem nicht. */
   String whereFrom(String id) {
     var source = source(id);
-    if (source == null) return "";
+    if (source == null || !isNextFrom(source, id)) return "";
     if (app.progress().isDone(source)) return "Einen Uncut " + app.gems().type(id) + " Gem gab es schon bei „" + source.title() + "“. Sieh im Inventar und in der Truhe nach.";
     return app.gems().type(id) + " Gem: " + (app.route().towards(source).equals(source) ? source.get("tun") : source.get("quelle"));
+  }
+
+  /** Ein Fundort gibt nur ein Gem. Braucht der Build mehrere, ist es für den ersten, der noch fehlt. Läuft nach dem Fund schon einer, steckt es in dem. */
+  private boolean isNextFrom(Guide.Step source, String id) {
+    var all = permanent();
+    if (!all.contains(id)) return true;
+    var missing = missing(all);
+    return !missing.isEmpty() && missing.getFirst().equals(id) && !(app.progress().isDone(source) && missing.size() < all.size());
+  }
+
+  /** Alle Skills aus dem Build für dieses Level, die dauerhaft laufen und dafür Spirit belegen. */
+  List<String> permanent() {
+    return app.build() == null ? List.of() : app.build().skills().stream().filter(s -> s.isFor(level())).map(Build.Entry::id).filter(id -> app.gems().type(id).equals("Spirit")).distinct().toList();
+  }
+
+  /** Welche davon der Spieler noch nicht hat, soweit Vadem das weiß. */
+  private List<String> missing(List<String> ids) {
+    if (!own.skills().isEmpty()) return ids.stream().filter(id -> !own.skills().containsKey(app.gems().name(id))).toList();
+    var fresh = app.build().changes(own.skillsSeen(), level()).stream().filter(Build.Change::isNew).map(Build.Change::id).toList();
+    return ids.stream().filter(fresh::contains).toList();
+  }
+
+  /** Was alle dauerhaften Skills zusammen mindestens belegen, neben dem, was der Spieler dafür hat. Leer, wenn es nur um einen geht. */
+  String spiritTogether() {
+    var all = permanent().stream().map(app.gems()::needs).filter(java.util.Objects::nonNull).toList();
+    if (all.size() < 2) return "";
+    int needed = all.stream().mapToInt(Gems.Needs::spirit).sum();
+    var has = own.now("Spirit");
+    int earned = app.route().bonuses().stream().filter(s -> app.progress().isDone(s)).map(s -> s.get("lohn")).filter(l -> l.matches("\\+\\d+ Spirit")).mapToInt(l -> Integer.parseInt(l.substring(1, l.indexOf(' ')))).sum();
+    return (all.size() == 2 ? "Beide" : "Alle " + all.size()) + " dauerhaften Skills aus deinem Build belegen zusammen mindestens " + needed + " Spirit, manche Support Gems machen es mehr. "
+        + (has != null ? "Du hast " + has + "." : "Aus der Quest hast du bisher " + earned + ", dazu kommt, was deine Ausrüstung gibt.") + (needed > (has != null ? has : earned) ? " Reicht es nicht, schalte erst den wichtigsten ein." : "");
   }
 
   private List<String> waysTo(String skill) {

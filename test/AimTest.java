@@ -197,7 +197,7 @@ public final class AimTest {
     rig.click("gross");
     rig.click("Zuerst mitnehmen, dann zurück zu Crowbell");
     station(rig, "„Spirit mitnehmen“ geklickt", "Abstecher für +30 Spirit", "Drei kleine Altäre erledigen",
-        "Freythorn  ·  Abstecher für +30 Spirit", "Drei kleine Altäre erledigen", "Danach zurück zu Crowbell.");
+        "Freythorn  ·  Abstecher für +30 Spirit", "Drei kleine Altäre erledigen", "Dem schwarzen Rauch folgen. Danach zurück zu Crowbell.");
     rig.click("Zurück zu Crowbell");
     rig.has(true, "Für Crowbell zurück in die Hunting Grounds");
     rig.click("klein");
@@ -253,7 +253,7 @@ public final class AimTest {
         "Hunting Grounds  ·  Hauptweg", "Zurück in die Ogham Farmlands", "Dort: Eingang zu Ogham Village finden", "Freiwillig hier: Crowbell · +2 Punkte");
     rig.zone("G1_12", 11, 13);
     station(rig, "Ohne Ziel, Freythorn", "Abstecher für +30 Spirit", "Drei kleine Altäre erledigen",
-        "Freythorn  ·  Abstecher für +30 Spirit", "Drei kleine Altäre erledigen", "Hauptweg: Eingang zu Ogham Village finden");
+        "Freythorn  ·  Abstecher für +30 Spirit", "Drei kleine Altäre erledigen", "Dem schwarzen Rauch folgen. Hauptweg: Eingang zu Ogham Village finden");
     rig.has(false, "2 Punkte im Passivbaum");
     rig.line("The King in the Mists: We will meet again...");
     station(rig, "Ohne Ziel, nach dem Sieg", "Abstecher für +30 Spirit", "Gembloom Skull benutzen",

@@ -42,7 +42,7 @@ record Purpose(Guide guide, Names names) {
   }
 
   private String text(String name) {
-    return guide.pages(Guide.PEOPLE).stream().filter(s -> s.title().equals(name)).map(s -> s.get("tun")).findFirst().orElse("");
+    return guide.pages(Guide.PEOPLE).stream().filter(s -> s.id().equals(name)).map(s -> s.get("tun")).findFirst().orElse("");
   }
 
   /** In einer Zeile: Muss es sein, und was gibt es dafür? */

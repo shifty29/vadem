@@ -332,15 +332,21 @@ final class HeroTab {
    * freier Spirit und das Einschalten sind verschiedene Dinge, und Vadem kennt davon nur das Level.
    */
   private void permanent(List<String> ids) {
-    for (String id : ids.stream().filter(i -> app.gems().type(i).equals("Spirit")).distinct().toList()) {
+    var spirits = ids.stream().filter(i -> app.gems().type(i).equals("Spirit")).distinct().toList();
+    String together = spirits.isEmpty() ? "" : app.advice().spiritTogether();
+    if (!together.isEmpty()) {
+      board.heading("Spirit für alle zusammen");
+      board.text(together, 13, false, Theme.TEXT);
+    }
+    for (String id : spirits) {
       var needs = app.gems().needs(id);
       String name = app.gems().name(id);
       board.heading(name + (needs == null ? "" : " · ab Level " + needs.level()));
       String from = app.advice().whereFrom(id);
-      board.text(from.isEmpty() ? "Dafür brauchst du einen Uncut Spirit Gem." : from, 13, false, Theme.TEXT);
+      board.text(from.isEmpty() ? "Dafür brauchst du einen " + (spirits.getFirst().equals(id) ? "" : "weiteren ") + "Uncut Spirit Gem ab Level " + app.gems().tier(id) + ". Er fällt zufällig von Gegnern." : from, 13, false, Theme.TEXT);
       var source = app.advice().source(id);
       var buttons = new ArrayList<Board.Button>();
-      if (source != null && !app.progress().isDone(source) && !app.route().unclearBonuses().contains(source)) buttons.add(steps.pursue(source));
+      if (source != null && !from.isEmpty() && !app.progress().isDone(source) && !app.route().unclearBonuses().contains(source)) buttons.add(steps.pursue(source));
       if (needs != null) buttons.add(new Board.Button(window.isUnfolded(name) ? "Weniger" : "Mehr dazu", Board.Look.SECOND, window.unfold(name)));
       board.gap(7);
       if (!buttons.isEmpty()) board.buttons(buttons);

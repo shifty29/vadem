@@ -96,8 +96,13 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       return fields.getOrDefault(key, "");
     }
 
+    /** So heißt der Schritt für Vadem selbst, in Haken und Verweisen. In einer Übersetzung bleibt das der deutsche Titel (Feld „kennung“). */
+    String id() {
+      return get("kennung").isEmpty() ? title : get("kennung");
+    }
+
     String key() {
-      return section.id() + "/" + title;
+      return section.id() + "/" + id();
     }
 
     /** Das Gebiet dazu, leer, wenn es keins gibt oder der Titel es schon nennt. */
@@ -131,7 +136,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
 
     /** Geht es in diesem Schritt um den Kampf gegen diesen Boss? */
     boolean isAbout(String boss) {
-      return !get("boss").isEmpty() && title().contains(boss.startsWith("The ") ? boss.substring(4) : boss);
+      return !get("boss").isEmpty() && id().contains(boss.startsWith("The ") ? boss.substring(4) : boss);
     }
 
     boolean isBonus() {
@@ -244,7 +249,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
   }
 
   private Step titled(String title, int act) {
-    return sections.stream().filter(s -> s.act() == act).flatMap(s -> s.steps().stream()).filter(s -> s.title().equals(title)).findFirst().orElseThrow(() -> new IllegalStateException("Unbekannt unter „vorher“: " + title));
+    return sections.stream().filter(s -> s.act() == act).flatMap(s -> s.steps().stream()).filter(s -> s.id().equals(title)).findFirst().orElseThrow(() -> new IllegalStateException("Unbekannt unter „vorher“: " + title));
   }
 
   /** Worum es in diesem Schritt eigentlich geht: der Bonus oder die Abgabe, zu der er führt, sonst er selbst. */
@@ -444,7 +449,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
     for (var section : sections) for (var step : section.steps()) {
       String title = step.get("fund");
       if (title.isEmpty()) continue;
-      out.put(step, sections.stream().filter(s -> s.index() <= section.index() && s.act() == section.act()).flatMap(s -> s.steps().stream()).filter(s -> s.title().equals(title)).findFirst()
+      out.put(step, sections.stream().filter(s -> s.index() <= section.index() && s.act() == section.act()).flatMap(s -> s.steps().stream()).filter(s -> s.id().equals(title)).findFirst()
           .orElseThrow(() -> new IOException("Zu „" + step.key() + "“ fehlt der Fund: " + title)));
     }
     return out;
@@ -459,7 +464,7 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       if (!person && !line.startsWith("boss:")) continue;
       for (String part : line.substring(line.indexOf(':') + 1).split(",")) {
         String name = part.strip();
-        if (!name.isEmpty() && Character.isUpperCase(name.charAt(0)) && fights.stream().anyMatch(s -> s.isAbout(name) && (!person || s.title().contains(name + " töten")))) out.add(name);
+        if (!name.isEmpty() && Character.isUpperCase(name.charAt(0)) && fights.stream().anyMatch(s -> s.isAbout(name) && (!person || s.id().contains(name + " töten")))) out.add(name);
       }
     }
     return out.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).toList();

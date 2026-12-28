@@ -22,6 +22,7 @@
 #     herkunft: Name | Kontrolle      ein Buch mit Punkten: so heißt es, wenn Vadem fragt, woher ein gelesenes Buch war, und so sieht man es im Spiel nach.
 #               „You have received 2 Passive Skill Points“ nennt das Buch nicht. Am Fundort gilt das von dort, sonst jedes offene, in dessen Gebiet man war.
 #     ansage: Satz; Satz | Angriff | Rat      womit ein Boss einen Angriff ankündigt, für die Hilfe nach einem Tod
+#     kennung: Titel            nur in einer Übersetzung: der deutsche Titel. Haken und alle Verweise (mit, fund, vorher, geschafft) gelten dafür, nicht für den übersetzten Titel.
 #     hiess: Titel              früherer Titel, damit gespeicherte Haken nach dem Umbenennen erhalten bleiben
 #     check: Kälte, Feuer       Endboss: diese Resistenzen zählen vorher
 #     mit: Titel                gilt als erledigt, sobald dieser andere Schritt erledigt ist
@@ -419,6 +420,7 @@ level: 11
 von: G1_11
 - LOHNT | Drei kleine Altäre erledigen
   mit: The King in the Mists töten
+  kurz: Dem schwarzen Rauch folgen.
   karte: kleiner Altar
   tun: An jedem Altar die Gegner töten, ihn anklicken, neue Gegner töten. Ein Heuschreckenschwarm zeigt den Weg zum nächsten.
   weg: Schwarzer Rauch zieht vom großen Altar zu jedem kleinen, der noch fehlt.

@@ -352,7 +352,8 @@ final class NowTab {
           new Board.Button("Ja", Board.Look.MAIN, () -> app.allowUpdates(true)), new Board.Button("Nein", Board.Look.SECOND, () -> app.allowUpdates(false)));
     } else if (app.hero().isForeign() && app.settings().get("sprachhinweis", 1) == 1) {
       ask(app.hero().isTranslated() ? "Dein Spiel läuft nicht auf Englisch. Gebiete, Level und Tode erkennt Vadem trotzdem, nach Quests und Bossen fragt es dich."
-              : "Vadem sieht dein Level nicht. Vermutlich läuft das Spiel auf Deutsch. Level, Punkte und Bosse erkennt Vadem nur in der englischen Fassung, Gebiete in beiden.",
+              : app.hero().isSurelyForeign() ? "Dein Spiel läuft nicht auf Englisch. Gebiete erkennt Vadem trotzdem, nach Level, Quests und Bossen fragt es dich."
+              : "Dein Level stand noch nicht im Log. Läuft dein Spiel auf Englisch, kommt es mit dem nächsten Aufstieg von selbst.",
           new Board.Button("Verstanden", Board.Look.SECOND, window.then(() -> app.settings().set("sprachhinweis", 0))));
     } else if (app.settings().isKeyQuestionOpen() && app.hero().level() > 1 && app.route().isInTown()) {
       ask("Vadem kann zur Seite rücken, wenn du im Spiel Inventar oder Skills öffnest, und ein Teil gleich nach Strg+C zeigen. Dafür prüft es, ob du gerade " + letters()

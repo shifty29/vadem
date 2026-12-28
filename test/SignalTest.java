@@ -351,8 +351,8 @@ public class SignalTest {
       String main = app.route().next().title();
       Checks.check(rig.lead().equals(place[1]) && big.contains("Hauptweg: " + main), place[0] + ": " + rig.lead() + ", Hauptweg: " + main);
       rig.click("klein");
-      Checks.check0(rig.brief().equals(place[1]) && rig.texts().contains("Hauptweg: " + main), "Klein: " + rig.texts());
-      if (place[0].equals("G5_6")) Shots.save0(app, "nebengebiet-klein");
+      Checks.check0(rig.brief().equals(place[1]) && rig.texts().stream().anyMatch(t -> t.endsWith("Hauptweg: " + main)), "Klein: " + rig.texts());
+      if (place[0].equals("G5_6") || place[0].equals("G1_12")) Shots.save0(app, "nebengebiet-klein-" + place[0]);
       rig.click("gross");
       if (place[0].equals("G5_6")) Shots.save0(app, "nebengebiet");
       rig.click("Hauptweg: " + main);

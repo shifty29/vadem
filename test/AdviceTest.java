@@ -168,6 +168,7 @@ public class AdviceTest {
     rig.line("The Hooded One: Allow me to clear your mind.");
     rig.has(true, "Er bringt dich nach Akt 2");
     skills(folder);
+    spirit(folder);
     groups(folder);
   }
 
@@ -332,6 +333,39 @@ public class AdviceTest {
     early.click("Charakter");
     early.click("Skills");
     early.has(true, "Support Gems: Fire Attunement. Rapid Clip gibt es erst in Gebieten ab Level 45.");
+  }
+
+  /** Mehrere dauerhafte Skills: Das eine sichere Gem ist nur für einen davon, und der Spirit zählt zusammen. */
+  private static void spirit(Path folder) throws Exception {
+    var rig = rig(folder, "spirit");
+    var own = Files.createDirectories(folder.resolve("spirit").resolve("Builds"));
+    Files.writeString(own.resolve("Probe.build"), """
+        {"name": "Probe", "skills": [
+          {"id": "Metadata/Items/Gem/SkillGemFragmentationRounds", "level_interval": [1, 100]},
+          {"id": "Metadata/Items/Gems/SkillGemHeraldOfAsh", "level_interval": [16, 100]},
+          {"id": "Metadata/Items/Gems/SkillGemArcaneParry", "level_interval": [18, 100]},
+          {"id": "Metadata/Items/Gems/SkillGemAttrition", "level_interval": [30, 100]}]}
+        """);
+    rig = new Rig(copy(folder, "spirit", "spirit2"), rig.log, true);
+    rig.zone("G1_4", 5, 9);
+    rig.line(": Talvi (Ranger) is now level 18");
+    var advice = rig.app.advice();
+    same(2, advice.permanent().size(), "Zwei laufen dauerhaft auf Level 18");
+    String ash = "Metadata/Items/Gems/SkillGemHeraldOfAsh";
+    String parry = "Metadata/Items/Gems/SkillGemArcaneParry";
+    Checks.check(advice.whereFrom(ash).contains("Spirit Gem (Level 4)") && advice.whereFrom(parry).isEmpty(), "Nur der erste bekommt das sichere Gem: " + advice.whereFrom(ash));
+    rig.click("Charakter");
+    rig.click("Skills Fragmentation Rounds, Herald of Ash, Arcane Parry");
+    rig.has(true, "belegen zusammen mindestens 60 Spirit");
+    rig.has(true, "Aus der Quest hast du bisher 0");
+    rig.has(true, "Dafür brauchst du einen weiteren Uncut Spirit Gem ab Level 4.");
+    Shots.save(Shots.shot(rig.app, true), "spirit-zusammen");
+    rig.click("Habe ich umgestellt");
+    rig.app.remember("haken G1_12/Gembloom Skull benutzen");
+    rig.line(": Talvi (Ranger) is now level 30");
+    same(3, advice.permanent().size(), "Auf Level 30 drei");
+    Checks.check(advice.whereFrom("Metadata/Items/Gems/SkillGemAttrition").isEmpty(), "Das Gem aus Freythorn steckt schon in einem anderen Skill");
+    Checks.check(advice.spiritTogether().contains("mindestens 90 Spirit") && advice.spiritTogether().contains("bisher 30"), advice.spiritTogether());
   }
 
   static Path copy(Path folder, String from, String to) throws Exception {
