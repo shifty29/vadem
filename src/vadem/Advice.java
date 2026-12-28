@@ -231,7 +231,12 @@ final class Advice {
     int behind = zone - level;
     var place = app.guide().sections().stream().filter(s -> s.id().equals(app.progress().zone)).findFirst().orElse(null);
     boolean isMap = app.route().isEndgame() && Atlas.isMap(app.progress().zone);
-    if (level == 0 || place == null && !isMap || app.route().isInTown() || behind <= LEVELS_FINE) return;
+    if (level == 0 || place == null && !isMap || app.route().isInTown()) return;
+    // So weit darüber gibt es noch volle Erfahrung: drei Level und eins mehr für je 16 eigene.
+    int over = -behind - LEVELS_FINE - level / 16;
+    if (over > LEVELS_FINE && place != null && place.hasStory() && app.progress().aim() == null)
+      out.add(new Tip(Topic.LEVEL, "unique", "Hier nur durchlaufen", "Deutlich weniger Erfahrung", "Du bist Level " + level + ", das Gebiet hat Level " + zone + ". Weiter vorn steigst du schneller auf.", List.of(), 30, false, null));
+    if (behind <= LEVELS_FINE) return;
     var tip = isMap ? easierMap("Du bist Level " + level + ", die Karte hat Level " + zone + ". Bis zu drei Level Abstand sind gut machbar.") : levelUp(place, "Du bist Level " + level + ", das Gebiet hat Level " + zone + ". Bis zu drei Level Abstand sind gut machbar.");
     out.add(new Tip(tip.topic(), tip.icon(), tip.title(), tip.where(), tip.why(), tip.ways(), behind > LEVELS_RISKY ? 88 : 45, false, null));
   }
