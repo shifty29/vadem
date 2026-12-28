@@ -2,10 +2,10 @@ Vadem sagt dir jetzt, was ein Tausch kostet, lädt Builds mit mehreren Stufen un
 
 **Ausrüstung**
 
-- **Was danach nicht mehr geht, steht zuerst:** Fehlt dir nach einem Tausch Stärke, Geschick, Intelligenz, Spirit, eine Resistenz oder ein Platz für einen Charm, siehst du es vor dem Vergleich der Zahlen. Fehlt nur wenig, steht dabei, welche Rune oder wie viele Punkte im Passivbaum es ausgleichen
+- **Was danach nicht mehr geht, steht zuerst:** Fehlt dir nach einem Tausch Stärke, Geschick, Intelligenz, Spirit, eine Resistenz oder ein Platz für einen Charm, siehst du es vor dem Vergleich der Zahlen. Fehlt nur wenig, steht dabei, welche Rune oder wie viele Punkte im Passivbaum es ausgleichen. Bei Ringen und anderen Teilen mit mehreren Plätzen sagt Vadem, an welchem Platz etwas ausfällt
 - **Alle Waffensätze:** Aus Path of Building liest Vadem jetzt auch den zweiten und dritten Waffensatz, den dritten Ring und alle Charms
 - **Runen:** Hat ein Teil einen freien Platz, steht da, welche Rune darin hilft
-- **Waystones:** Woran man in der Karte stirbt, steht einzeln da, in normalen Worten. Was sie nur mühsamer macht, passt in eine Zeile
+- **Waystones:** Woran man in der Karte stirbt, steht einzeln da, in normalen Worten. Was sie nur mühsamer macht, passt in eine Zeile. Was Vadem nicht kennt, steht im Wortlaut da
 
 **Builds**
 
@@ -21,7 +21,7 @@ Vadem sagt dir jetzt, was ein Tausch kostet, lädt Builds mit mehreren Stufen un
 
 **Behoben**
 
-- Nach Strg+C liest Vadem nichts mehr, sobald du das Spiel verlässt, auch wenn du gleich zurückkommst
+- Nach Strg+C liest Vadem nichts mehr, sobald das Spiel meldet, dass du es verlassen hast, auch wenn du gleich zurückkommst. Dasselbe gilt, wenn das Log des Spiels gerade fehlt oder neu anfängt
 - Manche magischen Teile hielt Vadem für etwas anderes, zum Beispiel eine Crown Mace für einen Helm
 - Teile, deren Anforderungen du nicht erfüllst, liest Vadem jetzt richtig
 - Quarterstaff und Trap brauchen beide Hände

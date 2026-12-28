@@ -88,7 +88,7 @@ weiter: G6_5
   ausgang: ja
   tun: Mit dem Hooded One reden, dann hinein.
   weg: Direkt neben dem Wegpunkt.
-  punkt: Eingang bleibt zu | Dann fehlt noch ein Kokon. Die Questliste nennt den Traum.
+  punkt: Eingang bleibt zu | Dann fehlt noch ein Kokon. Die Questliste nennt den Traum. In Vadem öffnest du ihn unter „Nachschlagen“ › „Alle Gebiete“ › „Akt 6“ wieder.
 
 == G6_5 | Oriana's Dream
 level: 63

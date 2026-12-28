@@ -365,6 +365,13 @@ public class BackTest {
     go(late, "G5_12");
     late.has(false, "Geheimer Eingang zum Den of Pleasure");
     late.has(true, "Ausgang zu Cradle of the Nine finden");
+    // War man in allen drei Träumen, steht vor dem Eingang, was hilft, wenn er zubleibt. Der Weg darunter ist genau dieser.
+    var gate = rig(61, "G6_1", "G6_2", "G6_1", "G6_3", "G6_1", "G6_4", "G6_1");
+    for (String done : List.of("G6_2/Asala töten, Kokon öffnen", "G6_3/Doryani töten, Kokon öffnen", "G6_4/Tavakai töten, Kokon öffnen")) gate.app.remember("haken " + done);
+    gate.app.refresh();
+    gate.has(true, "Nach allen drei Träumen: Oriana's Dream");
+    if (gate.texts().stream().noneMatch(t -> t.contains("Eingang bleibt zu"))) gate.click("Mehr dazu");
+    gate.has(true, "In Vadem öffnest du ihn unter „Nachschlagen“ › „Alle Gebiete“ › „Akt 6“ wieder.");
     // Vertan: Tavakai ist noch gar nicht frei. Unter „Nachschlagen“ wieder öffnen, dann ist er wieder dran.
     var dream = rig(61, "G6_1", "G6_4", "G6_1");
     for (String done : List.of("Asala's Dream", "Doryani's Dream")) dream.app.remember("haken G6_1/" + done + " machen");
