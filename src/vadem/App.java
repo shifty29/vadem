@@ -82,7 +82,7 @@ public final class App {
     copying.setRepeats(false);
     session = new Session(guide, storage, settings, messages, logFile, this::onFocus, this::refresh);
     builds = new Builds(storage, settings, messages, tiers, this::hero, this::refresh);
-    own = new Belongings(settings, this::hero, builds, tree, tiers, gearCheck, this::refresh);
+    own = new Belongings(settings, this::hero, builds, tiers, gearCheck, this::refresh);
     keys = new Keys(settings, this::onKey, this::onPress, this::refresh);
     opener = new Opener(programFolder, storage.folder(), messages, this::refresh);
     guideWindow = new GuideWindow(this);

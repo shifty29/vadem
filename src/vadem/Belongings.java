@@ -1,6 +1,7 @@
 package vadem;
 
 import java.util.LinkedHashMap;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -26,16 +27,14 @@ final class Belongings {
   private final Settings settings;
   private final Supplier<Hero> hero;
   private final Builds builds;
-  private final Tree tree;
   private final Tiers tiers;
   private final GearCheck gearCheck;
   private final Runnable changed;
 
-  Belongings(Settings settings, Supplier<Hero> hero, Builds builds, Tree tree, Tiers tiers, GearCheck gearCheck, Runnable changed) {
+  Belongings(Settings settings, Supplier<Hero> hero, Builds builds, Tiers tiers, GearCheck gearCheck, Runnable changed) {
     this.settings = settings;
     this.hero = hero;
     this.builds = builds;
-    this.tree = tree;
     this.tiers = tiers;
     this.gearCheck = gearCheck;
     this.changed = changed;
@@ -66,7 +65,7 @@ final class Belongings {
   /** Was der Charakter dort trägt, soweit es bekannt ist, sonst null. Neben einer Waffe für zwei Hände zählt in der zweiten nichts. */
   Item worn(GearCheck.Place place) {
     var item = saved(place);
-    return place.isOffhand() && item != null && !gearCheck.fits(saved(place.otherHand()), item, hasGiantsBlood()) ? null : item;
+    return place.isOffhand() && item != null && !gearCheck.fits(saved(place.otherHand()), item, passives()) ? null : item;
   }
 
   private Item saved(GearCheck.Place place) {
@@ -78,9 +77,8 @@ final class Belongings {
     return item.text().replace("\n", LINE_END);
   }
 
-  /** Mit diesem Punkt im Passivbaum passt neben große Äxte, Keulen und Schwerter noch etwas in die zweite Hand. */
-  private boolean hasGiantsBlood() {
-    return hero.get().progress().passives().stream().map(tree::node).anyMatch(n -> n != null && n.name().equals("Giant's Blood"));
+  private Collection<String> passives() {
+    return hero.get().progress().passives();
   }
 
   /** Trägt der Charakter dort sicher nichts? */
@@ -125,13 +123,13 @@ final class Belongings {
     if (place.otherHand() == null) return null;
     boolean weapon = place.isWeapon();
     var other = worn(place.otherHand());
-    return other == null || gearCheck.fits(weapon ? item : other, weapon ? other : item, hasGiantsBlood()) ? null : other;
+    return other == null || gearCheck.fits(weapon ? item : other, weapon ? other : item, passives()) ? null : other;
   }
 
   /** Kann neben dieser Waffe etwas in der zweiten Hand stecken? Neben einem Bow nur ein Quiver. */
   boolean leavesHandFree(Item weapon) {
     var base = gearCheck.bases().of(weapon);
-    return base != null && (!GearCheck.isTwoHanded(base) || hasGiantsBlood() && base.group().startsWith("Two Hand"));
+    return base != null && (GearCheck.leavesHandFree(base, passives()));
   }
 
   /** Die Waffe, für die es Kauftipps gibt: selbst gewählt, sonst die getragene, sonst aus dem Build, sonst die übliche der Klasse. */

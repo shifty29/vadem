@@ -135,10 +135,17 @@ public class KnownTest {
     var quiver = new Item("Item Class: Quivers\nRarity: Normal\nBroadhead Quiver\n--------\nItem Level: 5\n");
     var focus = new Item(FOCUS);
     Checks.check(check.bases().of(maul) != null && check.bases().of(bow) != null && check.bases().of(quiver) != null, "Die Teile sind bekannt");
-    Checks.check(!check.fits(maul, focus, false) && check.fits(maul, focus, true), "Große Keule: zweite Hand nur mit Giant's Blood frei");
-    Checks.check(!check.fits(new Item(GearTest.CROSSBOW), focus, true), "Eine Crossbow braucht immer beide");
-    Checks.check(check.fits(bow, quiver, false) && !check.fits(bow, focus, false) && !check.fits(new Item(WAND), quiver, false), "Quiver nur zum Bogen");
-    Checks.check(check.fits(null, focus, false), "Ohne bekannte Waffe gilt, was der Spieler gezeigt hat");
+    Checks.check(!check.fits(maul, focus, List.of()) && check.fits(maul, focus, List.of("passive_keystone_giants_blood")), "Große Keule: zweite Hand nur mit Giant's Blood frei");
+    Checks.check(!check.fits(new Item(GearTest.CROSSBOW), focus, List.of("passive_keystone_giants_blood")), "Eine Crossbow braucht immer beide");
+    Checks.check(check.fits(bow, quiver, List.of()) && !check.fits(bow, focus, List.of()) && !check.fits(new Item(WAND), quiver, List.of()), "Quiver nur zum Bogen");
+    var base = "Item Class: %s\nRarity: Normal\n%s\n--------\nItem Level: 40\n";
+    var staff = new Item(base.formatted("Staves", "Ashen Staff"));
+    var talisman = new Item(base.formatted("Talismans", "Changeling Talisman"));
+    var sceptre = new Item(base.formatted("Sceptres", "Rattling Sceptre"));
+    Checks.check(!check.fits(staff, focus, List.of()) && check.fits(staff, focus, List.of("AscendancySorceress3Notable5_")) && !check.fits(maul, focus, List.of("AscendancySorceress3Notable5_")), "Focus neben einem Staff nur mit Instruments of Power");
+    Checks.check(!check.fits(talisman, sceptre, List.of()) && check.fits(talisman, sceptre, List.of("passive_keystone_lord_of_the_wilds")) && !check.fits(talisman, focus, List.of("passive_keystone_lord_of_the_wilds")), "Sceptre neben einem Talisman nur mit Lord of the Wilds");
+    Checks.check(!check.fits(bow, new Item(WAND), List.of()) && check.fits(bow, new Item(WAND), List.of("passive_keystone_arcane_archery")), "Wand neben einem Bow nur mit Arcane Archery");
+    Checks.check(check.fits(null, focus, List.of()), "Ohne bekannte Waffe gilt, was der Spieler gezeigt hat");
     // So lag es in älteren Ständen: beides gemerkt.
     app.settings().set("teil.Talvi.weapon", GearTest.CROSSBOW.replace("\n", " ¶ "));
     same(21, app.advice().resistance(COLD), "Auch ein alter Stand zählt nur, was zusammen geht");

@@ -1,6 +1,7 @@
 package vadem;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.ToIntFunction;
@@ -91,20 +92,32 @@ final class GearCheck {
   /** Neben diesen bleibt die zweite Hand leer. */
   private static final List<String> BOTH_HANDS = List.of("Crossbow", "Quarterstaff", "Staff", "Talisman", "Trap");
 
+  /** Mit diesem Punkt im Passivbaum passt neben eine Waffe, was sonst nicht geht. other ist leer, wenn es für alles gilt. Quelle: Export des Passivbaums von GGG, 1.0. */
+  private record Grip(String passive, String weapon, String other) {}
+
+  private static final List<Grip> GRIPS = List.of(new Grip("passive_keystone_giants_blood", "Two Hand", ""), new Grip("passive_keystone_lord_of_the_wilds", "Talisman", "Sceptre"),
+      new Grip("passive_keystone_arcane_archery", "Bow", "Wand"), new Grip("AscendancySorceress3Notable5_", "Staff", "Focus"));
+
+  /** Kann neben dieser Waffe überhaupt etwas in der zweiten Hand stecken? */
+  static boolean leavesHandFree(Bases.Base weapon, Collection<String> passives) {
+    return !isTwoHanded(weapon) || GRIPS.stream().anyMatch(p -> passives.contains(p.passive()) && weapon.group().startsWith(p.weapon()));
+  }
+
   static boolean isTwoHanded(Bases.Base base) {
     return base.group().startsWith("Two Hand") || BOTH_HANDS.contains(base.group());
   }
 
   /**
    * Geht das zusammen: diese Waffe und dieses Teil in der zweiten Hand? Ein Quiver gehört zu einem Bow, alles andere
-   * neben eine Waffe für eine Hand. giant steht für „Giant's Blood“, damit reicht auch für große Waffen eine Hand.
+   * neben eine Waffe für eine Hand. passives sind die Punkte des Charakters, denn einige erlauben mehr.
    */
-  boolean fits(Item weapon, Item offhand, boolean giant) {
+  boolean fits(Item weapon, Item offhand, Collection<String> passives) {
     var first = weapon == null ? null : bases.of(weapon);
     var second = bases.of(offhand);
     if (first == null || second == null) return true;
+    if (GRIPS.stream().anyMatch(p -> passives.contains(p.passive()) && first.group().startsWith(p.weapon()) && second.group().startsWith(p.other()))) return true;
     if (first.group().equals("Bow") || second.group().equals("Quiver")) return first.group().equals("Bow") && second.group().equals("Quiver");
-    return !isTwoHanded(first) || giant && first.group().startsWith("Two Hand");
+    return !isTwoHanded(first);
   }
 
   Result check(Item item, Bases.Base base, int level) {
