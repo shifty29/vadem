@@ -30,6 +30,9 @@ public class SwapTest {
       try {
         swaps(new Rig(folder.resolve("daten"), folder.resolve("Client.txt"), true));
         hands(new Rig(folder.resolve("daten2"), folder.resolve("Client2.txt"), true));
+        rings(new Rig(folder.resolve("daten3"), folder.resolve("Client3.txt"), true));
+        blocked(new Rig(folder.resolve("daten4"), folder.resolve("Client4.txt"), true));
+        contradictions(folder);
       } catch (Exception e) {
         throw new IllegalStateException(e);
       }
@@ -118,7 +121,7 @@ public class SwapTest {
     values(rig, "Level=20;Dex=75;ReqDex=58");
     same(List.of("! Danach hast du 53 Geschick. Ein Skill oder Support Gem braucht 58 und fällt dann aus. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, strong), "Der höchste Bedarf steckt in keinem Teil");
     values(rig, "Level=20;Dex=30;ReqDex=40");
-    same("! Danach hast du 8 Geschick, noch weniger als jetzt. Waffe „Gale Arch“ braucht 40.", effects(rig, GearCheck.Place.BODY, strong).getLast(), "Schon vorher zu wenig");
+    same(List.of("! Ohne das alte Teil hast du 8 Geschick. Das neue Teil braucht 21, Waffe „Gale Arch“ 40. Hol dir zuerst 32 Geschick."), effects(rig, GearCheck.Place.BODY, strong), "Schon vorher zu wenig, und das neue Teil geht auch nicht");
     values(rig, "Level=12;Dex=61;ReqDex=40");
     same("! Danach hast du etwa 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum.", effects(rig, GearCheck.Place.BODY, strong).getFirst(), "Eingelesen vor acht Leveln: nur etwa");
     rig.app.settings().forget("werte.Talvi");
@@ -162,6 +165,134 @@ public class SwapTest {
     Checks.check(fire.size() == 1 && fire.getFirst().startsWith("Feuer-Resistenz danach etwa ") && fire.getFirst().endsWith("Gut sind hier " + wanted + " %."), "Feuer fällt unter das Nötige: " + fire);
     rig.app.showItem(Copied.of(part("Rings", "Better Frost", "Sapphire Ring", "", "+70% to Cold Resistance", "+50 to maximum Life")));
     rig.has(false, "-Resistenz danach");
+  }
+
+  private static Rig start(Rig rig, String values) throws Exception {
+    rig.app.allowUpdates(false);
+    rig.app.allowItems(true);
+    rig.zone("G1_1", 1, 5);
+    rig.line(": Talvi (Ranger) is now level 20");
+    rig.app.own().wear(GearCheck.Place.WEAPON, new Item(BOW));
+    if (!values.isEmpty()) values(rig, values);
+    return rig;
+  }
+
+  private static String ring(String name, String... lines) {
+    return part("Rings", name, "Iron Ring", "", lines);
+  }
+
+  private static List<String> shown(Rig rig, String text) {
+    rig.app.showItem(Copied.of(text));
+    return rig.texts().stream().filter(t -> t.contains("Danach hast du") || t.contains("tauschen.") || t.contains("ist frei.")).toList();
+  }
+
+  // ---------- Zwei Plätze für dasselbe Teil ----------
+
+  private static void rings(Rig rig) throws Exception {
+    System.out.println("-- Ringe: Die Folge gehört zu ihrem Platz");
+    start(rig, "");
+    var own = rig.app.own();
+    String deft = ring("Deft Loop", "+22 to Dexterity");
+    String calm = ring("Calm Loop", "+15 to maximum Life");
+    String fresh = ring("New Loop", "+60 to maximum Life");
+    String fails = "Danach hast du 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr.";
+    String remedy = " Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum.";
+    own.wear(GearCheck.Place.RING, new Item(deft));
+    own.wear(GearCheck.Place.RING2, new Item(calm));
+    values(rig, "Level=20;Dex=61;ReqDex=40");
+    same(List.of("Ring rechts tauschen. Ring links: " + fails), shown(rig, fresh), "Links fiele der Bogen aus");
+    rig.has(true, "Trage ich, links");
+    rig.has(true, "Trage ich, rechts");
+    Shots.save(Shots.shot(rig.app, false), "ring-seite");
+    own.wear(GearCheck.Place.RING, new Item(calm));
+    own.wear(GearCheck.Place.RING2, new Item(deft));
+    values(rig, "Level=20;Dex=61;ReqDex=40");
+    same(List.of("Ring links tauschen. Ring rechts: " + fails), shown(rig, fresh), "Und umgekehrt");
+    rig.app.settings().set("teil.Talvi.ring", "nichts");
+    same(List.of("Ring links ist frei. Ring rechts: " + fails), shown(rig, fresh), "Links trägt er nichts");
+    own.wear(GearCheck.Place.RING, null);
+    values(rig, "Level=20;Dex=61;ReqDex=40");
+    same(List.of("Ring rechts: " + fails + remedy), shown(rig, fresh), "Was links steckt, weiß Vadem nicht. Dann rät es dort auch nicht dazu");
+    own.wear(GearCheck.Place.RING, new Item(deft));
+    values(rig, "Level=20;Dex=61;ReqDex=40");
+    same(List.of(fails + remedy), shown(rig, fresh), "An beiden dasselbe: einmal sagen");
+    own.wear(GearCheck.Place.RING, new Item(deft.replace("22", "25")));
+    values(rig, "Level=20;Dex=61;ReqDex=40");
+    same(2, shown(rig, fresh).size(), "An beiden verschieden: jeder Platz für sich");
+    own.wear(GearCheck.Place.RING, new Item(calm));
+    own.wear(GearCheck.Place.RING2, new Item(calm.replace("Calm", "Other")));
+    values(rig, "Level=20;Dex=61;ReqDex=40");
+    same(List.of(), shown(rig, fresh), "An beiden ungefährlich: nichts davon");
+    own.wear(GearCheck.Place.RING3, new Item(deft));
+    values(rig, "Level=20;Dex=61;ReqDex=40");
+    same(List.of("Dritter Ring: " + fails + remedy), shown(rig, fresh), "Der dritte Ring, zwei andere gehen");
+    own.wear(GearCheck.Place.RING2, new Item(deft));
+    values(rig, "Level=20;Dex=61;ReqDex=40");
+    same(List.of("Ring links tauschen. Ring rechts: " + fails, "Dritter Ring: " + fails), shown(rig, fresh), "Nur einer geht");
+    rig.click("Trage ich, rechts");
+    same("New Loop", own.worn(GearCheck.Place.RING2).name(), "Wer trotzdem rechts tauscht, kann das festhalten");
+    same(39, own.now("Dex"), "Und Vadem rechnet damit weiter");
+  }
+
+  // ---------- Das neue Teil selbst ist noch nicht tragbar ----------
+
+  private static void blocked(Rig rig) throws Exception {
+    System.out.println("-- Neue Brust und Bogen brauchen beide mehr, als ohne die alte da ist");
+    start(rig, "");
+    rig.app.own().wear(GearCheck.Place.BODY, new Item(chest("Old Coat", "+22 to Dexterity")));
+    String next = chest("New Coat", "+22 to Strength", "+60 to maximum Life").replace("21 Dex", "40 Dex").replace("Requires", "Sockets: S \n--------\nRequires");
+    values(rig, "Level=20;Str=30;Dex=61;Int=15;ReqDex=40");
+    same(List.of("! Ohne das alte Teil hast du 39 Geschick. Das neue Teil braucht 40, Waffe „Gale Arch“ auch. Hol dir zuerst 1 Geschick, zum Beispiel mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, next), "Eine Warnung für beides, ohne Rune im neuen Teil");
+    rig.app.showItem(Copied.of(next));
+    rig.has(false, "Adept Rune");
+    rig.has(true, "Vor dem Tausch hast du 61 Geschick.");
+    Shots.save(Shots.shot(rig.app, false), "brust-zuerst");
+    // Ein anderes Teil mit freiem Platz trägt er schon. Dort hilft die Rune sofort.
+    rig.app.own().wear(GearCheck.Place.GLOVES, new Item(part("Gloves", "Plain Grip", "Suede Bracers", "Evasion Rating: 20\n--------\nSockets: S \n--------", "+10 to maximum Life")));
+    values(rig, "Level=20;Str=30;Dex=61;Int=15;ReqDex=40");
+    same("! Ohne das alte Teil hast du 39 Geschick. Das neue Teil braucht 40, Waffe „Gale Arch“ auch. Hol dir zuerst 1 Geschick, zum Beispiel mit einem Attribute-Punkt im Passivbaum oder einer Lesser Adept Rune im freien Platz (Handschuhe).", effects(rig, GearCheck.Place.BODY, next).getFirst(), "In den Handschuhen schon");
+    rig.app.own().wear(GearCheck.Place.GLOVES, null);
+    values(rig, "Level=20;Str=30;Dex=61;Int=15;ReqDex=52");
+    same("! Ohne das alte Teil hast du 39 Geschick. Das neue Teil braucht 40, ein Skill oder Support Gem 52. Hol dir zuerst 13 Geschick, zum Beispiel mit 3 Attribute-Punkten im Passivbaum.", effects(rig, GearCheck.Place.BODY, next).getFirst(), "Es zählt, was für alles reicht");
+    // Fehlt dem neuen Teil etwas ganz anderes, hilft die Rune darin auch noch nicht.
+    values(rig, "Level=20;Str=30;Dex=61;Int=15;ReqDex=40");
+    for (String no : List.of(next.replace("40 Dex", "21 Dex, 35 (unmet) Str"), next.replace("Level 11, 40 Dex", "Level 30, 21 Dex"))) {
+      var all = String.join(" ", effects(rig, GearCheck.Place.BODY, no));
+      Checks.check(all.contains("Danach hast du 39 Geschick.") && !all.contains("Rune"), "Noch nicht tragbar, keine Rune darin: " + all);
+    }
+    Checks.check(effects(rig, GearCheck.Place.BODY, next.replace("40 Dex", "21 Dex")).getFirst().endsWith("oder einer Lesser Adept Rune im neuen Teil."), "Ab 21 Geschick ist sie tragbar, und die Rune darin hilft dem Bogen");
+  }
+
+  // ---------- Werte und Teile passen nicht zusammen ----------
+
+  private static void contradictions(Path folder) throws Exception {
+    System.out.println("-- Der eingelesene Wert ist kleiner als das, was ein Teil davon gibt");
+    String clash = "Was Vadem sich von deinen Werten und Teilen gemerkt hat, passt nicht zusammen.";
+    String next = chest("New Coat", "+20 to maximum Life").replace("21 Dex", "10 Dex");
+    for (boolean other : List.of(false, true)) for (String slots : List.of("", "Fehlt", "Alles")) {
+      String fall = (other ? "mit" : "ohne") + " Bogen, Ausrüstung im Code: " + (slots.isEmpty() ? "gar nicht" : slots.equals("Fehlt") ? "ohne Brust" : "vollständig");
+      var rig = new Rig(Files.createTempDirectory("stand"), Files.createTempDirectory("log").resolve("Client.txt"), true);
+      rig.app.allowUpdates(false);
+      rig.app.allowItems(true);
+      rig.zone("G1_1", 1, 5);
+      rig.line(": Talvi (Ranger) is now level 20");
+      if (other) rig.app.own().wear(GearCheck.Place.WEAPON, new Item(BOW));
+      rig.app.own().wear(GearCheck.Place.BODY, new Item(chest("Old Coat", "+22 to Dexterity")));
+      boolean isWhole = slots.equals("Alles");
+      String items = slots.isEmpty() ? "" : "<Items activeItemSet=\"1\"><Item id=\"1\">" + chest(isWhole ? "Own Coat" : "Unused Coat", isWhole ? "+12 to Dexterity" : "+9 to maximum Life") + "</Item><ItemSet id=\"1\">" + (isWhole ? "<Slot name=\"Body Armour\" itemId=\"1\"/>" : "") + "</ItemSet></Items>";
+      var code = Snapshot.parse("<PathOfBuilding2><Build className=\"Ranger\" level=\"20\"><PlayerStat stat=\"Dex\" value=\"15\"/><PlayerStat stat=\"FireResist\" value=\"0\"/><PlayerStat stat=\"ColdResist\" value=\"0\"/><PlayerStat stat=\"LightningResist\" value=\"0\"/></Build>" + items + "</PathOfBuilding2>", rig.app.gearCheck().bases());
+      var importer = rig.app.importer();
+      importer.take(importer.plan(code, true), "Probe");
+      same(isWhole ? "Own Coat" : "Old Coat", rig.app.own().worn(GearCheck.Place.BODY).name(), "Gemerkt bleibt, " + fall);
+      rig.app.showItem(Copied.of(next));
+      rig.has(!isWhole, clash);
+      Checks.check(rig.texts().stream().noneMatch(t -> t.contains("-7") || t.contains("−7") || t.contains("braucht 0") || t.contains("Du hast 15") || t.contains("Vor dem Tausch hast du")) || isWhole, "Keine erfundene Zahl, " + fall);
+      rig.has(true, "Trage ich");
+      rig.app.showItem(Copied.of(chest("Third Coat", "+30 to maximum Life")));
+      rig.has(true, "Third Coat");
+      rig.click("Trage ich");
+      same("Third Coat", rig.app.own().worn(GearCheck.Place.BODY).name(), "Und es geht weiter, " + fall);
+    }
   }
 
   // ---------- Zwei Waffen ----------

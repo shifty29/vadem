@@ -393,8 +393,7 @@ public class EndgameTest {
     rig.has(true, "Diese Karte kennt Vadem noch nicht");
     // Vor dem Einsatz, noch in der Stadt
     town();
-    for (String done : List.of("Die erste Karte schaffen", "Mit Doryani und Farrow reden", "Precursor Tower schaffen", "Ancient Gateway öffnen", "Burning Monolith ansehen", "Karten bis Stufe 5 spielen", "Karten bis Stufe 10 spielen", "The Arbiter of Ash töten", "Origin Tower ansehen", "Karten bis Stufe 15 spielen")) rig.app.remember("haken " + step(done).key());
-    for (var gate : rig.app.guide().sections()) for (var one : gate.steps()) if (one.title().contains("Gateway: ") || one.title().contains("Enigma Chamber: ")) rig.app.remember("haken " + one.key());
+    toHalls();
     map("MapUberBoss_Divinity", 15);
     town();
     ok(next().startsWith("Patriarch Halls"), "Die Halls sind dran: " + next());
@@ -404,6 +403,72 @@ public class EndgameTest {
     rig.app.allowItems(true);
     rig.app.showItem(Copied.of(GearTest.WAYSTONE));
     rig.has(true, "Derelict Mansion, Sacred Reservoir, Sealed Vault, The Jade Isles, The Matriarch Halls, The Patriarch Halls");
+  }
+
+  /** Alles, was vor den Patriarch Halls kommt, ist abgehakt. Dafür braucht es Stufe 15. */
+  private static void toHalls() throws Exception {
+    for (String done : List.of("Die erste Karte schaffen", "Mit Doryani und Farrow reden", "Precursor Tower schaffen", "Ancient Gateway öffnen", "Burning Monolith ansehen", "Karten bis Stufe 5 spielen", "Karten bis Stufe 10 spielen", "The Arbiter of Ash töten", "Origin Tower ansehen", "Karten bis Stufe 15 spielen")) rig.app.remember("haken " + step(done).key());
+    for (var gate : rig.app.guide().sections()) for (var one : gate.steps()) if (one.title().contains("Gateway: ") || one.title().contains("Enigma Chamber: ")) rig.app.remember("haken " + one.key());
+  }
+
+  private static String stone(int tier, String line) {
+    return GearTest.WAYSTONE.replace("Tier 14", "Tier " + tier).replace("20% more Monster Life", line);
+  }
+
+  private static void quest(String text, String wanted, String what) {
+    rig.app.showItem(Copied.of(text));
+    String quest = rig.texts().stream().filter(t -> t.startsWith("Quest ")).findFirst().orElse("");
+    ok(quest.endsWith(wanted), what + ": " + quest);
+  }
+
+  /** Was die Quest verlangt, ist das eine. Ob der Spieler diesen Stein jetzt nehmen soll, muss zu allem passen, was darüber steht. */
+  private static void advice() throws Exception {
+    System.out.println("-- Waystone und Hauptquest");
+    String calm = "18% increased Rarity of Items found in this Area";
+    String deadly = "Players are Marked for Death";
+    quest(stone(14, calm), "brauchst du Stufe 15 oder mehr. Heb diesen Stein auf, bis du Level 75 bist.", "Zu schwer");
+    rig.has(false, "Spiel diesen");
+    quest(stone(16, calm), "Dafür brauchst du Stufe 15 oder mehr. Heb diesen Stein auf, bis du Level 77 bist.", "Reicht, ist aber noch zu schwer");
+    quest(stone(14, calm).replace("Corrupted", "") + "--------\nUnidentified\n", "Heb diesen Stein auf, bis du Level 75 bist.", "Zu schwer und nicht identifiziert");
+    rig.rise("ICH", "Deadeye", 66, 74);
+    quest(stone(14, calm), "Heb diesen Stein auf, bis du Level 75 bist.", "Ein Level zu früh");
+    rig.rise("ICH", "Deadeye", 75, 75);
+    quest(stone(14, calm), "oder mehr. Spiel diesen auf dem Weg dorthin.", "Ab Level 75");
+    quest(stone(14, deadly), "brauchst du Stufe 15 oder mehr.", "Etwas darauf ist gefährlich: kein Zuraten");
+    quest(stone(14, "Monsters sing out of tune"), "brauchst du Stufe 15 oder mehr.", "Vadem kennt eine Zeile nicht: kein Zuraten");
+    quest(stone(14, calm) + "--------\nUnidentified\n", "Identifizier ihn zuerst.", "Nicht identifiziert");
+    rig.rise("ICH", "Deadeye", 76, 80);
+    quest(stone(15, calm), "Dafür brauchst du Stufe 15 oder mehr.", "Reicht und passt");
+    rig = new Rig(Files.createTempDirectory("stand"), Files.createTempDirectory("log").resolve("Client.txt"), true);
+    rig.app.allowUpdates(false);
+    rig.app.allowItems(true);
+    town();
+    rig.app.remember("haken " + step("Waystone holen und die erste Karte öffnen").key());
+    toHalls();
+    town();
+    quest(stone(14, calm), "brauchst du Stufe 15 oder mehr.", "Level unbekannt: kein persönlicher Rat");
+  }
+
+  /** Was Vadem nicht kennt, steht da, wie es ist. Nur eindeutige Beute darf wegfallen. */
+  private static void lines() {
+    System.out.println("-- Einzelne Zeilen eines Waystones");
+    String more = "mehr kritische Treffer";
+    String harder = "kritische Treffer machen mehr Schaden";
+    for (String[] one : new String[][] {{"Monsters have 30% increased Critical Hit Chance", more}, {"Monsters have +5% to Critical Hit Chance", more}, {"+30% to Monster Critical Damage Bonus", harder}, {"Monsters have 30% increased Critical Damage Bonus", harder},
+        {"Monsters have 30% increased Critical Hit Chance\n+30% to Monster Critical Damage Bonus", more + ", " + harder}, {"+30% to Monster Critical Damage Bonus\n+30% to Monster Critical Damage Bonus", harder}}) {
+      rig.app.showItem(Copied.of(stone(14, one[0])));
+      rig.has(true, "Schwerer " + one[1] + ".");
+    }
+    for (String strange : List.of("Area contains something unknown", "Map has something unknown", "Map contains something unknown", "Area has something unknown", "Monsters do something unknown", "Area contains two Unique Bosses", "12% increased number of Explosions", "Magic something unknown", "Area contains a Mirror of Delirium", "20% increased Pack Size of Exploding Monsters")) {
+      rig.app.showItem(Copied.of(stone(14, strange)));
+      rig.has(true, "Außerdem " + strange + ".");
+      rig.has(false, "Keine macht diese Karte gefährlicher.");
+    }
+    for (String loot : List.of("18% increased Rarity of Items found in this Area", "14% increased number of Rare Monsters", "Map has 14% increased number of Rare Monsters", "14% increased Pack Size", "Area contains 2 additional Shrines", "Map has 20% increased chance to contain Shrines", "20% increased Waystones found in Area", "9% increased Gold found in this Area", "Map contains an additional Strongbox", "20% increased Quantity of Waystones found in Map", "2% increased Experience gain", "13% increased Rare Monsters", "+7% increased Pack Size", "3% increased Pack Size in Map")) {
+      rig.app.showItem(Copied.of(stone(14, loot)));
+      rig.has(true, "Keine macht diese Karte gefährlicher.");
+      rig.has(false, "Außerdem");
+    }
   }
 
   /** Was auf dem Waystone steht, heißt für den Spieler etwas. Tödliches steht einzeln da, der Rest in einer Zeile, Unbekanntes im Wortlaut. */
@@ -423,6 +488,8 @@ public class EndgameTest {
     Shots.save(Shots.shot(rig.app, false), "endgame-waystone-gefahr");
     rig.app.showItem(Copied.of(GearTest.WAYSTONE.replace("20% more Monster Life", "18% increased Rarity of Items found in this Area")));
     rig.has(true, "Keine macht diese Karte gefährlicher.");
+    lines();
+    advice();
   }
 
   /** Ohne Levelmeldung rechnet Vadem keinen persönlichen Abstand aus, und es leitet ihn auch nicht aus dem Gebiet ab. */

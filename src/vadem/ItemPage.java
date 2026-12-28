@@ -2,7 +2,9 @@ package vadem;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -92,14 +94,15 @@ final class ItemPage {
     boolean usable = !other || app.own().worn(GearCheck.Place.WEAPON) == null;
     var result = app.gearCheck().check(item, base, level(), usable);
     var places = places(base);
-    var effects = item.isUnidentified() || item.isIgnored() ? List.<Swap.Effect>of() : effects(item, places);
-    boolean stops = effects.stream().anyMatch(Swap.Effect::stops);
+    var effects = item.isUnidentified() || item.isIgnored() ? Map.<GearCheck.Place, List<Swap.Effect>>of() : effects(item, places);
+    // Gibt es einen Platz, an dem nichts ausfällt, bleibt es beim guten Urteil. Welcher das ist, steht dann darunter.
+    boolean stops = !effects.isEmpty() && effects.keySet().stream().noneMatch(p -> isSafe(p, effects.get(p)));
     // Kostet es etwas in der anderen Hand, ist ein grüner Haken zu viel versprochen.
     boolean costs = places.size() == 1 && (app.own().displaced(places.getFirst(), item) != null || mayCostHand(item, places.getFirst()));
     var verdict = result.verdict() == GearCheck.Verdict.GOOD && (costs || stops || item.isIgnored()) ? GearCheck.Verdict.CHECK : result.verdict();
     board.card(new Board.Card(base.place(), item.name(), result.summary(), "", HeroTab.sign(verdict), HeroTab.color(verdict)), true, null);
     if (item.isIgnored()) board.fact("schlecht", "Du trägst es, aber es wirkt gerade nicht. " + (item.lacks().isEmpty() ? "Eine Anforderung ist nicht erfüllt." : "Es fehlt: " + String.join(", ", item.lacks().stream().map(l -> l.equals("Level") ? l : Swap.attribute(l)).toList()) + "."), Theme.WARN);
-    for (var effect : effects) board.fact(effect.icon(), effect.text(), effect.stops() ? Theme.WARN : Theme.TEXT);
+    effects(effects);
     if (other) otherKind(base);
     if (places.size() == 1) otherHand(item, places.getFirst());
     if (!item.isUnidentified()) for (var place : places) compare(item, place, places.size() > 1, usable);
@@ -164,10 +167,34 @@ final class ItemPage {
     };
   }
 
-  /** Was der Tausch auslöst. Passt das Teil an zwei Plätze, zählt der, an dem es am wenigsten kostet, denn dorthin gehört es dann. */
-  private List<Swap.Effect> effects(Item item, List<GearCheck.Place> places) {
-    var all = places.stream().filter(p -> app.own().worn(p) == null || !app.own().worn(p).isSamePiece(item)).map(p -> Swap.of(app, p, item)).toList();
-    return all.stream().min(Comparator.comparingLong((List<Swap.Effect> e) -> e.stream().filter(Swap.Effect::stops).count()).thenComparingInt(List::size)).orElse(List.of());
+  /** Was der Tausch an jedem Platz auslöst, an den das Teil passt. Leer, wenn der Charakter es schon trägt. */
+  private Map<GearCheck.Place, List<Swap.Effect>> effects(Item item, List<GearCheck.Place> places) {
+    var out = new LinkedHashMap<GearCheck.Place, List<Swap.Effect>>();
+    for (var place : places) if (app.own().worn(place) == null || !app.own().worn(place).isSamePiece(item)) out.put(place, Swap.of(app, place, item));
+    return out.size() < places.size() ? Map.of() : out;
+  }
+
+  /** Weiß Vadem, was dort steckt, und fällt durch den Tausch nichts aus? */
+  private boolean isSafe(GearCheck.Place place, List<Swap.Effect> effects) {
+    return (app.own().worn(place) != null || app.own().isBare(place)) && effects.stream().noneMatch(Swap.Effect::stops);
+  }
+
+  /** Was überall gilt, steht einmal da. Was nur an einem Platz ausfällt, nennt diesen Platz, und davor steht der andere, wenn es dort gut geht. */
+  private void effects(Map<GearCheck.Place, List<Swap.Effect>> all) {
+    if (all.isEmpty()) return;
+    var common = all.values().stream().min(Comparator.comparingInt(List::size)).get().stream().filter(e -> all.values().stream().allMatch(l -> l.contains(e))).toList();
+    for (var effect : common) fact(effect, effect.text());
+    var safe = all.keySet().stream().filter(p -> isSafe(p, all.get(p))).toList();
+    var best = all.entrySet().stream().min(Comparator.comparingLong((Map.Entry<GearCheck.Place, List<Swap.Effect>> e) -> e.getValue().stream().filter(Swap.Effect::stops).count()).thenComparingInt(e -> e.getValue().size())).get().getKey();
+    String instead = safe.size() == 1 ? app.own().isBare(safe.getFirst()) ? safe.getFirst().title + " ist frei. " : safe.getFirst().title + " tauschen. " : "";
+    for (var place : all.keySet()) for (var effect : all.get(place)) if (!common.contains(effect) && (effect.stops() || place == best)) {
+      fact(effect, (effect.stops() ? instead : "") + place.title + ": " + (safe.size() == 1 ? effect.what() : effect.text()));
+      if (effect.stops()) instead = "";
+    }
+  }
+
+  private void fact(Swap.Effect effect, String text) {
+    board.fact(effect.icon(), text, effect.stops() ? Theme.WARN : Theme.TEXT);
   }
 
   // ---------- Waffenart und Anforderungen ----------
@@ -210,8 +237,10 @@ final class ItemPage {
   private String enough(Item item) {
     var own = app.own();
     if (!item.lacks().isEmpty()) return "";
-    if (item.needs().keySet().stream().anyMatch(n -> own.now(n) == null || own.now(n) < item.needs().get(n))) return "Deine Werte zeigt Taste C.";
-    return "Du hast " + (own.isExact() ? "" : "etwa ") + item.needs().keySet().stream().map(n -> own.now(n) + " " + Swap.attribute(n)).collect(Collectors.joining(" und ")) + ".";
+    if (item.needs().keySet().stream().anyMatch(n -> own.now(n) == null || own.isContradictory(n) || own.now(n) < item.needs().get(n))) return "Deine Werte zeigt Taste C.";
+    // Kommt etwas davon aus dem Teil, das dafür weicht, sind es nach dem Tausch weniger.
+    boolean changes = places(app.gearCheck().bases().of(item)).stream().map(own::worn).anyMatch(w -> w != null && !w.isSamePiece(item) && item.needs().keySet().stream().anyMatch(n -> w.attribute(n) > 0));
+    return (changes ? "Vor dem Tausch hast du " : "Du hast ") + (own.isExact() ? "" : "etwa ") + item.needs().keySet().stream().map(n -> own.now(n) + " " + Swap.attribute(n)).collect(Collectors.joining(" und ")) + ".";
   }
 
   // ---------- Vergleich ----------
@@ -229,7 +258,7 @@ final class ItemPage {
     board.gap(3);
     var changes = changes(item, place);
     long better = changes.stream().filter(GearCheck.Change::better).count();
-    boolean stops = effects(item, List.of(place)).stream().anyMatch(Swap.Effect::stops);
+    boolean stops = Swap.of(app, place, item).stream().anyMatch(Swap.Effect::stops);
     String mine = lost == null ? "dein jetziges Teil" + where : "beides zusammen";
     var open = GearCheck.open(lost == null ? List.of(now) : List.of(now, lost), item, place.icon.endsWith("flask"));
     board.part("", changes.isEmpty() ? open.isEmpty() ? "Genauso gut wie " + mine + "." : "In den verglichenen Werten kein Unterschied zu " + (lost == null ? "deinem jetzigen Teil" + where : "beidem zusammen") + "." : !usable ? "Die Werte gegen " + mine + ":"
@@ -337,8 +366,16 @@ final class ItemPage {
     int needed = Route.neededTier(next);
     String quest = "„" + next.title() + "“";
     if (needed == 0) board.part("Quest", "Für " + quest + " reicht jede Stufe.");
-    else if (tier >= needed) board.part("Quest", "Reicht für " + quest + ". Dafür brauchst du Stufe " + needed + " oder mehr.");
-    else if (tier > 0) board.part("Quest", "Für " + quest + " brauchst du Stufe " + needed + " oder mehr. Spiel diesen auf dem Weg dorthin.");
+    else if (tier >= needed) board.part("Quest", "Reicht für " + quest + ". Dafür brauchst du Stufe " + needed + " oder mehr." + advice(item, ""));
+    else if (tier > 0) board.part("Quest", "Für " + quest + " brauchst du Stufe " + needed + " oder mehr." + advice(item, " Spiel diesen auf dem Weg dorthin."));
+  }
+
+  /** Der Rat muss zu dem passen, was oben über den Stein steht. otherwise gilt nur, wenn nichts dagegen spricht. */
+  private String advice(Item item, String otherwise) {
+    int area = Atlas.level(item.tier());
+    if (level() > 0 && area - level() > Advice.LEVELS_FINE) return " Heb diesen Stein auf, bis du Level " + (area - Advice.LEVELS_FINE) + " bist.";
+    if (item.isUnidentified()) return " Identifizier ihn zuerst.";
+    return level() == 0 || app.perils().of(item).stream().anyMatch(Perils.Peril::isDeadly) || !app.perils().unknown(item).isEmpty() ? "" : otherwise;
   }
 
   /** Woran man in dieser Karte stirbt, steht einzeln da. Was sie nur mühsamer macht, passt in eine Zeile. */

@@ -280,6 +280,12 @@ final class Belongings {
     return value == null ? null : value + numbers(settings.get("seit." + name(), "")).getOrDefault(key, 0);
   }
 
+  /** Geben die gemerkten Teile zusammen schon mehr davon, als der Charakter haben soll? Dann stimmt eins von beidem nicht mehr, und Vadem rechnet damit nicht. */
+  boolean isContradictory(String attribute) {
+    var now = now(attribute);
+    return now != null && now < Math.max(0, GearCheck.Place.USUAL.stream().map(this::worn).filter(i -> i != null && !i.isIgnored()).mapToInt(i -> i.attribute(attribute)).sum());
+  }
+
   /** Ist seit dem Einlesen nichts passiert, was diese Zahlen auf anderem Weg ändert? */
   boolean isExact() {
     return level() <= values().getOrDefault(LEVEL, 0) && !numbers(settings.get("seit." + name(), "")).containsKey(UNSURE);

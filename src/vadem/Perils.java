@@ -14,8 +14,15 @@ final class Perils {
 
   private record Rule(Pattern pattern, boolean isDeadly, String text, String element) {}
 
-  /** Zeilen, die nur Beute bringen oder den Waystone erklären. */
-  private static final Pattern HARMLESS = Pattern.compile("^(?:Can be used|Waystones|Revives|Item |Rarity|Waystone|Monster (?:Rarity|Pack Size|Effectiveness|Level)|Magic Monsters|Rare Monsters:|\\(|\\+?\\d+% (?:increased|more|to) (?:number of|Waystones|Monster Pack Size|Magic|Rare|Monster Pack|Pack|Quantity|Rarity|Gold|Experience|amount)|Area contains|Map (?:has|contains)|Corrupted|Unidentified)");
+  /** Was eine Zeile höchstens nennt, wenn sie nur Beute oder mehr gewöhnliche Gegner bringt. */
+  private static final String LOOT = "(?:Pack Size|Monster Packs?|Packs|Magic Monsters|Rare Monsters|(?:Item )?Rarity|(?:Item )?Quantity|Gold|Experience|Waystones?|Tablets|Shrines?|Strongbox(?:es)?|Essences?|Rare Chests?)";
+  /**
+   * Zeilen, die nur Beute bringen oder den Waystone erklären. Hier steht nur, was eindeutig ist. Alles andere nennt Vadem im Wortlaut,
+   * denn aus „Area contains“ allein lässt sich nicht ablesen, ob das Neue harmlos ist.
+   */
+  private static final Pattern HARMLESS = Pattern.compile("^(?:Can be used|Waystones? |Waystone$|Revives|Item (?:Rarity|Quantity|Level)|Rarity|Monster (?:Rarity|Pack Size|Effectiveness|Level)|Magic Monsters:|Rare Monsters:|\\(|Corrupted$|Unidentified$"
+      + "|(?:(?:Area|Map) (?:has|contains) )?\\+?\\d+%? (?:(?:increased|more|to|additional) )?(?:(?:number|amount) of )?(?:Monster )?" + LOOT + "\\b(?: (?:of (?:Items|Waystones|Tablets) )?(?:found|dropped)(?: in .*)?| gain| in (?:Map|Area|your Maps))?$"
+      + "|(?:Area|Map) (?:has|contains) (?:an? |\\d+% increased chance to contain )(?:additional )?(?:Shrines?|Strongbox(?:es)?|Essences?)$)");
 
   private final List<Rule> rules = new ArrayList<>();
 
