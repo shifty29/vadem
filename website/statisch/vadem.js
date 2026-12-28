@@ -38,7 +38,9 @@ const stand = lesen('vadem.stand', {});
 for (const zeile of alle('.akte a')) {
   const fertig = stand[new URL(zeile.href).pathname];
   const rechts = zeile.querySelector('[data-stand]');
-  if (fertig) rechts.textContent = rechts.dataset.stand.replace('{n}', fertig);
+  if (!fertig) continue;
+  rechts.textContent = rechts.dataset.stand.replace('{n}', fertig);
+  zeile.parentElement.classList.add('angefangen');
 }
 
 // Ein Link aus der Suche klappt den Schritt gleich auf

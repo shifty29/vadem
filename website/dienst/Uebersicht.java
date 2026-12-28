@@ -80,7 +80,7 @@ final class Uebersicht {
 
   private static String page(String title, String body) {
     return "<!DOCTYPE html><html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>" + escape(title) + " | Vadem</title><meta name=\"robots\" content=\"noindex\">"
-        + "<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\"><link rel=\"stylesheet\" href=\"/statisch/stil.css\"></head><body><header class=\"kopf\"><a class=\"marke\" href=\"/\"><img src=\"/statisch/vadem.svg\" alt=\"Vadem\" width=\"162\" height=\"45\"></a></header><main>"
+        + "<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\"><link rel=\"stylesheet\" href=\"/statisch/stil.css\"></head><body><header class=\"kopf\"><a class=\"marke\" href=\"/\"><img src=\"/statisch/vadem.svg\" alt=\"Vadem\" width=\"146\" height=\"46\"></a></header><main>"
         + body + "</main></body></html>";
   }
 

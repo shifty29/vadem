@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Baut die Website aus denselben Textdateien wie das Programm. Eine weitere Sprache braucht einen Ordner wie
@@ -136,7 +137,7 @@ public final class Seite {
         .replace("{{angaben}}", name.equals("start") ? about(head) : "")
         .replace("{{pflichthinweis}}", GuideWindow.AFFILIATION);
     for (var text : texts.entrySet()) html = html.replace("{{" + text.getKey() + "}}", text.getValue());
-    html = html.replaceAll("/statisch/[\\w-]+\\.(?:css|js|svg|png)", "$0?v=" + state());
+    html = html.replaceAll("/statisch/[\\w-]+\\.(?:css|js|svg|png|webp)", "$0?v=" + state());
     if (html.contains("{{")) throw new IOException(name + ": Platzhalter übrig bei " + html.substring(html.indexOf("{{"), html.indexOf("{{") + 40));
     Path file = OUT.resolve(language.root().substring(1) + address + (address.endsWith(".html") ? "" : "index.html"));
     Files.createDirectories(file.toAbsolutePath().getParent());
@@ -224,7 +225,7 @@ public final class Seite {
       if (!section.get("hin").isEmpty()) zones.append("<p>").append(rich(section.get("hin"))).append("</p>\n");
       if (seen.add(section.id())) zones.append(sketches(section));
       zones.append("<ul class=\"schritte\">\n");
-      for (var step : section.steps()) zones.append(step(step, true, false));
+      for (var step : section.steps()) zones.append(step(step, true));
       zones.append("</ul>\n</section>\n");
     }
     String next = act < Atlas.ACT ? "<a class=\"weiter\" href=\"" + language.root() + address(act + 1) + "\">" + text("weiter") + " " + title(act + 1) + "</a>"
@@ -249,12 +250,12 @@ public final class Seite {
     return anchor(step.section()) + "-" + (step.section().steps().indexOf(step) + 1);
   }
 
-  /** Ein Schritt zum Aufklappen. Mit Kästchen auf den Seiten der Kampagne, ohne in der Vorführung. */
-  private String step(Guide.Step step, boolean tickable, boolean open) {
+  /** Ein Schritt zum Aufklappen. Mit Zeichen zum Abhaken auf den Seiten der Kampagne, ohne in der Vorführung. */
+  private String step(Guide.Step step, boolean tickable) {
     String kind = step.kind().name().toLowerCase();
     var out = new StringBuilder("<li class=\"schritt " + kind + "\"" + (tickable ? " id=\"" + anchor(step) + "\"" : "") + ">");
     if (tickable) out.append("<input type=\"checkbox\" data-schritt=\"").append(escape(step.key())).append("\" aria-label=\"").append(text("erledigt")).append(": ").append(escape(step.title())).append("\">");
-    out.append("<details").append(open ? " open" : "").append("><summary><span>").append(rich(step.title())).append("</span>");
+    out.append("<details><summary><span>").append(rich(step.title())).append("</span>");
     if (!step.isStory()) out.append("<small>").append(text("art." + kind)).append("</small>");
     out.append("</summary>\n").append(body(step, tickable)).append("</details></li>\n");
     return out.toString();
@@ -387,12 +388,14 @@ public final class Seite {
       var side = route.here(false).stream().filter(s -> s.kind() == Guide.Kind.LOHNT).toList();
       var first = story.getFirst();
       String next = i + 1 < DEMO.size() ? text(DEMO.get(i + 1)[0]) : text("demo.anfang");
-      out.append("<div class=\"szene\"").append(i > 0 ? " hidden" : "").append(" data-weiter=\"").append(next).append("\">\n<div class=\"fenster\">\n<p class=\"ort\">").append(escape(zone.name()))
-          .append("</p>\n<p class=\"leise\">").append(hero.name()).append(", Level ").append(hero.level()).append(zone.level() > 0 ? ", " + text("gebietslevel") + " " + zone.level() : "").append("</p>\n")
-          .append("<p class=\"rubrik\">").append(text("demo.naechstes")).append("</p>\n<ul class=\"schritte\">\n").append(step(first, false, true)).append("</ul>\n");
+      var after = route.after(Stream.concat(story.stream(), route.elsewhere().stream()).toList());
+      out.append("<div class=\"szene\"").append(i > 0 ? " hidden" : "").append(" data-weiter=\"").append(next).append("\">\n<div class=\"fenster\">\n<div class=\"leiste\"><p class=\"ort\">").append(escape(zone.name()))
+          .append("</p><p class=\"leise\">").append(hero.name()).append(", Level ").append(hero.level()).append(zone.level() > 0 ? ", " + text("gebietslevel") + " " + zone.level() : "").append("</p></div>\n")
+          .append("<p class=\"rubrik\">").append(text("demo.naechstes")).append("</p>\n<div class=\"tat\"><p class=\"titel\">").append(rich(first.title())).append("</p>\n").append(body(first, false)).append("</div>\n");
+      if (after != null) out.append("<p class=\"danach\">").append(text("demo.danach")).append(' ').append(escape(route.headline(after))).append("</p>\n");
       if (!side.isEmpty()) {
         out.append("<p class=\"rubrik\">").append(text("demo.lohnt")).append("</p>\n<ul class=\"schritte\">\n");
-        for (var step : side) out.append(step(step, false, false));
+        for (var step : side) out.append(step(step, false));
         out.append("</ul>\n");
       }
       out.append("</div>\n");
