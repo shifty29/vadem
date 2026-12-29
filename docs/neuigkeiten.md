@@ -1,34 +1,17 @@
-Vadem sagt dir jetzt, was ein Tausch kostet, lädt Builds mit mehreren Stufen und erklärt deine Waystones.
+## Ausrüstungsmanager
 
-**Ausrüstung**
+- Unter **Charakter** stehen die drei wichtigsten Vorschläge oben. Die Großansicht öffnet mehr Platz im selben Overlay.
+- Unter **Ausrüstung** kannst du deine getragenen Teile nacheinander mit Strg+C erfassen und gemeinsam bestätigen. Ein Klick auf einen Platz zeigt, welche Werte beim nächsten Fund wichtig sind.
+- Bis zu drei Funde lassen sich für diese Sitzung merken. Wenn du ein Teil wechselst, vergleicht Vadem sie mit der neuen Ausrüstung.
+- Unter **Charakter einlesen** kannst du eine gespeicherte PoB2-Datei öffnen und später erneut lesen. Die Vorschau zeigt Änderungen vor der Übernahme.
+- Beim Skillvergleich prüft Vadem unter anderem Waffenarten und Support Gems. Die Schadenswerte aus PoB hängen von deinem gewählten Skill und dem Gegnerlevel ab.
 
-- **Was danach nicht mehr geht, steht zuerst:** Fehlt dir nach einem Tausch Stärke, Geschick, Intelligenz, Spirit, eine Resistenz oder ein Platz für einen Charm, siehst du es vor dem Vergleich der Zahlen. Fehlt nur wenig, steht dabei, welche Rune oder wie viele Punkte im Passivbaum es ausgleichen. Bei Ringen und anderen Teilen mit mehreren Plätzen sagt Vadem, an welchem Platz etwas ausfällt
-- **Alle Waffensätze:** Aus Path of Building liest Vadem jetzt auch den zweiten und dritten Waffensatz, den dritten Ring und alle Charms
-- **Runen:** Hat ein Teil einen freien Platz, steht da, welche Rune darin hilft
-- **Waystones:** Woran man in der Karte stirbt, steht einzeln da, in normalen Worten. Was sie nur mühsamer macht, passt in eine Zeile. Was Vadem nicht kennt, steht im Wortlaut da
+## Kampagne und Fenster
 
-**Builds**
+- Eine bereits nutzbare Salvage Bench kannst du bei Renly separat bestätigen. Das spart dir den Umweg zum Werkzeug.
+- Der Hinweis zur Gemme von Leitis richtet sich nach dem Weg durch Akt 1. Die Vorbereitung auf Geonor beginnt näher am Kampf.
+- In den Einstellungen kannst du für weitere Spielmenüs bis zu sechs Buchstaben oder Ziffern belegen.
 
-- **Builds mit mehreren Stufen:** Viele Guides liefern ein ZIP mit einer Datei für jeden Abschnitt. Vadem lädt es, ohne dass du es entpackst, und wechselt mit deinem Level zur passenden Stufe. Früher oder später wechseln kannst du selbst
-- **Mehrere dauerhafte Skills:** Vadem zählt zusammen, wie viel Spirit sie brauchen, und schickt dich für den zweiten nicht noch einmal zum selben Fundort
+[Anleitung mit Bildern](https://github.com/shifty29/vadem/blob/v1.21.0/docs/ausruestung.md) · [Vorige Version](https://github.com/shifty29/vadem/releases/tag/v1.20.1)
 
-**Der Weg**
-
-- **Acht weitere Siege** erkennt Vadem am letzten Satz des Bosses
-- **Sieg und Rest getrennt:** Nach Paulius, Magnus, Krutog, Thrax und in den drei Träumen in Akt 6 steht nur noch da, was wirklich offen ist, zum Beispiel der Kokon
-- Bist du mehrmals an derselben Stelle gestorben, zeigt das Fenster weniger auf einmal
-- Liegt ein Gebiet weit unter deinem Level, sagt Vadem, dass du nur durchlaufen sollst
-
-**Behoben**
-
-- Nach Strg+C liest Vadem nichts mehr, sobald das Spiel meldet, dass du es verlassen hast, auch wenn du gleich zurückkommst. Dasselbe gilt, wenn das Log des Spiels gerade fehlt oder neu anfängt
-- Manche magischen Teile hielt Vadem für etwas anderes, zum Beispiel eine Crown Mace für einen Helm
-- Teile, deren Anforderungen du nicht erfüllst, liest Vadem jetzt richtig
-- Quarterstaff und Trap brauchen beide Hände
-- „Fehler melden“ merkt nur vor. Das steht jetzt auch so da, und du kannst die Liste kopieren und selbst weitergeben
-
-Was davor neu war, steht bei [Vadem 1.15.0](https://github.com/shifty29/vadem/releases/tag/v1.15.0).
-
-**Vadem-Setup.exe** ist die Datei zum Installieren, auch zum Aktualisieren. Dein Stand bleibt. Wie es geht, steht in der [Anleitung](https://github.com/shifty29/vadem#installieren).
-
-This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+Lade **Vadem-Setup.exe** zum Installieren oder Aktualisieren herunter. Dein gespeicherter Stand bleibt erhalten.
