@@ -1,6 +1,6 @@
 # Hält sich Vadem an die Regeln von GGG?
 
-Stand 29.12.2026, Entwicklungszweig Ausrüstungsmanager. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
+Stand: 29.12.2026, Version 1.21.0. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
 
 GGG erlaubt Programme, die getrennt vom Spiel laufen, sieht sie aber nicht gern. Wörtlich steht dort: „While not encouraged, these are permitted.“ Eine Garantie gibt GGG keinem Programm, und die Regeln können sich ändern. Diese Prüfung zeigt, dass Vadem alles meidet, was dort heute verboten ist.
 
