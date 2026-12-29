@@ -88,24 +88,24 @@ final class Keys {
 
   // ---------- Tasten des Spiels ----------
 
-  /** Der Buchstabe, der dieses Fenster im Spiel öffnet, 0 heißt keiner. */
+  private static final String MENU_KEYS = "\0ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
+
+  /** Die gewählte einzelne Taste. Nur die ausdrücklich zugeordneten Tasten werden beobachtet. */
   int letter(Panels.Panel panel) {
     int key = settings.get("spieltaste." + panel.id(), panel.usual());
-    return key >= KeyEvent.VK_A && key <= KeyEvent.VK_Z ? key : 0;
+    return MENU_KEYS.indexOf(key) > 0 ? key : 0;
   }
 
-  /** Das Fenster, das diese Taste öffnet, sonst null. */
   Panels.Panel panel(int code) {
     return Panels.ALL.stream().filter(p -> code != 0 && letter(p) == code).findFirst().orElse(null);
   }
 
-  /** Einen Buchstaben weiter oder zurück, nach Z kommt „keine“. Was schon ein anderes Fenster öffnet, wird übersprungen. */
   void changeLetter(Panels.Panel panel, int step) {
-    int next = letter(panel) == 0 ? 0 : letter(panel) - KeyEvent.VK_A + 1;
+    int index = MENU_KEYS.indexOf(letter(panel));
     do {
-      next = Math.floorMod(next + step, 27);
-    } while (next != 0 && panel(KeyEvent.VK_A + next - 1) != null);
-    settings.set("spieltaste." + panel.id(), next == 0 ? 0 : KeyEvent.VK_A + next - 1);
+      index = Math.floorMod(index + step, MENU_KEYS.length());
+    } while (index != 0 && panel(MENU_KEYS.charAt(index)) != null);
+    settings.set("spieltaste." + panel.id(), (int) MENU_KEYS.charAt(index));
     apply();
     changed.run();
   }

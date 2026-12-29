@@ -1,0 +1,1221 @@
+# Aus Path of Building 0.28.1 (MIT), erzeugt mit werkzeug/Daten.java. Daten von GGG.
+# Name | Waffen | Skilltypen je Teil | erforderliche Typen | ausgeschlossene Typen | zusätzliche Typen | Familie
+Abiding Hex|||AppliesCurse|Aura,UsedByProxy,Triggered,Persistent,SkillConsumesPowerChargesOnUse,SupportedByAbidingHex,NOT,AND|ConsumesCharges,SkillConsumesPowerChargesOnUse,SupportedByAbidingHex|AbidingHex
+Abundant Remnants I|||GeneratesRemnants|||AdditionalRemnants
+Abundant Remnants II|||GeneratesRemnants|||AdditionalRemnants
+Abyssal Apparition||Spell,Triggerable,Triggered,InbuiltTrigger,AttackInPlace||||
+Abyssal Pact||Spell,Hit,Totemable,Area,Triggerable,Multicastable,Physical,Minion,Unleashable,AreaSpell,UsableWhileMoving||||
+Accelerated Growth||Triggerable,Triggered,InbuiltTrigger,Hit,Area,SkillGrantedBySupport,AttackInPlace,Spell,Physical;Triggerable,Triggered,InbuiltTrigger,Hit,Area,SkillGrantedBySupport,AttackInPlace,Attack,NonWeaponAttack,UseGlobalStats|Plant|||AcceleratedGrowth
+Acidic Concoction|Unarmed|Attack,Hit,ProjectilesFromUser,Triggerable,Area,Projectile,UsableWhileMoving,ProjectileNoCollision,Physical,GroundTargetedProjectile,Duration,CreatesGasCloud,CreatesGroundEffect||||
+Acrimony|||DegenOnlySpellDamage,DamageOverTime|||Acrimony
+Acute Affliction|||Hit,DamageOverTime|||SwiftAffliction
+Adhesive Grenades I|||Grenade|||AdhesiveGrenades
+Adhesive Grenades II|||Grenade|||AdhesiveGrenades
+Admixture|||Hit|DegenOnlySpellDamage||Admixture
+Advancing Storm|||Storm|||MovingStorms
+Aftershock I|||Slam|UsedByProxy,Triggered,Persistent||Aftershock
+Aftershock II|||Slam|UsedByProxy,Triggered,Persistent||Aftershock
+Ahn's Citadel|||Wall||CreatesFissure|Fortress
+Ahuana's Aid|||Strike,SpecialAncestralBoost|CannotSpiritStrike,UsedByProxy,Triggered,Persistent,HasUsageCondition,IsTempestBell,NOT,AND||BoostedStrike
+Ailith's Chimes|||ComboStacking||GeneratesCharges|AilithLineage
+Alchemist's Boon||OngoingSkill,HasReservation,Buff,Persistent,Aura,AttackInPlace||||
+Align Fate||Buff,OngoingSkill,HasReservation,Persistent,AttackInPlace,EmpowersOtherSkill,ReserveInAllSets,AffectedByCooldownRate||||
+Alignment I|||Attack,Bow,AND,Hit,AND|Channel||Alignment
+Alignment II|||Attack,Bow,AND,Hit,AND|Channel||Alignment
+Alignment III|||Attack,Bow,AND|Channel||Alignment,AdditionalProjectiles
+Amanamu's Tithe|||Hit|||AmanamusTithe
+Ambrosia I|||Hit|UsedByProxy,Triggered,Persistent||Ambrosia
+Ambrosia II|||Hit|UsedByProxy,Triggered,Persistent||Ambrosia
+Ammo Conservation I|||CrossbowAmmoSkill,CrossbowSkill|||AmmoConservation
+Ammo Conservation II|||CrossbowAmmoSkill,CrossbowSkill|||AmmoConservation
+Amplification|||Hit|||Amplification
+Ancestral Advantage|||SkillConsumesParried|||AncestralAdvantage
+Ancestral Aid|||Strike|HasUsageCondition,SupportedByAncestralAid,NOT,AND,CannotSpiritStrike,UsedByProxy,Triggered,Persistent,CannotHaveUsageCondition|HasUsageCondition,SupportedByAncestralAid|BoostedStrike
+Ancestral Call I|||Strike,SpecialAncestralBoost|CannotSpiritStrike,UsedByProxy,Triggered,Persistent,HasUsageCondition,IsTempestBell,NOT,AND||BoostedStrike
+Ancestral Call II|||Strike,SpecialAncestralBoost|CannotSpiritStrike,UsedByProxy,Triggered,Persistent,HasUsageCondition,IsTempestBell,NOT,AND||BoostedStrike
+Ancestral Crescendo|||PerformsFinalStrike|||Crescendo
+Ancestral Cry|Any Melee Martial Weapon or Unarmed|Buff,Area,Duration,Warcry,ConsumesCharges,HasUsageCondition,Nova,Fire,TriggersOtherSkill,SkillConsumesEnduranceChargesOnUse,EmpowersOtherSkill,UsableWhileMoving,CanGainGlory;Area,Attack,Hit,Triggerable,Triggered,InbuiltTrigger,Fire,Slam,NoAttackOrCastTime,Melee,AttackInPlace;Projectile,Area,Triggerable,Triggered,InbuiltTrigger,GroundTargetedProjectile,CannotChain,Fire,Attack,Hit,NoAttackOrCastTime,Cooldown,AttackInPlace||||
+Ancestral Inferno|||Hit,Spell,Fire,AND,AND|UsedByProxy,Triggered,Persistent||FistOfWar
+Ancestral Spirits||Minion,Duration,Triggerable,InbuiltTrigger,CreatesMinion,Triggered,AttackInPlace||||
+Ancestral Warrior Totem|One Hand Mace, Two Hand Mace|SummonsTotem,Duration,Melee,Meta,Area,HasUsageCondition,RequiresCharges,ConsumesCharges,SkillConsumesEnduranceChargesOnUse||||
+Anchor Drop|One Hand Mace, Two Hand Mace|Attack,Hit,Area,Melee,Slam,Duration,Totemable,UsableWhileMoving,Triggerable,InbuiltTrigger,Triggered,Cooldown||||
+Animus Exchange||Spell,UsableWhileMoving,Cooldown,Triggerable||||
+Animus Splinters||Meta,Instant,InstantNoRepeatWhenHeld,Cooldown,UsableWhileShapeshifted||||
+Apocalypse||TriggersOtherSkill,Spell,Area,Buff,Duration,UsableWhileMoving,HasUsageCondition,CanGainGlory;Triggered,Triggerable,Spell,Area,Hit,Duration,InbuiltTrigger,Cold,Storm;Triggered,Triggerable,Spell,Area,Hit,InbuiltTrigger,Fire;Triggered,Triggerable,Spell,Area,Hit,InbuiltTrigger,Lightning||||
+Arakaali's Lust|||Hit|||ArakaaliLineage
+Arbiter's Ignition|||Spell,Hit,AND|||ArbiterLineage
+Arbiter's Reach|||Persistent,Buff,AND||Duration|ArbitersReach
+Arc||Spell,Projectile,Hit,Totemable,Chains,Multicastable,Triggerable,Lightning,Unleashable,Invokable,UsableWhileMoving,ConsumesInfusion||||
+Arcane Parry||Buff,OngoingSkill,HasReservation,Persistent,ShieldSkill,AffectedByCooldownRate,Area,Physical,NotUsedByDuplicants,DoesNotBreakStealth;Attack,Hit,Melee,Area,ShieldSkill,Triggered,Triggerable,InbuiltTrigger,NonWeaponAttack,NoAttackOrCastTime,Duration,Physical||||
+Arcane Surge|||Spell|UsedByProxy,Triggered,Persistent,HasReservation|Duration|ArcaneSurge
+Archmage||OngoingSkill,HasReservation,Buff,Persistent,Lightning,AttackInPlace||||
+Archon of Chayula|Any Martial Weapon|Buff,Duration,HasUsageCondition,UsableWhileMoving,CanGainGlory;Attack,Hit,Duration,Totemable,Triggerable,Physical,Area,Storm,Chaos,Triggered,InbuiltTrigger,Sustained||||
+Arctic Armour||Spell,Buff,HasReservation,Cold,OngoingSkill,Persistent,Hit,Sustained,GainsStages,Cooldown,AttackInPlace||||
+Arctic Cyclone|Two Hand Sword|Attack,Hit,Area,Melee,Movement,Channel,RequiresBothHands,Sustained,ConsumesCoating,CreatesSandDisk,UsableWhileMoving,ReadiedSkill,Strike,InteractsWithElementalGround,Wind,Duration||||
+Arctic Howl|Talisman|Warcry,Area,Duration,Cold,Hit,Cooldown,EmpowersOtherSkill,UsableWhileMoving,Nova,SkillConsumesEnduranceChargesOnUse,ConsumesCharges,Buff,Shapeshift,Wolf||||
+Arctic Tomb||Spell,Cold,Buff,HasReservation,OngoingSkill,Persistent,GainsStages,AttackInPlace;Spell,Cold,Triggered,InbuiltTrigger,Triggerable,Area,Cooldown,NoAttackOrCastTime,AttackInPlace,Hit||||
+Arjun's Medal|||CrossbowAmmoSkill,CrossbowSkill|||AmmoConservation
+Armour Break|||Hit||GeneratesCharges|BreakEndurance
+Armour Break II|||Hit||GeneratesCharges|BreakEndurance
+Armour Break III|||Hit||GeneratesCharges|BreakEndurance
+Armour Breaker|One Hand Mace, Two Hand Mace|Attack,Hit,Strike,Melee,Area,Physical,AttackInPlace,Totemable||||
+Armour Demolisher I|||Hit|||ArmourDemolisher
+Armour Demolisher II|||Hit|||ArmourDemolisher
+Armour Explosion||Attack,Hit,Area,Triggered,InbuiltTrigger,Triggerable,SkillGrantedBySupport,NoAttackOrCastTime,AttackInPlace,Fire|Attack,Warcry,OR,Hit,AND|||ArmourExplosion
+Armour Implosion||Attack,Hit,Area,Triggered,InbuiltTrigger,Triggerable,SkillGrantedBySupport,NoAttackOrCastTime,AttackInPlace,ConsumesFullyBrokenArmour|Attack,Warcry,OR,Hit,AND|ConsumesFullyBrokenArmour,SupportedByArmourImplosion,NOT,AND|ConsumesFullyBrokenArmour,SupportedByArmourImplosion|ArmourExplosion
+Armour Piercing Rounds|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,CrossbowSkill,Totemable,UsableWhileMoving,Physical,MirageArcherCanUse||||
+Arms Length|||Hit|DegenOnlySpellDamage||ArmsLength
+Arohongui's Bloodmoon||Spell,Hit,Cold,Physical,Projectile,Duration,Unleashable,UsableWhileMoving,Area,AreaSpell,Triggerable,Totemable,CreatesGroundEffect,ProjectileNoCollision,ConsumesInfusion;InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,Spell||||
+Artillery Ballista|Crossbow|ProjectilesFromUser,SummonsTotem,TotemsAreBallistae,UsableWhileMoving,Limit,Duration;Attack,Hit,RangedAttack,Rain,Area,ProjectileSpeed,ProjectileNumber,ProjectileNoCollision,Sustained,Bow,GroundTargetedProjectile,AttackInPlaceIsDefault,UsedByTotem,UsedByProxy,AttackInPlace||||
+Assassin's Mark||Totemable,Multicastable,Triggerable,Duration,UsableWhileMoving,Mark,Cooldown,Limit,UsableWhileMounted||||
+Astral Projection|||Nova|||AstralProjection
+Atalui's Bloodletting||||Blessing,Persistent||Lifetap
+Atmospheric Mana|||Persistent,Buff,AND|||AtmosphericMana
+Attrition||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace||||
+Atziri's Allure|||AppliesCurse|UsedByProxy,Triggered,Persistent||AtziriAllureLineage
+Atziri's Communion|||Persistent|CreatesMinion||AtziriCommunionLineage
+Atziri's Impatience|||Cooldown,AffectedByCooldownRate|Triggered,Meta,UsedByProxy,Persistent||CooldownRecovery
+Auto Reload|||CrossbowAmmoSkill,CrossbowSkill|||AutoReload
+Avowed Inexorable Critical|||Hit|UsedByProxy,Triggered,Persistent||InexorableCritical
+Azmerian Swarms||Buff,HasReservation,OngoingSkill,Persistent,Limit,Duration,Minion,CreatesMinion,Fire,Cold,Lightning,Physical,AttackInPlace,MinionsAreUndamagable||||
+Azmerian Wolf||Minion,CreatesMinion,HasReservation,Persistent,Physical,Companion,CreatesCompanion,CommandableMinion;CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Ball Lightning||Spell,Hit,Projectile,ProjectilesFromUser,Area,Totemable,Multicastable,Triggerable,Lightning,Unleashable,AreaSpell,UsableWhileMoving,Sustained,CreatesGroundEffect,Duration,ConsumesInfusion||||
+Ballistics|||Projectile,ProjectileSpeed|FixedSpeedProjectile||ProjectileSpeed
+Barbs I|||Strike|||Barbs
+Barbs II|||Strike|||Barbs
+Barbs III|||Strike|||Barbs
+Barkskin||OngoingSkill,HasReservation,Buff,Persistent,Duration,AttackInPlace||||
+Barrage|Spear, Bow|Spell,Cooldown,ConsumesCharges,UsableWhileMoving,Buff,EmpowersOtherSkill,SkillConsumesFrenzyChargesOnUse,UsableWhileMounted,DynamicCooldown,DoesNotBreakStealth||||
+Barrier Invocation||HasReservation,OngoingSkill,Meta,Persistent,Buff,Invocation,GeneratesEnergy,TriggersOtherSkill,Cooldown||||
+Bastion of Light||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace,Area,Duration||||
+Battershout||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Physical,SkillGrantedBySupport,AttackInPlace,UseGlobalStats|Warcry|ConsumesFullyBrokenArmour,SupportedByBattershout,NOT,AND|ConsumesFullyBrokenArmour,SupportedByBattershout|Battershout
+Batwing Brume|Dagger|Attack,Duration,Area,Cooldown,Movement,Storm,Hit,Limit,Sustained,Physical,Melee||||
+Beetle Swarm||Minion,CreatesMinion,Persistent,HasReservation,MinionsAreUndamagable,OngoingSkill,TargetsDestructibleCorpses,TargetsDestructibleRareCorpses,AttackInPlace,Duration,AffectedByCooldownRate||||
+Beguiling Shades|||GrantsStealth|||BeguilingShades
+Behead I|||Strike|||Behead
+Behead II|||Strike|||Behead
+Berserk||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace||||
+Bhatair's Vengeance|||Attack,Warcry,OR,Hit,AND|UsedByProxy,Persistent|Duration|IceBite
+Bidding I|||CommandableMinion,CommandsMinions|||Bidding
+Bidding II|||CommandableMinion,CommandsMinions|||Bidding
+Biting Frost I|||Hit|SkillConsumesFreeze,SupportedByBitingFrost,NOT,AND|SkillConsumesFreeze,SupportedByBitingFrost|BitingFrost
+Biting Frost II|||Hit|SkillConsumesFreeze,SupportedByBitingFrost,NOT,AND|SkillConsumesFreeze,SupportedByBitingFrost|BitingFrost
+Bitter Dead||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Cold,Cascadable,Unleashable,AreaSpell,UsableWhileMoving,TargetsDestructibleCorpses,Duration||||
+Black Powder Blitz||OngoingSkill,HasReservation,Buff,Persistent,DodgeReplacement,Detonator,AttackInPlace;UsableWhileMoving,Cooldown,Travel,CanCancelActions,Area,Hit,Physical,Fire,Jumping,AttackInPlace||||
+Blade Conduit|One Hand Sword, Two Hand Sword|Attack,Hit,Area,Lightning,UsableWhileMoving,Duration,CreatesGroundEffect,Nova,Cooldown||||
+Blade Eruption||Attack,Hit,Melee,AttackInPlace,Limit,Triggerable,Triggered,InbuiltTrigger,Sustained,Duration,BuriedBlade,SkillGrantedBySupport|Melee,Hit,AND|UsedByProxy,Triggered,Persistent,Aura,CreatesBuriedBlades|CreatesBuriedBlades|BladeEruption
+Blade Plunge|Two Hand Sword|Attack,Hit,Melee,AttackInPlace,Channel,CreatesFissure,Limit,Area,Duration,ConsumesCoating,Sustained,CreatesSandDisk,ReadiedSkill,CreatesGroundEffect,Physical,CreatesBuriedBlades;Attack,Hit,Melee,AttackInPlace,Limit,Triggerable,Triggered,InbuiltTrigger,Sustained,Duration,BuriedBlade,SpecialAncestralBoost||||
+Blade Vortex|Dagger|Attack,Hit,Area,Duration,Physical,Channel,Sustained,ObjectDurability||||
+Blade of Night|Dagger|Attack,Hit,Strike,Melee,Area,AttackInPlace;Triggerable,Triggered,InbuiltTrigger,Area,Duration,Attack,Hit,GeneratesRemnants,DoesNotBreakStealth||||
+Blades of the Blackguard|Any Martial Weapon, Unarmed|Attack,Hit,Melee,AttackInPlace,Limit,Triggerable,Triggered,InbuiltTrigger,Sustained,Duration,BuriedBlade,SpecialAncestralBoost,Cooldown,Area||||
+Blasphemy||Area,Buff,HasReservation,Aura,AreaSpell,OngoingSkill,Persistent,Meta,IsBlasphemy,AttackInPlace||||
+Blazing Critical|||Hit|UsedByProxy,Triggered,Persistent|Duration|BlazingCritical
+Blazing Glare||Cooldown,Area,Spell,Fire,Triggered,Triggerable,Nova,InbuiltTrigger,AreaSpell,Hit||||
+Blazing Vortex|Bow|Attack,Hit,RangedAttack,MirageArcherCanUse,Area,ProjectileSpeed,ProjectileNumber,Totemable,Triggerable,Rain,Barrageable,Physical,DamageOverTime,Duration,Limit,UsableWhileMoving,ProjectileNoCollision,CannotChain,Bow,ObjectDurability,Wind,Cooldown||||
+Bleed I|||Hit|||Bleed
+Bleed II|||Hit|||Bleed
+Bleed III|||Hit|||Bleed
+Bleed IV|||Hit|||Bleed
+Bleeding Concoction|Unarmed|Attack,Hit,ProjectilesFromUser,Triggerable,Area,Projectile,Physical,UsableWhileMoving,ProjectileNoCollision,GroundTargetedProjectile||||
+Blessing of Lunaris||Buff,Cold,Cooldown,Duration;Spell,Hit,Triggered,Triggerable,InbuiltTrigger,Area,AreaSpell,Cold,Cooldown||||
+Blinding Potency|||Hit|||Blind
+Blindside|||Hit|DegenOnlySpellDamage||Blindside
+Blink||OngoingSkill,HasReservation,Buff,Persistent,DodgeReplacement,ReserveInAllSets,AttackInPlace;UsableWhileMoving,Spell,Cooldown,Travel,CanCancelActions,UsableWhileShapeshifted,DoesNotBreakStealth||||
+Blood Boil||HasReservation,OngoingSkill,Buff,Persistent,Duration,Physical,DamageOverTime,Area,AttackInPlace||||
+Blood Hunt|Spear|Attack,Hit,Melee,Strike,Movement,Physical,Area,Spear,CannotSpiritStrike,SkillConsumesBleeding,AttackInPlace||||
+Blood Nova||Attack,Hit,Physical,Triggerable,Cooldown,Triggered,InbuiltTrigger,Area,AttackInPlace,NonWeaponAttack,UseGlobalStats,Duration||||
+Blood Pool||Physical,Triggerable,Triggered,InbuiltTrigger,Area,Duration,CreatesGroundEffect,DamageOverTime||||
+Blood Rage||OngoingSkill,Buff,UsableWhileMoving,HasUsageCondition,GeneratesCharges,Cooldown||||
+Blood Reave|||Melee,Hit,AND|||BloodReave
+Blood Reservoir||Buff,OngoingSkill,HasReservation,Persistent,AttackInPlace;Area,UsableWhileMoving,Physical,UsableWhileShapeshifted,Duration,DamageOverTime||||
+Blood Sacrifice||Buff,Duration||||
+Blood of the Arena||OngoingSkill,HasReservation,Buff,Persistent,Physical||||
+Bloodhound's Mark||Totemable,Multicastable,Triggerable,Duration,UsableWhileMoving,Mark,Limit,Physical,UsableWhileMounted,Cooldown;Attack,Hit,Area,Triggerable,Triggered,InbuiltTrigger,Physical,UseGlobalStats,NoAttackOrCastTime,AttackInPlace,NonWeaponAttack||||
+Bloodied Blade|One Hand Sword, Two Hand Sword|Attack,Hit,Melee,Area,Physical,Strike,SkillConsumesParried,ConsumesCharges,EntersReadiedStance,AttackInPlaceIsDefault,SkillConsumesFrenzyChargesOnUse;ReadiedStance,Channel,AppliesCoating,HasNoCost,CannotHaveCooldown,CannotHaveUsageCondition,ChannelSkillCanRequeue||||
+Bloodlust|||Melee,Hit,AND|||Bloodlust
+Bloodmoon Crystals||Triggerable,Triggered,InbuiltTrigger,Spell,Hit,Area,Physical,AttackInPlace,Fragment,DetonatesAfterTime,Projectile,Cooldown,ProjectileNoCollision||||
+Bloodstalker|Any Martial Weapon, Unarmed|Spell,Area,Duration,GrantsStealth,Cooldown,CanCancelActions,CreatesShades,Limit,UsableWhileMoving,UsableWhileShapeshifted;Projectile,ProjectilesFromUser,Attack,UsableWhileMoving,Triggerable,Triggered,InbuiltTrigger,Hit||||
+Bloodthirst|||Melee,Hit,AND|||Rage
+Bolstered Bulwark||CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Bone Blast||Spell,Duration,Area,Physical,Unleashable,UsableWhileMoving,Hit,Cascadable,CreatesGroundRune,Necrotic,Bone||||
+Bone Cage||Spell,Duration,Area,Physical,Unleashable,Nova,UsableWhileMoving,Hit,Triggerable,Cascadable,Necrotic,Totemable,Bone||||
+Bone Offering||Offering,Minion,Buff,Duration,Triggerable,Totemable,Area,Physical,UsableWhileMoving,CreatesMinion,Limit,Bone||||
+Bone Shrapnel||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Physical,SkillGrantedBySupport,AttackInPlace,Spell|Hit|SkillGrantedBySupport||BoneShrapnel
+Boneshatter|One Hand Mace, Two Hand Mace|Attack,Hit,Strike,Melee,Area,Totemable,GeneratesCharges||||
+Bonespear Field|Any Martial Weapon, Unarmed|Attack,Hit,Area,Melee,Sustained,Hazard,Duration,AttackInPlace,Physical||||
+Bonestorm||Spell,Channel,Projectile,Physical,UsableWhileMoving,Area,ConsumesCharges,Hit,SkillConsumesPowerChargesOnUse,Necrotic,Totemable,Bone||||
+Boundless Energy I|||GeneratesEnergy|||BoundlessEnergy
+Boundless Energy II|||GeneratesEnergy|||BoundlessEnergy
+Bounty|||Hit|||Bounty
+Bounty II|||Hit|||Bounty
+Bow Shot|Bow|Attack,Hit,RangedAttack,MirageArcherCanUse,Projectile,ProjectilesFromUser,Barrageable,UsableWhileMoving,Bow||||
+Brambleslam||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Physical,Attack,NoAttackOrCastTime,SkillGrantedBySupport,Hazard,AttackInPlace,Cooldown,Plant,Duration|Slam|UsedByTotem||Brambleslam
+Branching Fissures I|||CreatesFissure|||Fissures
+Branching Fissures II|||CreatesFissure|||Fissures
+Breachlord's Amalgam|||Cold,Lightning,OR,Projectile,AND|Cooldown,SupportedByBreachlordsAmalgam,NOT,AND,UsedByProxy,Triggered,Persistent,CannotHaveCooldown|Cooldown,SupportedByBreachlordsAmalgam|GrantsCooldown
+Breachlord's Rift||||||ArmourBreak
+Break Posture|||Attack,Hit,AND|||BreakPosture
+Breaking Pin|||Hit|||BreakingPin
+Briarpatch||Buff,OngoingSkill,HasReservation,Persistent,AttackInPlace,Physical,Limit,Plant,Spell,Area,AreaSpell,Duration,CreatesGroundEffect,Sustained,Hit||||
+Brink I|||Melee,Hit,AND|||Brink
+Brink II|||Melee,Hit,AND|||Brink
+Brittle Armour|||Hit|||ArmourBreak
+Brutality I|||Hit,DamageOverTime|||Brutality
+Brutality II|||Hit,DamageOverTime|||Brutality
+Brutus' Brain|||CreatesMinion|MinionsAreUndamagable,SupportedByBrutusBrain,NOT,AND|MinionsAreUndamagable,SupportedByBrutusBrain|MeatShield
+Bunkerbuster||Spell,Hit,Area,Fire,Physical,AreaSpell,UsableWhileMoving,Cooldown||||
+Burgeon I|||Channel|UsedByProxy,Triggered,Persistent||Burgeon
+Burgeon II|||Channel|UsedByProxy,Triggered,Persistent||Burgeon
+Buried Blade|Any Melee Martial Weapon|Attack,Hit,Melee,AttackInPlace,Limit,Triggerable,Triggered,InbuiltTrigger,Sustained,Duration,BuriedBlade||||
+Burning Effigy||SummonsTotem,Multicastable,Duration,UsableWhileMoving,Fire,Limit;Spell,Hit,Projectile,Fire,Area,AreaSpell,ProjectilesNumberModifiersNotApplied,ProjectileNoCollision,UsedByTotem,UsedByProxy,AttackInPlace||||
+Burning Inscription||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Fire,SkillGrantedBySupport,AttackInPlace,Duration|AppliesCurse,CreatesGroundRune|||BurningInscription
+Burst Nova|||Projectile,ProjectileNumber|Cooldown,SupportedByNovaProjectiles,NOT,AND,UsedByTotem,Persistent,Vaal,Rain,ProjectilesNumberModifiersNotApplied,CannotHaveCooldown|Cooldown,SupportedByNovaProjectiles|AdditionalProjectiles,NovaProjectiles
+Bursting Fen Toad||Attack,Hit,Area,Chaos,Physical,Triggered,InbuiltTrigger,Triggerable,NonWeaponAttack,NoAttackOrCastTime,UseGlobalStats,AttackInPlace||||
+Bursting Plague||Triggerable,Triggered,InbuiltTrigger,Hit,SkillGrantedBySupport,Area,Physical,Chaos,AttackInPlace,Cooldown|Hit|||BurstingPlague
+Cackling Companions||Minion,HasReservation,Persistent,Physical,Companion,CreatesCompanion,CreatesMinion,AttackInPlace,CreatesPackCompanion||||
+Cadence|||Attack|UsedByProxy,Triggered,Persistent,NoAttackOrCastTime||Cadence
+Cadigan's Masterwork||OngoingSkill,HasReservation,Buff,Persistent||||
+Calculated Traps|||ThrowsTrap,TriggeredByTrap|||CalculatedTrap
+Called Shots||OngoingSkill,Meta,Persistent,Buff,TriggersOtherSkill,Area,HasReservation,AttackInPlace,DoesNotBreakStealth||||
+Caltrops||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Projectile,ProjectileNoCollision,SkillGrantedBySupport,Hazard,Duration,CannotChain,Attack,GroundTargetedProjectile,NoAttackOrCastTime,AttackInPlace|Spear,RangedAttack,AND,Hit,AND|SkillGrantedBySupport||Caltrops
+Candlemaker's Incinerate||Spell,Hit,Totemable,Fire,Channel,Area,AreaSpell,Duration,UsableWhileMoving,Sustained,DamageOverTime,ConsumesInfusion||||
+Cannibalism I|||Persistent,Buff,AND|||Cannibalism
+Cannibalism II|||Persistent,Buff,AND|||Cannibalism
+Cast on Block||HasReservation,OngoingSkill,Meta,Persistent,Buff,GeneratesEnergy,TriggersOtherSkill,AttackInPlace||||
+Cast on Charm Use||HasReservation,OngoingSkill,Meta,Persistent,Buff,GeneratesEnergy,TriggersOtherSkill,AttackInPlace||||
+Cast on Critical||HasReservation,OngoingSkill,Meta,Persistent,Buff,GeneratesEnergy,TriggersOtherSkill||||
+Cast on Dodge||HasReservation,OngoingSkill,Meta,Persistent,Buff,GeneratesEnergy,TriggersOtherSkill||||
+Cast on Elemental Ailment||HasReservation,OngoingSkill,Meta,Persistent,Buff,Fire,Cold,Lightning,GeneratesEnergy,TriggersOtherSkill||||
+Cast on Melee Kill||HasReservation,OngoingSkill,Meta,Persistent,Buff,GeneratesEnergy,TriggersOtherSkill||||
+Cast on Melee Stun||HasReservation,OngoingSkill,Meta,Persistent,Buff,GeneratesEnergy,TriggersOtherSkill||||
+Cast on Minion Death||HasReservation,OngoingSkill,Meta,Persistent,Buff,Minion,GeneratesEnergy,TriggersOtherSkill,AttackInPlace||||
+Catalysing Elements||Spell,Hit,SkillGrantedBySupport,Triggerable,Cooldown,Triggered,InbuiltTrigger,Area,AttackInPlace,Cold,Fire,Lightning,UseGlobalStats;Attack,Hit,SkillGrantedBySupport,Triggerable,Cooldown,Triggered,InbuiltTrigger,Area,AttackInPlace,Cold,Fire,Lightning,NonWeaponAttack,UseGlobalStats|InteractsWithElementalGround|||ElementalDischarge
+Catha's Brilliance|||Companion|||InfernalLegion
+Chain I|||Chains,Projectile|CannotChain,ProjectileNoCollision||Chain
+Chain II|||Chains,Projectile|CannotChain,ProjectileNoCollision||Chain
+Chain III|||Chains,Projectile|CannotChain,ProjectileNoCollision||Chain
+Chain Reaction|||ThrowsTrap,TriggeredByTrap|||ChainReaction
+Chaos Attunement|||Hit|||ChaosAttunement
+Chaos Bolt||Projectile,ProjectilesFromUser,Spell,Hit,Totemable,Multicastable,Triggerable,Chaos,Unleashable,Invokable,UsableWhileMoving||||
+Chaos Mastery|||Chaos|SingleLevelSkill||Mastery
+Chaotic Freeze|||Spell,DamageOverTime,Chaos,AND,AND|||ChaoticFreeze
+Chaotic Surge||Attack,Hit,Area,Chaos,Triggered,InbuiltTrigger,Triggerable,NoAttackOrCastTime,CannotConsumeCharges,AttackInPlace,Duration||||
+Charge Inhibitor|||Hit,Spell,DamageOverTime,Attack|UsedByProxy,Persistent,RequiresCharges|CannotConsumeCharges|Inhibitor
+Charge Profusion I|||GeneratesCharges|||ChargeProfusion
+Charge Profusion II|||GeneratesCharges|||ChargeProfusion
+Charge Regulation||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace||||
+Charged Mark||Spell,Area,Hit,Triggered,Triggerable,InbuiltTrigger,Duration,AreaSpell,AttackInPlace,SkillGrantedBySupport|Mark|||ChargedMark
+Charged Shots I|||Attack,Bow,AND,Hit,AND|||ChargedShots
+Charged Shots II|||Attack,Bow,AND,Hit,AND|||ChargedShots
+Charged Slash|One Hand Sword, Two Hand Sword|Attack,Hit,Melee,Area,AttackInPlace,Triggerable,Lightning,Strike,ReadiedSkill,Projectile,RangedAttack,ProjectilesNotFromUser||||
+Charged Sparks||SkillGrantedBySupport,Projectile,Triggered,Triggerable,Duration,InbuiltTrigger|GeneratesCharges|||EmpoweredSparks
+Charged Staff|Quarterstaff|Spell,Duration,Buff,ConsumesCharges,SkillConsumesPowerChargesOnUse,HasUsageCondition,RequiresCharges,Lightning,DoesNotBreakStealth;Attack,Hit,Area,AttackInPlace,Lightning||||
+Chargedflame||OngoingSkill,HasReservation,Buff,Persistent;Attack,Hit,Area,Triggerable,Triggered,InbuiltTrigger,UseGlobalStats,NonWeaponAttack,NoAttackOrCastTime,Lightning,Fire||||
+Charm Bounty|||Hit|||Bounty
+Chayula's Grasp||Spell,Area,Hit,Physical,Chaos,Cascadable,Unleashable,AreaSpell,Hazard,Duration||||
+Cirel's Cultivation|||SummonsTotem,UsedByTotem|UnlimitedTotems||TotemicControl
+Clarity I|||Persistent,Buff,AND|||Clarity
+Clarity II|||Persistent,Buff,AND|||Clarity
+Clash|||Melee,Hit,AND|Minion,UsedByTotem,SummonsTotem||Clash
+Cleaving Stance|||ReadiedStance,EntersReadiedStance|||CleavingStance
+Cloak of Darkness||OngoingSkill,HasReservation,Buff,Persistent||||
+Close Combat I|||Attack,Hit,AND|||CloseCombat
+Close Combat II|||Attack,Hit,AND|||CloseCombat
+Cloud Of Vipers||Attack,Physical,Unleashable,Area,Duration,Sustained,Hit,Triggered,Triggerable,InbuiltTrigger,SkillGrantedBySupport,Totemable,Nature;Spell,Physical,Unleashable,Area,Duration,Sustained,Hit,Triggered,Triggerable,InbuiltTrigger,SkillGrantedBySupport,Totemable,Nature|CreatesGasCloud|||CloudOfVipers
+Cluster Grenade|Crossbow|Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,Cooldown,Grenade,Fire,UsableWhileMoving,ProjectileNoCollision,DetonatesAfterTime,Projectile,MirageArcherCanUse||||
+Cluster Trap||ThrowsTrap,Hazard,Attack,TriggersOtherSkill,Limit,Cooldown,UsableWhileMoving;TriggeredByTrap,InbuiltTrigger,Triggerable,Triggered,Area,Attack,Hit,Physical,Projectile,ProjectilesNumberModifiersNotApplied,ProjectilesNotFromUser,GroundTargetedProjectile,DetonatesAfterTime||||
+Cobra Lash|Dagger|Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,UsableWhileMoving,Chaos||||
+Coiling Bolts||Projectile,ProjectilesFromUser,Spell,Hit,Totemable,Multicastable,Triggerable,Chaos,Unleashable,Invokable,UsableWhileMoving,Physical||||
+Cold Attunement|||Hit|||ColdAttunement
+Cold Exposure|||Hit||Duration|ColdExposure
+Cold Inhibitor|||ConsumesInfusion|UsedByProxy,Persistent||InfusionInhibitor
+Cold Mastery|||Cold|SingleLevelSkill||Mastery
+Combat Frenzy||OngoingSkill,HasReservation,Buff,Persistent,GeneratesCharges,AttackInPlace||||
+Combo Finisher I|||Melee|UsedByProxy,Triggered,Persistent,Cooldown,HasUsageCondition,SupportedByComboFinisher,NOT,AND,CannotHaveUsageCondition|ComboStacking,SupportedByComboFinisher,HasUsageCondition|ComboFinisher
+Combo Finisher II|||Melee|UsedByProxy,Triggered,Persistent,Cooldown,HasUsageCondition,SupportedByComboFinisher,NOT,AND,CannotHaveUsageCondition|ComboStacking,SupportedByComboFinisher,HasUsageCondition|ComboFinisher
+Combustion|||Attack||Duration|Combustion
+Comet||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Cold,Cascadable,Unleashable,AreaSpell,Invokable,ConsumesInfusion||||
+Commandment|||CommandableMinion|||Commandment
+Commiserate|||Hit|UsedByProxy,Persistent||Commiserate
+Companion: {0}||Minion,MinionsCanExplode,Totemable,Multicastable,Triggerable,CreatesMinion,HasReservation,Persistent,Companion,CreatesCompanion,AttackInPlace||||
+Compound Fracture|||Hit|||Rupture
+Compressed Duration I|||Duration|||CompressedDuration
+Compressed Duration II|||Duration|||CompressedDuration
+Conceal|||GrantsStealth|||Conceal
+Concentrated Area|||Area,MinionsCanExplode|||ConcentratedEffect
+Concoct I|||Hit|UsedByProxy,Triggered,Persistent||Concoct
+Concoct II|||Hit|UsedByProxy,Triggered,Persistent||Concoct
+Concussive Runes|||Attack,Hit,AND|||ConcussiveRunes
+Concussive Spells|||Hit,Spell,AND|||ConcussiveSpells
+Concussive Trap||ThrowsTrap,Hazard,Attack,Duration,TriggersOtherSkill,Limit,Cooldown,UsableWhileMoving;TriggeredByTrap,Attack,Hit,Area,Duration,Triggerable,Triggered,InbuiltTrigger,Wind,CreatesGroundEffect,SkillConsumesFreeze,Projectile,ProjectilesNotFromUser||||
+Conductive Runes||Area,Hazard,Duration,Attack,Hit,Limit,UseGlobalStats,NonWeaponAttack,Lightning,Totemable,UsableWhileShapeshifted||||
+Conduit||Triggered,Triggerable,InbuiltTrigger,Attack,Hit,Area,Lightning,Chains,Cooldown||||
+Conduit of the Stormy Seas|Any non-Talisman Melee Martial Weapon|Attack,Area,Duration,ToggleSpawnedObjectTargetable_DefaultOn,Cooldown,TriggersOtherSkill,Lightning,ObjectDurability,Melee,Hit;Triggerable,Triggered,InbuiltTrigger,Lightning,Limit,Duration,Cooldown;Attack,Hit,Lightning,Chains,Melee,CannotTerrainChain,AttackInPlace,UsedByProxy,Cooldown;Attack,Hit,Projectile,Chains,Lightning,Triggerable,Triggered,InbuiltTrigger,AttackInPlace,Cooldown||||
+Consecrate||Spell,Duration,Triggerable,Area,AreaSpell,Nova,Cascadable,UsableWhileMoving,CreatesGroundEffect||||
+Considered Casting|||Spell|UsedByProxy,Triggered,Persistent,FixedCastTime,HasReservation||ConsideredCasting
+Contagion||Spell,Area,Duration,Totemable,DamageOverTime,Chaos,Multicastable,Triggerable,DegenOnlySpellDamage,Unleashable,AreaSpell,UsableWhileMoving,AppliesDecay||||
+Contingency Plan||Cooldown,Buff,DoesNotBreakStealth,Duration||||
+Controlled Destruction|||Hit,Spell,AND|||ControlledDestruction
+Controlled Hazard|||Hazard|||DelayedReaction
+Convalescence||Buff,OngoingSkill,HasReservation,Persistent,ReserveInAllSets,AttackInPlace;Buff,Duration,Cooldown,Spell,AttackInPlace,UsableWhileShapeshifted,DoesNotBreakStealth||||
+Cool Headed|||Persistent,Buff,AND|||CoolHeaded
+Cooldown Recovery I|||Cooldown,AffectedByCooldownRate|||CooldownRecovery
+Cooldown Recovery II|||Cooldown,AffectedByCooldownRate|||CooldownRecovery
+Corpse Conservation|||TargetsDestructibleCorpses,TargetsDestructibleRareCorpses|||CorpseConservation
+Corrosion|||Hit|ConsumesFullyBrokenArmour||Corrosion
+Corrupting Cry I||Duration,Triggerable,Triggered,InbuiltTrigger,AttackInPlace,SkillGrantedBySupport|Warcry||DamageOverTime,Duration|CorruptingCry
+Corrupting Cry II||Duration,Triggerable,Triggered,InbuiltTrigger,AttackInPlace,SkillGrantedBySupport|Warcry||DamageOverTime,Duration|CorruptingCry
+Coursing Current||Triggerable,Triggered,InbuiltTrigger,Hit,Lightning,SkillGrantedBySupport,AttackInPlace,Projectile,ProjectilesNotFromUser,Chains,Spell,Cooldown,UseGlobalStats;Triggerable,Triggered,InbuiltTrigger,Hit,Lightning,SkillGrantedBySupport,AttackInPlace,Attack,Projectile,ProjectilesNotFromUser,Chains,NonWeaponAttack,Cooldown,UseGlobalStats|Hit|||DeadlyCurrent
+Covenant of Beidat||Spell,Area,Duration,AreaSpell,Cooldown,UsableWhileMoving,Limit,Physical||||
+Covenant of Ghorr||Spell,Area,Duration,AreaSpell,Cooldown,UsableWhileMoving,Limit,Minion||||
+Covenant of K'Tash||Spell,Area,Duration,AreaSpell,Cooldown,UsableWhileMoving,Limit||||
+Crackling Barrier|||Channel|Minion,UsedByTotem||CracklingBarrier
+Crackling Palm|Unarmed|Buff,HasReservation,Area,Lightning,Attack,Hit,OngoingSkill,Persistent,NoAttackOrCastTime,AttackInPlace||||
+Crater||SkillGrantedBySupport,Area,Fire,CreatesFissure,Triggerable,Triggered,InbuiltTrigger,Attack,Hit,Duration,Melee,Limit,AttackInPlace|Melee,Jumping,AND|UsedByProxy,Persistent,Triggered||Crater
+Crazed Minions|||Minion,Persistent,AND|MinionsAreUndamagable||CrazedMinions
+Creeping Chill||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Cold,SkillGrantedBySupport,AttackInPlace,CreatesGroundEffect,DamageOverTime,Duration,UseGlobalStats|IceCrystal|SkillConsumesPowerChargesOnUse,SupportedByCreepingChill,NOT,AND|ConsumesCharges,SkillConsumesPowerChargesOnUse,SupportedByCreepingChill,DamageOverTime|CreepingChill
+Crescendo I|||PerformsFinalStrike|||Crescendo
+Crescendo II|||PerformsFinalStrike|||Crescendo
+Cross Slash|Talisman|Attack,Hit,Melee,Shapeshift,Wolf,Cooldown,CanCancelActions,Area,Triggerable||||
+Crossbow Shot|Crossbow|Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,CrossbowSkill,Totemable,UsableWhileMoving;CrossbowAmmoSkill,Attack,Hit,UsableWhileMoving,DoesNotBreakStealth||||
+Crushing Earth||Spell,Hit,Area,Physical,AreaSpell,Duration,Channel,GainsStages,Projectile,ProjectileNoCollision||||
+Crushing Fear|Quarterstaff|Attack,Hit,Melee,Area,Physical,Chaos,Strike,GeneratesCharges,Palm||||
+Crystalline Shards|||IceCrystal|||CrystallineShards
+Cull The Weak|Spear|Attack,Hit,Strike,Melee,Area,GeneratesCharges||||
+Culling Strike I|||Attack,Hit,AND|||CullingStrike
+Culling Strike II|||Attack,Hit,AND|||CullingStrike
+Culmination I|||Melee,Hit,AND|UsedByProxy,HasUsageCondition,SupportedByComboMastery,NOT,AND,CannotHaveUsageCondition|ComboStacking,SupportedByComboMastery,HasUsageCondition|Culmination
+Culmination II|||Melee,Hit,AND|UsedByProxy,HasUsageCondition,SupportedByComboMastery,NOT,AND,CannotHaveUsageCondition|ComboStacking,SupportedByComboMastery,HasUsageCondition|Culmination
+Curse on Block||HasReservation,OngoingSkill,Meta,Persistent,Buff,GeneratesEnergy,TriggersOtherSkill,AttackInPlace||||
+Cursed Ground|||AppliesCurse||Limit|CursedGround
+Curtain Call||Spell,CreatesShades,Area,Triggered,DoesNotBreakStealth,Triggerable,InbuiltTrigger,Cooldown,GrantsStealth,Duration,Limit||||
+Cyclone|Dual Swords, Two Hand Sword|Attack,Hit,Area,Melee,Movement,Channel,RequiresBothHands,Sustained,ConsumesCoating,CreatesSandDisk,UsableWhileMoving,ReadiedSkill,Strike,InteractsWithElementalGround,Wind,Duration||||
+Dancing Mirages||Spell,Cooldown,HasReservation,Buff,Persistent,OngoingSkill,PersistentShowsCastTime,FixedCastTime,AttackInPlace||||
+Danse Macabre|||Offering|||DanseMacabre
+Daresso's Passion|||Banner|||DaressoLineage
+Dark Effigy||SummonsTotem,Multicastable,Duration,UsableWhileMoving,Chaos,Limit;Spell,Hit,Projectile,Chaos,Area,AreaSpell,ProjectilesNumberModifiersNotApplied,ProjectileNoCollision,UsedByTotem,UsedByProxy,AttackInPlace||||
+Dark Torture|||Melee,Attack,AND|||DarkTorture
+Darktongue's Reproach||Spell,Hit,Area,Physical,Triggerable,Triggered,InbuiltTrigger,SkillGrantedBySupport,AttackInPlace,NoAttackOrCastTime|Hit|SkillGrantedBySupport||DarktonguesReproach
+Dart Traps||Attack,Hit,Projectile,Triggerable,Triggered,InbuiltTrigger,Cooldown,AttackInPlace,NoAttackOrCastTime||||
+Dauntless|||Hit|HasUsageCondition,SupportedByUnmoving,NOT,AND,UsedByProxy,Triggered,Persistent,CannotHaveUsageCondition|HasUsageCondition,SupportedByUnmoving|Dauntless
+Daze|||Attack,Hit,AND|||Discombobulate
+Dead Ringer||Minion,MinionsCanExplode,CreatesMinion,HasReservation,Meta,Persistent,Singlular,Companion,CreatesCompanion,CreatesUndeadMinion,AttackInPlace||||
+Deadly Herald|||Herald|||DeadlyHeralds
+Deadly Poison I|||Hit|||DeadlyPoison
+Deadly Poison II|||Hit|||DeadlyPoison
+Deadly Resolve||Triggered,Area,SkillGrantedBySupport,InbuiltTrigger,Triggerable,Hit,Physical,Attack,AttackInPlace,UseGlobalStats,NonWeaponAttack|Channel|UsedByProxy,Triggered,Persistent||DeadlyResolve
+Deatheater|||GrantsStealth|||Deatheater
+Deathmarch|||Minion,Persistent,AND|MinionsAreUndamagable||Deathmarch
+Decay|||AppliesDecay|||
+Decaying Hex||Duration,Spell,Triggerable,Triggered,InbuiltTrigger,AttackInPlace,SkillGrantedBySupport,Chaos,Hit,DamageOverTime|AppliesCurse||Chaos,AppliesDecay|DecayingHex
+Deep Cuts I|||Hit|||DeepCuts
+Deep Cuts II|||Hit|||DeepCuts
+Deep Freeze|||Hit|||DeepFreeze
+Defensive Stance|||ReadiedStance,EntersReadiedStance|||DefensiveStance
+Defiance Banner||OngoingSkill,HasReservation,Buff,Persistent,Area,Duration,Banner;Banner,Area,Duration,UsableWhileMoving,Buff,Aura,HasUsageCondition,UsableWhileShapeshifted,CanGainGlory||||
+Defy I|||Attack,Hit,AND|UsedByProxy,Triggered,Persistent||Defy
+Defy II|||Attack|UsedByProxy,Triggered,Persistent||Defy
+Delayed Gratification|||HasUsageCondition|||DelayedGratification
+Delayed Reaction|||Hazard,TriggeredByTrap|||DelayedReaction
+Deliberation|||UsableWhileMoving|||Deliberation
+Demon Form||Buff,Cooldown,Shapeshift||||
+Demon Magus||Minion,CreatesMinion,HasReservation,Meta,Persistent,Singlular,Companion,CreatesCompanion,CreatesDemonMinion,AttackInPlace||||
+Derange|||Hit,Spell,DamageOverTime,Attack|UsedByProxy,Triggered,Persistent||Derange
+Despair||Spell,Area,Duration,Totemable,Multicastable,Triggerable,Cascadable,Chaos,AppliesCurse,Unleashable,AreaSpell,UsableWhileMoving||||
+Detonate||Detonator,Spell||||
+Detonate Dead||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Fire,Cascadable,TargetsDestructibleCorpses,Unleashable,AreaSpell,Physical,UsableWhileMoving,Detonator||||
+Detonate Living||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Cascadable,Unleashable,AreaSpell,Physical,UsableWhileMoving||||
+Detonating Arrow|Bow|Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Fire,Channel,Barrageable,Area,Bow,GainsStages,Detonator,MirageArcherCanUse||||
+Devour|Talisman|Attack,Hit,TargetsDestructibleCorpses,Melee,Area,Movement,Shapeshift,Wyvern,GeneratesCharges,Jumping,Slam,GamepadDoNotForceSkillAtLocation,Triggerable||||
+Dialla's Desire||||||DiallasDesire
+Direstrike I|||Persistent,Buff,AND|||Direstrike
+Direstrike II|||Persistent,Buff,AND|||Direstrike
+Discipline||Buff,HasReservation,Aura,OngoingSkill,Persistent,AffectsPresence,AttackInPlace||||
+Disengage|Spear|Attack,Hit,Melee,Area,Movement,Travel,Strike,Jumping,Spear,CanCancelActions,Cooldown,CannotSpiritStrike,GeneratesCharges,SkillConsumesParried||||
+Dismember I||Triggered,InbuiltTrigger,Triggerable,RangedAttack,Hit,Projectile,Attack,DetonatesAfterTime,Area,AttackInPlace,Fragment,SkillGrantedBySupport,Physical|Attack,Hit,AND|Persistent,Triggered,UsedByProxy||Dismember
+Dismember II||Triggered,InbuiltTrigger,Triggerable,RangedAttack,Hit,Projectile,Attack,DetonatesAfterTime,Area,AttackInPlace,Fragment,SkillGrantedBySupport,Physical|Attack,Hit,AND|Persistent,Triggered,UsedByProxy||Dismember
+Doedre's Undoing||Triggered,InbuiltTrigger,Triggerable,SkillGrantedBySupport,Area,Chaos,Spell,AreaSpell,AttackInPlace,Hit|AppliesCurse||Limit|CursedGround
+Dominate||Spell,Area,Duration,Totemable,Multicastable,Triggerable,Cascadable,AppliesCurse,Unleashable,AreaSpell,UsableWhileMoving,AffectedByMinionDuration,Minion;Minion,MinionsCanExplode,Totemable,Multicastable,Triggerable,CreatesMinion,AttackInPlace,Triggered,InbuiltTrigger,Duration||||
+Dominus' Grasp|||Chains,Projectile|CannotChain,ProjectileNoCollision||Mercy
+Double Barrel I|||CrossbowAmmoSkill,CrossbowSkill|||DoubleBarrel
+Double Barrel II|||CrossbowAmmoSkill,CrossbowSkill|||DoubleBarrel
+Double Barrel III|||CrossbowAmmoSkill,CrossbowSkill|||DoubleBarrel
+Drain Ailments|||Spell,DamageOverTime,AND|SkillConsumesFreeze,SkillConsumesIgnite,OR,SkillConsumesShock,OR,SkillConsumesBleeding,OR,SkillConsumesPoison,OR,SupportedByDrainedAilment,NOT,AND|SkillConsumesFreeze,SkillConsumesIgnite,SkillConsumesShock,SkillConsumesBleeding,SkillConsumesPoison,SupportedByDrainedAilment|DrainAilments
+Dread Banner||OngoingSkill,HasReservation,Buff,Persistent,Area,Duration,Banner;Banner,Area,Duration,UsableWhileMoving,Buff,Aura,HasUsageCondition,UsableWhileShapeshifted,CanGainGlory||||
+Dreamer's Path||Spell,Area,Hit,Instant,Chaos,Travel,Cooldown||||
+Duplicity|Dagger & Parrying Shield, Dual Daggers|UsableWhileMoving,Attack,Hit,Melee,Channel,CanCancelActions,Area,CreatesShades,GrantsStealth,RequiresBothHands,Limit,Duration;Triggerable,Triggered,InbuiltTrigger,Area,Duration,Attack,Hit,GeneratesRemnants,DoesNotBreakStealth||||
+Durability I|||ObjectDurability|||Durability
+Durability II|||ObjectDurability|||Durability
+Earthquake|One Hand Mace, Two Hand Mace|Attack,Hit,Area,Melee,Slam,Triggerable,Totemable,CreatesGroundEffect,AttackInPlace,Limit,DetonatesAfterTime||||
+Earthrend|One Hand Sword, Two Hand Sword|Attack,Hit,Area,Melee,Duration,CreatesFissure,Limit,UsableWhileMoving,CreatesBuriedBlades,ReadiedSkill;Attack,Hit,Melee,AttackInPlace,Limit,Triggerable,Triggered,InbuiltTrigger,Sustained,Duration,BuriedBlade,SpecialAncestralBoost||||
+Earthshatter|One Hand Mace, Two Hand Mace|Attack,Hit,Area,Melee,Slam,Duration,Totemable,CreatesFissure,CanCreateStoneElementals,Limit||||
+Echoing Cry|||Warcry|HasUsageCondition,SupportedByEchoingCry,NOT,AND,CannotHaveUsageCondition|HasUsageCondition,SupportedByEchoingCry|EchoingCry
+Echoing Strikes|One Hand Sword, Two Hand Sword|Spell,Cooldown,UsableWhileMoving,Buff,EmpowersOtherSkill,ConsumesCharges,SkillConsumesFrenzyChargesOnUse,HasUsageCondition,DoesNotBreakStealth||||
+Eclipse|Any Martial Weapon, Unarmed|Buff,Spell,HasUsageCondition,UsableWhileMoving,CanGainGlory||||
+Efficiency I||||Persistent||Efficiency
+Efficiency II||||Persistent||Efficiency
+Einhar's Beastrite|||Strike|||Behead
+Electrocute|||Hit|||Electrocute
+Electrocuting Arrow|Bow|Attack,Hit,RangedAttack,Projectile,Lightning,Duration,CannotChain,ProjectileNoCollision,Bow,GroundTargetedProjectile,Area,UsableWhileMoving,Barrageable,CanBecomeArrowRain,MirageArcherCanUse||||
+Electrocution Trap||ThrowsTrap,Hazard,Attack,TriggersOtherSkill,Lightning,Limit,Cooldown,UsableWhileMoving;TriggeredByTrap,InbuiltTrigger,Triggerable,Triggered,Area,Lightning,Attack,Hit||||
+Electromagnetism||Triggerable,Triggered,InbuiltTrigger,SkillGrantedBySupport,Area,Sustained,Lightning,AttackInPlace,Hit,Spell,UseGlobalStats;Triggerable,Triggered,InbuiltTrigger,SkillGrantedBySupport,Area,Sustained,Lightning,AttackInPlace,Hit,Attack,NonWeaponAttack,UseGlobalStats|Hit|||ShockingRift
+Elemental Armament I|||Attack,Hit,AND|||ElementalArmament
+Elemental Armament II|||Attack,Hit,AND|||ElementalArmament
+Elemental Army|||CreatesMinion|MinionsAreUndamagable||ElementalArmy
+Elemental Confluence|||Attack,Hit,AND|||ElementalArmament
+Elemental Conflux||OngoingSkill,HasReservation,Buff,Persistent,Duration,Lightning,Cold,Fire,AttackInPlace||||
+Elemental Discharge||Spell,Hit,SkillGrantedBySupport,Triggerable,Cooldown,Triggered,InbuiltTrigger,Area,AttackInPlace,Cold,Fire,Lightning|Spell,Hit,AND|SkillConsumesFreeze,SkillConsumesIgnite,OR,SkillConsumesShock,OR,SupportedByElementalDischarge,NOT,AND|SkillConsumesFreeze,SkillConsumesIgnite,SkillConsumesShock,SupportedByElementalDischarge|ElementalDischarge
+Elemental Expression||Hit,Triggerable,Cooldown,Triggered,InbuiltTrigger,Lightning,Cold,Fire,Projectile,Area,Chains,AttackInPlace,Attack||||
+Elemental Focus|||Hit|||ElementalFocus
+Elemental Invocation||HasReservation,OngoingSkill,Meta,Persistent,Buff,Invocation,Fire,Cold,Lightning,GeneratesEnergy,TriggersOtherSkill,AttackInPlace,Cooldown||||
+Elemental Penetration|||Hit|||ElementalPenetration
+Elemental Storm||Spell,Duration,Totemable,Triggerable,Hit,Area,Orb,AreaSpell,Triggered,InbuiltTrigger,Cooldown,Fire,Cold,Lightning||||
+Elemental Sundering|Spear|Attack,Hit,Area,Spear,Melee,Fire,Cold,Lightning,Nova,SkillConsumesFreeze,SkillConsumesIgnite,SkillConsumesShock||||
+Elemental Surge||Attack,Hit,Area,Fire,Cold,Lightning,Triggered,InbuiltTrigger,Triggerable,NoAttackOrCastTime,CannotConsumeCharges,AttackInPlace,Duration||||
+Elemental Weakness||Spell,Area,Duration,Totemable,Multicastable,Triggerable,Cold,Fire,Lightning,Cascadable,AppliesCurse,Unleashable,AreaSpell,UsableWhileMoving||||
+Embitter|||Hit|DegenOnlySpellDamage||Embitter
+Emergency Reload|Crossbow|Instant,InstantNoRepeatWhenHeld,Cooldown,Buff,EmpowersOtherSkill,IndeterminateEmpowermentAmount,DoesNotBreakStealth||||
+Empower Medallion||Buff,Duration,Spell,AttackInPlace,Channel,GainsStages||||
+Encase in Jade||Spell,Buff,Guard,Duration,Physical||||
+Encroaching Ground|||CreatesGroundEffect|||EncroachingGround
+Enduring Impact I|||Hit||GeneratesCharges|EnduringImpact
+Enduring Impact II|||Hit||GeneratesCharges|EnduringImpact
+Enduring Legacy||Buff,HasReservation,OngoingSkill,Persistent,Meta||||
+Energy Capacitor|||Invocation|||EnergyCapacitor
+Energy Retention|||GeneratesEnergy|||EnergyRetention
+Enervating Nova||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Lightning,Unleashable,AreaSpell,Nova,Cascadable,UsableWhileMoving,Duration||||
+Enfeeble||Spell,Area,Duration,Totemable,Multicastable,Triggerable,Cascadable,AppliesCurse,Unleashable,AreaSpell,UsableWhileMoving,Necrotic||||
+Engage|One Hand Sword, Two Hand Sword|Attack,Hit,Area,Melee,GeneratesCharges,CanCancelActions,SkillConsumesParried,Strike||||
+Engulf in Darkness|Any Martial Weapon, Unarmed|Triggerable,Triggered,InbuiltTrigger,Area,Duration,Attack,Hit,GeneratesRemnants,DoesNotBreakStealth||||
+Enraged Warcry I|||Warcry||ConsumesRage|EnragedWarcry
+Enraged Warcry II|||Warcry|||EnragedWarcry
+Entangle||Spell,Physical,Unleashable,Area,Duration,Limit,UsableWhileMoving,Sustained,CreatesFissure,Hit,Plant,Triggerable,Totemable,Nature||||
+Eonyr's Thunder||SkillGrantedBySupport,Lightning,Area,Triggered,Triggerable,InbuiltTrigger,Spell|Hit|||Electrocute
+Eroding Sands|||CreatesSandDisk|||ErodingSands
+Escalating Poison|||Hit|||EscalatingPoison
+Escalating Totems|||SummonsTotem|||
+Escape Shot|Bow|Attack,Hit,RangedAttack,Cold,Area,ProjectileSpeed,ProjectileNumber,ProjectilesNumberModifiersNotApplied,Jumping,ProjectileNoCollision,Bow,GroundTargetedProjectile,CanCancelActions,MirageArcherCanUse;InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,Attack,RangedAttack||||
+Esh's Prowess|||Lightning,Hit,AND|SingleLevelSkill||Mastery
+Esh's Radiance|||Hit|||BreachLineage
+Essence Drain||Spell,Projectile,ProjectilesFromUser,Duration,Totemable,Multicastable,DamageOverTime,Chaos,Hit,Triggerable,Unleashable,UsableWhileMoving,AppliesDecay||||
+Essence Harvest|||Minion,Persistent,AND|Buff,OngoingSkill,MinionsAreUndamagable||EssenceHarvest
+Eternal Flame I|||Hit|||EternalFlame
+Eternal Flame II|||Hit|||EternalFlame
+Eternal March||Spell,Minion,AttackInPlace,Cooldown,Instant,Triggerable||||
+Eternal Mark|||Mark|||EternalMark
+Eternal Rage||Buff,OngoingSkill,HasReservation,Persistent,ReserveInAllSets||||
+Eternal Screams||Spell,Hit,Triggered,Triggerable,InbuiltTrigger,Duration,Physical||||
+Ethereal Knives|Dagger|Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,UsableWhileMoving,DoesNotBreakStealth,Physical,Chaos,AttackInPlace||||
+Eviscerate|One Hand Sword, Two Hand Sword|Attack,Hit,Melee,Area,Physical,Strike,ConsumesCharges,KillingBlowsSliceEnemies,RequiresCharges,HasUsageCondition,SkillConsumesFrenzyChargesOnUse||||
+Excise|||Hit|Cooldown,SupportedByExcise,NOT,AND,UsedByProxy,Triggered,Persistent,CannotHaveCooldown|SupportedByExcise,Cooldown|GrantsCooldown
+Excision|||Attack,Hit,AND|||Impale
+Execrate|||Hit|Cooldown,SupportedByExecrate,NOT,AND,UsedByProxy,Triggered,Persistent,CannotHaveCooldown|SupportedByExecrate,Cooldown|GrantsCooldown
+Execute I|||Hit|||Execute
+Execute II|||Hit|||Execute
+Execute III|||Hit|||Execute
+Expand|||Spell,Area,AND|UsedByProxy,Triggered,Persistent,Instant,Channel,Cooldown,ComboStacking,HasSeals,SupportedByExpand,NOT,AND|HasSeals,SupportedByExpand|Seal,IncreasedAreaOfEffect
+Expanse|||Area,MinionsCanExplode|Cooldown,SupportedByExpanse,NOT,AND,UsedByProxy,Triggered,Persistent,CannotHaveCooldown|SupportedByExpanse,Cooldown|GrantsCooldown,IncreasedAreaOfEffect
+Exploit Weakness|||Hit|ConsumesFullyBrokenArmour,SupportedByExploitWeakness,NOT,AND|ConsumesFullyBrokenArmour,SupportedByExploitWeakness|ExploitWeakness
+Explosive Concoction|Unarmed|Attack,Hit,ProjectilesFromUser,Triggerable,Area,Projectile,Fire,UsableWhileMoving,ProjectileNoCollision,GroundTargetedProjectile||||
+Explosive Grenade|Crossbow|Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,Cooldown,Grenade,Fire,UsableWhileMoving,DetonatesAfterTime,Projectile,Detonator,MirageArcherCanUse||||
+Explosive Retreat||InbuiltTrigger,Triggerable,Triggered,Area,Attack,Hit,Physical,Projectile,ProjectileNumber,ProjectileNoCollision,SkillGrantedBySupport,CannotChain,NoAttackOrCastTime,AttackInPlace,GroundTargetedProjectile,Detonator,DetonatesAfterTime,DoesNotBreakStealth,Fire|GrantsStealth|||ExplosiveRetreat
+Explosive Shot|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,MirageArcherCanUse,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Area,CrossbowSkill,Totemable,Fire,UsableWhileMoving,Detonator,MirageArcherCanUse||||
+Explosive Spear|Spear|Projectile,ProjectilesFromUser,Attack,Hit,Area,UsableWhileMoving,Spear,Barrageable,RangedAttack,Fire,UsableWhileMounted,CreatesGroundEffect,Duration,Limit,CannotChain,ConsumesCharges,SkillConsumesFrenzyChargesOnUse,DetonatesAfterTime,ProjectilesNumberModifiersNotApplied,Detonator,MirageArcherCanUse||||
+Explosive Transmutation||HasReservation,OngoingSkill,Persistent,Buff;Spell,Area,Cascadable,Physical,Cold,Fire,Lightning,Chaos,Triggerable,Triggered,InbuiltTrigger,Cooldown,Hit||||
+Exposing Cry|||Warcry||Duration|ExposingCry
+Exsanguinate||Spell,Hit,Totemable,Chains,Multicastable,Triggerable,Physical,Unleashable,UsableWhileMoving||||
+Extraction|||Hit,Spell,AND|UsedByProxy,Triggered,Persistent||Extraction
+Eye of Winter||Spell,Hit,Projectile,ProjectileSpiral,SingleMainProjectile,Cold,Totemable,Triggerable,UsableWhileMoving,InteractsWithElementalGround||||
+Ezomyte Standard||OngoingSkill,HasReservation,Persistent,Buff,NoAttackOrCastTime,AffectedByCooldownRate,Area,Aura,AreaSpell,Meta,IsBlasphemy,Limit||||
+Falling Thunder|Quarterstaff|Attack,Hit,Melee,Area,Slam,Projectile,RangedAttack,ProjectilesNotFromUser,Lightning,ConsumesCharges,SkillConsumesPowerChargesOnUse,AttackInPlace||||
+Fan The Flames I||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Fire,SkillGrantedBySupport,AttackInPlace,UseGlobalStats,Cooldown,Spell;Triggerable,Triggered,InbuiltTrigger,Hit,Area,Fire,SkillGrantedBySupport,AttackInPlace,Attack,UseGlobalStats,Cooldown,NonWeaponAttack|Attack,Hit,OR,Wind,AND|||FanTheFlames
+Fan The Flames II||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Fire,SkillGrantedBySupport,AttackInPlace,UseGlobalStats,Cooldown,Spell;Triggerable,Triggered,InbuiltTrigger,Hit,Area,Fire,SkillGrantedBySupport,AttackInPlace,Attack,UseGlobalStats,Cooldown,NonWeaponAttack|Attack,Hit,OR,Wind,AND|||FanTheFlames
+Fangs of Agnar|Two Hand Sword|Attack,Hit,Area,Melee,Duration,Slam,IceCrystal,Cold,Wall||||
+Fangs of Frost|Spear|Attack,Hit,Strike,Melee,Area,Spear,Cold,SkillConsumesParried,CreatesGroundEffect,AttackInPlace,Duration||||
+Feast of Flesh||Spell,Area,Triggerable,AreaSpell,Nova,Unleashable,Buff,TargetsDestructibleCorpses||||
+Feasting Blade||HasReservation,Buff,OngoingSkill,Persistent,Duration,Physical||||
+Feeding Frenzy I|||CreatesMinion|MinionsAreUndamagable||FeedingFrenzy
+Feeding Frenzy II|||CreatesMinion|MinionsAreUndamagable||FeedingFrenzy
+Feral Invocation|Talisman|HasReservation,OngoingSkill,Meta,Persistent,Buff,Invocation,GeneratesEnergy,TriggersOtherSkill,AttackInPlace,Cooldown||||
+Ferocious Roar|Talisman|Warcry,EmpowersOtherSkill,Area,Meta,Shapeshift,Bear,Nova,Cooldown||||
+Ferocity|||Hit|SkillConsumesFrenzyChargesOnUse,SupportedByFerocity,NOT,AND,UsedByProxy,Triggered,Persistent|ConsumesCharges,SupportedByFerocity,SkillConsumesFrenzyChargesOnUse|Ferocity
+Fervent Cry||CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Fiery Death||Spell,Hit,SkillGrantedBySupport,Triggerable,Triggered,InbuiltTrigger,Fire,TargetsDestructibleCorpses,Area,AttackInPlace|Hit|SkillGrantedBySupport||FieryDeath
+Find Weakness|||Hit|||Find Weakness
+Fire Attunement|||Hit|||FireAttunement
+Fire Exposure|||Hit||Duration|FireExposure
+Fire Inhibitor|||ConsumesInfusion|UsedByProxy,Persistent||InfusionInhibitor
+Fire Mastery|||Fire|SingleLevelSkill||Mastery
+Fire Penetration II|||Hit|||FirePenetration
+Fire Spell on Hit||HasReservation,OngoingSkill,Meta,Persistent,Buff,Fire,GeneratesEnergy,TriggersOtherSkill,AttackInPlace||||
+Fire Trap||ThrowsTrap,Hazard,Attack,TriggersOtherSkill,Fire,Limit,Cooldown,UsableWhileMoving;TriggeredByTrap,Attack,Hit,Area,Triggerable,Triggered,InbuiltTrigger,Fire,Detonator||||
+Fireball||Spell,Projectile,ProjectilesFromUser,Hit,Area,Totemable,Multicastable,Triggerable,Fire,Unleashable,AreaSpell,Invokable,UsableWhileMoving,ConsumesInfusion||||
+Firebolt||Projectile,ProjectilesFromUser,Spell,Hit,Area,Totemable,Multicastable,Triggerable,Fire,Unleashable,AreaSpell,Invokable,UsableWhileMoving||||
+Firestorm||Spell,Hit,Area,Duration,Totemable,Multicastable,Triggerable,Fire,Cascadable,Unleashable,AreaSpell,UsableWhileMoving,Limit,Sustained,Storm,ConsumesInfusion||||
+Fist Of Kalguur||Triggerable,Triggered,InbuiltTrigger,Area,Attack,Hit,NoAttackOrCastTime,SkillGrantedBySupport,AttackInPlace,Cooldown,Melee,Slam,Duration,Limit|Slam|Persistent,Triggered,UsedByProxy,Channel||FistOfWar
+Fist of War I|||Slam|UsedByProxy,Triggered,Persistent||FistOfWar
+Fist of War II|||Slam|UsedByProxy,Triggered,Persistent||FistOfWar
+Fist of War III|||Slam|UsedByProxy,Triggered,Persistent||FistOfWar
+Flame Breath|Talisman|Hit,Shapeshift,Attack,Fire,Area,Duration,CreatesGroundEffect,UsableWhileMoving,Sustained,ConsumesRage,Wyvern,Channel,Cooldown,SkillConsumesPowerChargesOnUse,ConsumesCharges,Detonator||||
+Flame Pillar||SkillGrantedBySupport,Triggerable,Triggered,InbuiltTrigger,Area,Fire,AttackInPlace|Hit|SkillConsumesIgnite,SupportedByFlamePillar,NOT,AND,UsedByProxy,Triggered,Persistent|SkillConsumesIgnite,SupportedByFlamePillar|FlamePillar
+Flame Wall||Spell,DamageOverTime,Area,Duration,Triggerable,AreaSpell,Totemable,Fire,Unleashable,Multicastable,Cascadable,CausesBurning,Wall,UsableWhileMoving,Hit,ConsumesInfusion||||
+Flameblast||Spell,Hit,Area,Totemable,Fire,Channel,AreaSpell,Nova,UsableWhileMoving,GainsStages||||
+Flamewalker||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace,Fire,Area,Hit,DamageOverTime,CreatesGroundEffect||||
+Flash Grenade|Crossbow|Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,Cooldown,Grenade,UsableWhileMoving,DetonatesAfterTime,Projectile,MirageArcherCanUse||||
+Flesh Chunks||Triggered,InbuiltTrigger,Triggerable,RangedAttack,Hit,Projectile,Attack,DetonatesAfterTime,Area,AttackInPlace,Fragment,Physical,Cooldown||||
+Flicker Strike|Quarterstaff|Attack,Hit,Melee,Strike,Area,ConsumesCharges,SkillConsumesPowerChargesOnUse||||
+Fluke|||TriggersOtherSkill|||Fluke
+Focused Curse|||AppliesCurse|||FocussedCurse
+Font of Anger|||SummonsTotem|Minion,Persistent,AND||Font
+Font of Blood|||SummonsTotem|Minion,Persistent,AND||Font
+Font of Mana|||SummonsTotem|Minion,Persistent,AND||Font
+Forge Hammer|One Hand Mace, Two Hand Mace|Attack,Hit,Area,Melee,Slam,Fire,Duration,CreatesFissure,Limit,UsableWhileMoving,Cooldown||||
+Forge of the Molten One|Any non-Talisman Melee Martial Weapon|Attack,Area,Duration,ToggleSpawnedObjectTargetable_DefaultOn,Cooldown,TriggersOtherSkill,Fire,ObjectDurability,Melee,Hit;Attack,Hit,Area,AttackInPlace,Fire,Triggerable,Triggered,InbuiltTrigger,Melee;Attack,Hit,Area,AttackInPlace,Fire,Triggerable,Triggered,InbuiltTrigger,Cooldown,Melee||||
+Fork|||Projectile|ProjectileNoCollision||Fork
+Fortifying Cry|Armoured Shield|Warcry,Area,Duration,Hit,ConsumesCharges,Cooldown,Physical,ShieldSkill,EmpowersOtherSkill,UsableWhileMoving,SkillConsumesEnduranceChargesOnUse,Nova;Attack,Hit,Melee,Area,Physical,Triggered,Triggerable,InbuiltTrigger,ShieldSkill,NonWeaponAttack,NoAttackOrCastTime,AttackInPlace||||
+Fortress I|||Wall|||Fortress
+Fortress II|||Wall|||Fortress
+Fragmentation Rounds|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,CrossbowSkill,Totemable,UsableWhileMoving,SkillConsumesFreeze,Area,MirageArcherCanUse,Merging||||
+Fragments Of The Past|Any Martial Weapon, Unarmed|Attack,Hit,Area,Duration,Projectile,Totemable,UsableWhileMoving,Limit,GamepadDeflectable,Cold,Sustained,UsableWhileShapeshifted;InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,Attack,RangedAttack||||
+Frantic Rapid Attacks|||Attack|Herald,NoAttackOrCastTime||RapidAttacks
+Freeze|||Hit|||Freeze
+Freezing Mark||Totemable,Multicastable,Triggerable,Duration,UsableWhileMoving,Mark,Cold,Limit,UsableWhileMounted,Cooldown,Buff||||
+Freezing Salvo|Bow|Hit,Area,Cold,Projectile,ProjectilesFromUser,Attack,RangedAttack,CannotChain,ProjectileNoCollision,Bow,HasSeals,GroundTargetedProjectile,UsableWhileMoving,MirageArcherCanUse,Barrageable||||
+Freezing Shards||Projectile,ProjectilesFromUser,Spell,Hit,Totemable,Multicastable,Triggerable,AreaSpell,Invokable,Cold,Unleashable,UsableWhileMoving||||
+Freezing Trap||ThrowsTrap,Hazard,Attack,TriggersOtherSkill,Cold,Limit,Cooldown,UsableWhileMoving;TriggeredByTrap,InbuiltTrigger,Triggerable,Triggered,Area,Cold,Attack,Hit;InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,Attack,RangedAttack||||
+Frenzied Riposte|||Attack,Hit,AND|UsedByProxy,Persistent,SkillConsumesParried,SupportedByFrenziedRiposte,NOT,AND|SkillConsumesParried,SupportedByFrenziedRiposte,GeneratesCharges|Retort
+Frenzied Slicing|||Melee,Hit,AND||GeneratesCharges|FrenzyOnDismember
+Fresh Clip|||CrossbowAmmoSkill,CrossbowSkill|||FreshClip
+From the Icy Brink|||Minion,Persistent,AND|MinionsAreUndamagable||CrazedMinions
+Frost Bomb||Spell,Area,Duration,Cold,Hit,Multicastable,Totemable,Triggerable,Cascadable,AreaSpell,Cooldown,Orb,Invokable,UsableWhileMoving,GeneratesInfusion,GeneratesRemnants,DetonatesAfterTime,Limit||||
+Frost Darts||Spell,Hit,Cold,Projectile,Unleashable,UsableWhileMoving,Triggerable,Area,Totemable,ConsumesInfusion||||
+Frost Nexus|||Hit||CreatesGroundEffect|FrostNexus
+Frost Wall||Spell,Hit,Duration,Totemable,Multicastable,Triggerable,Cold,Cascadable,Cooldown,Invokable,Area,Wall,UsableWhileMoving,IceCrystal,ToggleSpawnedObjectTargetable_DefaultOff,ConsumesInfusion||||
+Frostbolt||Spell,Projectile,ProjectilesFromUser,Hit,Totemable,Multicastable,Cold,Triggerable,Unleashable,Area,UsableWhileMoving||||
+Frostfire|||Hit|SkillConsumesIgnite,SkillConsumesFreeze,SupportedByFrostfire,NOT,AND|SkillConsumesFreeze,SupportedByFrostfire|FrostFire
+Frostflame||OngoingSkill,HasReservation,Buff,Persistent,Duration,AttackInPlace;Spell,Hit,Triggerable,Triggered,InbuiltTrigger,Cold,Fire||||
+Frostflame Nova||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Cold,Unleashable,AreaSpell,Nova,Invokable,UsableWhileMoving,Cascadable,Fire||||
+Frozen Locus|Quarterstaff|Melee,Attack,Hit,Duration,Cold,CreatesGroundEffect,IceCrystal,CanCancelActions,Area,AttackInPlace,ToggleSpawnedObjectTargetable_DefaultOn,Limit||||
+Frozen Spite||InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,SkillGrantedBySupport|Hit|IceFragment,UsedByTotem||FrozenSpite
+Fulminating Concoction|Unarmed|Attack,Hit,ProjectilesFromUser,Triggerable,Area,Projectile,Lightning,UsableWhileMoving,ProjectileNoCollision,GroundTargetedProjectile||||
+Fulmination||Buff,HasReservation,Aura,OngoingSkill,Persistent,AffectsPresence,Hit,NoAttackOrCastTime,Lightning||||
+Fungal Terrain||Spell,Hit,Area,Hazard,DamageOverTime,Physical,AreaSpell,Duration,Limit||||
+Furious Slam|Talisman|Attack,Hit,Area,Melee,Slam,Shapeshift,Bear,ConsumesRage,Triggerable,Duration||||
+Fury of the Mountain|Talisman|Attack,Hit,Melee,Area,Slam,Channel,Duration,Shapeshift,Bear,ConsumesRage,CreatesFissure,Sustained,Fire||||
+Future-Past||HasReservation,OngoingSkill,Persistent,Buff,Duration,AttackInPlace||||
+Galvanic Field||Spell,Hit,Area,Buff,Duration,Lightning,Chains,Orb,Triggerable,UsableWhileMoving,Limit,Sustained,DoesNotBreakStealth||||
+Galvanic Rounds|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Area,CrossbowSkill,Totemable,UsableWhileMoving,Lightning,MirageArcherCanUse||||
+Galvanising Blades I|||CreatesBuriedBlades,BuriedBlade|||GalvanisingBlades
+Galvanising Blades II|||CreatesBuriedBlades,BuriedBlade|||GalvanisingBlades
+Gambleshot|||Projectile|GroundTargetedProjectile||Gambleshot
+Garukhan's Resolve|||Attack,Hit,AND|UsedByProxy,Triggered,Persistent,Cooldown,HasUsageCondition,SupportedByComboFinisher,NOT,AND,CannotHaveUsageCondition|ComboStacking,SupportedByComboFinisher,HasUsageCondition|ComboFinisher
+Gas Arrow|Bow|Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Barrageable,Duration,UsableWhileMoving,CanBecomeArrowRain,Area,Chaos,Fire,Bow,GroundTargetedProjectile,CreatesGroundEffect,Limit,MirageArcherCanUse,CreatesGasCloud||||
+Gas Grenade|Crossbow|Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,Cooldown,Duration,Grenade,Chaos,Fire,UsableWhileMoving,CreatesGroundEffect,Limit,Projectile,DetonatesAfterTime,MirageArcherCanUse,CreatesGasCloud||||
+Gathering Storm|Quarterstaff|Attack,Hit,Channel,Travel,PerfectTiming,Lightning,Area,Melee,CreatesGroundEffect,Duration,CannotSpiritStrike||||
+Gelid Palm|Unarmed|Buff,HasReservation,Area,Cold,Attack,Hit,OngoingSkill,Persistent,NoAttackOrCastTime,AttackInPlace||||
+Gemini Surge||Attack,Hit,Area,Fire,Cold,Triggered,InbuiltTrigger,Triggerable,NoAttackOrCastTime,AttackInPlace,Duration||||
+Geyser||Spell,Hit,Cold,Area,Triggerable,Totemable,AreaSpell,Duration,UsableWhileMoving,Limit,Sustained,Triggered,InbuiltTrigger||||
+Ghost Dance||HasReservation,OngoingSkill,Persistent,Buff,AffectedByCooldownRate||||
+Glacial Bolt|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,MirageArcherCanUse,ToggleSpawnedObjectTargetable_DefaultOn,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Area,CrossbowSkill,Totemable,Cold,Wall,UsableWhileMoving,IceCrystal,Duration,MirageArcherCanUse||||
+Glacial Cascade|Quarterstaff|Attack,Hit,Melee,Area,Cold,UsableWhileMoving,SkillConsumesFreeze,CreatesFissure||||
+Glacial Lance|Spear|Attack,Hit,RangedAttack,Area,Cold,Projectile,Spear,ProjectileSpeed,ProjectilesFromUser,UsableWhileMoving,Barrageable,UsableWhileMounted,Duration,ConsumesCharges,SkillConsumesFrenzyChargesOnUse,ProjectilesNumberModifiersNotApplied,MirageArcherCanUse||||
+Glacier|||IceCrystal|||Glacier
+Gladiator's Prowess|Dual Swords|Attack,Hit,Melee,Area,Physical,Strike,EntersReadiedStance,DualWieldOnly,AttackInPlace,Duration,Sustained,SkillConsumesFrenzyChargesOnUse,SkillConsumesParried,ConsumesCharges,CreatesSandDisk;ReadiedStance,Channel,AppliesCoating,HasNoCost,CannotHaveCooldown,CannotHaveUsageCondition,ChannelSkillCanRequeue||||
+Glorious Carnage|||CanGainGlory|||GloriousCarnage
+Gorge|||TargetsDestructibleCorpses,TargetsDestructibleRareCorpses|||Gorge
+Gouge||Triggered,InbuiltTrigger,Triggerable,RangedAttack,Hit,Projectile,Attack,DetonatesAfterTime,Area,AttackInPlace,Fragment,SkillGrantedBySupport,Physical,Cooldown|Attack,Hit,AND|Persistent,Triggered,UsedByProxy||Gouge
+Graven Stakes|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,CrossbowSkill,Physical,Area,UsableWhileMoving,DetonatesAfterTime||||
+Greatwolf's Bane||SkillGrantedBySupport,Attack,Triggered,Triggerable,InbuiltTrigger,Area,Physical,Cooldown,Hit|GeneratesCharges|||LunarBombardment
+Grenade|Crossbow|Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,Cooldown,Triggerable,Grenade,UsableWhileMoving,DetonatesAfterTime,Projectile,Duration,MirageArcherCanUse,Physical||||
+Grim Bargain||OngoingSkill,HasReservation,Buff,Persistent||||
+Grim Feast||Buff,HasReservation,OngoingSkill,Persistent,GeneratesRemnants,AffectsPresence,RemnantCannotBeShared,AttackInPlace,Minion;Spell,AttackInPlace,UsableWhileMoving,UsableWhileShapeshifted,Minion,Cooldown||||
+Grim Pillars||Spell,Hit,Duration,Cold,CreatesGroundEffect,IceCrystal,Area,Nova,Cascadable,ToggleSpawnedObjectTargetable_DefaultOn,Limit,Totemable,Triggerable||||
+Grounding Rod||Triggerable,Triggered,InbuiltTrigger,Hit,Area,SkillGrantedBySupport,Lightning,Attack,AttackInPlace,NoAttackOrCastTime,Cooldown|Attack|Minion,SkillGrantedBySupport||GroundingRod
+Growing Storm|||Area,Storm,AND|||IncreasedAreaOfEffect
+Guatelitzi's Ablation|||Offering||GeneratesCharges|SacrificalOffering
+Guillotine|Any Martial Weapon|Attack,Hit,Area,Melee,Slam,Duration,Totemable,UsableWhileMoving,Cooldown,Physical||||
+Haemocrystals||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Physical,SkillGrantedBySupport,AttackInPlace,Fragment,DetonatesAfterTime,Projectile,ProjectileNoCollision,Cooldown|Attack,Hit,AND|UsedByProxy,Triggered,Persistent||Haemocrystals
+Haemorrhage|One Hand Sword, Two Hand Sword|Attack,Hit,Melee,Area,AttackInPlace,Triggerable,Physical,PerformsFinalStrike,Strike,ReadiedSkill||||
+Hailstorm Rounds|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,MirageArcherCanUse,DoesNotBreakStealth;Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,CrossbowSkill,Totemable,Cold,Sustained,UsableWhileMoving,ProjectileNoCollision,Rain,MirageArcherCanUse||||
+Hammer of the Gods|One Hand Mace, Two Hand Mace|Attack,Hit,Area,Melee,Slam,Duration,Totemable,UsableWhileMoving,HasUsageCondition,CanGainGlory||||
+Hand of Chayula|Quarterstaff|Meta,Attack,Hit,Melee,Area,Chaos,Strike,Palm||||
+Harbinger of Madness||Buff,HasReservation,OngoingSkill,Physical,Area,Hit,Persistent||||
+Hardy Totems I|||SummonsTotem|||HardyTotems
+Hardy Totems II|||SummonsTotem|||HardyTotems
+Harmonic Remnants I|||GeneratesRemnants|||HarmonicRemnants
+Harmonic Remnants II|||GeneratesRemnants|||HarmonicRemnants
+Hayoxi's Fulmination||Spell,Area,Instant,Triggerable,Triggered,SkillGrantedBySupport,InbuiltTrigger,Hit,Physical,Chaos,Fire,Lightning,Cold|AppliesCurse|Cooldown,SupportedByHayoxi,NOT,AND,UsedByProxy,Vaal,Channel,Attack,Triggered,CannotHaveCooldown|Cooldown,SupportedByHayoxi,Limit|CursedGround
+Healing Runes|||Persistent,Buff,AND|||HealingRunes
+Heart of Ice||Buff,HasReservation,Aura,OngoingSkill,Persistent,AffectsPresence,Cold,Spell,AttackInPlace,Hit||||
+Heavy Projectiles I|||Projectile,ProjectileSpeed|FixedSpeedProjectile||ProjectileSpeed
+Heavy Projectiles II|||Projectile,ProjectileSpeed|FixedSpeedProjectile||ProjectileSpeed
+Heavy Swing|||Melee|||HeavySwing
+Heft|||Hit|||Heft
+Heightened Accuracy I|||Attack,Hit,AND|||HeightenedAccuracy
+Heightened Accuracy II|||Attack,Hit,AND|||HeightenedAccuracy
+Heightened Charges|||ConsumesCharges|||Twofold
+Heightened Curse|||AppliesCurse,IsBlasphemy|||HeightenedCurse
+Helbrym's Hide|||Shapeshift|||Helbrym
+Her Declaration|||Persistent,Buff,AND|||HerDeclaration
+Herald of Ash|Any Martial Weapon|Buff,Attack,Hit,HasReservation,CausesBurning,Area,Fire,Herald,OngoingSkill,Persistent,AttackInPlace,UseGlobalStats,NonWeaponAttack||||
+Herald of Blood|Any Martial Weapon|OngoingSkill,HasReservation,Buff,Persistent,Herald,UseGlobalStats,Area,Attack,Hit,Physical,SkillConsumesBleeding,NoAttackOrCastTime,AttackInPlace,NonWeaponAttack||||
+Herald of Chayula|Any Martial Weapon|OngoingSkill,HasReservation,Buff,Persistent,Herald,UseGlobalStats,Area,Attack,Hit,Chaos,NoAttackOrCastTime,AttackInPlace,NonWeaponAttack;Triggerable,Attack,UseGlobalStats,Chaos,NonWeaponAttack,UsableWhileMoving||||
+Herald of Ice|Any Martial Weapon|Buff,HasReservation,Area,Cold,Attack,Hit,Herald,OngoingSkill,Persistent,NoAttackOrCastTime,AttackInPlace||||
+Herald of Plague|Any Martial Weapon|OngoingSkill,HasReservation,Buff,Persistent,Herald,Chaos,AttackInPlace||||
+Herald of Thunder|Any Martial Weapon|Buff,HasReservation,Area,Lightning,Herald,Attack,Hit,OngoingSkill,Persistent,NoAttackOrCastTime,AttackInPlace||||
+Herald of the Royal Queen||OngoingSkill,HasReservation,Buff,Persistent,Herald,UseGlobalStats,Area,Attack,Hit,Physical,SkillConsumesBleeding,NoAttackOrCastTime,AttackInPlace,NonWeaponAttack||||
+Herbalism I|||Persistent,Buff,AND|||Herbalism
+Herbalism II|||Persistent,Buff,AND|||Herbalism
+Hex Bloom|||AppliesCurse||Area|HexBloom
+Hexblast||Spell,Hit,Area,Chaos,Totemable,Multicastable,Triggerable,Unleashable,AreaSpell,Cascadable,UsableWhileMoving||||
+High Velocity Rounds|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,ConsumesFullyBrokenArmour,MirageArcherCanUse,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,CrossbowSkill,Totemable,Physical,UsableWhileMoving,ConsumesFullyBrokenArmour,Duration,MirageArcherCanUse||||
+His Foul Emergence||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Physical,Chaos,Cascadable,Unleashable,AreaSpell,Invokable,Cooldown,Duration,CreatesGroundEffect||||
+His Scattering Calamity||Spell,Hit,Lightning,Projectile,Duration,Unleashable,UsableWhileMoving,Area,AreaSpell,Triggerable||||
+His Vile Intrusion||Spell,Hit,Area,Duration,Totemable,Triggerable,Physical,AreaSpell,Multicastable,Unleashable,UsableWhileMoving,CreatesGroundEffect,Necrotic,Bone||||
+His Winnowing Flame||Spell,Hit,Fire,DamageOverTime,Area,AreaSpell,Totemable,Multicastable,SkillConsumesIgnite;Triggerable,Triggered,InbuiltTrigger,Area,Fire,AttackInPlace||||
+Hit and Run|||Attack|UsedByProxy,Triggered,Persistent,HasUsageCondition,SupportedByMobileAssault,NOT,AND,Instant,Cooldown,CannotHaveUsageCondition|HasUsageCondition,SupportedByMobileAssault|HitAndRun
+Hollow Focus|Any Melee Martial Weapon|OngoingSkill,HasReservation,Attack,Hit,Area,Persistent,Buff,Duration,Limit,ToggleSpawnedObjectTargetable_DefaultOff,AffectedByCooldownRate||||
+Hollow Form|Any Melee Martial Weapon|Meta,Attack,ConsumesCharges,SkillConsumesPowerChargesOnUse,AttackInPlace,Channel,Melee,Sustained,UsableWhileMoving,GamepadDoNotChannelSkillAtLocation,UsableWhileShapeshifted||||
+Hollow Resonance|Any non-Talisman Melee Martial Weapon|Attack,Hit,Area,Cooldown,Triggerable,Triggered,InbuiltTrigger,AttackInPlace||||
+Hollow Shell||Spell,Buff,Area,Cascadable,Nova,Triggerable,Duration||||
+Holy Descent|||Jumping|UsedByProxy,Triggered,Persistent|CreatesGroundEffect,Area,Duration|HolyDescent
+Holyflame Link||Spell,Buff,Duration,Link,Fire||||
+Honourbound Blade||Triggerable,Triggered,InbuiltTrigger,Instant;Triggered,InbuiltTrigger,Triggerable,Attack,Hit,AttackInPlace,Melee,Area,Cooldown||||
+Hourglass|||Hit,DamageOverTime|Cooldown,SupportedByHourglass,NOT,AND,UsedByProxy,Triggered,Persistent,CannotHaveCooldown|Cooldown,SupportedByHourglass|GrantsCooldown
+Hulking Minions|||Minion,Persistent,AND|||HulkingMinions
+Hyrri's Draw|||Projectile,ProjectileNumber,OR,Attack,AND|ProjectilesNumberModifiersNotApplied||AdditionalProjectiles
+Ice Bite I|||Hit,Warcry,OR|UsedByProxy,Persistent|Duration|IceBite
+Ice Bite II|||Hit,Warcry,OR|UsedByProxy,Persistent|Duration|IceBite
+Ice Fragments||InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,Attack,RangedAttack||||
+Ice Nova||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Cold,Unleashable,AreaSpell,Nova,Invokable,UsableWhileMoving,Cascadable,Duration,CreatesGroundEffect,ConsumesInfusion||||
+Ice Shards|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Area,CrossbowSkill,Totemable,UsableWhileMoving,Cold,Sustained,Hazard,CannotChain,MirageArcherCanUse,Duration||||
+Ice Shot|Bow|Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Cold,Triggerable,MirageArcherCanUse,Totemable,UsableWhileMoving,Barrageable,Bow||||
+Ice Strike|Quarterstaff|Attack,Hit,Melee,Strike,Area,Cold,PerformsFinalStrike,AttackInPlace||||
+Ice-Tipped Arrows|Spear, Bow|Spell,Duration,Cooldown,ConsumesCharges,UsableWhileMoving,Buff,EmpowersOtherSkill,SkillConsumesFrenzyChargesOnUse,UsableWhileMounted,CannotChain,CannotTerrainChain,GroundTargetedProjectile,ProjectileNoCollision,DoesNotBreakStealth;InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,Attack,RangedAttack,Cooldown||||
+Icestorm||Spell,Hit,Area,Duration,Totemable,Multicastable,Triggerable,Cold,Cascadable,Unleashable,AreaSpell,UsableWhileMoving,Limit,Sustained,SkillConsumesFreeze,Storm||||
+Icicle|||IceCrystal|||Icicle
+Idle Hands||Buff,OngoingSkill,HasReservation,Persistent,AttackInPlace,ReserveInAllSets,AffectedByCooldownRate||||
+Ignite I|||Hit|||Ignite
+Ignite II|||Hit|||Ignite
+Ignite III|||Hit|||Ignite
+Imminent Doom||Spell,Area,Hit,Triggerable,Triggered,AreaSpell,Chaos,InbuiltTrigger,SkillGrantedBySupport|AppliesCurse|UsedByProxy,Triggered,Persistent,Aura||ImpendingDoom
+Immolate|||Attack,CrossbowAmmoSkill||Duration|Immolate
+Impact Shockwave|||Strike,Wind,Attack,AND,OR,Hit,AND|Slam||ImpactShockwave
+Impale|||Attack,Hit,AND|||Impale
+Impaling Blade||Attack,Hit,Area,Cooldown,Triggerable,Triggered,InbuiltTrigger,Melee||||
+Impaling Blade I||Attack,Hit,Area,Cooldown,Triggerable,Triggered,InbuiltTrigger,SkillGrantedBySupport,Melee|Strike|Triggered,Persistent,UsedByProxy||ImpalingBlade
+Impaling Blade II||Attack,Hit,Area,Cooldown,Triggerable,Triggered,InbuiltTrigger,SkillGrantedBySupport,Melee|Strike|Triggered,Persistent,UsedByProxy||ImpalingBlade
+Impaling Blade III||Attack,Hit,Area,Cooldown,Triggerable,Triggered,InbuiltTrigger,SkillGrantedBySupport,Melee|Strike|Triggered,Persistent,UsedByProxy||ImpalingBlade
+Impending Doom||Spell,Area,Hit,Triggerable,Triggered,AreaSpell,Chaos,Cooldown,InbuiltTrigger,SkillGrantedBySupport|AppliesCurse|UsedByProxy,Triggered,Persistent,Aura||ImpendingDoom
+Impurity||Buff,HasReservation,Aura,OngoingSkill,Persistent,Chaos,AffectsPresence,AttackInPlace||||
+Incendiary Shot|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Area,CrossbowSkill,Totemable,Fire,UsableWhileMoving,MirageArcherCanUse,Merging||||
+Incinerate||Spell,Hit,Totemable,Fire,Channel,Area,AreaSpell,Duration,UsableWhileMoving,Sustained,CreatesGroundEffect,DamageOverTime,ConsumesInfusion||||
+Incision|||Attack,Hit,AND|||Incision
+Inevitable Agony||Spell,Area,Duration,Totemable,Multicastable,Triggerable,Cascadable,Unleashable,AreaSpell,UsableWhileMoving,Cooldown||||
+Inexorable Critical|||Hit|UsedByProxy,Triggered,Persistent||InexorableCritical
+Infernal Cry||Warcry,Area,Duration,Fire,Cooldown,ConsumesCharges,EmpowersOtherSkill,UsableWhileMoving,SkillConsumesEnduranceChargesOnUse,Nova;Fire,Triggered,Area,Triggerable,InbuiltTrigger,NoAttackOrCastTime,Hit,AttackInPlace,Attack||||
+Infernal Empowerment||Fire,Triggered,Area,Triggerable,InbuiltTrigger,NoAttackOrCastTime,Hit,AttackInPlace,SkillGrantedBySupport,Attack|EmpowersOtherSkill|||InfernalEmpowerment
+Infernal Legion I|||CreatesMinion|MinionsAreUndamagable|CausesBurning|InfernalLegion
+Infernal Legion II|||CreatesMinion|MinionsAreUndamagable|CausesBurning|InfernalLegion
+Infernal Legion III|||CreatesMinion|MinionsAreUndamagable|CausesBurning|InfernalLegion
+Infernal Step|Two Hand Sword|Attack,Hit,Melee,Strike,Area||||
+Inferno|||Hit|||Inferno
+Infusion Inhibitor|||ConsumesInfusion|UsedByProxy,Persistent||InfusionInhibitor
+Inner Rage|||Attack|||DeathsFury
+Innervate|||Hit|UsedByProxy,Persistent|Duration|Innervate
+Innocence's Ambition|||Projectile|ProjectileNoCollision|SupportedByFlamepierce|InnocencesAmbition
+Intense Agony|||Spell,DamageOverTime,AND|||IntenseAgony
+Intimidate||Warcry,Area,ConsumesCharges,SkillConsumesEnduranceChargesOnUse,Cooldown,EmpowersOtherSkill,UsableWhileMoving,Nova;Attack,Hit,Area,Triggerable,Triggered,InbuiltTrigger,AttackInPlace,Melee||||
+Into The Shadows||Spell,Area,Duration,GrantsStealth,Cooldown,CreatesShades,Triggered,InbuiltTrigger,Triggerable,DoesNotBreakStealth,Limit||||
+Into the Breach||Buff,Persistent,OngoingSkill,HasReservation,GeneratesRemnants,AttackInPlace||||
+Iron Ward||Buff,OngoingSkill,HasReservation,Persistent,AttackInPlace;Area,UsableWhileMoving,Nova,Physical,Hit,UsableWhileShapeshifted||||
+Ixchel's Torment|||TriggersOtherSkill|||Fluke
+Izaro's Prototype||SummonsTotem,Limit,Duration,UsableWhileShapeshifted;Area,Nova,UsedByTotem,UsedByProxy,UsableWhileShapeshifted,AffectedByCooldownRate||||
+Jagged Edge|Any Melee Martial Weapon|OngoingSkill,HasReservation,Buff,Persistent,Duration||||
+Jagged Ground|||Slam|CannotCreateJaggedGround,SkillConsumesEnduranceChargesOnUse,SupportedByJaggedGround,NOT,AND|Duration,Area,CreatesGroundEffect,ConsumesCharges,SkillConsumesEnduranceChargesOnUse,SupportedByJaggedGround|JaggedGround
+Kalguuran Standard||OngoingSkill,HasReservation,Persistent,Buff,Duration,NoAttackOrCastTime,AffectedByCooldownRate,Limit;Attack,Hit,Hazard,Area,Duration,Triggered,Triggerable,InbuiltTrigger,NoAttackOrCastTime,Limit,NonWeaponAttack,Lightning||||
+Kalisa's Crescendo|||AppliesCurse|||KalisasCrescendo
+Kaom's Madness|||CreatesFissure|||Fissures
+Karui Standard||OngoingSkill,HasReservation,Persistent,Buff,Duration,NoAttackOrCastTime,AffectedByCooldownRate,Limit;Attack,Hit,Melee,Slam,Triggered,Area,Duration,Triggerable,InbuiltTrigger,NoAttackOrCastTime,Limit,CanCreateStoneElementals||||
+Keeper of the Flame||Companion,Minion,CreatesMinion,HasReservation,Persistent,CreatesCompanion,AttackInPlace,Meta||||
+Kelari's Malediction||Minion,CreatesMinion,Persistent,HasReservation,MinionsAreUndamagable,OngoingSkill,TargetsDestructibleCorpses,TargetsDestructibleRareCorpses,AttackInPlace,Duration;CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Kelari, the Tainted Sands||Minion,CreatesMinion,Physical,Persistent,HasReservation,MinionsAreUndamagable,CommandableMinion,ReserveInAllSets;CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Khatal's Rejuvenation|||GeneratesRemnants|||KhatalsRejuvenation
+Killing Palm|Quarterstaff|Attack,Hit,Melee,Area,Physical,Strike,GeneratesCharges,Palm||||
+Kinetic Overload|Crossbow|Channel,UsableWhileMoving,Attack,Hit,Area,Physical,Melee,NotUsedByDuplicants,ActiveBlock,DoesNotBreakStealth||||
+Knockback|||Hit|||Knockback
+Kulemak's Dominion|||Offering|||AbyssalLineageTwo
+Kurgal's Leash|||CommandsMinions,CommandableMinion|||KurgalLineage
+Last Gasp|||CreatesMinion,Persistent,AND|MinionsAreUndamagable|Duration|LastGasp
+Lasting Ground|||CreatesGroundEffect|||LastingGround
+Lasting Shock|||Hit|||LastingShock
+Leap Slam|One Hand Mace, Two Hand Mace|Attack,Hit,Area,Melee,Slam,Totemable,Travel,Jumping,ConsumesFullyBrokenArmour||||
+Leylines||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace,Area||||
+Liberator's Chariot||Attack,Hit,Melee,Area,Physical,Channel,Travel,HasUsageCondition,CanGainGlory,Banner,Duration||||
+Life Bounty|||Hit|||Bounty
+Life Drain|||Hit|||LifeDrain
+Life Leech I|||Attack,Hit,AND|||LifeLeech
+Life Leech II|||Attack,Hit,AND|||LifeLeech
+Life Leech III|||Attack,Hit,AND|||LifeLeech
+Life Remnants||Buff,HasReservation,OngoingSkill,Persistent,GeneratesRemnants,AttackInPlace||||
+Lifetap||||Blessing,Persistent||Lifetap
+Lightless Stalker||Minion,CreatesMinion,Persistent,HasReservation,AttackInPlace,Duration,Limit;Minion,CreatesMinion,Persistent,HasReservation,AttackInPlace,Duration,Limit,Triggerable,InbuiltTrigger,Triggered,Spell||||
+Lightning Arrow|Bow|Attack,Hit,RangedAttack,MirageArcherCanUse,Area,Projectile,ProjectilesFromUser,Totemable,Lightning,Triggerable,Barrageable,UsableWhileMoving,CanBecomeArrowRain,Chains,Bow||||
+Lightning Attunement|||Hit|||LightningAttunement
+Lightning Conduit||Spell,Hit,Area,Totemable,Triggerable,Multicastable,Lightning,AreaSpell||||
+Lightning Exposure|||Hit||Duration|LightningExposure
+Lightning Inhibitor|||ConsumesInfusion|UsedByProxy,Persistent||InfusionInhibitor
+Lightning Mastery|||Lightning|SingleLevelSkill||Mastery
+Lightning Rod|Bow|Attack,Hit,RangedAttack,Rain,Area,Barrageable,ProjectileSpeed,ProjectileNumber,Duration,UsableWhileMoving,Lightning,Sustained,ProjectileNoCollision,Bow,GroundTargetedProjectile,ObjectDurability,MirageArcherCanUse||||
+Lightning Spear|Spear|Attack,Hit,RangedAttack,Projectile,ProjectileSpeed,ProjectilesFromUser,Lightning,Area,UsableWhileMoving,Barrageable,Spear,UsableWhileMounted,ConsumesCharges,SkillConsumesFrenzyChargesOnUse,MirageArcherCanUse||||
+Lightning Warp||Spell,Hit,Area,Duration,Totemable,Triggerable,Lightning,AreaSpell,Multicastable,Unleashable,UsableWhileMoving,CreatesGroundEffect,GeneratesInfusion,Movement,GeneratesRemnants,GamepadDoNotForceSkillAtLocation||||
+Lingering Illusion||HasReservation,OngoingSkill,Persistent,Buff,GeneratesCharges,Duration,GeneratesRemnants;OngoingSkill,Buff,Duration,AttackInPlace,GeneratesRemnants,GeneratesCharges,DoesNotBreakStealth||||
+Living Bomb||Spell,Hit,Area,Totemable,AreaSpell,Limit,Fire,UsableWhileMoving,Duration,GeneratesInfusion,GeneratesRemnants,Triggerable,Cascadable||||
+Living Lightning I||Triggerable,Triggered,InbuiltTrigger,Lightning,SkillGrantedBySupport,Limit,Duration,Cooldown;Triggerable,Triggered,InbuiltTrigger,Lightning,SkillGrantedBySupport,Limit,Duration,Cooldown|Hit|||LivingLightning
+Living Lightning II||Triggerable,Triggered,InbuiltTrigger,Lightning,SkillGrantedBySupport,Limit,Duration,Cooldown;Triggerable,Triggered,InbuiltTrigger,Lightning,SkillGrantedBySupport,Limit,Duration,Cooldown|Hit|||LivingLightning
+Lockdown|||Hit|||Lockdown
+Long Fuse I|||DetonatesAfterTime|||LongFuse
+Long Fuse II|||DetonatesAfterTime|||LongFuse
+Longshot I|||Attack,Hit,AND|||Longshot
+Longshot II|||Attack,Hit,AND|||Longshot
+Loyalty|||Companion|MinionsAreUndamagable||Loyalty
+Lunar Assault|Talisman|Attack,Hit,Melee,Area,Strike,Shapeshift,Wolf,AttackInPlace,Cold,Triggerable||||
+Lunar Blessing|Talisman|Warcry,Shapeshift,Buff,Wolf,Cold,Cooldown,Duration;Attack,Hit,Triggered,Triggerable,InbuiltTrigger,Area,Cold,Cooldown,Wolf||||
+Lunar Bombardment||SkillGrantedBySupport,Attack,Triggered,Triggerable,InbuiltTrigger,Area,Cold,Cooldown,Hit|GeneratesCharges|||LunarBombardment
+Lundara's Gale||Triggerable,Triggered,InbuiltTrigger,Hit,Area,SkillGrantedBySupport,Wind,InteractsWithElementalGround,AttackInPlace,Spell,Projectile,ProjectilesNotFromUser,Duration,Physical|Storm|||LundarasGale
+Magma Barrier|Any Shield|Buff,OngoingSkill,HasReservation,Fire,Persistent,ShieldSkill,GeneratesCharges,AffectedByCooldownRate;Attack,Hit,Melee,Area,Fire,ShieldSkill,Triggered,Triggerable,InbuiltTrigger,NonWeaponAttack,NoAttackOrCastTime||||
+Magnetic Remnants|||GeneratesRemnants|||Magnetism
+Magnetic Salvo|Bow|Hit,Area,Projectile,ProjectilesFromUser,Attack,RangedAttack,Lightning,ProjectileNoCollision,Bow,GroundTargetedProjectile,MirageArcherCanUse||||
+Magnified Area I|||Area,MinionsCanExplode|||IncreasedAreaOfEffect
+Magnified Area II|||Area,MinionsCanExplode|||IncreasedAreaOfEffect
+Maim|||Attack,Hit,AND||AppliesMaim|Maim
+Malady|||Hit|||Malady
+Malice||Buff,HasReservation,Aura,OngoingSkill,Persistent,Duration,AffectsPresence,AttackInPlace||||
+Maligaro's Extraction|Any Martial Weapon|Attack,Hit,Area,Channel,Projectile,Physical,UsableWhileMoving||||
+Malignant Growth||Triggerable,Triggered,InbuiltTrigger,Hit,Area,SkillGrantedBySupport,AttackInPlace,Spell,Physical;Triggerable,Triggered,InbuiltTrigger,Hit,Area,SkillGrantedBySupport,AttackInPlace,Attack,NonWeaponAttack,UseGlobalStats|Plant|||AcceleratedGrowth
+Mana Battery||Spell,Buff,Cooldown,Lightning,EmpowersOtherSkill,Storm,IndeterminateEmpowermentAmount,Triggerable,Triggered,InbuiltTrigger||||
+Mana Bounty|||Hit|||Bounty
+Mana Burst||Spell,Hit,SkillGrantedBySupport,Triggerable,Cooldown,Triggered,InbuiltTrigger,Area,AttackInPlace,UseGlobalStats;Attack,Hit,SkillGrantedBySupport,Triggerable,Cooldown,Triggered,InbuiltTrigger,Area,AttackInPlace,UseGlobalStats,NonWeaponAttack|Hit|SkillGrantedBySupport||ManaFlare
+Mana Drain||Spell,Totemable,UsableWhileMoving||||
+Mana Flare||Spell,Hit,SkillGrantedBySupport,Triggerable,Cooldown,Triggered,InbuiltTrigger,Area,AttackInPlace,UseGlobalStats;Attack,Hit,SkillGrantedBySupport,Triggerable,Cooldown,Triggered,InbuiltTrigger,Area,AttackInPlace,UseGlobalStats,NonWeaponAttack|Hit|UsedByProxy,Triggered,Persistent,SkillGrantedBySupport||ManaFlare
+Mana Leech|||Attack,Hit,AND|||ManaLeech
+Mana Remnants||Buff,HasReservation,TotemCastsAlone,OngoingSkill,Persistent,GeneratesRemnants,AttackInPlace||||
+Mana Tempest||Spell,Buff,Cooldown,Lightning,InstantNoRepeatWhenHeld,InstantShiftAttackForLeftMouse,UsableWhileMoving,EmpowersOtherSkill,Storm,IndeterminateEmpowermentAmount||||
+Manifest Weapon|Any Melee Martial Weapon|Minion,CreatesMinion,Persistent,HasReservation,Companion,MinionsAreUndamagable,CreatesCompanion||||
+Mantra of Destruction|Quarterstaff|Spell,ComboStacking,Buff,UsableWhileMoving,EmpowersOtherSkill,Chaos,HasUsageCondition||||
+Maraketh Standard||OngoingSkill,HasReservation,Persistent,Buff,Duration,NoAttackOrCastTime,AffectedByCooldownRate,Limit;Attack,Hit,Triggered,Area,Duration,Triggerable,InbuiltTrigger,NoAttackOrCastTime,Limit||||
+Mark for Death I|||Mark|||MarkForDeath
+Mark for Death II|||Mark|||MarkForDeath
+Mark of Siphoning I|||Mark|||MarkOfSiphoning
+Mark of Siphoning II|||Mark|||MarkOfSiphoning
+Master's Will|||CommandableMinion,CommandsMinions|||Bidding
+Maul|Talisman|Attack,Hit,Melee,Strike,Shapeshift,Bear,AttackInPlace,Area||||
+Measured Ammo Conservation|||CrossbowAmmoSkill,CrossbowSkill|||AmmoConservation
+Meat Shield I|||CreatesMinion|MinionsAreUndamagable||MeatShield
+Meat Shield II|||CreatesMinion|MinionsAreUndamagable||MeatShield
+Meditate||Spell,Channel,Cooldown,DoesNotBreakStealth||||
+Medved's Felling|||Melee|UsedByProxy,Triggered,Persistent||Rage
+Meginord's Pride|||Melee,Attack,AND|UsedByProxy,Triggered,Persistent,CanGainGlory,SupportedByMeginordLineage,NOT,AND|CanGainGlory,SupportedByMeginordLineage|MeginordsPride
+Midnight Zenith||OngoingSkill,HasReservation,Buff,Persistent,Duration,AttackInPlace,Cold,IceCrystal,Area,Limit,Hit||||
+Minion Instability|||CreatesMinion|MinionsAreUndamagable||MinionInstability
+Minion Mastery|||Minion|SingleLevelSkill||Mastery
+Minion Pact I|||Hit,DamageOverTime|UsedByProxy,Triggered,Persistent||MinionPact
+Minion Pact II|||Hit,DamageOverTime|UsedByProxy,Triggered,Persistent||MinionPact
+Minion Splash I|||CreatesMinion,Strike,AND|||MinionMeleeSplash
+Minion Splash II|||CreatesMinion,Strike,AND|||MinionMeleeSplash
+Mirage Deadeye|Spear, Bow, Crossbow|Buff,Meta,HasReservation,OngoingSkill,Persistent,AttackInPlace;OngoingSkill,Persistent,Buff,Duration,AttackInPlace,Cooldown,UsedByProxy||||
+Mirror of Refraction||Buff,OngoingSkill,HasReservation,Persistent,Duration,Limit,AffectedByCooldownRate,ToggleSpawnedObjectTargetable_DefaultOn||||
+Mist Raven||Minion,CreatesMinion,HasReservation,Persistent,Physical,Chaos,CommandableMinion,Companion,MinionsAreUndamagable,CreatesCompanion,GeneratesCharges;CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Mobility|||UsableWhileMoving|||Mobility
+Molten Blast|One Hand Mace, Two Hand Mace|Attack,Hit,Projectile,ProjectilesFromUser,Area,Totemable,Triggerable,Fire,AttackInPlace,RangedAttack||||
+Molten Crash|Talisman|Attack,Hit,Area,Melee,Slam,Totemable,Travel,Movement,Jumping,Shapeshift,Bear,CreatesFissure,ConsumesRage,Duration,Fire||||
+Molten Forge|One Hand Mace, Two Hand Mace|Slam,Cooldown,UsableWhileMoving,Melee,Attack,Hit,Area,Duration;Triggered,InbuiltTrigger,Triggerable,Melee,RangedAttack,Hit,Attack,Area,Duration,Limit,Sustained,ToggleSpawnedObjectTargetable_DefaultOn,ObjectDurability,AttackInPlace,UsableWhileMoving,Fire||||
+Molten Shower||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Fire,Attack,Projectile,ProjectileNoCollision,NoAttackOrCastTime,AttackInPlace,Cooldown,Instant||||
+Moment of Vulnerability||Spell,Nova,Area,UsableWhileMoving,Hit,Cooldown||||
+Momentum|||Hit|UsedByProxy,Triggered,Persistent||Momentum
+Moonbeams||Attack,Triggered,Triggerable,InbuiltTrigger,Area,Cold,Cooldown,Hit||||
+Morgana's Tempest|||Storm|||MovingStorms,Overabundance
+Morrigan's Insight||SkillGrantedBySupport,Triggerable,Triggered,InbuiltTrigger,Cold,Guard,Duration,Cooldown|Hit|SkillConsumesFreeze,SupportedByBitingFrost,NOT,AND|SkillConsumesFreeze,SupportedByBitingFrost|BitingFrost
+Mortar Cannon|Crossbow|SummonsTotem,Duration,Meta,Limit,Grenade,TotemsAreBallistae,UsableWhileMoving,Cooldown||||
+Mountain's Wake||Attack,Hit,Slam,Triggerable,Triggered,InbuiltTrigger,Area,ReserveInAllSets,Physical,UseGlobalStats,NonWeaponAttack||||
+Multishot I|||Projectile,ProjectileNumber|ProjectilesNumberModifiersNotApplied||AdditionalProjectiles
+Multishot II|||Projectile,ProjectileNumber|ProjectilesNumberModifiersNotApplied||AdditionalProjectiles
+Multitrap|||ThrowsTrap,TriggeredByTrap|||Multitrap
+Murderous Intent|||EmpowersOtherSkill|||MurderousIntent
+Muster|||CreatesUndeadMinion|||Muster
+Mysticism I|||Persistent,Buff,AND|||Mysticism
+Mysticism II|||Persistent,Buff,AND|||Mysticism
+Navira, the Last Mirage||Minion,CreatesMinion,Cold,Persistent,HasReservation,MinionsAreUndamagable,CommandableMinion,ReserveInAllSets;CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Neural Overload|||Hit|||Electrocute
+Ngamahu's Fire|||Hit,Spell,Fire,AND,AND|UsedByProxy,Triggered,Persistent||FistOfWar
+Nightmare|Dagger|Attack,Hit,Area,Duration,CanCancelActions,CanGainGlory,HasUsageCondition,CreatesShades,Limit;Attack,Hit,Area,Melee,Strike,UsedByDemonShade,UsedByProxy,DoesNotBreakStealth||||
+Nimble Reload|||CrossbowAmmoSkill,CrossbowSkill|||NimbleReload
+Nova Projectiles|||Projectile,ProjectileNumber|Rain,ProjectilesNumberModifiersNotApplied|SupportedByNovaProjectiles|NovaProjectiles
+Null Trap||ThrowsTrap,Hazard,Attack,TriggersOtherSkill,Chaos,Limit,Cooldown,UsableWhileMoving;TriggeredByTrap,InbuiltTrigger,Triggerable,Triggered,Area,Chaos,Attack,Hit;Triggerable,Triggered,InbuiltTrigger,Area,Duration,Attack,Hit,GeneratesRemnants,DoesNotBreakStealth||||
+Oaksworn Flame||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace,Area,Fire||||
+Oil Barrage|Talisman|Attack,Hit,Projectile,ProjectilesFromUser,Area,RangedAttack,Channel,Shapeshift,Wyvern,ConsumesCharges,SkillConsumesPowerChargesOnUse,CreatesGroundEffect,Sustained,Duration||||
+Oil Grenade|Crossbow|Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,Cooldown,Duration,Grenade,Fire,UsableWhileMoving,CreatesGroundEffect,DetonatesAfterTime,Projectile,MirageArcherCanUse||||
+Oisin's Oath|||Hit|||ManaLeech
+Olroth's Conviction|||EmpowersOtherSkill|IndeterminateEmpowermentAmount||OlrothsConviction
+Olroth's Hubris|||Attack,Hit,AND|Persistent,Minion,UsedByTotem,SummonsTotem,Channel,Sustained,HasNoCost||RunicInfusion
+Open Wound|||Attack,Hit,AND|||OpenWound
+Open Wound II|||Attack,Hit,AND|||OpenWound
+Opening Move|||Attack,Hit,OR,Travel,AND|||OpeningMove
+Orb of Storms||Spell,Hit,Lightning,Area,Chains,Triggerable,Totemable,AreaSpell,Orb,UsableWhileMoving,Limit,Duration,Sustained,GeneratesInfusion,GeneratesRemnants,Unleashable||||
+Overabundance I|||Limit|||Overabundance
+Overabundance II|||Limit|||Overabundance
+Overamplification|||Hit|||Amplification
+Overchannel||Triggerable,Triggered,InbuiltTrigger,Instant,EmpowersOtherSkill,SkillGrantedBySupport,OverchannelSkill|Channel,OverchannelSkill|||Overchannel
+Overextend|||Attack,Hit,AND|UsedByProxy,Triggered,Persistent||Overextend
+Overpowering Fury|||Hit,Warcry,OR|UsedByProxy,Persistent|Duration|Fury
+Overreach|||Attack,Area,AND|||IncreasedAreaOfEffect
+Overwhelming Presence||Buff,HasReservation,Aura,OngoingSkill,Persistent,AffectsPresence,AttackInPlace||||
+Pain Offering||Offering,Minion,Buff,Duration,UsableWhileMoving,CreatesMinion,Limit,Area,Triggerable||||
+Paquate's Pact||Duration,Triggerable,Triggered,InbuiltTrigger,AttackInPlace,SkillGrantedBySupport|Warcry||DamageOverTime,Duration|CorruptingCry
+Payload|||Grenade|||Payload
+Perfect Draw|One Hand Sword, Two Hand Sword|Attack,Hit,Channel,PerfectTiming,Cooldown,Chaos,Melee,Movement,Area,Travel||||
+Perfect Squall|Bow|Attack,Hit,Area,Duration,Wind,Channel,PerfectTiming,Barrageable,Projectile,ProjectileSpeed,Bow,MirageArcherCanUse,RangedAttack,InteractsWithElementalGround,CannotTerrainChain,Sustained||||
+Perfect Strike|One Hand Mace, Two Hand Mace|Attack,Hit,Melee,Channel,Fire,Area,Strike,PerfectTiming,UsableWhileMoving||||
+Perfected Endurance|||PerfectTiming||GeneratesCharges|PerfectedEndurance
+Perfection|||PerfectTiming|||Perfection
+Perforate|One Hand Sword, Two Hand Sword|Attack,Hit,Melee,Area,Strike,AttackInPlace,Physical,PerformsFinalStrike,Sustained,ReadiedSkill,CreatesSandDisk,ConsumesCoating,Duration||||
+Permafrost Bolts|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,MirageArcherCanUse,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Area,CrossbowSkill,Totemable,Cold,UsableWhileMoving,MirageArcherCanUse,Merging||||
+Perpetual Charge|||ConsumesCharges|||PerpetualCharge
+Persistent Ground I|||CreatesGroundEffect|||PersistentGround
+Persistent Ground II|||CreatesGroundEffect|||PersistentGround
+Persistent Ground III|||CreatesGroundEffect|||PersistentGround
+Pervasive Profanity||||Aura,UsedByProxy,Persistent,Triggered||Profanity
+Pestilent Volley|Dagger|Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,UsableWhileMoving,Chaos,DetonatesAfterTime,Duration,CreatesGroundEffect,Limit,Area,CreatesGasCloud,AttackInPlace||||
+Phantasmal Arrow|Bow|Attack,Hit,RangedAttack,Projectile,Barrageable,Duration,UsableWhileMoving,CanBecomeArrowRain,Area,Fire,Bow||||
+Phasing|||Projectile,ProjectileSpeed|FixedSpeedProjectile||ProjectileSpeed
+Physical Mastery|||Physical|SingleLevelSkill||Mastery
+Pierce I|||Projectile|ProjectileNoCollision||Pierce
+Pierce II|||Projectile|ProjectileNoCollision||Pierce
+Pierce III|||Projectile|ProjectileNoCollision||Pierce
+Pin|||Hit|||Pin
+Pin II|||Hit|||Pin
+Pin III|||Hit|||Pin
+Pinnacle of Power||Spell,Duration,ConsumesCharges,SkillConsumesPowerChargesOnUse,Instant,Cooldown,Buff,Fire,Cold,Lightning,HasUsageCondition,DoesNotBreakStealth||||
+Pinned|||Hit|||Pinned
+Pinpoint Critical|||Hit|||PinpointCritical
+Plague Bearer||Buff,OngoingSkill,HasReservation,Persistent,AttackInPlace;Area,UsableWhileMoving,Nova,Physical,Chaos,Hit,UsableWhileShapeshifted||||
+Planned Fuse|||DetonatesAfterTime,Grenade,AND||Limit|LongFuse
+Plasma Blast|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,MirageArcherCanUse,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,Area,CrossbowSkill,Totemable,Channel,Lightning,UsableWhileMoving,MirageArcherCanUse||||
+Poison I|||Hit|||Poison
+Poison II|||Hit|||Poison
+Poison III|||Hit|||Poison
+Poison Spores||Area,Duration,Chaos,DetonatesAfterTime,Buff,Cooldown,Attack,Hit,NoAttackOrCastTime,Physical,Plant,SkillGrantedBySupport|Attack,Hit,OR,Plant,AND|||PoisonSpores
+Poison Trap||ThrowsTrap,Hazard,Attack,TriggersOtherSkill,Limit,Cooldown,Chaos,Fire,UsableWhileMoving;TriggeredByTrap,Attack,Hit,Area,Triggerable,Triggered,InbuiltTrigger,Duration,Chaos,Fire,CreatesGroundEffect,Limit,CreatesGasCloud||||
+Poisonburst Arrow|Bow|Attack,Hit,RangedAttack,Projectile,Barrageable,UsableWhileMoving,CanBecomeArrowRain,Area,Chaos,Duration,Bow,MirageArcherCanUse||||
+Polar Sparks||SkillGrantedBySupport,Projectile,Triggered,Triggerable,Duration,InbuiltTrigger|GeneratesCharges|||EmpoweredSparks
+Potent Exposure|||Hit,Spell,DamageOverTime,Attack|||PotentExposure
+Pounce|Talisman|Shapeshift,Wolf,Attack,Hit,Area,Melee,Slam,Travel,Jumping,Cooldown,Meta;Triggered,InbuiltTrigger,Triggerable,Mark,Limit,Duration,AttackInPlace,Wolf;Minion,CreatesMinion,Triggered,Triggerable,InbuiltTrigger,AttackInPlace,Limit||||
+Power Leylines||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace,Area,GeneratesCharges||||
+Power Siphon||Spell,Totemable,UsableWhileMoving,Hit,GeneratesCharges,Physical||||
+Powered by Verisium||Spell,GeneratesInfusion,Multicastable,Triggerable,Unleashable,Cooldown||||
+Practical Magic|||Hit||Duration|PracticalMagic
+Practical Magic II|||Hit||Duration|PracticalMagic
+Practiced Combo|||Attack,Strike,AND|Minion||PracticedCombo
+Precision I|||Persistent,Buff,AND|||Precision
+Precision II|||Persistent,Buff,AND|||Precision
+Primal Bounty||Triggerable,Triggered,InbuiltTrigger,Instant,EmpowersOtherSkill,Buff,AttackInPlace||||
+Primal Strikes|Spear|Attack,Hit,Strike,Melee,Lightning,Area,PerformsFinalStrike,SkillConsumesShock,AttackInPlace||||
+Profane Ritual||Spell,Chaos,Duration,Area,DamageOverTime,Multicastable,Cascadable,Triggerable,DegenOnlySpellDamage,Unleashable,AreaSpell,UsableWhileMoving,TargetsDestructibleCorpses,Limit,GeneratesCharges,CreatesGroundRune,AppliesDecay||||
+Profanity||||Aura,UsedByProxy,Persistent,Triggered||Profanity
+Projected Mirage|Spear, Bow, Crossbow|Buff,Meta,HasReservation,OngoingSkill,Persistent,AttackInPlace;OngoingSkill,Persistent,Buff,Duration,AttackInPlace,Cooldown,UsedByProxy||||
+Projectile Acceleration|||Projectile,ProjectileSpeed|FixedSpeedProjectile||ProjectileSpeed
+Prolonged Duration I|||Duration|||ProlongedDuration
+Prolonged Duration II|||Duration|||ProlongedDuration
+Prolonged Electrocution|||Hit|||ProlongedElectrocution
+Prototype Seventeen|||Hit|UsedByProxy,Triggered,Persistent,Channel||Prototype
+Punch Through|||Melee,Hit,AND|||PunchThrough
+Puppet Master I|||Persistent,Buff,AND|||PuppetMaster
+Puppet Master II|||Persistent,Buff,AND|||PuppetMaster
+Pure Brutality|||Hit,DamageOverTime|||Brutality
+Purity of Fire||Buff,HasReservation,Aura,OngoingSkill,Persistent,Fire,AffectsPresence,AttackInPlace||||
+Purity of Ice||Buff,HasReservation,Aura,OngoingSkill,Persistent,Cold,AffectsPresence,AttackInPlace||||
+Purity of Lightning||Buff,HasReservation,Aura,OngoingSkill,Persistent,Lightning,AffectsPresence,AttackInPlace||||
+Pursuit I|||Melee,Hit,AND|||Pursuit
+Pursuit II|||Melee,Hit,AND|||Pursuit
+Pursuit III|||Melee,Hit,AND|||Pursuit
+Pyromantic Pact||OngoingSkill,HasReservation,Buff,Persistent,Fire,AttackInPlace||||
+Quarterstaff Strike|Quarterstaff|Attack,Hit,Strike,Melee,Area,AttackInPlace||||
+Queen's Procession||OngoingSkill,HasReservation,Buff,Persistent,DodgeReplacement,AttackInPlace,Attack,Hit,Area,Physical,NoAttackOrCastTime,AffectedByCooldownRate||||
+Quench|||CreatesBuriedBlades,BuriedBlade|SkillConsumesFrenzyChargesOnUse|CreatesGroundEffect|Quench
+Quill Burst||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Physical,SkillGrantedBySupport,AttackInPlace,Cooldown|Melee,Hit,AND|SkillGrantedBySupport||QuillBurst
+Radiance||OngoingSkill,HasReservation,Buff,Persistent,Fire,Area,Hit,DamageOverTime||||
+Rage I|||Melee,Hit,AND|||Rage
+Rage II|||Melee,Hit,AND|||Rage
+Rage III|||Melee|||Rage
+Rageforged I|||Hit,DamageOverTime|UsedByProxy,Persistent|ConsumesRage|RageForged
+Rageforged II|||Hit,DamageOverTime|UsedByProxy,Persistent|ConsumesRage|RageForged
+Raging Cry|||Warcry|||EnragedWarcry
+Raging Spirits||Buff,Minion,Fire,CreatesMinion,CreatesUndeadMinion,HasReservation,OngoingSkill,Duration,Persistent,Limit,AttackInPlace||||
+Rain of Arrows|Bow|Attack,Hit,RangedAttack,Rain,Area,ProjectileSpeed,ProjectileNumber,ConsumesCharges,UsableWhileMoving,SkillConsumesFrenzyChargesOnUse,ProjectileNoCollision,Sustained,Bow,GroundTargetedProjectile,MirageArcherCanUse||||
+Rain of Blades|Any Martial Weapon|Buff,Duration,Cooldown,EmpowersOtherSkill,IndeterminateEmpowermentAmount,UsableWhileMoving,UsableWhileShapeshifted;InbuiltTrigger,Instant,Triggerable,Triggered,Attack,Hit,Area,Cooldown||||
+Rain of Steel|One Hand Sword, Two Hand Sword|Attack,Hit,HasUsageCondition,RangedAttack,Rain,ProjectileNumber,ProjectileSpeed,Area,CanGainGlory,GroundTargetedProjectile,CreatesBuriedBlades;Attack,Hit,Melee,AttackInPlace,Limit,Triggerable,Triggered,InbuiltTrigger,Sustained,Duration,BuriedBlade,SpecialAncestralBoost||||
+Raise Husk||Minion,MinionsCanExplode,CreatesMinion,UsableWhileMoving,Duration,Physical,Limit,Triggerable,Triggered,InbuiltTrigger,CreatesUndeadMinion||||
+Raise Shield|Armoured Shield|Channel,ShieldSkill,UsableWhileMoving,Attack,Hit,Area,Physical,Melee,ActiveBlock,CanCancelActions,NotUsedByDuplicants,DoesNotBreakStealth||||
+Raise Zombie||Minion,MinionsCanExplode,Totemable,CreatesMinion,UsableWhileMoving,Duration,TargetsDestructibleCorpses,Physical,ConsumesCharges,Limit,SkillConsumesPowerChargesOnUse,CreatesUndeadMinion||||
+Rake|Spear|Attack,Hit,Melee,Area,Strike,Spear,Physical,Movement||||
+Rakiata's Flow|||Hit|||RakiataLineage
+Rampage|Talisman|Attack,Hit,Melee,Area,Channel,Shapeshift,Bear,Slam,Travel,CreatesGroundEffect,ConsumesRage,Sustained||||
+Rapid Assault|Spear|Attack,Hit,Melee,Strike,Area,Spear,Physical,Duration,AttackInPlace,Limit||||
+Rapid Attacks I|||Attack|Herald,NoAttackOrCastTime||RapidAttacks
+Rapid Attacks II|||Attack|Herald,NoAttackOrCastTime||RapidAttacks
+Rapid Casting I|||Spell|Instant,FixedCastTime,NoAttackOrCastTime||RapidCasting
+Rapid Casting II|||Spell|Instant,FixedCastTime,NoAttackOrCastTime||RapidCasting
+Rapid Clip|||CrossbowAmmoSkill,CrossbowSkill|||FreshClip
+Rapid Reposition||CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Rapid Shot|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,MirageArcherCanUse,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,CrossbowSkill,Totemable,UsableWhileMoving,Fire,MirageArcherCanUse||||
+Ratha's Assault|||CrossbowAmmoSkill,CrossbowSkill|||DoubleBarrel
+Ravenous Swarm||Buff,HasReservation,OngoingSkill,Persistent,Limit,Duration,Minion,CreatesMinion,Physical,Chaos,AttackInPlace,AffectedByCooldownRate,ReserveInAllSets,MinionsAreUndamagable||||
+Reap||Spell,Hit,Physical,Area,AreaSpell,Duration,Totemable,Multicastable,UsableWhileMoving||||
+Reaper's Invocation||HasReservation,OngoingSkill,Meta,Persistent,Buff,Invocation,GeneratesEnergy,TriggersOtherSkill,AttackInPlace,Cooldown||||
+Rearm I|||Hazard|||Rearm
+Rearm II|||Hazard|||Rearm
+Redirection|Quarterstaff|UsableWhileMoving,Attack,Hit,Melee,Physical,Channel,Duration,ActiveBlock,CanCancelActions,AppliesParried,Area,ChannelSkillCanRequeue||||
+Reflection|One Hand Sword, Two Hand Sword|Spell,AttackInPlace||||
+Refraction I|||Banner,Persistent,Buff,AND,AND|||Refraction
+Refraction II|||Banner,Persistent,Buff,AND,AND|||Refraction
+Refutation||Spell,Buff,Duration,Triggerable,Unleashable,UsableWhileMoving,Cooldown,AppliesParried||||
+Reinforced Totems I|||SummonsTotem|||ReinforcedTotems
+Reinforced Totems II|||SummonsTotem|||ReinforcedTotems
+Release Toxins||Triggered,Triggerable,InbuiltTrigger,Attack,Hit,Area,Duration,Chaos,Fire,CreatesGroundEffect,Limit,Cooldown,CreatesGasCloud||||
+Relentless Rage|||Hit|UsedByProxy,Triggered,Persistent||RelentlessRage
+Relentless Stun|||Hit|||Stun
+Remnant Potency|||GeneratesRemnants|||RemnantPower
+Remnant Potency III|||GeneratesRemnants|||RemnantPower
+Remnant Resonance|||GeneratesRemnants|||RemnantPower
+Remnants of Kalguur||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace,GeneratesRemnants||||
+Rend|Talisman|Attack,Hit,Strike,Melee,Area,Shapeshift,Wyvern,ConsumesCharges,Duration||||
+Rending Apex|||PerformsFinalStrike,Hit,AND|||RendingApex
+Rending Dash|One Hand Sword, Two Hand Sword|Attack,Hit,Area,Melee,Cooldown,Physical,Travel,KillingBlowsSliceEnemies,AppliesWindBlades,ReadiedSkill,GeneratesCharges||||
+Reprieve||Area,Duration,Triggerable,Triggered,InbuiltTrigger,Nova,SkillGrantedBySupport,Cascadable,Cooldown||Persistent,Triggered,UsedByProxy||Reprieve
+Repulsion||Spell,Area,Duration,Totemable,Multicastable,Triggerable,UsableWhileMoving,AppliesCurse,Unleashable,Cascadable,AreaSpell,UsableWhileMounted;Attack,Hit,Area,Triggerable,Triggered,InbuiltTrigger,Physical,UseGlobalStats,NoAttackOrCastTime,AttackInPlace,NonWeaponAttack,Cooldown||||
+Requiem|Crossbow|CrossbowAmmoSkill,Attack,Hit,UsableWhileMoving,HasUsageCondition,DoesNotBreakStealth;Hit,Area,Projectile,Cold,ProjectilesFromUser,Attack,RangedAttack,CannotChain,ProjectileNoCollision,GroundTargetedProjectile,CrossbowSkill,AttackInPlace||||
+Resilient Shades I|||CreatesShades|||ResilientShades
+Resilient Shades II|||CreatesShades|||ResilientShades
+Resonating Shield|Armoured Shield|Attack,Hit,Melee,Physical,Channel,ShieldSkill,UsableWhileMoving,Area,Sustained,NonWeaponAttack,ActiveBlock||||
+Retaliate I|||Melee,Hit,AND|UsedByProxy,Triggered,Persistent||Retaliate
+Retaliate II|||Melee,Hit,AND|UsedByProxy,Triggered,Persistent||Retaliate
+Retreat I|||Projectile|||Retreat
+Retreat II|||Projectile|||Retreat
+Retreat III|||Projectile|||Retreat
+Reverberate|||Slam|||Reverberate
+Rhoa Mount||Minion,CreatesMinion,HasReservation,Persistent,Buff,Companion,CreatesCompanion,AttackInPlace||||
+Ricochet I|||Projectile|CannotChain,CannotTerrainChain||Ricochet
+Ricochet II|||Projectile|CannotChain,CannotTerrainChain||Ricochet
+Righteous Descent||Attack,Hit,Physical,Lightning,Area,Movement,Cooldown,Spear,Slam,Travel,Jumping||||
+Rigwald's Ferocity|||Attack|NoAttackOrCastTime,Instant||RapidAttacks
+Rip|||Melee,Hit,AND|UsedByProxy,Persistent|GeneratesRemnants,Duration|Rip
+Rising Tempest|||Hit|||RisingTempest
+Rite of Restoration||Spell,Area,Duration,Triggerable,AreaSpell,Cooldown,Totemable,UsableWhileMoving,Limit,GainsStages||||
+Ritual Sacrifice||Buff,Duration,TargetsDestructibleRareCorpses||||
+Ritualistic Curse|||AppliesCurse|||RitualisticCurse
+Rolling Magma|Talisman|Attack,Hit,Area,Fire,Projectile,ProjectilesFromUser,UsableWhileMoving,Shapeshift,Wyvern,Detonator,Triggerable,RangedAttack||||
+Rolling Slam|One Hand Mace, Two Hand Mace|Attack,Hit,Melee,Slam,Area,Totemable||||
+Romira's Requital|||Companion|MinionsAreUndamagable||Loyalty
+Runeforged Blades||Attack,Hit,Projectile,Triggerable,Triggered,InbuiltTrigger,SkillGrantedBySupport|Attack,Hit,AND|UsedByProxy,Triggered,Persistent,Channel,Sustained,ConsumesFullyBrokenArmour,SupportedByRuneforgedBlades,NOT,AND|ConsumesFullyBrokenArmour,SupportedByRuneforgedBlades|
+Runic Extraction|||Hit,DamageOverTime|||RunicExtraction
+Runic Infusion|||Attack|UsedByProxy,Persistent,Channel,Sustained,HasNoCost||RunicInfusion
+Runic Reprieve||Channel,UsableWhileMoving,Spell,ActiveBlock,CanCancelActions||||
+Runic Tempering||Channel,Cooldown,Hit||||
+Rusted Spikes|||Hit|DegenOnlySpellDamage||RustedSpikes
+Ruthless|||Attack,Hit,AND|||Ruthless
+Ruzhan, the Blazing Sword||Minion,CreatesMinion,Fire,Persistent,HasReservation,MinionsAreUndamagable,CommandableMinion,ReserveInAllSets;CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Sacrifice||OngoingSkill,HasReservation,Buff,Persistent,Minion,ReserveInAllSets,AttackInPlace||||
+Sacrificial Lamb I|||CreatesMinion|||SacrificialLamb
+Sacrificial Lamb II|||CreatesMinion|||SacrificialLamb
+Sacrificial Offering|||Offering|||SacrificalOffering
+Salvo|||Attack,Projectile,AND|UsedByProxy,Triggered,Persistent,Cooldown,ComboStacking,HasSeals,SupportedBySalvo,NOT,AND|HasSeals,SupportedBySalvo|AdditionalProjectiles,Seal
+Sand Blink||UsableWhileMoving,Spell,Cooldown,Travel,CanCancelActions,UsableWhileShapeshifted,DoesNotBreakStealth||||
+Sand Scour|One Hand Sword, Two Hand Sword|Attack,Hit,Melee,Area,Strike,CanCancelActions,ConsumesCharges,Sustained,EntersReadiedStance,CreatesSandDisk,AttackInPlaceIsDefault,SkillConsumesFrenzyChargesOnUse,Duration;ReadiedStance,Channel,AppliesCoating,HasNoCost,CannotHaveCooldown,CannotHaveUsageCondition,ChannelSkillCanRequeue||||
+Sand and Death|||Melee,Hit,AND|||SandCoated
+Sand of the Dunes||Attack,Hit,Area,Triggered,Triggerable,InbuiltTrigger,Duration,Sustained,CreatesSandDisk||||
+Sandblast|One Hand Sword, Two Hand Sword|Attack,Hit,Area,Duration,CreatesSandDisk,Sustained,Melee,CanGainGlory,Physical,Strike,HasUsageCondition||||
+Sandstorm|||CreatesSandDisk|||Sandstorm
+Sanguine Revelry||Buff,HasReservation,TotemCastsAlone,OngoingSkill,Persistent,GeneratesRemnants,AttackInPlace||||
+Savage Fury||Buff,OngoingSkill,HasReservation,Persistent,AttackInPlace;Buff,Duration,AttackInPlace,UsableWhileMoving||||
+Scapegoat||OngoingSkill,HasReservation,Buff,Persistent;Triggerable,Triggered,Duration,InbuiltTrigger,DoesNotBreakStealth,CreatesShades,Limit,Cooldown,Instant||||
+Scavenged Plating||Buff,OngoingSkill,HasReservation,Duration,Persistent,Physical,AttackInPlace||||
+Scouring Flame|||Hit|||SearingFlame
+Scrap Collector||Buff,HasReservation,TotemCastsAlone,OngoingSkill,Persistent,GeneratesRemnants,AttackInPlace||||
+Searing Flame I|||Hit|||SearingFlame
+Searing Flame II|||Hit|||SearingFlame
+Searing Flame III|||Hit|||SearingFlame
+Second Wind I|||Cooldown,AffectedByCooldownRate|Triggered,Instant,Meta||SecondWind
+Second Wind II|||Cooldown,AffectedByCooldownRate|Triggered,Instant,Meta||SecondWind
+Second Wind III|||Cooldown,AffectedByCooldownRate|Triggered,Instant,Meta||SecondWind
+Seething Metal|One Hand Sword, Two Hand Sword|OngoingSkill,HasReservation,Buff,Persistent,Area,ProjectilesFromUser,Attack,Hit,RangedAttack,CannotChain,ProjectileNoCollision,GroundTargetedProjectile,UsableWhileMoving,Projectile,AffectedByCooldownRate;Triggerable,Triggered,InbuiltTrigger,ProjectilesFromUser,Area,Attack,RangedAttack,CannotChain,ProjectileNoCollision,GroundTargetedProjectile,Projectile,Duration,ProjectilesNumberModifiersNotApplied||||
+Seismic Cry||Warcry,Area,Hit,ConsumesCharges,SkillConsumesEnduranceChargesOnUse,Cooldown,Physical,EmpowersOtherSkill,UsableWhileMoving,Nova||||
+Seismic Upheaval|||CreatesFissure|||Fissures
+Self Sacrifice||Buff,DoesNotBreakStealth||||
+Selfless Remnants|||GeneratesRemnants|RemnantCannotBeShared||SelflessRemnants
+Seraph's Heart|||Persistent,Buff,AND|||SeraphsHeart
+Serpent Bearer||Buff,OngoingSkill,HasReservation,Persistent,AttackInPlace;Area,UsableWhileMoving,Nova,Physical,Chaos,Hit,UsableWhileShapeshifted,Triggered,InbuiltTrigger,Triggerable||||
+Sevira's Devotion||Attack,Hit,Physical,SkillGrantedBySupport,Triggerable,Cooldown,Triggered,InbuiltTrigger,Area,AttackInPlace,NonWeaponAttack,UseGlobalStats,Duration|Attack,Hit,AND|SkillGrantedBySupport||SevirasDevotion
+Sevira's Malice|||Hit|SkillConsumesFreeze,SupportedByBitingFrost,NOT,AND|SkillConsumesFreeze,SupportedByBitingFrost|BitingFrost
+Shadow Assault|Dagger|Attack,Hit,Strike,Melee,Area,AttackInPlace,CreatesShades,PerformsFinalStrike,Limit,Duration;Attack,Hit,Strike,Melee,Area,AttackInPlace,PerformsFinalStrike,DoesNotBreakStealth||||
+Shadow Extraction|Dagger|Attack,Hit,Strike,Melee,Area,CreatesShades,Limit,Duration,AttackInPlace;Attack,Hit,Strike,Melee,Area,AttackInPlace,DoesNotBreakStealth||||
+Shadow Illusion|Any Martial Weapon, Unarmed|HasReservation,OngoingSkill,Persistent,Buff,Duration;OngoingSkill,Buff,Duration,Triggered,InbuiltTrigger,Triggerable,Cooldown,CreatesShades,Limit,DoesNotBreakStealth;Attack,Hit,Area,Triggered,InbuiltTrigger,Triggerable,UsedByClone,UsedByProxy,DoesNotBreakStealth||||
+Shadowstep||UsableWhileMoving,Spell,Cooldown,Travel,CanCancelActions,UsableWhileShapeshifted,DoesNotBreakStealth,CreatesShades,Duration,Limit,TicksCooldownInStealth,GrantsStealth||||
+Shard Scavenger|Crossbow|OngoingSkill,HasReservation,Buff,Persistent,Cold,Lightning,Physical,Fire,Duration,AttackInPlace||||
+Shard of Winter||Spell,Hit,Cold,Projectile,Duration,Unleashable,UsableWhileMoving,Area,AreaSpell,Triggerable,Totemable,CreatesGroundEffect,ProjectileNoCollision,ConsumesInfusion;InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,Spell||||
+Sharpened Blades|||Melee,Hit,AND|||SharpenedBlades
+Shattering Concoction|Unarmed|Attack,Hit,ProjectilesFromUser,Triggerable,Area,Projectile,Cold,UsableWhileMoving,ProjectileNoCollision,GroundTargetedProjectile||||
+Shattering Palm|Quarterstaff|Attack,Hit,Melee,Area,Cold,Strike;Attack,Hit,Area,Triggerable,Cold,Triggered,InbuiltTrigger,AttackInPlace||||
+Shattering Parry|||AppliesParried|||ShatteringParry
+Shattering Spite|Spear|Area,Attack,Hit,Physical,Lightning,Fire,Spear||||
+Shield Charge|Armoured Shield|Attack,Hit,ShieldSkill,Melee,Area,Physical,Channel,Travel,NonWeaponAttack,ActiveBlock||||
+Shield Throw|Buckler, Targe|Attack,Hit,Projectile,AttackInPlace,RangedAttack,ProjectilesFromUser,SingleMainProjectile,ShieldSkill||||
+Shield Wall|Armoured Shield|Attack,Hit,Wall,Duration,ShieldSkill,Physical,Area,NonWeaponAttack,Melee,CanCreateStoneElementals,Limit||||
+Shifting Rapid Casting|||Spell|Instant,FixedCastTime,NoAttackOrCastTime||RapidCasting
+Shock|||Hit|||Shock
+Shock Conduction I|||Hit|||ShockConduction
+Shock Conduction II|||Hit|||ShockConduction
+Shock Siphon|||Hit|||ShockSiphon
+Shock and Awe|One Hand Sword, Two Hand Sword|Spell,Duration,Buff,HasUsageCondition,Lightning,CanGainGlory;Attack,Hit,AttackInPlace,Triggerable,Lightning,Projectile,RangedAttack,ProjectilesNotFromUser,Cooldown||||
+Shockburst Shards|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,DoesNotBreakStealth;Attack,Hit,RangedAttack,Projectile,ProjectilesFromUser,CrossbowSkill,Totemable,Lightning,Chains,UsableWhileMoving,MirageArcherCanUse,Merging||||
+Shockchain Arrow|Bow|Attack,Hit,RangedAttack,MirageArcherCanUse,Area,Projectile,ProjectilesFromUser,Totemable,Lightning,Triggerable,Barrageable,UsableWhileMoving,CanBecomeArrowRain,Chains,SkillConsumesShock,Bow,ObjectDurability,Duration||||
+Shocking Leap|||Jumping|UsedByProxy,Triggered,Persistent|CreatesGroundEffect,Area,Duration|ShockingLeap
+Shockwave Totem|Any Martial Weapon|SummonsTotem,Limit,Duration,CannotCreateJaggedGround,UsableWhileShapeshifted,Melee;Area,Attack,Hit,Melee,Nova,Slam,UsedByTotem,UsedByProxy,CannotCreateJaggedGround,AttackInPlace,UsableWhileShapeshifted||||
+Short Fuse I|||DetonatesAfterTime|||ShortFuse
+Short Fuse II|||DetonatesAfterTime|||ShortFuse
+Shrapnel Trap||ThrowsTrap,Hazard,Attack,TriggersOtherSkill,Limit,Cooldown,UsableWhileMoving;TriggeredByTrap,Attack,Hit,Area,Triggerable,Triggered,InbuiltTrigger||||
+Shred|Talisman|Attack,Hit,Melee,Strike,Shapeshift,Wolf,PerformsFinalStrike;InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,Attack,RangedAttack||||
+Shroud|Dagger|Attack,Hit,Area,Duration,GrantsStealth,Cooldown,CanCancelActions,Travel,Melee,CreatesShades||||
+Siege Ballista|Crossbow|ProjectilesFromUser,SummonsTotem,TotemsAreBallistae,UsableWhileMoving,Limit,Duration;Attack,Hit,RangedAttack,Projectile,Barrageable,AttackInPlaceIsDefault,Fire,Area,CannotChain,UsedByTotem,UsedByProxy,AttackInPlace,Sustained,Rain||||
+Siege Cascade|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,MirageArcherCanUse,DoesNotBreakStealth;Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,CrossbowSkill,Totemable,Sustained,UsableWhileMoving,ProjectileNoCollision,ProjectilesNumberModifiersNotApplied,MirageArcherCanUse,Rain||||
+Siege of Sands|One Hand Sword, Two Hand Sword|Channel,Attack,Hit,Area,Melee,Cooldown,GainsStages;Attack,Hit,Area,Melee||||
+Siege of Time|One Hand Sword, Two Hand Sword|Channel,Attack,Hit,Area,Melee,Cooldown,GainsStages;Attack,Hit,Area,Melee;Spell,Cooldown,Area,Duration,AttackInPlace,Triggerable,Triggered,InbuiltTrigger||||
+Sigil of Power||Spell,Area,Duration,Triggerable,AreaSpell,Cooldown,Totemable,UsableWhileMoving,Limit,GainsStages||||
+Silas' Hunger|||Strike|UsedByProxy,Triggered,Persistent||BoostedStrike
+Sin's Lament|||Projectile|ProjectileNoCollision|SupportedByFreezefork|SinsLament
+Sione's Temper|||Spell,Projectile,AND|ProjectilesNumberModifiersNotApplied||AdditionalProjectiles
+Siphon Elements||Buff,HasReservation,TotemCastsAlone,OngoingSkill,Persistent,GeneratesRemnants,GeneratesInfusion,Fire,Cold,Lightning,AttackInPlace||||
+Siphoning Strike|Quarterstaff|Attack,Hit,Melee,Area,Lightning,Strike,SkillConsumesShock,GeneratesCharges,CannotSpiritStrike||||
+Siren's Scales||OngoingSkill,HasReservation,Buff,Persistent,Physical,Cold||||
+Sitting Duck|||Hit|||SittingDuck
+Skeletal Arsonist||Minion,MinionsCanExplode,CreatesMinion,CreatesUndeadMinion,CreatesSkeletonMinion,HasReservation,Persistent,MultipleReservation,Fire,CommandableMinion,Detonator||||
+Skeletal Brute||Minion,MinionsCanExplode,CreatesMinion,CreatesUndeadMinion,CreatesSkeletonMinion,HasReservation,Persistent,MultipleReservation,Physical,CommandableMinion||||
+Skeletal Cleric||Minion,MinionsCanExplode,CreatesMinion,CreatesUndeadMinion,CreatesSkeletonMinion,HasReservation,Persistent,MultipleReservation||||
+Skeletal Frost Mage||Minion,MinionsCanExplode,CreatesMinion,CreatesUndeadMinion,CreatesSkeletonMinion,HasReservation,Persistent,MultipleReservation,Cold,CommandableMinion||||
+Skeletal Reaver||Minion,MinionsCanExplode,CreatesMinion,CreatesUndeadMinion,CreatesSkeletonMinion,HasReservation,Persistent,MultipleReservation,Physical,CommandableMinion||||
+Skeletal Sniper||Minion,MinionsCanExplode,CreatesMinion,CreatesUndeadMinion,CreatesSkeletonMinion,HasReservation,Persistent,MultipleReservation,Physical,Chaos,Fire,CommandableMinion||||
+Skeletal Storm Mage||Minion,MinionsCanExplode,CreatesMinion,CreatesUndeadMinion,CreatesSkeletonMinion,HasReservation,Persistent,MultipleReservation,Lightning,CommandableMinion||||
+Skeletal Warrior||Minion,MinionsCanExplode,CreatesMinion,CreatesUndeadMinion,CreatesSkeletonMinion,HasReservation,Persistent,MultipleReservation,Physical||||
+Skewer|One Hand Sword, Two Hand Sword|Attack,Hit,Travel,Melee,CannotSpiritStrike,Strike,Physical||||
+Skitterbots|||ThrowsTrap,TriggeredByTrap|||Skitterbots
+Skittering Stone||CreatesMinion,Triggerable,Triggered,InbuiltTrigger,Duration,AttackInPlace,Cooldown||||
+Skittering Stone I||SkillGrantedBySupport,CreatesMinion,Triggerable,Triggered,InbuiltTrigger,Duration,AttackInPlace|CanCreateStoneElementals|||SkitteringStone
+Skittering Stone II||SkillGrantedBySupport,CreatesMinion,Triggerable,Triggered,InbuiltTrigger,Duration,AttackInPlace|CanCreateStoneElementals|||SkitteringStone
+Skyfall||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Cold,Physical,Cascadable,Unleashable,AreaSpell,Invokable,HasUsageCondition,Minion,CreatesMinion,Duration,CanGainGlory,ConsumesInfusion||||
+Slicing Winds|One Hand Sword, Two Hand Sword|Spell,Duration,Buff,ConsumesCharges,SkillConsumesFrenzyChargesOnUse,HasUsageCondition,RequiresCharges,Physical,EmpowersOtherSkill,DoesNotBreakStealth;Attack,Hit,Area,AttackInPlace||||
+Slow Potency|||Hit,Spell,DamageOverTime,Attack|||Encumberance
+Smash to Smithereens|Any Martial Weapon, Unarmed|Attack,Hit,Area,Triggered,InbuiltTrigger,Triggerable,NoAttackOrCastTime,AttackInPlace,Fire,Cooldown||||
+Snap||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Cold,Fire,Lightning,Cascadable,AreaSpell,SkillConsumesFreeze,SkillConsumesIgnite,SkillConsumesShock,UsableWhileMoving,Unleashable,GeneratesRemnants,GeneratesInfusion||||
+Snipe|Bow|Attack,Hit,RangedAttack,MirageArcherCanUse,Projectile,ProjectilesFromUser,Channel,Barrageable,Area,PerfectTiming,Bow,Cold,SkillConsumesFreeze||||
+Sniper's Mark||Totemable,Multicastable,Triggerable,Duration,UsableWhileMoving,GeneratesCharges,Mark,Cooldown,Limit,UsableWhileMounted||||
+Soaring Midnight|Any Shield|Cooldown,Attack,Hit,Area,Projectile,ShieldSkill,Travel,Physical,Cold,NonWeaponAttack;Attack,Hit,Area,Projectile,Travel,Physical,Cold,NonWeaponAttack,Slam,Melee,RequiresOffHandNotWeapon,ShieldSkill||||
+Solar Orb||Spell,Hit,Fire,Area,Triggerable,Totemable,AreaSpell,Orb,Duration,UsableWhileMoving,Limit,Sustained,Unleashable||||
+Solerai's Spite||Area,Fire,Triggerable,Triggered,InbuiltTrigger,Duration,Cooldown,SkillGrantedBySupport|Spell,Hit,AND|SkillConsumesIgnite,SupportedBySoleraisSpite,NOT,AND,UsedByProxy,Triggered,Persistent|SkillConsumesIgnite,SupportedBySoleraisSpite|SoleraisSpite
+Sorcery Ward||Spell,Aegis,Fire,Cold,Lightning,Buff,OngoingSkill,Persistent,HasReservation,AttackInPlace||||
+Soul Crystal: {0}|The Unborn Lich|Minion,MinionsCanExplode,Totemable,Multicastable,Triggerable,CreatesMinion,HasReservation,Persistent,Companion,CreatesCompanion,AttackInPlace,CreatesUndeadMinion||||
+Soul Drain|||Hit|||SoulDrain
+Soul Extraction||Spell,Totemable,Chaos,Channel,Area,AreaSpell,Duration,UsableWhileMoving,Sustained,DamageOverTime,DegenOnlySpellDamage||||
+Soul Offering||Offering,Minion,Duration,UsableWhileMoving,Triggerable,CreatesMinion,Limit,Buff||||
+Soulrend||Spell,Duration,Projectile,DamageOverTime,Hit,Chaos,Multicastable,Triggerable,Totemable,Unleashable,ProjectilesFromUser,UsableWhileMoving||||
+Spar|||Melee,Hit,AND|||Spar
+Spear Stab|Spear|Attack,Hit,Strike,Melee,Area,Spear,AttackInPlace||||
+Spear Throw|Spear|Attack,Hit,Projectile,ProjectilesFromUser,ProjectileSpeed,RangedAttack,UsableWhileMoving,Barrageable,Spear,UsableWhileMounted,ConsumesCharges,SkillConsumesFrenzyChargesOnUse,Area||||
+Spear of Solaris|Spear|Attack,Hit,Area,Projectile,Fire,RangedAttack,Spear,Sustained,ProjectilesNumberModifiersNotApplied,CreatesGroundEffect,GroundTargetedProjectile,CannotChain,Rain,HasUsageCondition,CanGainGlory||||
+Spearfield|Spear|Attack,Hit,Area,Melee,Sustained,Spear,Hazard,Duration,AttackInPlace||||
+Spectral Staggershot|||Bow,Attack,AND,Spear,Projectile,AND,Attack,AND,OR|UsedByProxy,Triggered,Persistent,Rain,Channel,Jumping||SpectralVolley
+Spectral Twinshot|||Bow,Attack,AND,Spear,Projectile,AND,Attack,AND,OR|UsedByProxy,Triggered,Persistent,Rain,Channel,Jumping||SpectralVolley
+Spectral Volley|||Bow,Attack,AND,Spear,Projectile,AND,Attack,AND,OR|UsedByProxy,Triggered,Persistent,Rain,Channel,Jumping||SpectralVolley
+Spectre: {0}||Minion,MinionsCanExplode,Totemable,Multicastable,Triggerable,CreatesMinion,CreatesUndeadMinion,HasReservation,Persistent,MultipleReservation,AttackInPlace||||
+Spell Cascade|||Cascadable|||SpellCascade
+Spell Echo|||Cascadable|Triggered,UsedByProxy,Persistent||SpellEcho
+Spell Totem||SummonsTotem,Duration,Meta,Limit,HasUsageCondition,RequiresCharges,ConsumesCharges,SkillConsumesEnduranceChargesOnUse,SkillConsumesPowerChargesOnUse,UsableWhileMoving||||
+Spellslinger||HasReservation,OngoingSkill,Meta,Persistent,Buff,Invocation,GeneratesEnergy,TriggersOtherSkill,AttackInPlace,Cooldown||||
+Spiral Volley|Bow|Attack,Hit,RangedAttack,MirageArcherCanUse,Projectile,ProjectilesFromUser,Totemable,Triggerable,SkillConsumesFrenzyChargesOnUse,Sustained,ConsumesCharges,Bow||||
+Spiralling Conspiracy||Minion,CreatesMinion,HasReservation,Persistent,CommandableMinion,MinionsAreUndamagable,Physical,Chaos,Duration,Area;CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Spirit Vessel||Companion,Minion,CreatesMinion,HasReservation,Persistent,CreatesCompanion,AttackInPlace,Meta||||
+Spirit of Ngamahu||Spell,Duration,Triggerable,Fire,UsableWhileMoving,OngoingSkill,HasReservation,Persistent,Buff,AreaSpell;Spell,Hit,Duration,UsedByProxy,Area,Fire,AreaSpell||||
+Spirits of Solerai||Spell,Duration,Fire,OngoingSkill,HasReservation,Persistent,Buff,Limit,Triggerable;Spell,Hit,Duration,UsedByProxy,Area,Fire,AreaSpell||||
+Splinter Totem I|||SummonsTotem,UsedByTotem|UnlimitedTotems||TotemicControl
+Splinter Totem II|||SummonsTotem,UsedByTotem|UnlimitedTotems||TotemicControl
+Splintering Ice||InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,SkillGrantedBySupport,Spell,Cooldown;InbuiltTrigger,Triggered,Triggerable,Hit,Projectile,ProjectileNoCollision,DetonatesAfterTime,Area,Cold,AttackInPlace,Fragment,IceFragment,SkillGrantedBySupport,Attack,RangedAttack,Cooldown|IceCrystal|||SplinteringIce
+Staggering Palm|Quarterstaff|Attack,Hit,Area,Physical,Strike,Duration,Palm,Buff,Melee,Wind;RangedAttack,Hit,Physical,Attack,Triggerable,Projectile,AttackInPlace,Wind||||
+Stampede|One Hand Mace, Two Hand Mace|Attack,Hit,Melee,Area,Slam,Travel,CreatesGroundEffect,Duration,Jumping,Totemable||||
+Starborn Onslaught|Two Hand Mace|Attack,Hit,Area,Slam,Cold,Physical,CreatesFissure,Duration,HasUsageCondition,CanGainGlory||||
+Static Shocks||Triggerable,Triggered,InbuiltTrigger,Hit,Area,SkillGrantedBySupport,Lightning,AttackInPlace,Cooldown,Sustained,Spell,Duration,UseGlobalStats;Triggerable,Triggered,InbuiltTrigger,Hit,Area,SkillGrantedBySupport,Lightning,AttackInPlace,Cooldown,Sustained,Attack,Duration,NonWeaponAttack,UseGlobalStats|Hit|Minion,SkillGrantedBySupport||GroundingShocks
+Steadfast I|||Channel|UsedByProxy,Triggered,Persistent||Steadfast
+Steadfast II|||Channel|UsedByProxy,Triggered,Persistent||Steadfast
+Stoicism I|||Attack,Hit,AND|UsedByProxy,Triggered,Persistent,Spell||Stoicism
+Stoicism II|||Attack,Hit,AND|UsedByProxy,Triggered,Persistent,Spell||Stoicism
+Stomping Ground||Attack,Hit,Area,Triggered,InbuiltTrigger,Triggerable,SkillGrantedBySupport,NoAttackOrCastTime,AttackInPlace|Travel|||StompingGround
+Stone Ward||Buff,OngoingSkill,HasReservation,Persistent;Buff,AttackInPlace,DoesNotBreakStealth||||
+Storm Lance|Spear|Projectile,ProjectilesFromUser,Lightning,Hit,Attack,Area,UsableWhileMoving,Spear,Barrageable,RangedAttack,UsableWhileMounted,Sustained,Limit,Duration,ConsumesCharges,SkillConsumesFrenzyChargesOnUse,CreatesGroundEffect,MirageArcherCanUse||||
+Storm Wave|Quarterstaff|Attack,Hit,Melee,Area,Lightning,UsableWhileMoving,CreatesFissure||||
+Stormblast Bolts|Crossbow|CrossbowAmmoSkill,ReservesManually,Attack,Hit,UsableWhileMoving,MirageArcherCanUse,DoesNotBreakStealth;Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,CrossbowSkill,Totemable,Lightning,UsableWhileMoving,Duration,Rain,MirageArcherCanUse||||
+Stormcaller Arrow|Bow|Attack,Hit,RangedAttack,Projectile,Barrageable,Duration,UsableWhileMoving,CanBecomeArrowRain,Area,Lightning,Bow,MirageArcherCanUse||||
+Stormchain|||Chains,Projectile|ProjectileNoCollision,CannotChain|SupportedByStormchain|Stormchain
+Stormfire|||Hit|||StormFire
+Stormhunt|Talisman|Attack,Hit,Melee,Channel,Lightning,Area,Strike,PerfectTiming,Storm,Duration,Cooldown,Sustained,Jumping,Limit,Wolf;Attack,Hit,Area,Lightning,Duration,Sustained,Storm,Triggerable,Triggered,InbuiltTrigger,Wolf||||
+Streamlined Rounds|||CrossbowSkill,CrossbowAmmoSkill|||StreamlinedRounds
+Strong Hearted|||Persistent,Buff,AND|||StrongHearted
+Stun I|||Hit|||Stun
+Stun II|||Hit|||Stun
+Stunforged|||Strike||AffectedByCooldownRate|Stunforged
+Styrn's Ferocity|||Attack,Hit,OR,ShieldSkill,AND|||ArmourBreak
+Styrn's Mountain|||ActiveBlock|||StyrnsMountain
+Subjugation|||Banner,Persistent,Buff,AND,AND|||Refraction
+Sulphite Grenade|Crossbow|Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,Cooldown,Triggerable,Grenade,Lightning,UsableWhileMoving,DetonatesAfterTime,Projectile,Duration,MirageArcherCanUse||||
+Summon Infernal Hound||Minion,CreatesMinion,Persistent,Fire,CreatesDemonMinion,MinionsCanExplode,HasReservation,AttackInPlace;CommandsMinions,UsableWhileMoving,UsableWhileShapeshifted||||
+Summon Squire||Companion,Minion,CreatesMinion,HasReservation,Persistent,CreatesCompanion,AttackInPlace,Meta||||
+Sunder|One Hand Mace, Two Hand Mace|Attack,Hit,Area,Melee,Slam,Totemable,ConsumesFullyBrokenArmour,CreatesFissure,Duration||||
+Supercharged Slam|Two Hand Mace|Attack,Hit,Area,Channel,Melee,Slam,NoDualWield,GainsStages,UsableWhileMoving||||
+Supercritical|||Hit|||Supercritical
+Supporting Fire||Minion,CreatesMinion,HasReservation,Persistent,CommandableMinion,MinionsAreUndamagable||||
+Surprise Attack|||Hit|||Blind
+Suspend in Time||Triggerable,Triggered,InbuiltTrigger,Instant,Duration,Limit,Area||||
+Swift Affliction I|||Hit,DamageOverTime|||SwiftAffliction
+Swift Affliction II|||Hit,DamageOverTime|||SwiftAffliction
+Syzygy|||Slam|UsedByProxy,Triggered,Persistent||Syzygy
+Tacati's Ire|||Hit|||TacatiLineage
+Tame Beast||Minion,Companion,Duration||||
+Tangmazu's Thurible|||Companion|||HulkingMinions
+Tasalio's Charge|Spear|Attack,Hit,Physical,Strike,Cold,Area,Movement,Spear,SkillConsumesFreeze,CannotSpiritStrike,AttackInPlace||||
+Tasalio's Rhythm|||PerfectTiming|||Perfection
+Tawhoa's Tending||Triggerable,Triggered,InbuiltTrigger,Hit,Area,SkillGrantedBySupport,Physical,AttackInPlace|SummonsTotem|||HardyTotems
+Tear|||Melee,Hit,AND|UsedByProxy,Persistent||Tear
+Tear Through Reality|One Hand Sword, Two Hand Sword|Attack,Hit,Area,Melee,Cooldown,Chaos,Fire,Duration,KillingBlowsSliceEnemies,ReadiedSkill||||
+Tecrod's Revenge|||CreatesMinion,Persistent,AND|MinionsAreUndamagable|Duration|LastGasp
+Tectonic Ground|||Slam|CannotCreateJaggedGround|Duration,Area,CreatesGroundEffect|JaggedGround
+Tectonic Slams|||Slam|UsedByProxy,Triggered,Persistent,CreatesFissure||Aftershock
+Temper Weapon|Any non-Talisman Melee Martial Weapon|Buff,EmpowersOtherSkill,Channel,Cooldown;Fire,Triggered,Area,Triggerable,InbuiltTrigger,Attack,Hit,Melee,NoAttackOrCastTime,AttackInPlace||||
+Tempest Bell|Quarterstaff|ComboStacking,Melee,RangedAttack,Hit,Attack,Area,Cooldown,Duration,Limit,Sustained,HasUsageCondition,ToggleSpawnedObjectTargetable_DefaultOn,ObjectDurability,AttackInPlace,SpecialAncestralBoost,IsTempestBell||||
+Tempest Flurry|Quarterstaff|Attack,Hit,Strike,Melee,Lightning,Area,PerformsFinalStrike||||
+Tempest of the Snowy Peaks|Any non-Talisman Melee Martial Weapon|Attack,Area,Duration,ToggleSpawnedObjectTargetable_DefaultOn,Cooldown,TriggersOtherSkill,Cold,ObjectDurability,Melee,Hit;Triggered,InbuiltTrigger,Triggerable,Attack,Melee,Area,Hit,Cold||||
+Temporal Chains||Spell,Area,Duration,Totemable,Multicastable,Triggerable,Cascadable,AppliesCurse,Unleashable,AreaSpell,UsableWhileMoving||||
+Temporal Rift||Spell,Cooldown,HasReservation,Buff,Persistent,OngoingSkill,PersistentShowsCastTime,FixedCastTime,AttackInPlace||||
+The Stars Answer||Spell,Buff,Duration,UsableWhileMoving,Area,Cold,Physical,UsableWhileShapeshifted;Spell,Triggered,Triggerable,InbuiltTrigger,Area,Cold,Physical,Hit,Duration||||
+Thornskin I|||Persistent,Buff,AND|||Thornskin
+Thornskin II|||Persistent,Buff,AND|||Thornskin
+Thrashing Vines||Spell,Hit,Area,Totemable,AreaSpell,Sustained,GamepadDeflectable,Cascadable,Plant,Physical,Duration,Limit,Triggerable,Nature||||
+Thrill of the Kill I|||Hit|UsedByProxy,Triggered,Persistent|Duration|ThrillOfTheKill
+Thrill of the Kill II|||Hit|UsedByProxy,Triggered,Persistent|Duration|ThrillOfTheKill
+Thundergod's Wrath||HasReservation,OngoingSkill,Meta,Persistent,Buff,Lightning,GeneratesEnergy,TriggersOtherSkill,AttackInPlace||||
+Thunderous Impact||Attack,Hit,Area,Lightning,Slam,Duration,Triggerable,Triggered,InbuiltTrigger,UseGlobalStats,NonWeaponAttack||||
+Thunderous Leap|Spear|Attack,Hit,Area,Travel,Spear,Jumping,Slam,Lightning,Melee,Detonator||||
+Thunderstorm||Spell,Hit,Area,Duration,Cascadable,AreaSpell,Totemable,Triggerable,Lightning,UsableWhileMoving,Limit,Sustained,Storm||||
+Time Freeze||Spell,Cooldown,Area,Duration,AttackInPlace||||
+Time Snap||Spell,Cooldown,AttackInPlace||||
+Time of Need||OngoingSkill,HasReservation,Buff,Persistent,AttackInPlace,AffectedByCooldownRate||||
+Tireless|||EmpowersOtherSkill|IndeterminateEmpowermentAmount||Tireless
+Tornado||Spell,Duration,Totemable,Triggerable,DegenOnlySpellDamage,Physical,Area,AreaSpell,UsableWhileMoving,DamageOverTime,Storm,Wind,Limit,InteractsWithElementalGround,Fire,Cold,Lightning||||
+Tornado Shot|Bow|Attack,Hit,RangedAttack,MirageArcherCanUse,Area,ProjectileSpeed,ProjectileNumber,Totemable,Triggerable,Rain,Barrageable,Physical,DamageOverTime,Duration,Limit,UsableWhileMoving,ProjectileNoCollision,CannotChain,Bow,ObjectDurability,Wind||||
+Toxic Domain|Spear, Bow, Crossbow|Area,Duration,Chaos,DetonatesAfterTime,Buff,Cooldown,Attack,Hit,NoAttackOrCastTime,Physical,Plant;Area,Duration,Chaos,DetonatesAfterTime,Buff,Attack,Hit,NoAttackOrCastTime,Physical,Plant||||
+Toxic Growth|Bow|Attack,Hit,RangedAttack,Projectile,Area,Chaos,Bow,Limit,DetonatesAfterTime,Rain,GroundTargetedProjectile,Barrageable,AttackInPlace,Plant,MirageArcherCanUse||||
+Toxic Pustules||Area,Duration,Chaos,DetonatesAfterTime,Buff,Cooldown,Attack,Hit,NoAttackOrCastTime,Physical,Plant,Triggered,Triggerable,InbuiltTrigger||||
+Trail of Caltrops||HasReservation,OngoingSkill,Persistent,Buff,GeneratesEnergy,TriggersOtherSkill,AttackInPlace;Triggerable,Triggered,InbuiltTrigger,Hit,Area,Physical,Projectile,ProjectileNoCollision,Hazard,Duration,CannotChain,Attack,GroundTargetedProjectile,NoAttackOrCastTime,AttackInPlace||||
+Transience||Buff,HasReservation,Aura,OngoingSkill,Persistent,AffectsPresence,AttackInPlace||||
+Trickster's Shard||SkillGrantedBySupport,Triggerable,Triggered,InbuiltTrigger,Instant,Duration,Limit,Area|Spell|UsedByProxy,Triggered,Persistent,Instant||SpellEcho
+Trinity||OngoingSkill,HasReservation,Buff,Persistent,Lightning,Cold,Fire,AttackInPlace||||
+Triskelion Cascade||Spell,Cooldown,Buff,EmpowersOtherSkill,UsableWhileMoving,DynamicCooldown||||
+Tul's Avalanche|||Cascadable|UsedByProxy,Triggered,Persistent,HasSeals,SupportedByTulsAvalanche,NOT,AND|HasSeals,SupportedByTulsAvalanche|SpellEcho,Seal
+Tul's Stillness|||Hit|||BreachLineage
+Twister|Spear|Attack,Hit,Area,Duration,Spear,Projectile,Barrageable,UsableWhileMoving,RangedAttack,CannotTerrainChain,Wind,InteractsWithElementalGround,MirageArcherCanUse||||
+Uhtred's Augury||||SingleLevelSkill||UhtredLineage
+Uhtred's Constellation|||Cooldown,AffectedByCooldownRate|Triggered,Instant,Meta||SecondWind
+Uhtred's Exodus||||SingleLevelSkill||UhtredLineage
+Uhtred's Omen||||SingleLevelSkill||UhtredLineage
+Uhtred's Rite|||Cooldown||Duration,Buff|UhtredChalice
+Unbound Avatar||Buff,Cooldown,Instant,Fire,Cold,Lightning,InstantNoRepeatWhenHeld,InstantShiftAttackForLeftMouse,Duration,HasUsageCondition||||
+Undermine|||Attack,Hit,AND|||Undermine
+Unearth||Spell,Physical,Duration,Area,Minion,Unleashable,UsableWhileMoving,CreatesMinion,Hit,TargetsDestructibleCorpses,Limit,Triggerable,Necrotic,Totemable,CreatesUndeadMinion,Bone||||
+Unerring Power|||Attack|UsedByProxy,Triggered,Persistent||UnerringPower
+Unstable Ground|||Slam|CannotCreateJaggedGround||JaggedGround
+Untouchable|||Attack|Channel,UsedByProxy,Triggered,Persistent||Untouchable
+Upheaval|||CreatesFissure|||Fissures
+Upwelling I|||Persistent,Buff,AND|||Upwellling
+Upwelling II|||Persistent,Buff,AND|||Upwellling
+Urgent Totems I|||SummonsTotem,UsedByTotem|||UrgentTotems
+Urgent Totems II|||SummonsTotem,UsedByTotem|||UrgentTotems
+Urgent Totems III|||SummonsTotem,UsedByTotem|||UrgentTotems
+Uruk's Smelting||||||ArmourDemolisher
+Uul-Netol's Embrace|||Hit|||BreachLineage
+Vaal Standard||OngoingSkill,HasReservation,Persistent,Buff,Duration,NoAttackOrCastTime,AffectedByCooldownRate,Limit;Spell,DamageOverTime,Area,AreaSpell,Duration,Triggerable,Triggered,InbuiltTrigger,NoAttackOrCastTime,Limit,CreatesGroundEffect,Physical||||
+Valako's Charge||Spell,Hit,Chains,Triggerable,Lightning,UsableWhileMoving,Area,AreaSpell,Cooldown,InbuiltTrigger,Triggered,NoAttackOrCastTime||||
+Vampirism|||Strike|UsedByProxy,Triggered,Persistent||BoostedStrike
+Vanguard I|||Attack,ShieldSkill,AND|||Vanguard
+Vanguard II|||Attack,ShieldSkill,AND|||Vanguard
+Varashta's Blessing|||Hit,DamageOverTime|||VarashtasBlessing
+Vaulting Impact|Quarterstaff|Attack,Hit,Melee,Slam,Area,Jumping,Travel,Physical,Duration||||
+Verglas|||Hit|UsedByProxy,Triggered,Persistent||Verglas
+Verisium Manifestations||UsableWhileMoving,OngoingSkill,HasReservation,Persistent,AttackInPlace,Buff,Minion,CreatesMinion,Duration,UnlimitedTotems;Minion,Duration,MinionsCanExplode,Totemable,Multicastable,Triggerable,CreatesMinion,UsableWhileMoving,OngoingSkill,AttackInPlace,Cooldown||||
+Vilenta's Propulsion|||Spell,Projectile,AND|FixedSpeedProjectile||ProjectileSpeed
+Vine Arrow|Bow|Attack,Hit,RangedAttack,Rain,Area,Barrageable,ProjectileSpeed,ProjectileNumber,Duration,UsableWhileMoving,Chaos,ProjectileNoCollision,Bow,DamageOverTime,Limit,ToggleSpawnedObjectTargetable_DefaultOff,Plant,MirageArcherCanUse||||
+Viper Strike|Dagger|Attack,Hit,Area,Melee,Strike,Chaos,AttackInPlace,EmpowersOtherSkill;Attack,Hit,Area,Triggered,Triggerable,InbuiltTrigger,Chaos||||
+Viper's Bite|Dagger|Attack,Hit,Area,Melee,Strike,Chaos,AttackInPlace||||
+Viridi's Lead|||Companion|||ViridisLead
+Virtuous Barrier||Buff,HasReservation,OngoingSkill,Persistent,ReserveInAllSets||||
+Vitality I|||Persistent,Buff,AND|||Vitality
+Vitality II|||Persistent,Buff,AND|||Vitality
+Vivid Stampede|Any Martial Weapon, Unarmed|Area,Lightning,Attack,Hit,Triggered,InbuiltTrigger,Triggerable,Instant,AttackInPlace,Cooldown,CreatesGroundEffect,Duration||||
+Void Illusion|Any Martial Weapon, Unarmed|HasReservation,OngoingSkill,Persistent,Buff,Duration;OngoingSkill,Buff,Duration,Triggered,InbuiltTrigger,Triggerable,Cooldown,CreatesShades,Limit,DoesNotBreakStealth;Attack,Hit,Area,Triggered,InbuiltTrigger,Triggerable,UsedByClone,UsedByProxy,DoesNotBreakStealth||||
+Volatile Dead||Spell,Hit,Area,Totemable,Multicastable,Triggerable,Fire,Cascadable,Unleashable,AreaSpell,UsableWhileMoving,TargetsDestructibleCorpses,Duration||||
+Volatile Shades||SkillGrantedBySupport,Area,Attack,AttackInPlace,Physical,InbuiltTrigger,Triggered,Triggerable,AreaSpell,Hit,DoesNotBreakStealth|CreatesShades|||VolatileShades
+Volatility|||Hit|UsedByProxy,Triggered,Persistent||Volatility
+Volcanic Eruption||Triggerable,Triggered,InbuiltTrigger,Hit,Area,Fire,SkillGrantedBySupport,Attack,Projectile,ProjectileNoCollision,NoAttackOrCastTime,AttackInPlace,Cooldown|Strike|UsedByProxy,Triggered,Persistent||VolcanicEruption
+Volcanic Fissure|One Hand Mace, Two Hand Mace|Attack,Hit,Area,Melee,Slam,Fire,Duration,Sustained,CreatesFissure,Limit,AttackInPlace,Totemable||||
+Volcano||Spell,Area,Fire,Duration,Projectile,Totemable,Hit,Channel,AreaSpell,UsableWhileMoving,Limit,Sustained,GamepadDeflectable||||
+Volt|||Attack,Projectile,AND,Hit,AND|UsedByProxy,Triggered,Persistent||Volt
+Voltaic Barrier|Any non-Talisman Martial Weapon|Attack,Hit,Area,Wall,Lightning,UsableWhileMoving,Totemable,Duration;InbuiltTrigger,Triggerable,Triggered,Attack,Hit,Lightning,Chains||||
+Voltaic Grenade|Crossbow|Attack,Hit,RangedAttack,Area,ProjectileNumber,ProjectileSpeed,Cooldown,Triggerable,Grenade,Lightning,UsableWhileMoving,DetonatesAfterTime,Projectile,Duration,MirageArcherCanUse||||
+Voltaic Mark||Totemable,Multicastable,Triggerable,Duration,UsableWhileMoving,Mark,Lightning,Limit,UsableWhileMounted,Cooldown,Buff||||
+Vorana's Siege|||Area,MinionsCanExplode,OR,Hit,Attack,OR,AND|||IncreasedAreaOfEffect,ConcentratedEffect
+Vruun's Aftermath|||Warcry|||VruunsWarhorn
+Vruun's Inevitability|||Melee|HasUsageCondition,SupportedByVruunsInevitablity,NOT,AND,CannotHaveUsageCondition|ComboStacking,SupportedByVruunsInevitablity,HasUsageCondition|IncreasedAreaOfEffect
+Vulnerability||Spell,Area,Duration,Totemable,Multicastable,Triggerable,Cascadable,AppliesCurse,Unleashable,AreaSpell,Physical,UsableWhileMoving||||
+Walking Calamity|Talisman|Attack,Hit,Buff,Duration,UsableWhileMoving,HasUsageCondition,Shapeshift,Bear,Area,Fire,CanGainGlory;Attack,Hit,Triggered,Triggerable,InbuiltTrigger,Area,Fire,Duration||||
+War Banner||OngoingSkill,HasReservation,Buff,Persistent,Area,Duration,Banner;Banner,Area,Duration,UsableWhileMoving,Buff,Aura,HasUsageCondition,UsableWhileShapeshifted,CanGainGlory||||
+Wardbound Minions||Spell,CreatesMinion,Duration,MinionsCanExplode,Multicastable,Triggerable,UsableWhileMoving,Minion,Cold||||
+Warm Blooded|||Persistent,Buff,AND|||WarmBlooded
+Warmth||Buff,HasReservation,Aura,OngoingSkill,Persistent,AffectsPresence,AttackInPlace||||
+Wasting Hex||Duration,Spell,Triggerable,Triggered,InbuiltTrigger,AttackInPlace,SkillGrantedBySupport,Chaos,Hit,DamageOverTime|AppliesCurse||Chaos,AppliesDecay|DecayingHex
+Wave of Frost|Quarterstaff|Attack,Hit,Melee,Area,Cold,AttackInPlaceIsDefault,Movement,Jumping,CanCancelActions||||
+Weaver's Trap||ThrowsTrap,Hazard,Attack,TriggersOtherSkill,Meta||||
+Werewolf Pack||Minion,HasReservation,Persistent,Physical,Companion,CreatesCompanion,CreatesMinion,AttackInPlace,CreatesPackCompanion||||
+Whirling Assault|Quarterstaff|Attack,Hit,Strike,Melee,Area||||
+Whirling Blades|Dagger|Attack,Hit,Projectile,RangedAttack,Physical,AttackInPlace||||
+Whirling Slash|Spear|Attack,Hit,Melee,Area,Strike,GainsStages,Spear,AttackInPlace,Wind,InteractsWithElementalGround||||
+Whirlwind Lance|Spear|Attack,Hit,RangedAttack,Projectile,ProjectileSpeed,ProjectilesFromUser,Area,UsableWhileMoving,Limit,Barrageable,Spear,UsableWhileMounted,Duration,ConsumesCharges,SkillConsumesFrenzyChargesOnUse,Wind,InteractsWithElementalGround,MirageArcherCanUse||||
+Whispers of the Damned||Warcry,Area,Cooldown,UsableWhileMoving,Nova,EmpowersOtherSkill,DoesNotBreakStealth,Duration,Chaos||||
+Wild Protector||Companion,Minion,CreatesMinion,HasReservation,Persistent,CreatesCompanion,AttackInPlace,Physical||||
+Wildfire|||Hit||Area|Wildfire
+Wildshards I|||Spell,Projectile,AND|ProjectilesNumberModifiersNotApplied||AdditionalProjectiles
+Wildshards II|||Spell,Projectile,AND|ProjectilesNumberModifiersNotApplied||AdditionalProjectiles
+Wildwood's Gifts||Buff,Persistent,OngoingSkill,HasReservation,GeneratesRemnants,AttackInPlace||||
+Wind Blades|||Melee,Hit,AND|||WindBlades
+Wind Blast|Quarterstaff|Attack,Hit,Melee,Area,Wind||||
+Wind Dancer|Any Martial Weapon|Buff,HasReservation,OngoingSkill,Persistent,GainsStages,AttackInPlace;Attack,Hit,Triggered,InbuiltTrigger,Triggerable,Area,Cooldown,NoAttackOrCastTime,AttackInPlace||||
+Wind Serpent's Fury|Spear|Attack,Hit,Melee,Area,HasUsageCondition,Spear,Sustained,ConsumesCharges,SkillConsumesFrenzyChargesOnUse,RequiresCharges,Wind||||
+Wind Wave||Area,Triggered,Triggerable,InbuiltTrigger,SkillGrantedBySupport,AttackInPlace||Instant,Persistent||WindWave
+Window of Opportunity I|||PerfectTiming|||WindowOfOpportunity
+Window of Opportunity II|||PerfectTiming|||WindowOfOpportunity
+Wing Blast|Talisman|Attack,Hit,Melee,Area,Shapeshift,Wyvern,CanCancelActions,GeneratesCharges,Wind,Triggerable||||
+Wither||Spell,Area,Duration,Totemable,Chaos,Channel,AreaSpell||||
+Withering Presence||Buff,HasReservation,Aura,OngoingSkill,Persistent,AffectsPresence,Chaos,Duration,AttackInPlace||||
+Withering Touch|||Hit||Duration|WitheringTouch
+Wolf Pack||Minion,HasReservation,Persistent,Physical,Companion,CreatesCompanion,CreatesMinion,AttackInPlace,CreatesPackCompanion||||
+Worldcutter|Two Hand Sword|Attack,Hit,Area,Channel,Melee,GainsStages,Duration,Strike,ConsumesCoating||||
+Xibaqua's Rending||SkillGrantedBySupport,Area,Fire,Triggerable,Triggered,InbuiltTrigger,AttackInPlace,TargetsDestructibleCorpses|Jumping|UsedByProxy,Triggered,Persistent|Area,Fire,Hit,TriggersOtherSkill|XibaquasRending
+Xoph's Pyre|||Hit|||BreachLineage
+Zarokh's Refrain|||Cascadable|Cooldown,SupportedByZarokh,NOT,AND,UsedByProxy,Triggered,Persistent,Channel,Attack,CannotHaveCooldown|Cooldown,SupportedByZarokh|SpellEcho
+Zarokh's Revolt|||Unleashable,Spell,AND|UsedByProxy,Triggered,Persistent,Instant,Channel,ComboStacking,HasSeals,SupportedByUnleash,NOT,AND,CannotHaveCooldown|HasSeals,SupportedByUnleash,Cooldown|Seal
+Zenith I|||Spell,Hit,AND,DegenOnlySpellDamage|||Zenith
+Zenith II|||Spell,Hit,AND,DegenOnlySpellDamage|||Zenith
+Zerphi's Infamy|||Attack,Warcry|UsedByProxy,Triggered,Persistent|CanGainGlory|Zerphi

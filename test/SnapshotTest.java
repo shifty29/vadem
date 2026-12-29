@@ -63,9 +63,37 @@ public class SnapshotTest {
     Checks.check(Snapshot.read(code(), bases).values().isEmpty(), "Ohne Zahlen im Code gibt es keine");
     var one = Snapshot.parse(computed(14, 205, -20, "<Config/>"), bases).values();
     same(205, one.get("Life"), "Leben");
+    same("Rapid Shot", Snapshot.selected(one), "PoB nennt den gewählten Skill");
+    String raw = computed(14, 205, -20, "<Config/>").replace("</Build>", """
+        <FullDPSSkill stat="Rapid Shot" value="259.55"/>
+        <FullDPSSkill stat="Rapid Shot" value="12"/>
+        <FullDPSSkill stat="Other" value="inf"/>
+        </Build>""");
+    var xml = folder.resolve("Beispiel.xml");
+    Files.writeString(xml, raw);
+    var file = Snapshot.file(xml);
+    same(Copied.Kind.CODE, Copied.of(raw).kind(), "Gespeicherter Build auch per Zwischenablage lesbar");
+    var stats = Snapshot.read(file.text(), bases).values();
+    same(272, stats.get("DPS:Rapid Shot"), "Mehrere Anteile eines Skills");
+    same(Snapshot.read(pack(raw), bases).values(), stats, "Datei und Export liefern dieselben Werte");
+    Checks.check(!stats.containsKey("DPS:Other"), "Keine unendlichen Beiträge");
+    Files.writeString(xml, raw.replace("</PathOfBuilding2>", ""));
+    try {
+      Snapshot.file(xml);
+      throw new AssertionError("Abgebrochene Datei angenommen");
+    } catch (java.io.IOException expected) {
+      Checks.check(true, "Abgebrochene Speicherung abgelehnt");
+    }
+    Checks.check(!Snapshot.isCode(raw.replace("<PathOfBuilding2>", "<!DOCTYPE x><PathOfBuilding2>")), "Keine DTD aus der Zwischenablage");
     String config = "<Config activeConfigSet='1'><ConfigSet id='1'><Placeholder name='enemyLevel' number='82'/></ConfigSet></Config>".replace((char)39, '"');
     same(82, Snapshot.parse(computed(14, 205, -20, config), bases).values().get("Gegner"), "PoB-Vorgabe für das Gegnerlevel");
     same(14, Snapshot.parse(computed(14, 205, -20, config.replace("</ConfigSet>", "<Input name=\"enemyLevel\" number=\"14\"/></ConfigSet>")), bases).values().get("Gegner"), "Explizites Gegnerlevel geht vor");
+    var before = new java.util.LinkedHashMap<>(Snapshot.parse(computed(14, 205, -20, config.replace("82", "14")), bases).values());
+    before.put(Belongings.LEVEL, 14);
+    String higher = computed(14, 205, -20, config.replace("82", "14")).replace("412.5678", "520");
+    Checks.check(Snapshot.parse(higher, bases).damageChange(before).contains("520 statt 413"), "Gleicher Skill und gleiche Konfiguration vergleichbar");
+    same("", Snapshot.parse(higher.replace("mainSocketGroup=\"1\"", "mainSocketGroup=\"2\""), bases).damageChange(before), "Kein Vergleich verschiedener Skills");
+    same("", Snapshot.parse(higher.replace("</ConfigSet>", "<Input name=\"enemyIsBoss\" string=\"Boss\"/></ConfigSet>"), bases).damageChange(before), "Kein Vergleich verschiedener Konfigurationen");
     same(413, one.get("TotalDPS"), "Gerundet");
     same(60, one.get(Snapshot.PENALTY), "Ohne Angabe zieht Path of Building ab wie im Endgame");
     Checks.check(!one.containsKey("TotalEHP"), "Unendlich ist keine Zahl");
@@ -95,6 +123,36 @@ public class SnapshotTest {
     target.app.guideWindow().show(GuideWindow.Tab.HERO, "werte");
     target.has(true, "PoB rechnet gegen Level 82");
     target.has(false, "413 pro Sekunde");
+    var fileRig = new Rig(folder.resolve("datei"), folder.resolve("datei.txt"), true);
+    fileRig.app.allowUpdates(false);
+    fileRig.zone("G1_4", 5, 6);
+    fileRig.line(": Talvi (Ranger) is now level 14");
+    Files.writeString(xml, raw);
+    fileRig.app.guideWindow().showBuildFile(xml);
+    fileRig.has(true, "Gespeicherte PoB-Datei");
+    Checks.check(!fileRig.app.own().knowsAnyPiece(), "Vorschau verändert keine Ausrüstung");
+    fileRig.click("Für Talvi übernehmen");
+    fileRig.app.guideWindow().show(GuideWindow.Tab.HERO, GuideWindow.IMPORT);
+    fileRig.click("Dieselbe Datei neu lesen");
+    fileRig.has(true, "Unveränderte Datei");
+    fileRig.click("Verwerfen");
+    Files.writeString(xml, raw.replace("412.5678", "512"));
+    fileRig.click("Dieselbe Datei neu lesen");
+    fileRig.has(false, "Unveränderte Datei");
+    fileRig.click("Verwerfen");
+    same(413, fileRig.app.own().values().get("TotalDPS"), "Verwerfen behält den letzten bestätigten Stand");
+    Files.writeString(xml, "<PathOfBuilding2>");
+    fileRig.click("Dieselbe Datei neu lesen");
+    fileRig.has(true, "Wähle einen lokal gespeicherten PoB2-Build");
+    fileRig.app.guideWindow().show(GuideWindow.Tab.HERO, "werte");
+    fileRig.has(true, "272 pro Sekunde");
+    fileRig.app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.BOW));
+    fileRig.has(true, "passt nicht sicher zur letzten Rechnung");
+    fileRig.has(false, "272 pro Sekunde");
+    fileRig.has(false, "413 pro Sekunde");
+    Checks.check(fileRig.app.advice().conflicts().containsKey("Rapid Shot"), "Crossbow-Skill an Bow erkannt");
+    fileRig.app.own().wear(GearCheck.Place.WEAPON2, new Item(GearTest.CROSSBOW));
+    Checks.check(fileRig.app.advice().conflicts().isEmpty(), "Passender Zweitsatz verhindert falschen Alarm");
     rig.app.own().wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Magic\nRuby Ring\n--------\n+20% to Fire Resistance\n"));
     int with = rig.app.advice().resistance(fire);
     rig.app.own().wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Magic\nRuby Ring\n--------\n+30% to Fire Resistance\n"));
@@ -309,7 +367,7 @@ public class SnapshotTest {
     same(14, app.own().shownAt(), "Eingelesen zählt wie gezeigt");
     rig.has(true, "Neues Teil vergleichen");
     rig.click("Ausrüstung");
-    rig.has(true, "Dort trägst du nichts\nAmulett");
+    rig.has(true, "Amulett Leer");
     rig.has(false, "Zweithand");
     rig.click("Jetzt");
     rig.has(false, "Wolfskopf");

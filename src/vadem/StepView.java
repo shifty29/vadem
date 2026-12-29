@@ -105,10 +105,12 @@ final class StepView {
     var step = lead.step();
     var goal = lead.goal();
     board.part("", app.route().standing(goal));
+    if (goal.isBench()) board.part("", "Werkbank schon nutzbar? Dann spar dir den Rückweg. Der Queststatus bleibt offen.");
     // Mit „Nein“ ginge es zurück zum Fundort. Wer das Stück schon abgegeben hat, braucht nur noch die Belohnung.
-    if (Route.isCarried(goal)) board.part("", "Wenn du es schon abgegeben hast, klick auch auf „Ja“.");
+    if (!goal.isBench() && Route.isCarried(goal)) board.part("", "Wenn du es schon abgegeben hast, klick auch auf „Ja“.");
     board.gap(10);
     board.buttons(List.of(new Board.Button("Ja", Board.Look.MAIN, () -> answer("haken " + app.guide().findOf(goal).key())), new Board.Button("Nein", Board.Look.SECOND, () -> answer("fehlt " + goal.key()))));
+    if (goal.isBench()) board.link("Werkbank schon nutzbar", () -> answer("werkbank"));
     if (details.equals(step.key())) {
       board.part("Hin", app.route().travel(step.section()));
       there(step, false);
@@ -188,6 +190,20 @@ final class StepView {
   private void body(Guide.Step step, Runnable before, boolean brief, boolean isDue) {
     var section = step.section();
     boolean page = List.of(Guide.HELP, Guide.MANUAL).contains(section.id());
+    boolean forge = step.isBench() || step.get("quest").equals("Finding the Forge");
+    if (forge && app.progress().hasBench()) {
+      board.part("", "Die Salvage Bench ist nutzbar. Du musst dafür nichts mehr holen. Den Stand von „Finding the Forge“ prüfst du in der Questliste.");
+      board.gap(6);
+      var goal = step.isBench() ? step : app.guide().deliveryOf(step);
+      if (goal != null) buttons(goal, brief, Tick.USUAL);
+      return;
+    }
+    if (forge && !step.isBench() && isElsewhere(step) && app.route().isInTown() && !details.equals(step.key())) {
+      board.part("Zuerst", "Öffne bei Renly die Salvage Bench. Funktioniert sie, bestätige das unten. Dann kannst du hierbleiben.");
+      board.part("Gesperrt", "Hast du die Smithing Tools im Inventar, gib sie Renly. Sonst hol sie in der Werkstatt in Ogham Village. Die Truhe brauchst du dafür nicht.");
+      buttons(step, brief, Tick.USUAL);
+      return;
+    }
     if (isElsewhere(step) && !Route.isAnywhere(step)) board.part("Hin", app.route().travel(section));
     if (isElsewhere(step) && step.isChoice()) board.part("Stand", app.route().standing(step));
     boolean halfway = app.progress().isHalfway(step);
@@ -195,7 +211,7 @@ final class StepView {
     if (!isDue && app.progress().isSeen(step)) board.part("Stand", "Ob du das schon gemacht hast, meldet das Spiel nicht.");
     if (app.progress().isLastOfGroup(step)) board.part("", step.get("rest"));
     var find = app.route().todo(step);
-    if (!find.equals(step)) board.part("Sonst", find.title() + ", " + find.section().name() + ".");
+    if (!find.equals(step)) board.part(step.isBench() ? "Falls es fehlt" : "Sonst", find.title() + ", " + find.section().name() + ".");
     // In der Prüfung selbst ist der Weg dorthin schon geschafft.
     if (!halfway && !app.route().isTrialHere(step)) board.part(page ? "" : "Weg", step.get("weg"));
     boolean open = details.equals(step.key());
@@ -294,7 +310,9 @@ final class StepView {
     boolean unclear = !kind.isDue() && app.route().unclearBonuses().contains(step);
     // Beim Nachschlagen in einem späteren Gebiet hakt sonst ein Fehlgriff etwas ab, das noch kommt.
     boolean preview = window.isLookup() && app.route().isAhead(step);
-    var tick = new Board.Button(done ? "Wieder öffnen" : unclear ? "Habe ich" : kind.nameFor(step), done ? Board.Look.SECOND : preview || kind.isLast() ? Board.Look.QUIET : Board.Look.MAIN, () -> answer((done ? "offen " : "haken ") + step.key()));
+    if (!done && !step.isBench() && (step.get("quest").equals("Finding the Forge") || step.get("ziel").equals("Salvage Bench")))
+      buttons.add(new Board.Button("Werkbank schon nutzbar", Board.Look.SECOND, () -> answer("werkbank")));
+    var tick = new Board.Button(done ? "Wieder öffnen" : step.isBench() ? "Werkbank nutzbar" : step.get("quest").equals("Finding the Forge") ? "Werkzeug dabei" : unclear ? "Habe ich" : kind.nameFor(step), done ? Board.Look.SECOND : preview || kind.isLast() ? Board.Look.QUIET : Board.Look.MAIN, () -> answer(!done && step.isBench() ? "werkbank" : (done ? "offen " : "haken ") + step.key()));
     if (!preview && kind.isShown() && !kind.isLast()) buttons.add(tick);
     if (unclear) buttons.add(new Board.Button("Fehlt noch", Board.Look.SECOND, () -> answer("fehlt " + step.key())));
     boolean more = step.section().isPlace() && (step.isChoice() || Stream.of("tipp", "versuche", "warum", "quest", "ansage", "punkt", "genau").anyMatch(k -> !step.get(k).isEmpty())

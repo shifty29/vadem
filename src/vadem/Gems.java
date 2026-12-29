@@ -16,7 +16,10 @@ final class Gems {
 
   private final Map<String, Gem> gems = new HashMap<>();
 
+  final SkillRules rules;
+
   Gems(Path file) throws IOException {
+    rules = new SkillRules(file.resolveSibling("skillregeln.txt"));
     for (String line : Files.readAllLines(file)) {
       if (line.startsWith("#")) continue;
       String[] parts = line.split("\\|");

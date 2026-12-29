@@ -30,6 +30,9 @@ final class Daten {
     var pob = Path.of(args[0]);
     var data = pob.resolve("src/Data");
     String version = Files.readString(pob.resolve("manifest.xml")).replaceAll("(?s).*<Version number=\"([^\"]+)\".*", "$1");
+    write("skillregeln.txt", List.of("# Aus Path of Building " + version + " (MIT), erzeugt mit werkzeug/Daten.java. Daten von GGG.",
+        "# Name | Waffen | Skilltypen je Teil | erforderliche Typen | ausgeschlossene Typen | zusätzliche Typen | Familie"), rules(data));
+    if (args.length == 1) return;
     var tree = new Table(Files.readString(Path.of(args[1], "data.json"))).json();
     write("basen.txt", List.of(
         "# Grundtypen der Ausrüstung: Platz|Art|ab Level|Name|Wert ohne Zusätze (Waffen: Schaden je Sekunde, Rüstung: Rüstung + Ausweichen + doppelter Energieschild)|nur Waffen für Angriffe: Angriffe je Sekunde|mittlerer Treffer mit körperlichem Schaden|dasselbe mit Feuer, Kälte, Blitz und Chaos, wenn der Grundtyp das hat. Ganz hinten steht, wie viel Str, Dex und Int man zum Tragen braucht",
@@ -116,6 +119,46 @@ final class Daten {
   }
 
   // Gems
+
+  private static String words(Map<String, Object> skill, String key) {
+    if (skill.get(key) == null) return "";
+    return String.join(",", list(skill.get(key)).stream().map(Object::toString).map(s -> s.replace("SkillType.", "")).toList());
+  }
+
+  /** Mehrteilige Skills bleiben getrennt. Nur gleichlautende Varianten mit identischen Regeln sind eindeutig. */
+  private static List<String> rules(Path data) throws IOException {
+    var skills = new LinkedHashMap<String, Object>();
+    for (String file : List.of("act_str", "act_dex", "act_int", "other", "sup_str", "sup_int", "sup_dex")) {
+      // Nur Typfelder auf der ersten Ebene. Die Berechnungsfunktionen in statSets werden nie ausgeführt.
+      var rows = new ArrayList<String>();
+      for (String line : Files.readAllLines(data.resolve("Skills/" + file + ".lua"))) {
+        if (line.startsWith("skills[") || line.startsWith("}")) rows.add(line);
+        else if (line.matches("\t(skillTypes|requireSkillTypes|excludeSkillTypes|addSkillTypes|gemFamily) = .*")) {
+          if (!line.contains("}")) throw new IOException("Mehrzeilige Skillregel in " + file);
+          rows.add(line);
+        }
+      }
+      skills.putAll(new Table(String.join("\n", rows)).lua());
+    }
+    var rows = new TreeMap<String, String>();
+    for (var entry : lua(data.resolve("Gems.lua")).values()) {
+      var gem = map(entry);
+      var main = map(skills.get(gem.get("grantedEffectId")));
+      if (main == null || gem.get("name") == null) continue;
+      String name = gem.get("name").toString();
+      var parts = new ArrayList<String>();
+      for (var key : gem.keySet()) if (key.equals("grantedEffectId") || key.startsWith("additionalGrantedEffectId")) {
+        var effect = map(skills.get(gem.get(key)));
+        if (effect == null || effect.get("skillTypes") == null) continue;
+        var tags = map(effect.get("skillTypes"));
+        parts.add(String.join(",", tags.keySet().stream().filter(t -> Boolean.TRUE.equals(tags.get(t))).toList()));
+      }
+      String row = String.join("|", name, gem.getOrDefault("weaponRequirements", "").toString(), String.join(";", parts),
+          words(main, "requireSkillTypes"), words(main, "excludeSkillTypes"), words(main, "addSkillTypes"), words(main, "gemFamily"));
+      rows.merge(name, row, (a, b) -> a.equals(b) ? a : "");
+    }
+    return rows.values().stream().filter(s -> !s.isBlank()).toList();
+  }
 
   private static List<String> gems(Path data) throws IOException {
     var skills = new LinkedHashMap<String, Object>();

@@ -20,6 +20,7 @@ public class BonusTest {
         pairs();
         late();
         skipped();
+        forge();
         answered();
         trial();
         inside();
@@ -176,6 +177,34 @@ public class BonusTest {
     same("Zweite Aufstiegsprüfung: Trial of Chaos", rig.app.route().openQuestion().title(), "Noch keine Bevorzugung der Bossresistenz");
     rig.click("Ja");
     same("Blackjaw, the Remnant töten", rig.app.route().openQuestion().title(), "Die Frage zum eigenen Bonus bleibt erhalten");
+  }
+
+  private static void forge() throws Exception {
+    var rig = rig();
+    // Die Logzeilen müssen zeitlich vor dem eigenen Klick liegen, auch bei erneutem Einlesen.
+    rig.pass(-1200);
+    go(rig, "G1_12");
+    rig.rise("Test", "Mercenary", 11, 12);
+    rig.zone("G1_town", 15, 1);
+    for (String id : List.of("G1_13_1", "G1_13_2", "G1_13_2", "G1_13_2")) go(rig, id);
+    rig.zone("G1_town", 15, 1);
+    rig.line("Varric: A word, if you have a moment");
+    var goal = step(rig, "Renly das Werkzeug geben");
+    var find = step(rig, "Smithing Tools für Renly holen");
+    var p = rig.app.progress();
+    Checks.check(!p.hasBench() && !p.isDone(goal) && !p.isDone(find), "Rückweg und beiläufiger NPC-Dialog belegen weder Fund noch Abgabe");
+    rig.app.guideWindow().show(GuideWindow.Tab.HERO, "boni");
+    rig.click("Salvage Bench");
+    rig.has(true, "Die Truhe brauchst du dafür nicht");
+    Shots.save0(rig.app, "werkbank");
+    rig.click("Werkbank schon nutzbar");
+    Checks.check(p.hasBench() && p.isDone(goal) && p.isDone(find), "Nutzbare Werkbank beendet den Umweg");
+    Checks.check(!p.isTicked(goal) && !p.isTicked(find), "Keine erfundene Abgabe oder Abholung");
+    rig.has(true, "Werkbank nutzbar");
+    var again = new Rig(AdviceTest.copy(folder, "rig" + rigs, "nochmal"), rig.log, true);
+    Checks.check(again.app.progress().hasBench(), "Werkbank auch nach Neustart gemerkt");
+    rig.app.remember("offen " + goal.key());
+    Checks.check(!p.hasBench() && !p.isDone(goal) && !p.isDone(find), "Antwort lässt sich zurücknehmen");
   }
 
   private static void skipped() throws Exception {

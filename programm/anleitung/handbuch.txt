@@ -61,7 +61,7 @@
   punkt: Woher | Ringe, Amulett, Gürtel, Stiefel, Handschuhe, Helm und Brust. Dazu die drei Boni von Beira, den Sisters of Garukhan und Blackjaw.
   tipp: Chaos-Resistenz wird erst in den Karten wichtig.
 - LOHNT | Werkbänke
-  punkt: Salvage Bench | Ab Akt 1, wenn du Renly die Smithing Tools bringst. Zerlegt Sachen mit Runen-Plätzen oder Qualität in Material.
+  punkt: Salvage Bench | Probier die Werkbank bei Renly im Clearfell Encampment aus. Fehlt sie, bring ihm die Smithing Tools aus Ogham Village. Die Truhe dort gehört zur Rune. Zerlege an der Werkbank überzählige Teile mit Qualität oder Sockeln.
   punkt: Forgemaster's Bench | Ab Akt 3 über The Molten Vault. Macht aus drei gleichen Gegenständen einen neuen, später auch aus drei Waystones einen höheren.
   punkt: Verisium Anvil | Ab Akt 4 über die Quest The Runeseeker. Brauchst du erst im Endgame.
 - LOHNT | Gebietslevel und dein Level

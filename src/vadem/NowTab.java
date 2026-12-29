@@ -245,7 +245,10 @@ final class NowTab {
     var left = leftMap();
     var fight = route.unsure();
     // Steht die Frage nach dem Fundstück schon groß da, gehören ihre Antworten direkt darunter, sonst gälten sie für eine andere.
-    if (lead != null && lead.way() == Lead.Way.ASK) board.question(lead.note(), hasFind(lead.goal()), hasNot(lead.goal()));
+    if (lead != null && lead.way() == Lead.Way.ASK) {
+      board.question(lead.note(), hasFind(lead.goal()), hasNot(lead.goal()));
+      if (lead.goal().isBench()) board.link("Werkbank schon nutzbar", window.then(() -> app.remember("werkbank")));
+    }
     else if (left != null) board.question(asked(left), yes(left), notYet(left));
     else if (fight != null) board.question(route.question(fight), won(fight), notYet(fight));
     else if (!app.progress().bookQuestion().isEmpty()) whichBook();
@@ -284,7 +287,7 @@ final class NowTab {
   }
 
   private Board.Button yes(Guide.Step step) {
-    return new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key())));
+    return new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember(step.isBench() ? "werkbank" : "haken " + step.key())));
   }
 
   private Board.Button notYet(Guide.Step step) {
@@ -378,7 +381,7 @@ final class NowTab {
   private void earlier(List<Guide.Step> bonuses) {
     String first = "„" + app.route().todo(bonuses.getFirst()).title() + "“";
     ask("Was dein Charakter vorher gemacht hat, steht nicht im Log. Hast du bis dahin alle dauerhaften Boni geholt? Es geht um " + (bonuses.size() == 1 ? first : bonuses.size() + ", zum Beispiel " + first) + ".",
-        new Board.Button("Ja, alle", Board.Look.MAIN, window.then(() -> bonuses.forEach(s -> app.remember("haken " + s.key())))),
+        new Board.Button("Ja, alle", Board.Look.MAIN, window.then(() -> bonuses.forEach(s -> app.remember(s.isBench() ? "werkbank" : "haken " + s.key())))),
         new Board.Button("Einzeln durchgehen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, "boni")),
         new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true)));
     board.link("Stattdessen den Charakter einlesen", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
@@ -394,7 +397,7 @@ final class NowTab {
     var together = app.route().askedTogether(step);
     if (!singly && together.size() > 1) {
       ask(step.get("zusammen") + (unsure ? "\n\nNachsehen: " + app.route().lookUp(together) : ""),
-          new Board.Button("Ja, alle", Board.Look.MAIN, window.then(() -> together.forEach(s -> app.remember("haken " + s.key())))),
+          new Board.Button("Ja, alle", Board.Look.MAIN, window.then(() -> together.forEach(s -> app.remember(s.isBench() ? "werkbank" : "haken " + s.key())))),
           new Board.Button("Einzeln", Board.Look.SECOND, window.then(() -> singly = true)),
           unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
               : new Board.Button("Weiß ich nicht", Board.Look.SECOND, window.then(() -> unsure = true)));
@@ -402,7 +405,7 @@ final class NowTab {
     }
     String gain = step.get("lohn");
     ask(app.route().question(step) + (gain.isEmpty() ? "" : "\nBelohnung: " + gain + ".") + (unsure ? "\n\nNachsehen: " + app.route().lookUp(step) : ""),
-        new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember("haken " + step.key()))),
+        new Board.Button("Ja", Board.Look.MAIN, window.then(() -> app.remember(step.isBench() ? "werkbank" : "haken " + step.key()))),
         new Board.Button("Nein", Board.Look.SECOND, window.then(() -> app.remember("fehlt " + step.key()))),
         unsure ? new Board.Button("Später", Board.Look.QUIET, window.then(() -> askLater = true))
             : new Board.Button("Weiß ich nicht", Board.Look.SECOND, window.then(() -> unsure = true)));

@@ -188,6 +188,14 @@ public class PanelsTest {
     Checks.check(keys.panel(0) == null, "Keine Taste öffnet nichts");
     press(rig, KeyEvent.VK_J, false);
     Checks.check(rig.app.panels().isOpen(), "Die neue Taste gilt");
+    keys.changeLetter(panel("rechts2"), -1);
+    same(panel("rechts2"), keys.panel(KeyEvent.VK_0), "Ziffer kann ein Menü öffnen");
+    keys.changeLetter(panel("voll2"), -1);
+    same(panel("voll2"), keys.panel(KeyEvent.VK_9), "Vergebene Ziffer übersprungen");
+    press(rig, KeyEvent.VK_0, false);
+    Checks.check(rig.app.panels().isOpen(), "Gewählte Ziffer wirkt");
+    press(rig, KeyEvent.VK_ESCAPE, false);
+    Checks.check(!rig.app.panels().isOpen(), "Esc schließt zusätzliches Fenster");
   }
 
   private static final Map<Integer, Integer> KEYBOARD = new HashMap<>();

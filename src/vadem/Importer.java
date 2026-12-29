@@ -153,7 +153,8 @@ final class Importer {
 
   /** Aus dem Spiel kopiert und aus Path of Building liest sich dasselbe Teil etwas anders. Es zählen Name und Werte. */
   private static boolean isSame(Item now, Item next) {
-    return now.name().equals(next.name()) && now.quality() == next.quality() && now.sockets() == next.sockets() && now.runes().equals(next.runes()) && GearCheck.compare(List.of(now), next).isEmpty();
+    return now.name().equals(next.name()) && now.quality() == next.quality() && now.sockets() == next.sockets() && now.runes().equals(next.runes())
+        && GearCheck.compare(List.of(now), next).isEmpty() && GearCheck.open(List.of(now), next, false).isEmpty();
   }
 
   private void skills(Plan plan) {

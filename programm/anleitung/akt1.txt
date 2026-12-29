@@ -377,7 +377,7 @@ wenn: Lachlann: Together... at last...
   fertig: gebiet G1_14
 - LOHNT | Renly ansprechen: Finding the Forge
   ziel: Salvage Bench
-  tun: Er will sein Werkzeug aus Ogham Village zurück.
+  tun: Prüfe bei Renly, ob du die Salvage Bench schon benutzen kannst. Falls sie fehlt, holst du sein Werkzeug später in Ogham Village.
   lohn: später Salvage Bench
   tipp: Geht erst, wenn Una den Ring hat.
   fertig: gebiet G1_13_2
@@ -555,9 +555,10 @@ weiter: G1_14
   tun: Dort gleich den Wegpunkt holen.
   weg: Der Ausgang liegt in der Nähe des Bosses.
 - LOHNT | Smithing Tools für Renly holen
-  tun: Werkzeug nehmen und in der Stadt Renly geben. Im selben Haus steht die Blacksmith's Chest.
-  weg: Folge der gepflasterten Straße, sie führt direkt zur Schmiede (Haus mit Checkpoint).
-  lohn: danach Salvage Bench, Rune, Artificer's Orb
+  tun: Hol in Renlys Werkstatt in Ogham Village die Smithing Tools und bring sie zu Renly ins Clearfell Encampment. Die Truhe brauchst du dafür nicht.
+  tipp: Die Blacksmith's Chest in der Werkstatt ist eine separate Truhe für die Blank Rune. Für die Werkbank brauchst du die Truhe nicht.
+  weg: Folge in Ogham Village der gepflasterten Straße bis zur Schmiede am Checkpoint.
+  lohn: danach Salvage Bench
   quest: Finding the Forge
 
 == G1_town | Clearfell Encampment
@@ -566,13 +567,13 @@ wenn: gebiet G1_13_2
   ziel: Salvage Bench
   fund: Smithing Tools für Renly holen
   dabei: Hast du Renlys Werkzeug dabei?
-  tun: Smithing Tools abgeben. Danach steht bei ihm die Salvage Bench.
-  lohn: Salvage Bench, Rune, Artificer's Orb
+  tun: Prüfe zuerst, ob du die Salvage Bench bei Renly benutzen kannst. Falls sie fehlt und du die Smithing Tools dabei hast, gib sie Renly.
+  lohn: Salvage Bench
   bonus: ja
-  frage: Hast du Renly sein Werkzeug (Smithing Tools) gebracht?
-  nachsehen: Geh zu Renly im Clearfell Encampment. Steht bei ihm die Salvage Bench, hast du es erledigt.
+  frage: Kannst du die Salvage Bench bei Renly schon benutzen?
+  nachsehen: Geh zu Renly im Clearfell Encampment und öffne die Salvage Bench. Geht das, ist das Ziel erreicht. Die Quest „Finding the Forge“ kann für diese Figur trotzdem noch offen sein.
   quest: Finding the Forge
-  warum: An der Salvage Bench zerlegst du überflüssige Ausrüstung in Material.
+  warum: An der Salvage Bench zerlegst du Ausrüstung mit Qualität oder Sockeln. Die Truhe in Ogham Village ist nur für die separate Rune interessant.
 
 == G1_14 | The Manor Ramparts
 level: 14

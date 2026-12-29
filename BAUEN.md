@@ -38,7 +38,7 @@ Code und Texte entstehen mit Hilfe von KI-Werkzeugen.
 | `Build`, `Gems`, `Tree`, `TreeView`, `Tiers`, `Json` | Build-Datei, Namen der Gems, Passivbaum und sein Bild, Ausrüstungsstufen |
 | `Updates` | fragt GitHub nach der neuesten Version, einzige Klasse mit Internetzugriff |
 | `Clip`, `Copied` | liest auf Tastendruck oder Klick einmal die Zwischenablage, einzige Klasse, die das kann, und sagt, was es war. Hinein legt sie nur, was der Spieler mit „Kopieren“ anklickt: den Suchtext oder seine vorgemerkten Fehler |
-| `Snapshot`, `Importer`, `ImportPage` | Charakter aus einem Code von Path of Building lesen, übernehmen, Seite „Charakter einlesen“ |
+| `Snapshot`, `Importer`, `ImportPage` | Charakter aus Code oder XML-Datei von Path of Building lesen, übernehmen, Seite „Charakter einlesen“ |
 | `Item`, `Bases`, `GearCheck` | kopierten Gegenstand verstehen, Grundtypen und Erklärungen, Urteil und Vergleich |
 | `Swap` | was nach einem Tausch nicht mehr geht und womit es sich ausgleichen lässt |
 | `Perils` | was die Zeilen auf einem Waystone für den Spieler heißen (`programm/daten/kartenzeilen.txt`) |
@@ -54,7 +54,7 @@ Die Texte liegen in `programm/anleitung`. Wie eine Datei aufgebaut ist, steht ob
 
 ## Nach einem Update des Spiels
 
-Grundtypen, Gems und Passivbaum erzeugt `werkzeug/Daten.java` neu, aus Klonen von [PathOfBuilding-PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) und [poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export):
+Grundtypen, Gems, Skillregeln und Passivbaum erzeugt `werkzeug/Daten.java` neu, aus Klonen von [PathOfBuilding-PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) und [poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export):
 
 ```
 java -Xss16m werkzeug/Daten.java PathOfBuilding-PoE2 poe2-skilltree-export

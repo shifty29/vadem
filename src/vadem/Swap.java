@@ -74,6 +74,13 @@ final class Swap {
     int level = app.own().level();
     if (next.level() > level && level > 0) swap.stop("pruefen", "Ab Level " + next.level() + " tragbar, du bist " + level + ".");
     for (String name : ATTRIBUTES.keySet()) swap.check(name);
+    if (place.isWeapon() && !swap.own.skills().isEmpty()) {
+      var rules = app.gems().rules;
+      var before = app.advice().weapons(null, null);
+      var after = app.advice().weapons(place, next);
+      for (String skill : swap.own.skills().keySet()) if (!before.isEmpty() && !rules.conflicts(skill, before) && rules.conflicts(skill, after))
+        swap.note("skill-gem", skill + " braucht " + rules.requires(skill) + ". Behalte dafür eine passende Waffe im anderen Satz.");
+    }
     swap.spirit();
     swap.resistances();
     swap.charms();

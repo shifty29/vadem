@@ -29,6 +29,7 @@ public class AdviceTest {
     same(8, bosses.size(), "Und zwei im Endgame");
     for (var boss : bosses) Checks.check0(boss.isStory() && boss.section().level() > 0 && elements.containsAll(List.of(boss.get("check").split(", "))), "Endboss unvollständig: " + boss.key());
     builds();
+    rules();
     EventQueue.invokeAndWait(() -> {
       try {
         window();
@@ -37,6 +38,23 @@ public class AdviceTest {
       }
     });
     System.exit(0);
+  }
+
+  private static void rules() throws Exception {
+    var rules = new SkillRules(Path.of("programm/daten/skillregeln.txt"));
+    String rounds = "Armour Piercing Rounds";
+    same("Crossbow", rules.requires(rounds), "Waffenbindung");
+    var links = List.of("Armour Explosion", "Multishot I");
+    Checks.check(rules.problems(rounds, links).isEmpty(), "Multishot passt zum Geschoss, auch wenn die Munition selbst kein Projektil ist");
+    same(1, rules.problems(rounds, List.of("Controlled Destruction")).size(), "Angriff ist kein Zauber");
+    same(1, rules.problems(rounds, List.of("Multishot I", "Multishot II")).size(), "Zwei Stufen derselben Familie");
+    same(0, rules.problems("Künftiger Skill", links).size(), "Keine Vermutungen zu unbekannten Skills");
+    same(0, rules.problems("Explosive Grenade", List.of("Magnified Area I", "Fire Attunement")).size(), "Granate mit Flächeneffekt und Treffern");
+    same(3, rules.tactics(java.util.Map.of(rounds, links, "Fragmentation Rounds", List.of())).size(), "Hinweise zum Einzelziel aus der tatsächlichen Kombination");
+    for (String line : Files.readAllLines(Path.of("programm/daten/skillregeln.txt"))) if (!line.startsWith("#")) {
+      String[] parts = line.split("\\|", -1);
+      for (int i = 3; i <= 4; i++) if (!parts[i].isEmpty()) SkillRules.matches(parts[i], java.util.Set.of());
+    }
   }
 
   // ---------- Build ----------
@@ -193,6 +211,10 @@ public class AdviceTest {
     Checks.check(app.advice().tips().stream().noneMatch(t -> t.where().contains("Rapid Shot")), "Ohne Quelle noch keine Aufforderung zum Umbau");
     rig.zone("G1_13_2", 13, 2);
     Checks.check(app.advice().tips().stream().noneMatch(t -> t.topic() == Advice.Topic.BOSS), "Level 14 beim Henker löst keine Geonor-Warnung aus");
+    app.guideWindow().show(GuideWindow.Tab.HERO, "skills");
+    rig.has(true, "Rapid Shot (später)");
+    rig.has(false, "Bei Leitis abgeholt");
+    rig.has(false, "dann Rapid Shot auswählen");
     rig.zone("G1_14", 14, 3);
     rig.zone("G1_town", 14, 4);
     Checks.check(app.advice().leitis(source).contains("unbestätigt"), "Stadtbesuch ist kein Beleg");
@@ -392,12 +414,12 @@ public class AdviceTest {
     rig.click("Charakter");
     rig.has(false, "Neuen Skill einbauen");
     rig.line(": Talvi (Ranger) is now level 14");
-    rig.has(false, "Neuen Skill einbauen Rapid Shot");
+    rig.has(false, "Verfügbarkeit prüfen Rapid Shot");
     rig.zone("G1_13_2", 13, 61);
-    rig.has(false, "Neuen Skill einbauen Rapid Shot");
+    rig.has(false, "Verfügbarkeit prüfen Rapid Shot");
     rig.zone("G1_14", 14, 62);
     expand(rig);
-    rig.has(true, "Neuen Skill einbauen Rapid Shot, Stufe 5 · Abholung bei Leitis prüfen");
+    rig.has(true, "Verfügbarkeit prüfen Rapid Shot, Stufe 5 · Abholung bei Leitis prüfen");
     rig.click("Skills Fragmentation Rounds, Rapid Shot");
     rig.has(true, "Rapid Shot (neu)");
     rig.has(true, "Rechtsklick auf einen Uncut Skill Gem mit Level 5 oder höher, dann Rapid Shot auswählen. Support Gems: Multishot I, Fire Attunement.");

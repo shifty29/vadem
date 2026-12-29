@@ -713,7 +713,15 @@ final class Progress {
         .anyMatch(group -> group.isEmpty() || !group.equals(section.get("gruppe")));
   }
 
+  // Der Spieler kann die Werkbank schon benutzen, ohne mit dieser Figur das Werkzeug abgegeben zu haben.
+  private boolean benchAvailable;
+
+  boolean hasBench() {
+    return benchAvailable || guide.sections().stream().flatMap(s -> s.steps().stream()).anyMatch(s -> s.isBench() && isTicked(s));
+  }
+
   boolean isDone(Guide.Step step) {
+    if (benchAvailable && (step.isBench() || step.get("ziel").equals("Salvage Bench") || step.get("quest").equals("Finding the Forge"))) return true;
     if (reopened.containsKey(step.key())) return isDoneAgain(step, reopened.get(step.key()));
     if (ticked.containsKey(step.key())) return true;
     var delivery = guide.deliveryOf(step);
@@ -889,6 +897,11 @@ final class Progress {
     String rest = command.substring(space + 1);
     String[] words = rest.split(" ");
     switch (space < 0 ? command : command.substring(0, space)) {
+      case "werkbank" -> {
+        benchAvailable = true;
+        doneCache.clear();
+        settle();
+      }
       case "haken" -> guide.currentKeys(rest).forEach(this::tick);
       case "offen" -> guide.currentKeys(rest).forEach(this::reopen);
       case "gewonnen" -> {
@@ -1002,6 +1015,11 @@ final class Progress {
   }
 
   private void reopen(String key) {
+    if (benchAvailable && guide.sections().stream().flatMap(s -> s.steps().stream()).anyMatch(s -> s.key().equals(key)
+        && (s.get("quest").equals("Finding the Forge") || s.get("ziel").equals("Salvage Bench")))) {
+      benchAvailable = false;
+      doneCache.clear();
+    }
     ticked.remove(key);
     won.remove(key);
     reopened.put(key, events.size());

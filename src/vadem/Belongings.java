@@ -110,6 +110,7 @@ final class Belongings {
 
   private void adjust(Map<String, Integer> since, GearCheck.Place place, Item next, Item lost) {
     var gone = worn(place);
+    if (gone != null ? next == null || !gone.text().equals(next.text()) : next != null || !isBare(place)) since.put("Ausrüstung", 1);
     if (gone == null && !isBare(place)) since.put(UNSURE, 1);
     for (String key : MOVING) {
       int change = amount(next, key) - amount(gone, key) - amount(lost, key);
@@ -250,7 +251,15 @@ final class Belongings {
       values.putAll(plan.code().values());
       changes.put("werte." + name(), numbers(values));
       changes.put("rest." + name(), numbers(rest));
-      changes.put("seit." + name(), null);
+      boolean partial = plan.code().gear().isEmpty() && plan.bare().isEmpty() && knowsAnyPiece()
+          || !plan.code().broken().isEmpty() || !plan.codeWins() && !plan.texts(Importer.Kind.KEPT).isEmpty();
+      changes.put("seit." + name(), partial ? numbers(Map.of("Ausrüstung", 1, UNSURE, 1)) : null);
+    } else if (!values().isEmpty() && (!plan.gear().isEmpty() || !plan.bare().isEmpty() || plan.skills() != null)) {
+      // Ein Import ohne neue Rechnung darf die alten DPS nicht auf die neuen Teile übertragen.
+      var since = new LinkedHashMap<>(numbers(settings.get("seit." + name(), "")));
+      since.put("Ausrüstung", 1);
+      since.put(UNSURE, 1);
+      changes.put("seit." + name(), numbers(since));
     }
     changes.put("eingelesen." + name(), "" + level);
     changes.put("code." + name(), digest(code));
@@ -295,6 +304,11 @@ final class Belongings {
 
   /** Unter diesem Namen steht bei den Werten, auf welchem Level sie gerechnet wurden. */
   static final String LEVEL = "Level";
+
+  /** Der berechnete Schaden passt nur zu dem Stand, den PoB kannte. */
+  boolean changedGear() {
+    return numbers(settings.get("seit." + name(), "")).containsKey("Ausrüstung");
+  }
 
   /** Was Path of Building beim letzten Einlesen ausgerechnet hatte, leer wenn es nichts gibt. */
   Map<String, Integer> values() {

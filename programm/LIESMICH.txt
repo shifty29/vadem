@@ -15,7 +15,8 @@ Was es macht
 Was es liest
   Die Logdatei des Spiels (Client.txt) und Build-Dateien, die du selbst auswählst. Wenn du es unter
   "Charakter", "Ausrüstung" einschaltest, auch einen Gegenstand aus der Zwischenablage, einmal pro Tastendruck.
-  Unter "Charakter einlesen" auch deinen Charakter als Code aus Path of Building, einmal pro Klick auf "Einfügen".
+  Unter "Charakter einlesen" kannst du einen PoB-Code einfügen oder deine gespeicherte PoB2-XML-Datei
+  auswählen. Jede Aktualisierung erfolgt auf Klick. Die Vorschau zeigt, was sich bei der Übernahme ändert.
   Wenn du es erlaubst, sieht es nach, ob du im Spiel gerade eine von wenigen Tasten drückst: die für Inventar,
   Charakter, Skills, Passivbaum und Weltkarte, dazu Strg, Alt, Enter und Esc. Damit rückt es zur Seite oder
   zeigt dir ein Teil gleich nach Strg+C. Das gilt nur, solange das Spiel vorn ist, und gemerkt wird keine Taste.

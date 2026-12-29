@@ -217,6 +217,12 @@ final class GuideWindow {
     show(Tab.HERO, IMPORT);
   }
 
+  void showBuildFile(java.nio.file.Path file) {
+    if (file == null) return;
+    importPage.read(file);
+    show(Tab.HERO, IMPORT);
+  }
+
   /** Kommt von der Taste im Spiel. */
   void startCapture() {
     forHero(() -> {
@@ -297,6 +303,10 @@ final class GuideWindow {
     cover(() -> settings = true).run();
   }
 
+  void foundItems() {
+    itemPage.foundItems();
+  }
+
   void showLastItem() {
     itemPage.showLast();
     show(Tab.HERO, ITEM);
@@ -330,6 +340,7 @@ final class GuideWindow {
   // ---------- Aufbau ----------
 
   void render() {
+    itemPage.checkOwner();
     double solid = app.settings().isAgreed() ? app.settings().get("anleitung.sichtbar", 88) / 100.0 : 1;
     if (capture != null && !capture.valid()) {
       capture = null;

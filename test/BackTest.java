@@ -198,6 +198,8 @@ public class BackTest {
     app.showItem(Copied.of(RING));
     rig.click("Trage ich, links");
     rig.has(true, "Zuletzt gezeigt Rune Loop");
+    rig.has(true, "Rune Loop Ring links Prüfen");
+    rig.click("Rune Loop Ring links");
     rig.has(true, "Rune Loop Ring links, Sapphire Ring: ");
     rig.click("‹ Zurück");
     rig.has(false, "Trage ich, links");

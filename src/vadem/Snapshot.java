@@ -1,6 +1,10 @@
 package vadem;
 
 import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.EnumMap;
@@ -18,7 +22,7 @@ import java.util.zip.Inflater;
 
 /**
  * Ein ganzer Charakter aus Path of Building. Dort meldet sich der Spieler bei GGG an und lädt seinen Charakter über deren
- * offizielle Schnittstelle. Hier kommt nur der Code an, den er danach selbst kopiert: gepackter Text im Format von
+ * offizielle Schnittstelle. Hier kommt sein gespeicherter Build an, als XML oder als gepackter Code von
  * Path of Building. nodes sind die Nummern aller verteilten Punkte, auch der Boni aus der Kampagne. skills nennt zu
  * jedem Skill seine Support Gems. empty sind Plätze, die der Code ausdrücklich als leer nennt. broken sind Plätze, zu denen er
  * auf ein Teil verweist, das darin fehlt oder sich nicht lesen lässt. Von allen übrigen steht nichts im Code. blurred zählt
@@ -49,12 +53,38 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       Map.entry("Ring 3", GearCheck.Place.RING3), Map.entry("Charm 2", GearCheck.Place.CHARM2), Map.entry("Charm 3", GearCheck.Place.CHARM3));
 
   static boolean isCode(String text) {
-    return text != null && text.length() < LONGEST_CODE && CODE.matcher(text.strip()).matches();
+    return text != null && (text.length() < LONGEST_CODE && CODE.matcher(text.strip()).matches() || isXml(text));
+  }
+
+  private static boolean isXml(String text) {
+    if (text.length() > LONGEST_TEXT) return false;
+    String xml = text.strip();
+    if (xml.startsWith("\ufeff")) xml = xml.substring(1).stripLeading();
+    if (xml.startsWith("<?xml") && xml.indexOf("?>") > 0) xml = xml.substring(xml.indexOf("?>") + 2).stripLeading();
+    return xml.startsWith("<PathOfBuilding2>") && xml.endsWith("</PathOfBuilding2>")
+        && !xml.contains("<!DOCTYPE") && !xml.contains("<!ENTITY") && xml.contains("</Build>");
+  }
+
+  /** Nur die per Dateidialog gewählte PoB-Datei, kein Durchsuchen und kein Beobachten von Ordnern. */
+  static Copied file(Path path) throws IOException {
+    if (!path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".xml")
+        || path.toString().startsWith("\\\\") || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
+        || Files.size(path) > LONGEST_TEXT) throw new IOException("Keine passende XML-Datei");
+    try (var input = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
+      byte[] bytes = input.readNBytes(LONGEST_TEXT + 1);
+      String text = new String(bytes, StandardCharsets.UTF_8);
+      if (bytes.length > LONGEST_TEXT || !isXml(text)) throw new IOException("Kein vollständiger PoB2-Build");
+      return new Copied(Copied.Kind.CODE, text);
+    }
   }
 
   /** Liest den Code. Alles Unerwartete ergibt eine IllegalArgumentException. */
   static Snapshot read(String code, Bases bases) {
-    return parse(unpack(code.strip()), bases);
+    if (!isXml(code)) return parse(unpack(code.strip()), bases);
+    Snapshot snapshot = parse(code, bases);
+    if (snapshot.type().isBlank() || snapshot.level() < 1 || snapshot.level() > 100)
+      throw new IllegalArgumentException("Klasse oder Level fehlt");
+    return snapshot;
   }
 
   private static String unpack(String code) {
@@ -88,8 +118,10 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     gear(xml, bases, gear, empty, broken);
     var skills = new LinkedHashMap<String, List<String>>();
     var levels = new LinkedHashMap<String, Integer>();
-    int blurred = skills(xml, skills, levels);
-    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred, values(xml), levels);
+    var stats = new LinkedHashMap<>(values(xml));
+    int main = number(build.getOrDefault("mainSocketGroup", build.get("mainSkillIndex")));
+    int blurred = skills(xml, skills, levels, main, stats);
+    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred, stats, levels);
   }
 
   /** Was Path of Building ausgerechnet hat. Leer, wenn der Code keine Resistenzen nennt, denn dann hat es nichts gerechnet. */
@@ -101,6 +133,23 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       if (VALUES.contains(parts.getOrDefault("stat", "")) && NUMBER.matcher(value).matches()) out.put(parts.get("stat"), (int) Math.round(Double.parseDouble(value)));
     }
     if (!out.keySet().containsAll(List.of("FireResist", "ColdResist", "LightningResist"))) return Map.of();
+    var contributions = new LinkedHashMap<String, Double>();
+    for (String[] stat : all(xml, "FullDPSSkill")) {
+      var row = attributes(stat[0]);
+      String name = row.getOrDefault("stat", "");
+      String part = row.getOrDefault("skillPart", "");
+      if (!part.isBlank()) name += " · " + part;
+      String value = row.getOrDefault("value", "");
+      if (name.matches("[^;=|<>\\p{Cntrl}]{1,96}") && NUMBER.matcher(value).matches()) {
+        double dps = Double.parseDouble(value);
+        if (dps > 0 && (contributions.size() < 32 || contributions.containsKey(name)))
+          contributions.merge(name, dps, Double::sum);
+      }
+    }
+    contributions.forEach((name, dps) -> {
+      long rounded = Math.round(dps);
+      if (rounded > 0 && rounded < 1_000_000_000) out.put("DPS:" + name, (int) rounded);
+    });
     String config = chosen(xml, "Config", "activeConfigSet", "ConfigSet");
     if (config.isEmpty() && all(xml, "ConfigSet").isEmpty()) config = String.join("", all(xml, "Config").stream().map(c -> c[1]).toList());
     var penalty = PENALTY_INPUT.matcher(config);
@@ -112,7 +161,11 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       fallback = number(attr.get("number"));
       if (target.group().startsWith("<Input")) break;
     }
-    if (fallback > 0) out.put("Gegner", fallback);
+    if (fallback > 0) {
+      out.put("Gegner", fallback);
+      // Nur ein Hinweis für die Vorschau, ob derselbe Konfigurationssatz vorliegt. Keine Details speichern.
+      out.put("Konfiguration", config.strip().hashCode() & 0x1fffffff);
+    }
     out.put(PENALTY, penalty.find() ? Integer.parseInt(penalty.group(1)) : USUAL_PENALTY);
     return out;
   }
@@ -123,6 +176,23 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
    */
   boolean isAllEmpty() {
     return gear.isEmpty() && broken.isEmpty() && !empty.isEmpty();
+  }
+
+  static String selected(Map<String, Integer> stats) {
+    return stats.keySet().stream().filter(k -> k.startsWith("Skill:")).map(k -> k.substring(6)).findFirst().orElse("");
+  }
+
+  /** Zwei gespeicherte Rechnungen, keine Hochrechnung auf einen einzelnen neuen Gegenstand. */
+  String damageChange(Map<String, Integer> before) {
+    String skill = selected(values);
+    if (skill.isEmpty() || !skill.equals(selected(before)) || !values.containsKey("Gegner")
+        || !values.get("Gegner").equals(before.get("Gegner")) || !values.containsKey("Konfiguration") || !values.get("Konfiguration").equals(before.get("Konfiguration"))
+        || values.get("Gegner") > level + Advice.LEVELS_FINE
+        || values.get("Gegner") > before.getOrDefault(Belongings.LEVEL, 0) + Advice.LEVELS_FINE) return "";
+    String key = values.getOrDefault("CombinedDPS", 0) > 0 ? "CombinedDPS" : "TotalDPS";
+    int now = values.getOrDefault(key, 0), old = before.getOrDefault(key, 0);
+    if (old <= 0 || now <= 0 || old == now || key.equals("TotalDPS") && before.getOrDefault("CombinedDPS", 0) > 0) return "";
+    return skill + " · " + now + " statt " + old + " DPS beim letzten Import. Beide Werte gelten für den gesamten PoB-Build.";
   }
 
   // ---------- Aufbau der Datei ----------
@@ -184,9 +254,10 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
   }
 
   /** Sammelt die Skills und gibt zurück, wie viele sich nicht benennen ließen. */
-  private static int skills(String xml, Map<String, List<String>> out, Map<String, Integer> levels) {
-    int blurred = 0;
+  private static int skills(String xml, Map<String, List<String>> out, Map<String, Integer> levels, int main, Map<String, Integer> stats) {
+    int blurred = 0, index = 0;
     for (var group : all(chosen(xml, "Skills", "activeSkillSet", "SkillSet"), "Skill")) {
+      index++;
       var about = attributes(group[0]);
       if (about.getOrDefault("enabled", "").equals("false") || about.containsKey("source") || about.getOrDefault("removed", "").equals("true")) continue;
       String skill = "";
@@ -203,6 +274,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
         }
       }
       if (!skill.isEmpty()) {
+        if (index == main && !stats.isEmpty() && skill.matches("[^;=|<>\\p{Cntrl}]{1,96}")) stats.put("Skill:" + skill, 1);
         if (!out.containsKey(skill) || out.get(skill).size() < supports.size()) {
           out.put(skill, supports);
           if (level > 0 && level <= 40 && skill.matches("[^;=|>\\t\\r\\n]+")) levels.put(skill, level);

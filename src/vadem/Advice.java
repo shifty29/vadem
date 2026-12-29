@@ -76,12 +76,37 @@ final class Advice {
     town = app.route().townName();
   }
 
+  /** Eingelesene Skills gegen alle bekannten Waffen prüfen. Ein passender Zweitsatz genügt. */
+  List<Bases.Base> weapons(GearCheck.Place replace, Item next) {
+    return Stream.of(GearCheck.Place.values()).filter(p -> p.isWeapon() || p.isOffhand())
+        .map(p -> p == replace ? next : own.worn(p)).filter(java.util.Objects::nonNull)
+        .map(app.gearCheck().bases()::of).filter(b -> b != null && !b.kind().isEmpty()).toList();
+  }
+
+  Map<String, List<String>> conflicts() {
+    var out = new java.util.LinkedHashMap<String, List<String>>();
+    var rules = app.gems().rules;
+    var weapons = weapons(null, null);
+    own.skills().forEach((skill, supports) -> {
+      var issues = rules.problems(skill, supports);
+      if (rules.conflicts(skill, weapons))
+        issues.addFirst("Braucht " + rules.requires(skill) + ". Prüfe mit G den Waffensatz. Unter den gezeigten Waffen passt keine.");
+      if (!issues.isEmpty()) out.put(skill, issues);
+    });
+    return out;
+  }
+
   // ---------- Listen ----------
 
   /** Alles, was gerade hilft, das Wichtigste zuerst. */
   List<Tip> tips() {
     var out = new ArrayList<Tip>();
     points(out);
+    var issues = conflicts();
+    if (!issues.isEmpty()) {
+      var issue = issues.entrySet().iterator().next();
+      out.add(new Tip(Topic.SKILLS, "skill-gem", issue.getKey() + " prüfen", "Skills mit G öffnen", issue.getValue().getFirst(), issue.getValue(), 97, false, null));
+    }
     skills(out);
     weapon(out);
     crossbow(out);
@@ -220,14 +245,14 @@ final class Advice {
     return from.isEmpty() ? List.of() : List.of(from);
   }
 
-  private boolean waitingForLeitis(Guide.Step source) {
+  boolean waitingForLeitis(Guide.Step source) {
     var p = app.progress();
     return !p.isTicked(source) && !p.wasVisited("G1_14") && !p.wasVisited("G1_15")
         && app.guide().sections().stream().filter(s -> s.id().equals("G1_13_2")).flatMap(s -> s.steps().stream())
             .noneMatch(s -> s.title().contains("Leitis") && p.isTicked(s));
   }
 
-  private boolean later(String skill) {
+  boolean later(String skill) {
     var step = gemSource(skill);
     return step != null && step.key().equals(LEITIS) && waitingForLeitis(step);
   }
@@ -235,6 +260,11 @@ final class Advice {
   private Guide.Step gemSource(String skill) {
     var entry = app.build().skills().stream().filter(s -> s.isFor(level()) && app.gems().name(s.id()).equals(skill)).findFirst().orElse(null);
     return entry == null ? null : source(entry.id());
+  }
+
+  boolean needsFive(String skill) {
+    var step = gemSource(skill);
+    return step != null && step.key().equals(LEITIS);
   }
 
   private String gemHint(String skill, String fallback) {
@@ -254,7 +284,7 @@ final class Advice {
       var ready = gaps.stream().filter(g -> !g.isNew() || !later(g.skill())).toList();
       if (ready.isEmpty()) return;
       var first = ready.stream().filter(Gap::isNew).findFirst().orElse(ready.getFirst());
-      out.add(new Tip(Topic.SKILLS, "skill-gem", first.isNew() ? first.skill() + " einbauen" : "Support Gems ergänzen",
+      out.add(new Tip(Topic.SKILLS, "skill-gem", first.isNew() ? needsFive(first.skill()) ? "Gem für " + first.skill() + " prüfen" : first.skill() + " einbauen" : "Support Gems ergänzen",
           first.isNew() ? gemHint(first.skill(), "Aus einem Uncut Gem") : first.skill() + ": " + String.join(", ", first.more()), "Aus deinem Build für Level " + level + ".", first.isNew() ? waysTo(first.skill()) : List.of(), 68, false, null));
       return;
     }
@@ -264,7 +294,7 @@ final class Advice {
     var fresh = changes.stream().filter(Build.Change::isNew).findFirst().orElse(null);
     String where = fresh == null ? String.join(", ", changes.stream().map(c -> app.gems().name(c.id())).toList())
         : app.gems().name(fresh.id()) + ", " + gemHint(app.gems().name(fresh.id()), "aus einem Uncut " + app.gems().type(fresh.id()) + " Gem");
-    out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : "Neuen Skill einbauen", where, "Aus deinem Build ab deinem Level.", fresh == null ? List.of() : waysTo(app.gems().name(fresh.id())), 68, false, null));
+    out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : needsFive(app.gems().name(fresh.id())) ? "Verfügbarkeit prüfen" : "Neuen Skill einbauen", where, "Aus deinem Build ab deinem Level.", fresh == null ? List.of() : waysTo(app.gems().name(fresh.id())), 68, false, null));
   }
 
   private void level(List<Tip> out) {
@@ -333,7 +363,7 @@ final class Advice {
     var ways = new ArrayList<String>();
     if (item.quality() < 20) {
       ways.add("Qualität " + item.quality() + " %. Blacksmith’s Whetstone erhöht den physischen Anteil. Zerlege dafür überzählige Angriffswaffen mit Qualität an der Salvage Bench."
-          + (app.route().act() == 1 ? " Die Werkbank fehlt? Bring Renly die Smithing Tools aus Ogham Village." : ""));
+          + (app.route().act() == 1 && !app.progress().hasBench() ? " Die Werkbank fehlt? Bring Renly die Smithing Tools aus Ogham Village." : ""));
     }
     if (includeRune && item.hasFreeSocket()) ways.add("Freier Sockel. " + app.tiers().runeText("Waffe", level()));
     else if (item.sockets() == 0) ways.add("Für eine passende Rune kannst du mit einem Artificer’s Orb einen Sockel hinzufügen. Zerlege dafür übrig gebliebene Teile mit Sockeln.");
@@ -380,7 +410,7 @@ final class Advice {
     boolean planned = app.build() != null && app.build().skills().stream().anyMatch(s -> s.isFor(level()) && app.gems().tier(s.id()) == 5
         && app.gems().type(s.id()).equals("Skill") && !own.skills().containsKey(app.gems().name(s.id())));
     if (planned || app.build() != null && app.build().skills().stream().noneMatch(s -> s.isFor(level()) && app.gems().name(s.id()).equals(skill))) return;
-    out.add(new Tip(Topic.SKILLS, "skill-gem", "Armour Piercing Rounds prüfen", "Zuletzt Stufe " + gem + " · ab jetzt Stufe 5 möglich",
+    out.add(new Tip(Topic.SKILLS, "skill-gem", "Armour Piercing Rounds prüfen", "Zuletzt Stufe " + gem + " · Uncut Skill Gem 5 vorhanden?",
         "Wenn du diese Bolzen noch benutzt, prüfe mit G ihre Stufe. Mit einem freien Uncut Skill Gem auf Stufe 5 kannst du sie aufwerten.",
         List.of(leitis(source)), 75, false, null));
   }

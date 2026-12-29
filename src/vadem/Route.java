@@ -455,7 +455,11 @@ record Route(Guide guide, Progress progress) {
     // Was gegen den Endboss des Akts hilft, ist zuerst dran.
     var boss = nearBoss();
     var elements = boss == null ? List.<String>of() : List.of(boss.get("check").split(", "));
-    return open.stream().filter(s -> elements.stream().anyMatch(e -> s.get("lohn").contains(e + "-Resistenz"))).findFirst().or(() -> open.stream().findFirst()).orElse(null);
+    // Nach einer bestätigten Prüfung zuerst die noch offene Belohnung klären.
+    // Ein bloßer Gebietsbesuch liefert weniger Hinweise als ein gemeldeter Teilerfolg.
+    return open.stream().filter(s -> elements.stream().anyMatch(e -> s.get("lohn").contains(e + "-Resistenz"))).findFirst()
+        .or(() -> open.stream().filter(progress::isHalfway).findFirst())
+        .or(() -> open.stream().findFirst()).orElse(null);
   }
 
   /** Boni aus der Zeit, bevor das Log dieses Charakters beginnt. Danach fragt Vadem nur einmal für alle zusammen. */
@@ -477,6 +481,7 @@ record Route(Guide guide, Progress progress) {
 
   /** Unter welchem Namen ein Schritt dasteht. Solange der Fund nicht abgehakt ist, fragt die Abgabe erst, ob man ihn dabeihat. */
   String titleOf(Guide.Step step) {
+    if (step.isBench() && progress.hasBench()) return "Salvage Bench nutzbar";
     return todo(step).equals(step) ? headline(step) : step.get("dabei");
   }
 

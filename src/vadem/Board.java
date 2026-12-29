@@ -186,6 +186,10 @@ final class Board extends JComponent {
   /** Beschriftung links, Text rechts daneben. Leeres fällt weg. Eine Ziffer bekommt eine schmale Spalte, ein Leerzeichen hält die normale frei. */
   void part(String label, String value) {
     if (value.isEmpty()) return;
+    if (RichText.width(label, Theme.text(12)) > px(56)) {
+      point(label, value);
+      return;
+    }
     int left = left();
     int column = label.isEmpty() ? 0 : label.matches("\\d") ? px(18) : px(61);
     gap(5);
@@ -436,6 +440,38 @@ final class Board extends JComponent {
       x += w;
     }
     y += h;
+  }
+
+  record Slot(String item, String icon, String name, String status, Color color, boolean open, Runnable click) {}
+
+  /** Jede Zeile richtet sich nach dem längsten Titel, auch bei großer Schrift und weiteren Waffensätzen. */
+  void slots(List<Slot> slots) {
+    int gap = px(4);
+    int columns = Math.max(1, inner() / px(104));
+    int w = (inner() + gap) / columns - gap;
+    int room = w - px(31);
+    for (int i = 0; i < slots.size(); i += columns) {
+      var row = slots.subList(i, Math.min(slots.size(), i + columns));
+      var titles = row.stream().map(s -> RichText.plain(s.name(), Theme.bold(12.5), Theme.TEXT, room)).toList();
+      var labels = row.stream().map(s -> RichText.plain(s.status(), Theme.text(12), s.color(), room)).toList();
+      int h = px(11) + titles.stream().mapToInt(t -> t.height()).max().orElse(0) + labels.stream().mapToInt(t -> t.height()).max().orElse(0);
+      for (int j = 0; j < row.size(); j++) {
+        Slot slot = row.get(j);
+        int x = left() + j * (w + gap), top = y;
+        var title = titles.get(j);
+        var label = labels.get(j);
+        add((slot.item() + " " + slot.name() + " " + slot.status()).strip(), new Rectangle(x, y, w, h), (g, hot) -> {
+          fill(g, x, top, w, h, slot.open() || hot ? Theme.CARD_OPEN : Theme.CARD);
+          g.setColor(slot.open() || hot ? Theme.GOLD : Theme.EDGE);
+          g.draw(box(x, top, w, h));
+          Pictures.draw(g, slot.icon(), x + px(5), top + (h - px(18)) / 2, px(18));
+          int start = top + (h - title.height() - label.height()) / 2;
+          title.paint(g, x + px(26), start, outline());
+          label.paint(g, x + px(26), start + title.height(), outline());
+        }, slot.click(), null);
+      }
+      y += h + gap;
+    }
   }
 
   /** Eine Fläche, so deckend wie das Fenster. */

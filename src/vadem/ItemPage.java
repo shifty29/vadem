@@ -21,6 +21,66 @@ final class ItemPage {
   private String last = "";
   /** Die Erklärung zur anderen Waffenart ist aufgeklappt. */
   private boolean more;
+  private Hero owner;
+  private final List<String> pinned = new ArrayList<>();
+
+  /** Nur für diese Sitzung und diese Figur. Nie das Urteil speichern, es kann nach jedem Wechsel falsch sein. */
+  void checkOwner() {
+    if (owner == app.hero() && app.settings().mayReadItems()) return;
+    owner = app.hero();
+    pinned.clear();
+    copied = Copied.OTHER;
+    last = "";
+    isAgain = false;
+  }
+
+  void foundItems() {
+    if (!app.settings().mayReadItems()) return;
+    if (!pinned.isEmpty()) {
+      board.heading("Gemerkte Funde");
+      for (String text : pinned) {
+        Item item = new Item(text);
+        var base = app.gearCheck().bases().of(item);
+        if (base == null) continue;
+        var places = places(base);
+        String note = places.stream().map(p -> {
+          var worn = app.own().worn(p);
+          if (worn != null && worn.text().equals(text)) return p.title + " · angelegt";
+          if (Swap.of(app, p, item).stream().anyMatch(Swap.Effect::stops)) return p.title + " · blockiert";
+          if (worn == null) return p.title + (app.own().isBare(p) ? " · leer" : " · unbekannt");
+          var deltas = changes(item, p);
+          return p.title + " · " + (deltas.isEmpty() ? "Werte gleich" : deltas.getFirst().text());
+        }).collect(Collectors.joining(" / "));
+        board.card(new Board.Card(base.place(), item.name(), note, "", "", Theme.GOLD), false, () -> {
+          copied = new Copied(Copied.Kind.ITEM, text);
+          isAgain = false;
+          more = false;
+          window.show(GuideWindow.Tab.HERO, GuideWindow.ITEM);
+        });
+      }
+      board.link("Funde aus Liste entfernen", window.then(pinned::clear));
+    }
+    if (!last.isEmpty() && !pinned.contains(new Item(last).text())) {
+      board.gap(5);
+      board.card(new Board.Card("", "Zuletzt gezeigt", new Item(last).name(), "", "", Theme.GOLD), false, window::showLastItem);
+      board.gap(5);
+    }
+  }
+
+  private void pin(Item item) {
+    if (!app.settings().mayReadItems() || item.isIgnored()) return;
+    String text = item.text();
+    boolean saved = pinned.contains(text);
+    if (!saved && pinned.size() >= 3) {
+      board.part("Drei Funde gemerkt", "Entferne zuerst einen Fund in der Ausrüstungsübersicht.");
+      return;
+    }
+    board.link(saved ? "Aus Merkliste entfernen" : "Für diese Sitzung merken", () -> window.forHero(window.then(() -> {
+      if (app.hero() != owner || !app.settings().mayReadItems()) return;
+      if (saved) pinned.remove(text);
+      else if (!pinned.contains(text) && pinned.size() < 3) pinned.addFirst(text);
+    })));
+  }
 
   ItemPage(App app, Board board, GuideWindow window) {
     this.app = app;
@@ -29,6 +89,7 @@ final class ItemPage {
   }
 
   void set(Copied copied) {
+    checkOwner();
     boolean isItem = copied.kind() == Copied.Kind.ITEM;
     isAgain = isItem && copied.text().equals(last);
     if (isItem) last = Item.isForeign(copied.text()) ? "" : copied.text();
@@ -128,7 +189,10 @@ final class ItemPage {
         app.messages().done(place.title + ": " + item.name() + ". Für " + (app.hero().name().isEmpty() ? "diese Figur" : app.hero().name()) + " als getragen gemerkt.");
         app.own().wear(place, item);
       })));
-    if (!buttons.isEmpty()) board.buttons(buttons);
+    if (!buttons.isEmpty()) {
+      board.buttons(buttons);
+      pin(item);
+    }
   }
 
   /** Wohin das Teil bei diesem Charakter passt. Eine Waffe gehört zuerst dorthin, wo er schon eine derselben Art trägt, auch in einem anderen Waffensatz. */
@@ -263,8 +327,38 @@ final class ItemPage {
     var open = GearCheck.open(lost == null ? List.of(now) : List.of(now, lost), item, place.icon.endsWith("flask"));
     board.part("", changes.isEmpty() ? open.isEmpty() ? "Genauso gut wie " + mine + "." : "In den verglichenen Werten kein Unterschied zu " + (lost == null ? "deinem jetzigen Teil" + where : "beidem zusammen") + "." : !usable ? "Die Werte gegen " + mine + ":"
         : better == changes.size() ? (stops ? "Bessere Werte als " : "Besser als ") + mine + ":" : better == 0 ? "Schlechter als " + mine + ":" : "Teils besser, teils schlechter als " + mine + ":");
+    String decision = decision(now, item, lost, usable, place, changes, !open.isEmpty());
+    if (!decision.isEmpty()) board.part("Entscheidung" + where, decision);
     for (var change : changes) board.fact(change.icon(), change.text(), change.better() ? Theme.GOOD : Theme.WARN);
     for (int i = 0; i < open.size(); i++) board.part(i == 0 ? "Offen" : " ", open.get(i));
+  }
+
+  /** Der erste relevante Zielkonflikt vor der Liste aller Unterschiede. Kein Summenwert über ungleiche Einheiten. */
+  private String decision(Item now, Item next, Item lost, boolean usable, GearCheck.Place place, List<GearCheck.Change> changes, boolean unknown) {
+    var effects = Swap.of(app, place, next);
+    if (next.isIgnored() || effects.stream().anyMatch(Swap.Effect::stops))
+      return "Noch nicht wechseln. Kläre zuerst die fehlende Voraussetzung.";
+    if (lost != null) return "Der Wechsel kostet auch " + lost.name() + ". Vergleiche beide Plätze zusammen.";
+    if (!usable || effects.stream().anyMatch(e -> e.icon().equals("skill-gem")))
+      return "Prüfe zuerst den Waffensatz deines Hauptskills. Der angezeigte Waffenschaden allein reicht hier nicht.";
+    if (now.rarity().equals("Unique") || next.rarity().equals("Unique"))
+      return "Prüfe den besonderen Effekt im Build, bevor du wechselst. Er ist in den Zahlen nicht vollständig enthalten.";
+    var boss = app.route().nearBoss();
+    for (var element : GearCheck.ELEMENTS) {
+      int loss = now.resistance(element[0]) - next.resistance(element[0]);
+      if (boss != null && boss.get("check").contains(element[1]) && loss > 0)
+        return "Du verlierst " + loss + " Punkte " + element[1] + "-Resistenz. Prüfe vor dem Boss, ob ein anderes Teil das ausgleicht.";
+    }
+    if (next.armour() > now.armour() && next.life() < now.life())
+      return "Mehr Rüstung, aber " + (now.life() - next.life()) + " Leben weniger. Bei Elementartreffern hilft dir das Leben. Behalte das alte Teil, bis du den Verlust ausgleichst.";
+    if (effects.isEmpty() && !unknown && !changes.isEmpty()) {
+      if (changes.stream().allMatch(GearCheck.Change::better)) return "In den geprüften Werten ein Upgrade. Nach dem Anlegen mit „Trage ich“ bestätigen.";
+      if (changes.stream().noneMatch(GearCheck.Change::better)) return "Behalte dein jetziges Teil. Kein geprüfter Wert steigt.";
+    }
+    if (place.isWeapon() && now.damage() > 0 && next.damage() > 0 && next.damage() != now.damage())
+      return "Vergleiche mit G denselben Angriff vor und nach dem Wechsel. Waffen-DPS zählen weder die Support Gems noch die Zeit für das Nachladen.";
+    if (unknown) return "Prüfe vor dem Wechsel die offenen Eigenschaften unten.";
+    return "";
   }
 
   /** Was sich mit diesem Teil ändert, leer, solange Vadem das getragene nicht kennt. */

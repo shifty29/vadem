@@ -110,6 +110,10 @@ record Guide(List<Section> sections, List<String> signals, List<Step> callers, L
       return !section.isPlace() || section.isAnyMap() || title.contains(section.name().replaceFirst("^The ", "")) ? "" : section.name();
     }
 
+    boolean isBench() {
+      return id().equals("Renly das Werkzeug geben");
+    }
+
     boolean isStory() {
       return kind == Kind.STORY;
     }

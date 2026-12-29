@@ -53,7 +53,7 @@ final class SettingsPage {
     board.toggle("Zur Seite rücken, wenn du sie öffnest", settings.makesRoom(), () -> app.toggleKeys("platzmachen"));
     if (settings.makesRoom()) {
       board.gap(3);
-      board.text("Stell die Buchstaben wie im Spiel ein. Für weitere Menüs wähle unten die Seite, die das Menü belegt. Bei Vollbild rückt Vadem an den Rand. Nach einem Mausklick setzt Esc die Position zurück.", 12.5, false, Theme.SOFT);
+      board.text("Stell die Tasten wie im Spiel ein (A–Z oder 0–9). Für weitere Menüs wähle unten die Seite, die das Menü belegt. Bei Vollbild rückt Vadem an den Rand. Nach einem Mausklick setzt Esc die Position zurück.", 12.5, false, Theme.SOFT);
       board.gap(3);
       for (var panel : Panels.ALL) {
         int letter = app.keys().letter(panel);
