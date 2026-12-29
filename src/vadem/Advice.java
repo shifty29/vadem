@@ -17,7 +17,7 @@ import java.util.stream.Stream;
  */
 final class Advice {
   /** BOSS hilft nur gegen den nächsten Endboss, SHOW macht den Rat genauer und nicht den Charakter stärker. */
-  enum Topic { TREE, SKILLS, GEAR, BONUS, LEVEL, BOSS, SHOW }
+  enum Topic { TREE, SKILLS, GEAR, BONUS, LEVEL, BOSS, UPGRADE, SHOW }
 
   /**
    * Ein Tipp. where sagt kurz, wohin man dafür geht, ways zählt alle Möglichkeiten auf. Beim Händler zu haben ist
@@ -30,7 +30,7 @@ final class Advice {
         case LEVEL -> "Gebietslevel und dein Level";
         case SKILLS -> "Vom Build abweichen";
         case BOSS -> "Resistenzen";
-        case GEAR -> pageFor(icon);
+        case GEAR, UPGRADE -> pageFor(icon);
         default -> "";
       };
     }
@@ -51,8 +51,7 @@ final class Advice {
   private static final int FIRST_GEAR = 6;
   static final int LEVELS_FINE = 3;
   private static final int LEVELS_RISKY = 5;
-  /** So viele Level vor dem Endboss wird seine Resistenz zum Thema. */
-  private static final int BOSS_NEAR = 5;
+  static final String LEITIS = "G1_14/Vom Wegpunkt kurz in die Stadt";
   /** Ab so vielen gezeigten Teilen gilt die Summe der Resistenzen als vollständig genug. */
   private static final int MOST_PIECES = 6;
   /** In den Karten zählen alle drei gleich, egal wer der Boss ist. */
@@ -85,6 +84,7 @@ final class Advice {
     points(out);
     skills(out);
     weapon(out);
+    crossbow(out);
     flasks(out);
     armour(out);
     bare(out);
@@ -100,9 +100,9 @@ final class Advice {
     return tips().stream().filter(Tip::buy).toList();
   }
 
-  /** Was vor einem schweren Kampf noch hilft. Dass Teile unbekannt sind, zählt nicht dazu. */
+  /** Optionale Verbesserungen einer guten Waffe und unbekannte Teile sind kein Kampfdefizit. */
   List<Tip> beforeBoss() {
-    return tips().stream().filter(t -> t.topic() != Topic.SHOW).toList();
+    return tips().stream().filter(t -> t.topic() != Topic.SHOW && t.topic() != Topic.UPGRADE).toList();
   }
 
   /** Was nach mehreren Toden an dieser Stelle hilft. */
@@ -140,7 +140,7 @@ final class Advice {
   List<Gap> gaps() {
     var built = own.skills();
     var out = new ArrayList<Gap>();
-    if (built.isEmpty() || app.build() == null) return out;
+    if (built.isEmpty() || app.build() == null || !app.builds().fits(app.build())) return out;
     int zone = Math.max(app.progress().zoneLevel, level());
     for (var skill : app.build().skills()) {
       String name = app.gems().name(skill.id());
@@ -157,15 +157,30 @@ final class Advice {
   /** Der Schritt, der sicher ein Gem für diesen Skill mitbringt, in diesem Akt, ob geschafft oder nicht. Null, wenn Vadem keinen kennt. Andere Wege gibt es immer. */
   Guide.Step source(String id) {
     int tier = app.gems().tier(id);
-    return tier == 0 ? null : app.guide().sections().stream().filter(s -> s.act() == app.route().act()).flatMap(s -> s.steps().stream()).filter(s -> !s.get("quelle").isEmpty() && s.givesGem(app.gems().type(id), tier)).findFirst().orElse(null);
+    return tier == 0 ? null : app.guide().sections().stream().filter(s -> s.act() == app.route().act()).flatMap(s -> s.steps().stream()).filter(s -> !s.get("quelle").isEmpty() && (!s.key().equals(LEITIS) || tier == 5) && s.givesGem(app.gems().type(id), tier)).findFirst().orElse(null);
   }
 
   /** Wo es dieses Gem sicher gibt, je nachdem, wie weit man dort schon ist. Was im Inventar liegt, weiß Vadem nicht. */
   String whereFrom(String id) {
     var source = source(id);
     if (source == null || !isNextFrom(source, id)) return "";
+    if (source.key().equals(LEITIS)) return leitis(source);
     if (app.progress().isDone(source)) return "Einen Uncut " + app.gems().type(id) + " Gem gab es schon bei „" + source.title() + "“. Sieh im Inventar und in der Truhe nach.";
     return app.gems().type(id) + " Gem: " + (app.route().towards(source).equals(source) ? source.get("tun") : source.get("quelle"));
+  }
+
+  /** Das Gebiet belegt weder die Rettung noch den Erhalt oder gar den Besitz der Gemme. */
+  Guide.Step leitisStep() {
+    return app.guide().sections().stream().filter(s -> s.id().equals("G1_14")).flatMap(s -> s.steps().stream())
+        .filter(s -> s.key().equals(LEITIS)).findFirst().orElse(null);
+  }
+
+  String leitis(Guide.Step source) {
+    var p = app.progress();
+    if (p.isTicked(source)) return "Bei Leitis als abgeholt markiert. Prüfe Inventar und Truhe. Schon verwendet? Dann brauchst du einen weiteren Uncut Skill Gem ab Level 5.";
+    if (waitingForLeitis(source) && !p.wasVisited("G1_13_2")) return "Du hast die Stufe erreicht. Die Belohnung kommt erst nach dem Henker. Geh weiter bis Ogham Village. Wenn du schon eine passende Gemme hast, kannst du sie jetzt nutzen.";
+    if (waitingForLeitis(source)) return "Im Dorf Ogham zuerst den Henker besiegen. Geh zur Plattform, zieh den Hebel und sprich mit Leitis. Danach wartet sie im Clearfell Encampment.";
+    return "Abholung unbestätigt. Prüfe Inventar und Truhe sowie „The Trail of Corruption“. " + source.get("tun");
   }
 
   /** Ein Fundort gibt nur ein Gem. Braucht der Build mehrere, ist es für den ersten, der noch fehlt. Läuft nach dem Fund schon einer, steckt es in dem. */
@@ -205,23 +220,50 @@ final class Advice {
     return from.isEmpty() ? List.of() : List.of(from);
   }
 
+  private boolean waitingForLeitis(Guide.Step source) {
+    var p = app.progress();
+    return !p.isTicked(source) && !p.wasVisited("G1_14") && !p.wasVisited("G1_15")
+        && app.guide().sections().stream().filter(s -> s.id().equals("G1_13_2")).flatMap(s -> s.steps().stream())
+            .noneMatch(s -> s.title().contains("Leitis") && p.isTicked(s));
+  }
+
+  private boolean later(String skill) {
+    var step = gemSource(skill);
+    return step != null && step.key().equals(LEITIS) && waitingForLeitis(step);
+  }
+
+  private Guide.Step gemSource(String skill) {
+    var entry = app.build().skills().stream().filter(s -> s.isFor(level()) && app.gems().name(s.id()).equals(skill)).findFirst().orElse(null);
+    return entry == null ? null : source(entry.id());
+  }
+
+  private String gemHint(String skill, String fallback) {
+    var step = gemSource(skill);
+    if (step == null || !step.key().equals(LEITIS)) return fallback;
+    if (app.progress().isTicked(step)) return "Stufe 5 · Gem in Inventar oder Truhe prüfen";
+    return "Stufe 5 · Abholung bei Leitis prüfen";
+  }
+
   private void skills(List<Tip> out) {
     var build = app.build();
     int level = own.level();
-    if (build == null || level == 0) return;
+    if (build == null || level == 0 || !app.builds().fits(build)) return;
     if (!own.skills().isEmpty()) {
       var gaps = gaps();
       if (gaps.isEmpty()) return;
-      var first = gaps.stream().filter(Gap::isNew).findFirst().orElse(gaps.getFirst());
+      var ready = gaps.stream().filter(g -> !g.isNew() || !later(g.skill())).toList();
+      if (ready.isEmpty()) return;
+      var first = ready.stream().filter(Gap::isNew).findFirst().orElse(ready.getFirst());
       out.add(new Tip(Topic.SKILLS, "skill-gem", first.isNew() ? first.skill() + " einbauen" : "Support Gems ergänzen",
-          first.isNew() ? "Aus einem Uncut Gem" : first.skill() + ": " + String.join(", ", first.more()), "Aus deinem Build für Level " + level + ".", first.isNew() ? waysTo(first.skill()) : List.of(), 68, false, null));
+          first.isNew() ? gemHint(first.skill(), "Aus einem Uncut Gem") : first.skill() + ": " + String.join(", ", first.more()), "Aus deinem Build für Level " + level + ".", first.isNew() ? waysTo(first.skill()) : List.of(), 68, false, null));
       return;
     }
     var changes = build.changes(own.skillsSeen(), level);
+    changes = changes.stream().filter(c -> !c.isNew() || !later(app.gems().name(c.id()))).toList();
     if (changes.isEmpty()) return;
     var fresh = changes.stream().filter(Build.Change::isNew).findFirst().orElse(null);
     String where = fresh == null ? String.join(", ", changes.stream().map(c -> app.gems().name(c.id())).toList())
-        : app.gems().name(fresh.id()) + ", aus einem Uncut " + app.gems().type(fresh.id()) + " Gem";
+        : app.gems().name(fresh.id()) + ", " + gemHint(app.gems().name(fresh.id()), "aus einem Uncut " + app.gems().type(fresh.id()) + " Gem");
     out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : "Neuen Skill einbauen", where, "Aus deinem Build ab deinem Level.", fresh == null ? List.of() : waysTo(app.gems().name(fresh.id())), 68, false, null));
   }
 
@@ -263,7 +305,13 @@ final class Advice {
       return;
     }
     var verdict = check(item, base).verdict();
-    if (verdict == GearCheck.Verdict.GOOD) return;
+    if (verdict == GearCheck.Verdict.GOOD) {
+      var ways = upgrades(item, base, true);
+      if (!ways.isEmpty()) out.add(new Tip(Topic.UPGRADE, "waffe", "Waffe behalten und verbessern",
+          item.name() + " · " + Math.round(item.damage()) + " Waffen-DPS", "Die Grundwerte reichen für dein Level. Der Schaden deines Skills hängt auch von Gem-Stufe und Supports ab.", ways, 52, false, null));
+      return;
+    }
+    if (item.rarity().equals("Unique") || item.isUnidentified() || level() == 0) return;
     if (base.kind().equals("Sceptre")) {
       out.add(buy("waffe", "Sceptre für Begleiter suchen", act.smith(), "Deins bringt Spirit, macht deine Begleiter aber nicht stärker. Achte auf Zeilen mit „Minions“.", List.of(act.smith() + at() + ": Nach jedem Levelaufstieg gibt es neue Ware.", "Selbst machen: ein weißes Sceptre aufheben, dann Orb of Transmutation und Orb of Augmentation darauf benutzen."), 40));
       return;
@@ -275,7 +323,66 @@ final class Advice {
     var ways = new ArrayList<String>();
     ways.add((caster ? act.smith() + " oder " + act.mage() : act.smith()) + at() + ": Nach jedem Levelaufstieg gibt es neue Ware.");
     if (!caster) ways.add("Selbst machen: eine weiße " + best.name() + " aufheben, dann Orb of Transmutation und Orb of Augmentation darauf benutzen.");
-    out.add(buy("waffe", base.kind() + " ersetzen", caster ? act.smith() + " oder " + act.mage() : act.smith(), why, ways, verdict == GearCheck.Verdict.BAD ? 100 : 40));
+    out.add(buy("waffe", base.kind() + (verdict == GearCheck.Verdict.BAD ? " ersetzen" : " vergleichen"), caster ? act.smith() + " oder " + act.mage() : act.smith(), why, ways, verdict == GearCheck.Verdict.BAD ? 100 : 40));
+  }
+
+  /** Nur die physische Komponente profitiert vom Schleifstein. Kein Schluss auf einen bestimmten Skill. */
+  List<String> upgrades(Item item, Bases.Base base, boolean includeRune) {
+    if (item.has("^Corrupted$|^Mirrored$") || item.isUnidentified() || !item.has("^Physical Damage:")
+        || List.of("Wand", "Staff", "Sceptre").contains(base.kind()) || item.damage() <= 0) return List.of();
+    var ways = new ArrayList<String>();
+    if (item.quality() < 20) {
+      ways.add("Qualität " + item.quality() + " %. Blacksmith’s Whetstone erhöht den physischen Anteil. Zerlege dafür überzählige Angriffswaffen mit Qualität an der Salvage Bench."
+          + (app.route().act() == 1 ? " Die Werkbank fehlt? Bring Renly die Smithing Tools aus Ogham Village." : ""));
+    }
+    if (includeRune && item.hasFreeSocket()) ways.add("Freier Sockel. " + app.tiers().runeText("Waffe", level()));
+    else if (item.sockets() == 0) ways.add("Für eine passende Rune kannst du mit einem Artificer’s Orb einen Sockel hinzufügen. Zerlege dafür übrig gebliebene Teile mit Sockeln.");
+    return ways;
+  }
+
+  /** Einordnung des getragenen Teils. Ein Fund wird getrennt mit allen Tauschfolgen geprüft. */
+  String recommendation(GearCheck.Place place, Item item, GearCheck.Result result) {
+    if (item.isUnidentified() || level() == 0 || item.level() > level()) return "";
+    boolean good = result.verdict() == GearCheck.Verdict.GOOD;
+    boolean special = item.rarity().equals("Unique");
+    if (place.isWeapon()) {
+      if (item.damage() == 0) return "";
+      return (good ? "Vorerst behalten. " : special ? "Sondereffekt vor dem Tausch prüfen. " : "Vergleichbare Waffen testen. ")
+          + "Vergleiche bei gleicher Waffenart mit " + Math.round(item.damage()) + " Waffen-DPS. Den Skill-Schaden siehst du mit G.";
+    }
+    if (!OTHERS.contains(place) || place.isOffhand()) return "";
+    var target = new ArrayList<String>();
+    if (place == GearCheck.Place.BOOTS) target.add(item.speed() == 0 ? "Lauftempo" : "mindestens " + item.speed() + " % Lauftempo");
+    if (item.life() > 0) target.add("mindestens +" + item.life() + " Leben");
+    else target.add("+ Leben");
+    var boss = app.route().nearBoss();
+    for (var element : GearCheck.ELEMENTS) {
+      int value = item.resistance(element[0]);
+      if (value > 0) target.add(value + " % " + element[1] + "-Resistenz erhalten");
+      else if (boss != null && boss.get("check").contains(element[1]) && resistance(element) < act.wanted()) target.add(element[1] + "-Resistenz");
+    }
+    if (target.size() == (place == GearCheck.Place.BOOTS ? 2 : 1)) target.add("Resistenzen");
+    String action = special ? "Sondereffekt mitprüfen." : good ? "Vorerst behalten." : "Nach Ersatz schauen.";
+    return action + " Beim Vergleich auf Folgendes achten – " + String.join(", ", target) + "."
+        + (place == GearCheck.Place.BODY ? " Mehr Rüstung allein sagt wenig über deinen Schutz gegen Elementarschaden." : "");
+  }
+
+  private void crossbow(List<Tip> out) {
+    if (app.route().act() != 1 || level() < 14 || app.build() != null && !app.builds().fits(app.build())) return;
+    var weapon = own.worn(GearCheck.Place.WEAPON);
+    var base = base(weapon);
+    if (base == null || !base.kind().equals("Crossbow") || weapon.isIgnored()) return;
+    String skill = "Armour Piercing Rounds";
+    Integer gem = own.skillLevels().get(skill);
+    if (gem == null || gem >= 5 || !own.skills().containsKey(skill)) return;
+    var source = leitisStep();
+    if (source == null || waitingForLeitis(source)) return;
+    boolean planned = app.build() != null && app.build().skills().stream().anyMatch(s -> s.isFor(level()) && app.gems().tier(s.id()) == 5
+        && app.gems().type(s.id()).equals("Skill") && !own.skills().containsKey(app.gems().name(s.id())));
+    if (planned || app.build() != null && app.build().skills().stream().noneMatch(s -> s.isFor(level()) && app.gems().name(s.id()).equals(skill))) return;
+    out.add(new Tip(Topic.SKILLS, "skill-gem", "Armour Piercing Rounds prüfen", "Zuletzt Stufe " + gem + " · ab jetzt Stufe 5 möglich",
+        "Wenn du diese Bolzen noch benutzt, prüfe mit G ihre Stufe. Mit einem freien Uncut Skill Gem auf Stufe 5 kannst du sie aufwerten.",
+        List.of(leitis(source)), 75, false, null));
   }
 
   private void flasks(List<Tip> out) {
@@ -304,6 +411,12 @@ final class Advice {
         if (bad || item.speed() < possible - 5) out.add(buy("stiefel", "Stiefel mit Lauftempo holen", act.smith(), "Deine haben " + (item.speed() == 0 ? "keins" : item.speed() + " %") + ". Auf deinem Level gibt es bis " + possible + " %.", List.of(), bad ? 85 : 35));
         continue;
       }
+      if (RINGS.contains(place) && item.rarity().equals("Normal") && !item.has("^Corrupted$|^Mirrored$")) {
+        out.add(new Tip(Topic.GEAR, "ring", place.title + " aufwerten", item.name() + " · weiß",
+            "Der Grundwert bleibt. Ein Orb of Transmutation gibt dem Ring einen zufälligen Zusatz. Ein Orb of Augmentation kann einen zweiten hinzufügen.",
+            List.of("Prüfe zuerst deine Truhe auf eine bessere Basis oder einen fertigen Ring."), 55, false, null));
+        continue;
+      }
       if (!bad) continue;
       String who = isJewellery(place) ? act.mage() : place == GearCheck.Place.BELT ? act.smith() + " oder " + act.mage() : act.smith();
       out.add(buy(place.icon, place.title + " ersetzen", who, "Dein jetziges Teil ist zu schwach für dein Level. Es zählen Leben und Resistenzen.", List.of(who + at(), "Beute: gelbe und blaue Teile"), 50));
@@ -325,8 +438,19 @@ final class Advice {
     boolean trinket = places.stream().anyMatch(Advice::isJewellery);
     boolean armour = places.stream().anyMatch(p -> !isJewellery(p));
     String who = armour && trinket ? act.smith() + " oder " + act.mage() : armour ? act.smith() : act.mage();
-    out.add(buy(places.getFirst().icon, places.size() == 1 ? names + " anlegen" : "Leere Plätze füllen", who, "Leer: " + names + ". Jedes Teil ist besser als keins.",
-        List.of(who + at(), "Beute: Heb jedes blaue und gelbe Teil für diese Plätze auf."), 78));
+    var ways = new ArrayList<String>();
+    if (places.stream().anyMatch(RINGS::contains)) {
+      var boss = app.route().nearBoss();
+      var element = app.tiers().element("Cold");
+      boolean cold = boss != null && boss.get("check").contains("Kälte") && element != null && level() >= element.level() && resistance(GearCheck.ELEMENTS[1]) < act.wanted();
+      ways.add(cold ? "Prüfe Truhe und Beute auf einen Sapphire Ring. Schon die weiße Basis gibt Kälte-Resistenz."
+          : "Prüfe Truhe und Beute auf Ringe mit Leben oder Resistenzen. Für Angriffe hilft auch ein Iron Ring.");
+      ways.add("Eine passende weiße Basis lässt sich mit Orb of Transmutation und dann Orb of Augmentation zufällig aufwerten.");
+    }
+    ways.add(who + at() + ", falls gerade etwas passt.");
+    ways.add("Blaue und gelbe Beute für die leeren Plätze identifizieren und vergleichen.");
+    out.add(new Tip(Topic.GEAR, places.getFirst().icon, places.size() == 1 ? names + " anlegen" : "Leere Plätze füllen",
+        places.size() == 1 ? "Zuerst Truhe und Beute prüfen" : names, "Diese Plätze sind als leer erfasst. Prüfe zuerst, was du schon hast.", ways, 78, true, null));
   }
 
   /** Teile, die Vadem nicht kennt. Ohne sie bleibt der Rat ungenau. */
@@ -335,7 +459,7 @@ final class Advice {
     if (missing.isEmpty()) return;
     boolean all = OTHERS.stream().noneMatch(p -> own.worn(p) != null) && own.worn(GearCheck.Place.WEAPON) == null;
     String names = String.join(", ", missing.stream().map(p -> p.title).toList());
-    out.add(new Tip(Topic.SHOW, "zweithand", all ? "Deine Ausrüstung zeigen" : "Die restlichen Teile zeigen", all ? "Geht mit Strg+C im Spiel" : names, all ? "Danach steht hier, was fehlt und woher du es bekommst." : "Diese kennt Vadem noch nicht: " + names + ". Vielleicht steckt dort noch eine leichte Verbesserung.", List.of(), 10, false, null));
+    out.add(new Tip(Topic.SHOW, "zweithand", all ? "Deine Ausrüstung zeigen" : "Die restlichen Teile zeigen", all ? "Geht mit Strg+C im Spiel" : "In der Ausrüstung gemeinsam erfassen", all ? "Danach steht hier, was fehlt und woher du es bekommst." : "Diese kennt Vadem noch nicht: " + names + ". Vielleicht steckt dort noch eine leichte Verbesserung.", List.of(), 10, false, null));
   }
 
   /** Plätze, zu denen noch nichts gezeigt wurde. Bei einer Waffe für zwei Hände bleibt die zweite Hand leer. */
@@ -393,9 +517,9 @@ final class Advice {
 
   /** Die Resistenz, die für den Endboss fehlt. Gibt zurück, um welche es geht, damit kein Bonus doppelt auftaucht. */
   private List<String> resistances(List<Tip> out) {
-    var boss = app.route().boss();
+    var boss = app.route().nearBoss();
     boolean maps = app.route().isEndgame();
-    if (knownPieces() == 0 || !maps && (boss == null || own.level() < boss.section().level() - BOSS_NEAR)) return List.of();
+    if (knownPieces() == 0 || !maps && boss == null) return List.of();
     var wanted = maps ? IN_MAPS : List.of(boss.get("check").split(", "));
     var found = new ArrayList<String>();
     for (String[] element : GearCheck.ELEMENTS) {
@@ -418,7 +542,7 @@ final class Advice {
     var source = app.tiers().element(element[0]);
     for (var step : app.route().missedBonuses()) if (bonus(step, element[1]) > 0) out.add(app.route().todo(step).section().name() + ": " + app.route().todo(step).title() + ", gibt +" + bonus(step, element[1]) + " % für immer.");
     boolean room = RINGS.stream().map(own::worn).anyMatch(r -> r == null || r.resistance(element[0]) < 15);
-    if (source != null && room && level() >= source.level()) out.add(app.route().isInTown() ? 0 : out.size(), act.mage() + at() + ": " + source.ring() + ", hat immer " + source.percent() + " %.");
+    if (source != null && room && level() >= source.level()) out.add(app.route().isInTown() ? 0 : out.size(), act.mage() + at() + ": " + source.ring() + ", falls angeboten. Grundwert " + source.percent() + " %.");
     for (var place : OTHERS) {
       var item = own.worn(place);
       if (item != null && item.hasFreeSocket()) {

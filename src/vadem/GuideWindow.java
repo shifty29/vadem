@@ -66,7 +66,18 @@ final class GuideWindow {
   private boolean showHeroes;
   /** Was wartet, bis der Spieler gesagt hat, mit wem er spielt, sonst null. */
   private Runnable waiting;
+  private GearCapture capture;
+  private boolean wideHero;
   private boolean collapsed;
+
+  void sizeLink() {
+    board.link(wideHero ? "Schmale Ansicht" : "Großansicht", then(() -> wideHero = !wideHero));
+  }
+
+  private int width() {
+    if (!wideHero || settings || collapsed || tab != Tab.HERO) return Theme.px(WIDTH);
+    return Math.max(Theme.px(WIDTH), Math.min(Theme.px(620), window.screen().width - 16));
+  }
 
   GuideWindow(App app) {
     this.app = app;
@@ -97,10 +108,14 @@ final class GuideWindow {
 
   /** Der zweite Platz ist am Anfang am rechten Rand. */
   void placeAtStart() {
-    var start = place().equals("anleitung") ? START : new Point(window.screenRight() - Theme.px(WIDTH) - START.x, START.y);
+    var start = place().equals("anleitung") ? START : new Point(window.screenRight() - width() - START.x, START.y);
     window.place(app.settings().get(place() + ".x", -1), app.settings().get(place() + ".y", -1), start);
     var bounds = window.bounds();
     int aside = app.panels().beside(bounds, window.screen());
+    if (wideHero && tab == Tab.HERO && !collapsed && !settings) {
+      var screen = window.screen();
+      aside = Math.clamp(aside, screen.x, screen.x + Math.max(0, screen.width - width()));
+    }
     if (aside != bounds.x) window.moveTo(new Point(aside, bounds.y));
   }
 
@@ -146,6 +161,7 @@ final class GuideWindow {
   private void set(View view) {
     tab = view.tab();
     page = view.page();
+    if (!page.equals("erfassen")) capture = null;
     openRow = view.openRow();
     steps.open(view.details());
     unfolded.clear();
@@ -202,7 +218,20 @@ final class GuideWindow {
   }
 
   /** Kommt von der Taste im Spiel. */
+  void startCapture() {
+    forHero(() -> {
+      if (!app.settings().mayReadItems() || app.session().roster().unknown() != null) return;
+      capture = new GearCapture(app);
+      show(Tab.HERO, "erfassen");
+    });
+  }
+
   void showItem(Copied copied) {
+    if (capture != null && capture.valid() && !settings && !collapsed) {
+      capture.add(copied);
+      app.refresh();
+      return;
+    }
     itemPage.set(copied);
     show(Tab.HERO, ITEM);
   }
@@ -302,7 +331,12 @@ final class GuideWindow {
 
   void render() {
     double solid = app.settings().isAgreed() ? app.settings().get("anleitung.sichtbar", 88) / 100.0 : 1;
-    board.begin(Theme.px(WIDTH), solid, app.settings().isColored() ? app.names()::find : t -> List.of());
+    if (capture != null && !capture.valid()) {
+      capture = null;
+      app.messages().hint("Vorschau verworfen. Prüfe den Charakter und die Freigabe für Gegenstände.");
+    }
+    boolean resize = window.bounds().width != width();
+    board.begin(width(), solid, app.settings().isColored() ? app.names()::find : t -> List.of());
     if (!app.settings().isAgreed()) welcome();
     else if (app.session().isReading()) reading();
     else if (collapsed) small();
@@ -319,6 +353,7 @@ final class GuideWindow {
     }
     String what = settings + "/" + tab + "/" + page + (tab == Tab.NOW ? "/" + app.progress().zone : "");
     window.fit(board.end((int) (window.screenHeight() * SCREEN_SHARE), start >= 0 ? start : what.equals(shown) ? board.scroll() : 0));
+    if (resize) placeAtStart();
     shown = what;
     start = -1;
   }
@@ -492,9 +527,10 @@ final class GuideWindow {
     switch (tab) {
       case NOW -> nowTab.build();
       case HERO -> {
-        if (page.equals(ITEM)) itemPage.build();
+        if (page.equals("erfassen") && capture != null) capture.draw(board, this);
+        else if (page.equals(ITEM)) itemPage.build();
         else if (page.equals(IMPORT)) importPage.build();
-        else heroTab.build(page);
+        else heroTab.build(page.equals("erfassen") ? "teile" : page);
       }
       case LOOKUP -> lookupTab.build(page);
     }
@@ -540,7 +576,7 @@ final class GuideWindow {
     String target = switch (tip.topic()) {
       case TREE -> "baum";
       case SKILLS -> "skills";
-      case GEAR, BOSS, SHOW -> "teile";
+      case GEAR, BOSS, UPGRADE, SHOW -> "teile";
       default -> "";
     };
     if (target.isEmpty()) return;

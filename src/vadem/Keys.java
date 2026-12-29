@@ -90,7 +90,8 @@ final class Keys {
 
   /** Der Buchstabe, der dieses Fenster im Spiel öffnet, 0 heißt keiner. */
   int letter(Panels.Panel panel) {
-    return settings.get("spieltaste." + panel.id(), panel.usual());
+    int key = settings.get("spieltaste." + panel.id(), panel.usual());
+    return key >= KeyEvent.VK_A && key <= KeyEvent.VK_Z ? key : 0;
   }
 
   /** Das Fenster, das diese Taste öffnet, sonst null. */

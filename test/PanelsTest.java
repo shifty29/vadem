@@ -65,7 +65,8 @@ public class PanelsTest {
     Checks.check(!panels.isOpen(), "Dieselbe Taste schließt wieder");
     panels.toggle(panel("charakter"));
     panels.toggle(panel("passivbaum"));
-    same(8, x(panels, 8), "Der Passivbaum liegt über allem, dort bleibt das Fenster, wo es ist");
+    same(8, x(panels, 8), "Am Rand bleibt das Fenster");
+    same(1544, x(panels, 850), "Die Mitte des Passivbaums bleibt frei");
     Checks.check(!panels.toggle(panel("inventar")), "Im Suchfeld des Passivbaums zählt ein I nicht");
     Checks.check(panels.escape() && !panels.isOpen(), "Esc schließt alles");
     Checks.check(!panels.escape(), "Esc ohne offenes Fenster ändert nichts");
@@ -166,6 +167,13 @@ public class PanelsTest {
     rig.has(true, "Passivbaum");
     Shots.save(Shots.shot(rig.app, false), "tasten-einstellungen");
     var keys = rig.app.keys();
+    for (var extra : Panels.ALL) if (extra.usual() == 0) same(0, keys.letter(extra), "Zusatzbelegung aus");
+    keys.changeLetter(panel("links1"), 1);
+    same(panel("links1"), keys.panel(KeyEvent.VK_A), "Zusatzbelegung gilt");
+    press(rig, KeyEvent.VK_A, false);
+    Checks.check(rig.app.panels().isOpen(), "Extra-Fenster geöffnet");
+    keys.changeLetter(panel("links1"), -1);
+    Checks.check(!rig.app.panels().isOpen(), "Umbelegen setzt Fenster zurück");
     keys.changeLetter(panel("inventar"), 1);
     same("J", "" + (char) keys.letter(panel("inventar")), "Eine Taste weiter");
     keys.changeLetter(panel("skills"), -1);

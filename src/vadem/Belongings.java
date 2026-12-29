@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  */
 final class Belongings {
   /** Womit alle Einträge beginnen, die zu einem Charakter gehören. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann ziehen sie um. */
-  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.", "seit.");
+  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "gemstufen.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.", "seit.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
   private static final Pattern OLD_NOTE = Pattern.compile(" ¶ \\s*Note:[^¶\t]*(?= ¶ |\t|$)");
@@ -104,14 +104,34 @@ final class Belongings {
   private void shift(GearCheck.Place place, Item next) {
     if (values().isEmpty()) return;
     var since = new LinkedHashMap<>(numbers(settings.get("seit." + name(), "")));
+    adjust(since, place, next, next == null ? null : displaced(place, next));
+    settings.set("seit." + name(), numbers(since));
+  }
+
+  private void adjust(Map<String, Integer> since, GearCheck.Place place, Item next, Item lost) {
     var gone = worn(place);
-    var lost = next == null ? null : displaced(place, next);
     if (gone == null && !isBare(place)) since.put(UNSURE, 1);
     for (String key : MOVING) {
       int change = amount(next, key) - amount(gone, key) - amount(lost, key);
       if (change != 0) since.merge(key, change, Integer::sum);
     }
-    settings.set("seit." + name(), numbers(since));
+  }
+
+  /** Ein bestätigter Satz kompatibler Teile. Null heißt ausdrücklich leer. Ausgelassene Plätze und der PoB-Stand bleiben erhalten. */
+  void wearAll(Map<GearCheck.Place, Item> parts) {
+    var changes = new LinkedHashMap<String, String>();
+    var since = new LinkedHashMap<>(numbers(settings.get("seit." + name(), "")));
+    for (var entry : parts.entrySet()) {
+      var place = entry.getKey();
+      var item = entry.getValue();
+      adjust(since, place, item, null);
+      changes.put(key(place), item == null ? NOTHING : line(item));
+      changes.put(shownKey(place), "" + level());
+      if (place == GearCheck.Place.WEAPON) changes.put("waffe." + name(), null);
+    }
+    if (!values().isEmpty()) changes.put("seit." + name(), numbers(since));
+    settings.change(changes);
+    changed.run();
   }
 
   private static int amount(Item item, String key) {
@@ -173,6 +193,10 @@ final class Belongings {
     return out;
   }
 
+  Map<String, Integer> skillLevels() {
+    return numbers(settings.get("gemstufen." + name(), ""));
+  }
+
   private static String line(Map<String, List<String>> skills) {
     return skills.entrySet().stream().map(e -> e.getKey() + ">" + String.join(";", e.getValue())).collect(Collectors.joining("|"));
   }
@@ -210,7 +234,15 @@ final class Belongings {
     for (var place : plan.gear().keySet()) changes.put(shownKey(place), "" + level);
     // Trägt er dort noch genau das, was der Code nennt, ist auch das jetzt wieder aktuell.
     if (plan.codeWins()) for (var place : plan.code().gear().keySet()) changes.put(shownKey(place), "" + level);
-    if (plan.skills() != null) changes.put("gems." + name(), line(plan.skills()));
+    if (plan.skills() != null) {
+      changes.put("gems." + name(), line(plan.skills()));
+      var levels = new LinkedHashMap<>(plan.code().levels());
+      // Ein unlesbarer Eintrag darf die Stufe einer deshalb beibehaltenen Gemme nicht löschen.
+      skillLevels().forEach((skill, number) -> {
+        if (plan.skills().containsKey(skill) && !plan.code().skills().containsKey(skill)) levels.put(skill, number);
+      });
+      changes.put("gemstufen." + name(), numbers(levels));
+    }
     // Ist der Code älter als das, was Vadem schon weiß, sind es auch seine Zahlen.
     if (!plan.code().values().isEmpty() && (plan.codeWins() || values().isEmpty())) {
       if (!values().isEmpty() && values().get(LEVEL) < level) changes.put("davor." + name(), settings.get("werte." + name(), ""));

@@ -584,8 +584,11 @@ weiter: G1_15
   quest: The Mad Wolf of Ogham
   tipp: Eine Richtung ist schnell eine Sackgasse. Dann einfach umdrehen.
 - LOHNT | Vom Wegpunkt kurz in die Stadt
-  tun: Leitis gibt dir einen Skill Gem. Gib auch Laute und Werkzeug ab.
+  tun: Sprich im Clearfell Encampment mit Leitis. Fehlt sie, prüfe im Dorf Ogham die Plattform beim Henker. Zieh den Hebel und sprich mit ihr.
   lohn: Skill Gem (Level 5)
+  gem: Skill Gem (Level 5)
+  quelle: Befreie Leitis nach dem Henker im Dorf Ogham. Sprich dort mit ihr, danach im Clearfell Encampment.
+  quest: The Trail of Corruption
 - LOHNT | Vor dem Schloss: Ausrüstung prüfen
   tun: Ab Level 10 gibt es bessere Flaschen, ab Level 11 bessere Brustrüstung beim Händler.
   warum: Der Endboss ist deutlich härter als alles bisher. Level 14 ist ein guter Wert.

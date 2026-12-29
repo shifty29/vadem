@@ -131,6 +131,9 @@ public class StagesTest {
     rig.click("Charakter");
     rig.rise("Talvi", "Ranger", 13, 15);
     same(1, rig.app.builds().stage(), "Ab Level 15 gilt die zweite, ohne Klick");
+    rig.has(false, "Neuen Skill einbauen Rapid Shot");
+    rig.zone("G1_14", 14, 6);
+    AdviceTest.expand(rig);
     rig.has(true, "Neuen Skill einbauen Rapid Shot");
     rig.click("Build Probe Ranger");
     rig.has(true, "Level 15-28 (Act 2) Gilt gerade.");

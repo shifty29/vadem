@@ -83,7 +83,7 @@ public final class App {
     session = new Session(guide, storage, settings, messages, logFile, this::onFocus, this::onUnsure, this::refresh);
     builds = new Builds(storage, settings, messages, tiers, this::hero, this::refresh);
     own = new Belongings(settings, this::hero, builds, tiers, gearCheck, this::refresh);
-    keys = new Keys(settings, this::onKey, this::onPress, this::refresh);
+    keys = new Keys(settings, this::onKey, this::onPress, this::keysChanged);
     opener = new Opener(programFolder, storage.folder(), messages, this::refresh);
     guideWindow = new GuideWindow(this);
     mapWindow = new MapWindow(this);
@@ -375,6 +375,12 @@ public final class App {
     if (allowed) settings.change(Map.of("gegenstaende", "1", "kopiertes", "1"));
     forgetCopy();
     keys.apply();
+    refresh();
+  }
+
+  private void keysChanged() {
+    panels.reset();
+    guideWindow.placeAtStart();
     refresh();
   }
 

@@ -172,9 +172,10 @@ public class BonusTest {
     go(rig, "G3_6_2");
     go(rig, "G3_7");
     go(rig, "G3_town");
-    same("Blackjaw, the Remnant töten", rig.app.route().openQuestion().title(), "Zuerst die Frage zur Resistenz gegen den nächsten Endboss");
+    Checks.check(rig.app.route().nearBoss() == null, "Von G3_7 aus liegt der Endboss noch zu weit weg");
+    same("Zweite Aufstiegsprüfung: Trial of Chaos", rig.app.route().openQuestion().title(), "Noch keine Bevorzugung der Bossresistenz");
     rig.click("Ja");
-    same("Zweite Aufstiegsprüfung: Trial of Chaos", rig.app.route().openQuestion().title(), "Danach die übrigen, auch sie nur zu Gebieten, die er gesehen hat");
+    same("Blackjaw, the Remnant töten", rig.app.route().openQuestion().title(), "Die Frage zum eigenen Bonus bleibt erhalten");
   }
 
   private static void skipped() throws Exception {

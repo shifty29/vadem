@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 /** Der Reiter „Charakter“: was ihn stärker macht, dazu eigene Seiten für Passivbaum, Skills, Ausrüstung, Boni und Build. */
 final class HeroTab {
-  private static final int MOST_TIPS = 5;
+  private static final int MOST_TIPS = 3;
   private static final int MOST_GOALS = 4;
   private static final int MOST_SOURCES = 3;
   /** So viele Level hält Ausrüstung in der Kampagne ungefähr. Danach fragt Vadem nach neuen Teilen. */
@@ -61,49 +61,43 @@ final class HeroTab {
   // ---------- Übersicht ----------
 
   private void overview() {
-    refreshButtons();
     var tips = app.advice().tips();
-    var boss = tips.stream().filter(t -> t.topic() == Advice.Topic.BOSS).toList();
     var show = tips.stream().filter(t -> t.topic() == Advice.Topic.SHOW).toList();
-    var rest = tips.stream().filter(t -> !boss.contains(t) && !show.contains(t)).toList();
-    if (!boss.isEmpty()) {
-      board.heading("Vor dem nächsten Boss");
-      window.tips(boss);
-    }
-    // Die Tipps zum Boss zählen mit, sonst wird die Seite gerade dann lang, wenn es eilig ist.
-    int most = window.isUnfolded(ALL_TIPS) ? rest.size() : Math.min(rest.size(), MOST_TIPS - boss.size());
-    if (!rest.isEmpty() || boss.isEmpty()) board.heading("Bringt am meisten");
-    if (rest.isEmpty() && boss.isEmpty()) {
-      board.text(show.isEmpty() ? "Gerade kein Tipp. Der nächste Levelaufstieg bringt neue."
+    var actions = tips.stream().filter(t -> t.topic() != Advice.Topic.SHOW).toList();
+    int most = window.isUnfolded(ALL_TIPS) ? actions.size() : Math.min(actions.size(), MOST_TIPS);
+    board.heading("Jetzt verbessern");
+    if (actions.isEmpty()) {
+      board.text(show.isEmpty() ? "Gerade kein Tipp zu den bekannten Teilen."
           : own.worn(GearCheck.Place.WEAPON) == null ? "Für einen Tipp fehlt noch deine Waffe."
           : "Zu den bekannten Teilen gibt es gerade keinen Tipp.", 13, false, Theme.TEXT);
-      board.gap(5);
-    }
-    window.tips(rest.subList(0, most));
-    if (most < rest.size()) board.link((rest.size() - most) + " weitere", window.unfold(ALL_TIPS));
-    board.gap(2);
-    board.heading(show.isEmpty() ? "Ausrüstung aktuell halten" : "Ausrüstung vervollständigen");
-    window.tips(show);
-    if (show.isEmpty()) newPiece();
-    board.gap(2);
+    } else board.highlight(() -> window.tips(actions.subList(0, most)));
+    int more = actions.size() - most;
+    if (more > 0) board.link(more == 1 ? "1 weiterer Tipp" : more + " weitere Tipps", window.unfold(ALL_TIPS));
+    else if (actions.size() > MOST_TIPS) board.link("Weniger zeigen", window.unfold(ALL_TIPS));
+    board.gap(4);
     board.heading("Dein Charakter");
+    refreshButtons();
+    window.sizeLink();
     var build = app.build();
     if (build != null) {
       var planned = planned(build);
-      link("baum", "Passivbaum", planned.stream().filter(app.progress().passives()::contains).count() + " von " + planned.size() + " Punkten aus dem Build");
+      link("baum", "Passivbaum", planned.isEmpty() ? "Keine Punkte für dieses Level vorgegeben" : planned.stream().filter(app.progress().passives()::contains).count() + " von " + planned.size() + " Punkten aus dem Build");
       link("skills", "Skills", String.join(", ", build.skills().stream().filter(s -> s.isFor(level())).map(s -> app.gems().name(s.id())).distinct().toList()));
     }
+    if (build == null && !own.skills().isEmpty()) link("skills", "Skills", "Eingelesene Stufen und Support Gems");
     int places = GearCheck.Place.USUAL.size();
     int missing = app.advice().missing().size();
     int taken = own.takenAt();
-    if (taken > 0) link(GuideWindow.IMPORT, "Charakter einlesen", "Zuletzt auf Level " + taken + (level() > taken ? ", du bist jetzt " + level() : ""));
-    if (!own.values().isEmpty()) link("werte", "Deine Werte", String.join(", ", valueLines().stream().filter(v -> v.name().equals("Leben") || v.name().equals("Schaden")).map(v -> v.name() + " " + v.text()).toList()));
+    if (taken > 0) board.text("Zuletzt auf Level " + taken + (level() > taken ? ", du bist jetzt " + level() : ""), 12.5, false, Theme.SOFT);
+    if (!own.values().isEmpty()) link("werte", "Deine Werte", String.join(", ", valueLines().stream().filter(v -> v.name().equals("Leben") || v.name().equals("Energy Shield")).map(v -> v.name() + " " + v.text()).toList()));
     link("teile", "Ausrüstung", missing == places ? "Noch nichts gezeigt" : missing == 0 ? "Alles bekannt" : missing == 1 ? "1 Teil kennt Vadem noch nicht" : missing + " Teile kennt Vadem noch nicht");
     var due = due();
     long got = due.stream().filter(app.progress()::isDone).count();
     int unclear = app.route().unclearBonuses().size();
     link("boni", "Dauerhafte Boni", due.isEmpty() ? "Bis hierher gab es noch keine" : unclear == 0 ? got + " von " + due.size() + " bis hierher geholt" : "Bis hierher " + got + " bestätigt, " + unclear + " unklar" + (due.size() - got - unclear > 0 ? ", " + (due.size() - got - unclear) + " offen" : ""));
     link(GuideWindow.BUILD, "Build", build != null ? build.name() : app.builds().all().isEmpty() ? "Keiner geladen" : "Noch keiner für diesen Charakter");
+    if (!show.isEmpty()) window.tips(show);
+    else newPiece();
   }
 
   /** Die beiden Wege, Vadem etwas Neues zu zeigen, immer nebeneinander: der kurze für einen Fund und der gründliche für alles. */
@@ -153,12 +147,16 @@ final class HeroTab {
     return String.format(Locale.GERMANY, "%,d", number);
   }
 
+  private boolean wrongTarget(Map<String, Integer> values) {
+    return values.getOrDefault("Gegner", 0) > values.getOrDefault(Belongings.LEVEL, 0) + Advice.LEVELS_FINE;
+  }
+
   private List<Line> valueLines() {
     var now = own.values();
     var before = own.valuesBefore();
     var out = new ArrayList<Line>();
     String damage = now.getOrDefault("CombinedDPS", 0) > 0 ? "CombinedDPS" : "TotalDPS";
-    if (now.getOrDefault(damage, 0) > 0) out.add(new Line("Schaden", amount(now, before, damage, " pro Sekunde")));
+    if (now.getOrDefault(damage, 0) > 0 && !wrongTarget(now)) out.add(new Line("Schaden", amount(now, wrongTarget(before) ? Map.of() : before, damage, " pro Sekunde")));
     var names = new LinkedHashMap<String, String>();
     names.put("Life", "Leben");
     names.put("EnergyShield", "Energy Shield");
@@ -184,9 +182,10 @@ final class HeroTab {
     board.heading("Deine Werte");
     board.text("Berechnet von Path of Building auf Level " + level + "." + (before.isEmpty() ? "" : " In Klammern: Unterschied zu Level " + before.get(Belongings.LEVEL) + "."), 13, false, Theme.TEXT);
     board.gap(4);
+    if (wrongTarget(own.values())) board.fact("pruefen", "PoB rechnet gegen Level " + own.values().get("Gegner") + ". Für deinen Schaden im Gebiet prüfe den benutzten Skill mit G.", Theme.WARN);
     for (var line : valueLines()) board.part(line.name(), line.text());
     board.gap(3);
-    board.text("Der Schaden gilt für den Skill, der in Path of Building ausgewählt war." + (level() > level ? " Du bist jetzt Level " + level() + ", für aktuelle Zahlen neu einlesen." : ""), 12.5, false, Theme.SOFT);
+    board.text((wrongTarget(own.values()) ? "Schaden für dieses Gegnerlevel ausgeblendet." : "Der Schaden gilt für den Skill, der in Path of Building ausgewählt war.") + (level() > level ? " Du bist jetzt Level " + level() + ", für aktuelle Zahlen neu einlesen." : ""), 12.5, false, Theme.SOFT);
     resistances();
     board.gap(6);
     board.buttons(List.of(new Board.Button("Charakter einlesen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT))));
@@ -270,12 +269,31 @@ final class HeroTab {
   // ---------- Skills ----------
 
   private void skillsPage() {
+    if (!own.skillLevels().isEmpty()) {
+      board.heading("Beim letzten Einlesen");
+      own.skillLevels().forEach((name, gem) -> board.part(name + " · Stufe " + gem, String.join(", ", own.skills().getOrDefault(name, List.of()))));
+    }
+    var step = app.advice().leitisStep();
+    boolean wantsFive = own.skillLevels().getOrDefault("Armour Piercing Rounds", 5) < 5
+        || app.build() != null && app.build().skills().stream().anyMatch(s -> s.isFor(level()) && app.gems().tier(s.id()) == 5
+            && app.gems().type(s.id()).equals("Skill") && !own.skills().containsKey(app.gems().name(s.id())));
+    if (step != null && app.route().act() == 1 && level() >= 14 && wantsFive) {
+      board.heading("Uncut Skill Gem · Stufe 5");
+      board.part("", app.advice().leitis(step));
+      boolean done = app.progress().isTicked(step);
+      board.link(done ? "Abholung zurücknehmen" : "Bei Leitis abgeholt", () -> window.forHero(() -> {
+        app.remember((done ? "offen " : "haken ") + step.key());
+        app.refresh();
+      }));
+      window.askWhoPlays();
+    }
     var build = app.build();
     if (build == null) {
       board.heading("Skills");
       noBuild();
       return;
     }
+    if (!app.builds().fits(build)) return;
     if (!own.skills().isEmpty()) {
       ownSkills(build);
       return;
@@ -420,7 +438,7 @@ final class HeroTab {
     if (wanted.isEmpty()) return;
     var route = app.route();
     var found = app.guide().sections().stream().filter(s -> s.act() == route.act() && app.progress().wasVisited(s.id())).flatMap(s -> s.steps().stream())
-        .filter(s -> !s.isStory() && app.progress().isOpen(s) && wanted.stream().anyMatch(id -> s.givesGem(app.gems().type(id), app.gems().tier(id)))).distinct().limit(MOST_SOURCES).toList();
+        .filter(s -> !s.key().equals(Advice.LEITIS) && !s.isStory() && app.progress().isOpen(s) && wanted.stream().anyMatch(id -> s.givesGem(app.gems().type(id), app.gems().tier(id)))).distinct().limit(MOST_SOURCES).toList();
     board.heading("Fundorte für Gems");
     board.text("Uncut Gems lassen alle Gegner fallen. Je höher das Gebiet, desto höher ihr Level." + (found.isEmpty() ? "" : " Sicher gibt es welche hier:"), 13, false, Theme.TEXT);
     board.gap(5);
@@ -431,10 +449,13 @@ final class HeroTab {
 
   private void gearPage() {
     board.heading("Ausrüstung");
+    window.sizeLink();
     if (!app.settings().mayReadItems()) {
       gearQuestion();
       if (own.takenAt() == 0) return;
     } else {
+      board.link("Mehrere Teile erfassen", window::startCapture);
+      window.askWhoPlays();
       board.text("Ein Teil prüfen", 13, true, Theme.TEXT);
       board.text(app.keys().howTo(), 13, false, Theme.TEXT);
       board.text("Gespeichert wird erst mit „Trage ich“ nach dem Vergleich.", 12.5, false, Theme.SOFT);
@@ -452,7 +473,28 @@ final class HeroTab {
       board.gap(5);
     }
     var worn = List.of(GearCheck.Place.values()).stream().filter(p -> own.worn(p) != null && app.gearCheck().bases().of(own.worn(p)) != null).toList();
-    if (!worn.isEmpty()) board.heading("Das trägst du");
+    if (!worn.isEmpty()) {
+      board.heading("Woran liegt es?");
+      var weapon = own.worn(GearCheck.Place.WEAPON);
+      var base = weapon == null ? null : app.gearCheck().bases().of(weapon);
+      if (base == null) board.part("Waffe", "Kopiere deine Hauptwaffe für den Vergleich.");
+      else {
+        var result = app.gearCheck().check(weapon, base, own.level());
+        String verdict = switch (result.verdict()) {
+          case GOOD -> "Für dein Level gut";
+          case CHECK -> "Im Detail prüfen";
+          case BAD -> "Schwach für dein Level";
+        };
+        board.part("Waffe", verdict + " · " + (weapon.damage() > 0 ? Math.round(weapon.damage()) + " Waffen-DPS" : result.summary()));
+      }
+      var gaps = app.advice().gaps();
+      board.part("Skills", app.build() == null ? "Kein Vergleichsbuild gewählt." : !app.builds().fits(app.build()) ? "Build passt nicht zur Klasse."
+          : own.skills().isEmpty() ? "Für den Buildvergleich Skills per PoB einlesen."
+          : gaps.isEmpty() ? "Keine erkannten Lücken im Skillplan. Das bewertet keine Rotation."
+          : "Im Skillplan prüfen – " + String.join(", ", gaps.stream().map(Advice.Gap::skill).toList()));
+      if (!gaps.isEmpty()) board.link("Skills vergleichen", () -> window.show(GuideWindow.Tab.HERO, "skills"));
+      board.heading("Das trägst du");
+    }
     for (var place : worn) wornCard(place);
     var missing = app.advice().missing();
     if (!missing.isEmpty()) {
@@ -508,7 +550,7 @@ final class HeroTab {
   private void gearQuestion() {
     board.text("Vadem prüft, ob deine Ausrüstung zu deinem Level passt, was besser wäre und woher du es bekommst.", 13, false, Theme.TEXT);
     board.part("Ablauf", app.keys().howTo() + " Nur bei diesem Tastendruck sieht Vadem einmal in die Zwischenablage.");
-    board.part("Merkt", "sich nur Teile, bei denen du auf „Trage ich“ klickst, und nur auf deinem PC. Das zuletzt kopierte Teil kannst du noch einmal ansehen, bis du ein anderes kopierst oder Vadem beendest.");
+    board.part("Merkt", "sich nur Teile, die du mit „Trage ich“ oder „Alle übernehmen“ bestätigst, und nur auf deinem PC. Das zuletzt kopierte Teil kannst du noch einmal ansehen, bis du ein anderes kopierst oder Vadem beendest.");
     board.gap(8);
     board.buttons(List.of(new Board.Button("Einschalten", Board.Look.MAIN, () -> app.allowItems(true))));
   }
@@ -520,6 +562,10 @@ final class HeroTab {
     boolean open = window.isOpen(place.name());
     board.card(new Board.Card(place.icon, item.name(), place.title + (item.name().contains(base.name()) ? "" : ", " + base.name()) + ": " + result.summary(), "", sign(result.verdict()), color(result.verdict())), open, () -> window.toggle(place.name()));
     if (open) {
+      String suggestion = app.advice().recommendation(place, item, result);
+      if (!suggestion.isEmpty()) board.part("", suggestion);
+      if (place.isWeapon() && result.verdict() == GearCheck.Verdict.GOOD)
+        for (String way : app.advice().upgrades(item, base, false)) board.part("", way);
       findings(result);
       board.gap(9);
       board.buttons(List.of(new Board.Button("Trage ich nicht mehr", Board.Look.SECOND, () -> own.wear(place, null))));
@@ -671,7 +717,7 @@ final class HeroTab {
     var unclear = app.route().unclearBonuses();
     for (var step : list) {
       boolean open = window.isOpen(step.key());
-      boolean done = app.progress().isDone(step);
+      boolean done = app.progress().isTicked(step);
       var todo = unclear.contains(step) ? step : app.route().todo(step);
       // Zwei verschiedene Bücher im selben Akt geben dasselbe. Erst der Name dahinter unterscheidet sie.
       boolean isTwice = app.route().bonuses().stream().anyMatch(s -> !s.equals(step) && s.section().act() == step.section().act() && s.get("lohn").equals(step.get("lohn")));

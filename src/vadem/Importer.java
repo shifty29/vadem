@@ -153,7 +153,7 @@ final class Importer {
 
   /** Aus dem Spiel kopiert und aus Path of Building liest sich dasselbe Teil etwas anders. Es zählen Name und Werte. */
   private static boolean isSame(Item now, Item next) {
-    return now.name().equals(next.name()) && GearCheck.compare(List.of(now), next).isEmpty();
+    return now.name().equals(next.name()) && now.quality() == next.quality() && now.sockets() == next.sockets() && now.runes().equals(next.runes()) && GearCheck.compare(List.of(now), next).isEmpty();
   }
 
   private void skills(Plan plan) {
@@ -164,6 +164,10 @@ final class Importer {
       if (!now.equals(next)) plan.add(Kind.KEPT, "Deine Skills: " + String.join(", ", now.keySet()));
     } else {
       list(plan, Kind.NEW, "Skills: ", next.keySet().stream().filter(s -> !now.containsKey(s)).toList());
+      var levels = app.own().skillLevels();
+      list(plan, Kind.REPLACED, "Gem-Stufe von ", plan.code().levels().entrySet().stream()
+          .filter(e -> now.containsKey(e.getKey()) && !e.getValue().equals(levels.get(e.getKey())))
+          .map(e -> e.getKey() + " auf " + e.getValue()).toList());
       list(plan, Kind.REPLACED, "Support Gems in ", next.keySet().stream().filter(s -> now.containsKey(s) && !now.get(s).equals(next.get(s))).toList());
       list(plan, Kind.GONE, "Skills: ", now.keySet().stream().filter(s -> !next.containsKey(s)).toList());
     }

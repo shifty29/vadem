@@ -199,6 +199,7 @@ public class KnownTest {
     app.own().wear(GearCheck.Place.LIFE_FLASK, new Item(GearTest.FLASK.replace("Medium", "Greater").replace("Mana", "Life")));
     app.own().wear(GearCheck.Place.AMULET, new Item("Item Class: Amulets\nRarity: Rare\nGrim Locket\nAmber Amulet\n--------\nItem Level: 15\n--------\n+30 to maximum Life\n+20% to Cold Resistance\n+20% to Fire Resistance\n"));
     rig.click("Jetzt");
+    Checks.check(app.advice().tips().stream().anyMatch(t -> t.topic() == Advice.Topic.UPGRADE), "Die Verbesserung der guten Waffe bleibt optional");
     same(List.of(), app.advice().beforeBoss().stream().map(Advice.Tip::title).toList(), "Nichts mehr offen");
     rig.has(true, "Deine Ausrüstung reicht für diesen Kampf, soweit Vadem sie kennt.");
     app.own().wear(GearCheck.Place.WEAPON, new Item(GearTest.CROSSBOW.replaceAll("[A-Za-z]+ Crossbow", "Unheard Contraption")));

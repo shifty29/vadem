@@ -144,6 +144,20 @@ final class Board extends JComponent {
     items.add(new Item(name, area, paint, click, slide, fixedHeight < 0));
   }
 
+  /** Rahmen um die ganze Gruppe. Aufklappbare Karten behalten ihre eigenen Flächen. */
+  void highlight(Runnable body) {
+    int first = items.size();
+    int top = y;
+    gap(5);
+    body.run();
+    int h = y - top;
+    items.add(first, new Item("", new Rectangle(0, top, width, h), (g, hot) -> {
+      fill(g, px(5), top, width - px(10), h, Theme.CARD);
+      g.setColor(Theme.alpha(Theme.GOLD, 0.75));
+      g.draw(new Rectangle2D.Double(px(5), top, width - px(10), h - 1));
+    }, null, null, fixedHeight < 0));
+  }
+
   void gap(double height) {
     y += px(height);
   }

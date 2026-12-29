@@ -57,6 +57,13 @@ final class ImportPage {
 
   /** Beim ersten Mal steht jeder Schritt da. Danach reicht der letzte Stand und eine Erinnerung, alles andere lässt sich aufklappen. */
   private void steps() {
+    board.heading("Ausrüstung ohne PoB");
+    board.text("Getragene Teile einzeln kopieren und gemeinsam bestätigen. Für Skills und Passivbaum unten den PoB-Code verwenden.", 13, false, Theme.TEXT);
+    if (app.settings().mayReadItems()) {
+      board.link("Mehrere Teile erfassen", window::startCapture);
+      window.askWhoPlays();
+    } else board.link("Gegenstände einschalten", () -> window.show(GuideWindow.Tab.HERO, "teile"));
+    board.heading("Mit Path of Building");
     if (app.own().takenAt() == 0) allSteps();
     else {
       int now = app.hero().level();

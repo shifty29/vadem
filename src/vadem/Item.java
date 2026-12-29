@@ -309,7 +309,7 @@ final class Item {
   private Set<String> own() {
     int start = 0;
     for (int i = 0; i < lines.size(); i++) if (lines.get(i).startsWith("Item Level: ")) start = i + 1;
-    return start == 0 ? Set.of() : lines.subList(start, lines.size()).stream().filter(l -> l.matches(".*\\d.*") && !l.endsWith(" (rune)")).collect(Collectors.toSet());
+    return start == 0 ? Set.of() : lines.subList(start, lines.size()).stream().filter(l -> l.matches(".*\\d.*") && !l.endsWith(" (rune)") && !l.startsWith("Quality: ")).collect(Collectors.toSet());
   }
 
   /** element ist Fire, Cold, Lightning oder Chaos. */
@@ -340,8 +340,9 @@ final class Item {
     return (int) sum("\\(Level (\\d+)\\)$");
   }
 
-  /** Wahr, wenn es Plätze für Runen hat und in keinem eine steckt. */
+  /** PoB nennt die eingesetzten Runen einzeln. Eine einzelne Rune kann mehrere Werte geben. */
   boolean hasFreeSocket() {
-    return has("^Sockets: S") && runes().isEmpty();
+    long installed = lines.stream().filter(s -> s.startsWith("Rune: ")).count();
+    return installed > 0 ? installed < sockets() : sockets() > 0 && runes().isEmpty();
   }
 }

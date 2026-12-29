@@ -70,6 +70,7 @@ public class AdviceTest {
 
   private static void window() throws Exception {
     var folder = Files.createTempDirectory("vadem");
+    manager(folder);
     var rig = rig(folder, "a");
     var app = rig.app;
 
@@ -112,8 +113,8 @@ public class AdviceTest {
     // Dieselbe Zahl steht schon am Reiter, deshalb gibt es keine zweite Zeile dafür.
     rig.has(false, " für diesen Kampf");
     rig.click("Charakter: " + before + " Tipps");
-    rig.has(true, "Bringt am meisten");
-    rig.has(true, "Ausrüstung vervollständigen");
+    rig.has(true, "Jetzt verbessern");
+    rig.has(true, "Dein Charakter");
     rig.has(false, "Vor dem nächsten Boss");
     rig.has(true, "Deine Ausrüstung zeigen");
     app.allowItems(true);
@@ -123,11 +124,12 @@ public class AdviceTest {
     rig.click("Crossbow ersetzen");
     rig.has(true, "Deine macht 20 Schaden pro Sekunde. Eine einfache Sturdy Crossbow ohne Zusätze schafft schon 26.");
     rig.has(true, "Woher Renly (Clearfell Encampment): Nach jedem Levelaufstieg gibt es neue Ware.");
+    expand(rig);
     rig.has(true, "Greater Mana Flask holen Una (Clearfell Encampment)");
     rig.click("Kälte-Resistenz erhöhen");
     rig.has(true, "Count Geonor macht viel Kälteschaden. Nach den bisher gezeigten Teilen hast du etwa 12 %, gut sind 25 %.");
     rig.has(true, "Woher Clearfell: Beira töten und ihren Kopf benutzen, gibt +10 % für immer.");
-    rig.has(true, "Una (Clearfell Encampment): Sapphire Ring, hat immer 20 bis 30 %.");
+    rig.has(true, "Una (Clearfell Encampment): Sapphire Ring, falls angeboten. Grundwert 20 bis 30 %.");
     Shots.save(Shots.shot(app, false), "tipps");
     var beira = bonus(app, "Kälte-Resistenz");
     app.remember("haken " + beira.key());
@@ -173,6 +175,89 @@ public class AdviceTest {
   }
 
   /** Die drei Gruppen auf der Seite des Charakters, und wie es weitergeht, wenn alle Teile bekannt sind. */
+  static void expand(Rig rig) {
+    rig.texts().stream().filter(t -> t.matches("[0-9]+ weitere(r Tipp| Tipps)")).findFirst().ifPresent(rig::click);
+  }
+
+  private static void manager(Path folder) throws Exception {
+    Files.writeString(Files.createDirectories(folder.resolve("manager/Builds")).resolve("Probe.build"), BUILD);
+    var rig = new Rig(folder.resolve("manager"), folder.resolve("manager.txt"), true);
+    var app = rig.app;
+    app.allowUpdates(false);
+    rig.zone("G1_13_1", 12, 1);
+    rig.rise("Test", "Mercenary", 13, 14);
+    app.own().wear(GearCheck.Place.BODY, new Item(SHIRT));
+    var source = app.advice().source("SkillGemRapidShot");
+    Checks.check(source != null && source.key().equals(Advice.LEITIS), "Leitis gibt die passende Gemme");
+    Checks.check(app.advice().leitis(source).contains("erst nach dem Henker"), "Vor dem Dorf kommt die Belohnung erst später");
+    Checks.check(app.advice().tips().stream().noneMatch(t -> t.where().contains("Rapid Shot")), "Ohne Quelle noch keine Aufforderung zum Umbau");
+    rig.zone("G1_13_2", 13, 2);
+    Checks.check(app.advice().tips().stream().noneMatch(t -> t.topic() == Advice.Topic.BOSS), "Level 14 beim Henker löst keine Geonor-Warnung aus");
+    rig.zone("G1_14", 14, 3);
+    rig.zone("G1_town", 14, 4);
+    Checks.check(app.advice().leitis(source).contains("unbestätigt"), "Stadtbesuch ist kein Beleg");
+    Checks.check(app.advice().tips().stream().anyMatch(t -> t.topic() == Advice.Topic.BOSS), "In der Stadt vor dem Schloss ist der Schutz relevant");
+    var next = new Item(SHIRT.replace("+12% to Cold Resistance", "+20 to Armour"));
+    Checks.check(Swap.of(app, GearCheck.Place.BODY, next).stream().anyMatch(e -> e.text().contains("12 Prozentpunkte Kälte")), "Rüstungsgewinn kostet Schutz vor Geonor");
+    var window = app.guideWindow();
+    window.show(GuideWindow.Tab.HERO, "skills");
+    rig.click("Bei Leitis abgeholt");
+    rig.has(true, "als abgeholt markiert");
+    rig.click("Abholung zurücknehmen");
+    rig.has(true, "Abholung unbestätigt");
+    app.allowItems(true);
+    window.show(GuideWindow.Tab.HERO, "teile");
+    int narrow = window.window().bounds().width;
+    rig.click("Großansicht");
+    Checks.check(window.window().bounds().width > narrow, "Großansicht im selben Fenster");
+    rig.click("Mehrere Teile erfassen");
+    app.showItem(Copied.of(GearTest.CROSSBOW));
+    app.showItem(Copied.of(GearTest.OLD_CROSSBOW));
+    rig.has(true, "Waffe ist schon belegt");
+    app.showItem(Copied.of(GearTest.RING));
+    app.showItem(Copied.of(GearTest.RING));
+    rig.has(true, "Schon erfasst");
+    rig.has(true, "Vorschau · 2");
+    Checks.check(app.own().worn(GearCheck.Place.WEAPON) == null, "Keine Änderung vor Bestätigung");
+    rig.click("Verwerfen");
+    Checks.check(app.own().worn(GearCheck.Place.RING) == null, "Abbruch übernimmt keinen Ring");
+    rig.click("Mehrere Teile erfassen");
+    app.showItem(Copied.of(GearTest.CROSSBOW));
+    app.showItem(Copied.of(GearTest.RING));
+    app.showItem(Copied.of(GearTest.BOOTS));
+    rig.click("Ring rechts ist leer");
+    Checks.check(!app.own().isBare(GearCheck.Place.RING2), "Unbekannt bleibt bis zur Bestätigung unbekannt");
+    Shots.save0(app, "sammeln");
+    rig.click("Alle übernehmen");
+    Checks.check(app.own().isBare(GearCheck.Place.RING2), "Explizit leerer Ringplatz übernommen");
+    rig.has(true, "Für dein Level gut");
+    rig.has(true, "51 Waffen-DPS");
+    Checks.check(app.own().worn(GearCheck.Place.BODY).life() == 30 && app.own().worn(GearCheck.Place.RING) != null && app.own().worn(GearCheck.Place.BOOTS) != null, "Nur bestätigte Plätze ändern sich");
+    rig.click("Heavy Sturdy Crossbow");
+    rig.has(true, "Whetstone");
+    rig.has(true, "Smithing Tools");
+    Shots.save0(app, "ausruestungsmanager");
+    rig.click("Schmale Ansicht");
+    same(narrow, window.window().bounds().width, "Breite wiederhergestellt");
+    rig.click("Charakter");
+    Shots.save0(app, "charakter-manager");
+    window.show(GuideWindow.Tab.HERO, "teile");
+    rig.click("Mehrere Teile erfassen");
+    app.showItem(Copied.of(GearTest.OLD_CROSSBOW));
+    app.allowItems(false);
+    app.allowItems(true);
+    rig.has(false, "Alle übernehmen");
+    Checks.check(app.own().worn(GearCheck.Place.WEAPON).damage() > 50, "Entzug der Erlaubnis verwirft die Vorschau");
+    window.startCapture();
+    app.showItem(Copied.of(GearTest.OLD_CROSSBOW));
+    rig.line("Async connecting to fra.login.pathofexile2.com:21267");
+    rig.zone("G1_4", 5, 6);
+    rig.line(": Nova (Ranger) is now level 7");
+    rig.click("Ja");
+    rig.has(false, "Alle übernehmen");
+    Checks.check(app.own().worn(GearCheck.Place.WEAPON) == null, "Kein Übertrag beim Charakterwechsel");
+  }
+
   private static void groups(Path folder) throws Exception {
     var rig = rig(folder, "gruppen");
     var app = rig.app;
@@ -184,13 +269,13 @@ public class AdviceTest {
     app.own().wear(GearCheck.Place.BODY, new Item(SHIRT));
     app.own().wear(GearCheck.Place.BOOTS, new Item(GearTest.BARE_BOOTS));
     rig.click("Charakter");
-    order(rig, "Vor dem nächsten Boss", "Kälte-Resistenz erhöhen", "Bringt am meisten", "Crossbow ersetzen", "Ausrüstung vervollständigen", "Die restlichen Teile zeigen", "Dein Charakter");
-    // Mit dem Tipp zum Boss sind es fünf, dahinter steht, wie viele fehlen
-    int others = app.advice().beforeBoss().size() - 1;
-    Checks.check(others > 4, "Genug Tipps für die Probe: " + titles(app.advice().tips()));
-    rig.has(true, (others - 4) + " weitere");
+    order(rig, "Jetzt verbessern", "Crossbow ersetzen", "5 Punkte im Passivbaum verteilen", "Stiefel mit Lauftempo holen", "Dein Charakter", "Die restlichen Teile zeigen");
+    int others = app.advice().beforeBoss().size() - 3;
+    Checks.check(others >= 2, "Genug Tipps für die Probe: " + titles(app.advice().tips()));
+    rig.has(true, others + " weitere");
     rig.has(false, app.advice().beforeBoss().getLast().title());
-    rig.click("1 weitere");
+    rig.click(others + " weitere");
+    order(rig, "Jetzt verbessern", "Crossbow ersetzen", "Kälte-Resistenz erhöhen", "Greater Mana Flask holen", "Dein Charakter");
     rig.has(true, app.advice().beforeBoss().getLast().title());
     rig.has(false, "weitere");
     rig.has(false, "Neues Teil vergleichen");
@@ -200,7 +285,7 @@ public class AdviceTest {
     for (var place : GearCheck.Place.values()) if (app.own().worn(place) == null) app.settings().set("teil.Talvi." + place.name().toLowerCase(), "nichts");
     app.refresh();
     Checks.check(app.advice().missing().isEmpty(), "Nichts unbekannt: " + app.advice().missing());
-    order(rig, "Bringt am meisten", "Ausrüstung aktuell halten", "Neues Teil vergleichen", "Dein Charakter");
+    order(rig, "Jetzt verbessern", "Dein Charakter", "Neues Teil vergleichen");
     rig.has(false, "Ausrüstung vervollständigen");
     rig.has(true, "Strg+C im Spiel");
     Checks.check(app.advice().tips().stream().noneMatch(t -> t.topic() == Advice.Topic.SHOW) && before > 0, "Kein Tipp zum Zeigen mehr");
@@ -307,9 +392,15 @@ public class AdviceTest {
     rig.click("Charakter");
     rig.has(false, "Neuen Skill einbauen");
     rig.line(": Talvi (Ranger) is now level 14");
-    rig.has(true, "Neuen Skill einbauen Rapid Shot, aus einem Uncut Skill Gem");
+    rig.has(false, "Neuen Skill einbauen Rapid Shot");
+    rig.zone("G1_13_2", 13, 61);
+    rig.has(false, "Neuen Skill einbauen Rapid Shot");
+    rig.zone("G1_14", 14, 62);
+    expand(rig);
+    rig.has(true, "Neuen Skill einbauen Rapid Shot, Stufe 5 · Abholung bei Leitis prüfen");
     rig.click("Skills Fragmentation Rounds, Rapid Shot");
-    rig.has(true, "Rapid Shot (neu) Rechtsklick auf einen Uncut Skill Gem mit Level 5 oder höher, dann Rapid Shot auswählen. Support Gems: Multishot I, Fire Attunement.");
+    rig.has(true, "Rapid Shot (neu)");
+    rig.has(true, "Rechtsklick auf einen Uncut Skill Gem mit Level 5 oder höher, dann Rapid Shot auswählen. Support Gems: Multishot I, Fire Attunement.");
     rig.has(true, "Fundorte für Gems");
     rig.has(true, "Das kommt ab Level 16");
     Shots.save(Shots.shot(rig.app, true), "skills");
@@ -320,6 +411,7 @@ public class AdviceTest {
     rig.line(": Talvi (Ranger) is now level 15");
     rig.has(false, "Neuen Skill einbauen");
     rig.line(": Talvi (Ranger) is now level 21");
+    expand(rig);
     rig.has(true, "Neuen Skill einbauen Herald of Ash, aus einem Uncut Spirit Gem");
     rig.click("Skills Rapid Shot");
     rig.has(true, "Rapid Shot (geändert) Support Gems: Multishot II, Fresh Clip. Nimm heraus: Multishot I, Fire Attunement.");

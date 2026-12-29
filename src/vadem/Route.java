@@ -453,7 +453,7 @@ record Route(Guide guide, Progress progress) {
     var lead = progress.aim() == null ? null : lead();
     var open = unclearBonuses().stream().filter(s -> !s.get("frage").isEmpty() && !waiting.contains(s) && (lead == null || !s.equals(lead.step())) && !progress.isUndecided(s) && !progress.isBeforeLog(guide.placeOf(s))).toList();
     // Was gegen den Endboss des Akts hilft, ist zuerst dran.
-    var boss = boss();
+    var boss = nearBoss();
     var elements = boss == null ? List.<String>of() : List.of(boss.get("check").split(", "));
     return open.stream().filter(s -> elements.stream().anyMatch(e -> s.get("lohn").contains(e + "-Resistenz"))).findFirst().or(() -> open.stream().findFirst()).orElse(null);
   }
@@ -535,6 +535,19 @@ record Route(Guide guide, Progress progress) {
 
   private boolean wasThere(Guide.Section section) {
     return progress.isPassed(section) || progress.wasVisited(section.id());
+  }
+
+  /** Nur im Zielgebiet oder direkt davor. In der Stadt gilt der letzte Ausflug, auch nach einem Tod. */
+  Guide.Step nearBoss() {
+    var boss = boss();
+    if (boss == null) return null;
+    String field = isInTown() ? progress.lastField() : progress.zone;
+    if (field.isEmpty()) return null;
+    if (field.equals(boss.section().id())) return boss;
+    if (!field.equals(boss.section().get("von"))) return null;
+    boolean fight = guide.sections().stream().filter(s -> s.id().equals(field)).flatMap(s -> s.steps().stream())
+        .anyMatch(s -> s.isStory() && !s.get("boss").isEmpty() && progress.isOpen(s));
+    return fight ? null : boss;
   }
 
   /** Der Endboss des Akts, solange er lebt, sonst null. */

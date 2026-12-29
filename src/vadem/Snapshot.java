@@ -25,7 +25,7 @@ import java.util.zip.Inflater;
  * Skills, die der Code nennt, aber ohne lesbaren Namen. values ist, was Path of Building ausgerechnet und mitgeschrieben hat, dazu unter
  * PENALTY, wie viel es dabei von den Resistenzen abgezogen hat.
  */
-record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken, Map<String, List<String>> skills, int blurred, Map<String, Integer> values) {
+record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken, Map<String, List<String>> skills, int blurred, Map<String, Integer> values, Map<String, Integer> levels) {
   static final String PENALTY = "Abzug";
   /** Diese Zahlen von Path of Building benutzt Vadem, in der Reihenfolge, in der es sie zeigt. */
   static final List<String> VALUES = List.of("CombinedDPS", "TotalDPS", "Life", "EnergyShield", "Mana", "Spirit", "SpiritUnreserved", "Armour", "Evasion",
@@ -87,8 +87,9 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     var broken = EnumSet.noneOf(GearCheck.Place.class);
     gear(xml, bases, gear, empty, broken);
     var skills = new LinkedHashMap<String, List<String>>();
-    int blurred = skills(xml, skills);
-    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred, values(xml));
+    var levels = new LinkedHashMap<String, Integer>();
+    int blurred = skills(xml, skills, levels);
+    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred, values(xml), levels);
   }
 
   /** Was Path of Building ausgerechnet hat. Leer, wenn der Code keine Resistenzen nennt, denn dann hat es nichts gerechnet. */
@@ -101,7 +102,17 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     }
     if (!out.keySet().containsAll(List.of("FireResist", "ColdResist", "LightningResist"))) return Map.of();
     String config = chosen(xml, "Config", "activeConfigSet", "ConfigSet");
-    var penalty = PENALTY_INPUT.matcher(config.isEmpty() ? String.join("", all(xml, "Config").stream().map(c -> c[1]).toList()) : config);
+    if (config.isEmpty() && all(xml, "ConfigSet").isEmpty()) config = String.join("", all(xml, "Config").stream().map(c -> c[1]).toList());
+    var penalty = PENALTY_INPUT.matcher(config);
+    var target = Pattern.compile("<(?:Input|Placeholder)\\b[^>]*>").matcher(config);
+    int fallback = 0;
+    while (target.find()) {
+      var attr = attributes(target.group());
+      if (!"enemyLevel".equals(attr.get("name"))) continue;
+      fallback = number(attr.get("number"));
+      if (target.group().startsWith("<Input")) break;
+    }
+    if (fallback > 0) out.put("Gegner", fallback);
     out.put(PENALTY, penalty.find() ? Integer.parseInt(penalty.group(1)) : USUAL_PENALTY);
     return out;
   }
@@ -173,22 +184,31 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
   }
 
   /** Sammelt die Skills und gibt zurück, wie viele sich nicht benennen ließen. */
-  private static int skills(String xml, Map<String, List<String>> out) {
+  private static int skills(String xml, Map<String, List<String>> out, Map<String, Integer> levels) {
     int blurred = 0;
     for (var group : all(chosen(xml, "Skills", "activeSkillSet", "SkillSet"), "Skill")) {
       var about = attributes(group[0]);
       if (about.getOrDefault("enabled", "").equals("false") || about.containsKey("source") || about.getOrDefault("removed", "").equals("true")) continue;
       String skill = "";
+      int level = 0;
       var supports = new ArrayList<String>();
       for (var gem : all(group[1], "Gem")) {
         var values = attributes(gem[0]);
         String name = values.getOrDefault("nameSpec", "");
         if (name.isEmpty() || values.getOrDefault("enabled", "").equals("false")) continue;
         if (values.getOrDefault("skillId", "").startsWith("Support")) supports.add(name);
-        else if (skill.isEmpty()) skill = name;
+        else if (skill.isEmpty()) {
+          skill = name;
+          level = number(values.get("level"));
+        }
       }
-      if (!skill.isEmpty()) out.merge(skill, supports, (a, b) -> a.size() >= b.size() ? a : b);
-      else if (all(group[1], "Gem").stream().anyMatch(g -> attributes(g[0]).getOrDefault("nameSpec", "").isEmpty())) blurred++;
+      if (!skill.isEmpty()) {
+        if (!out.containsKey(skill) || out.get(skill).size() < supports.size()) {
+          out.put(skill, supports);
+          if (level > 0 && level <= 40 && skill.matches("[^;=|>\\t\\r\\n]+")) levels.put(skill, level);
+          else levels.remove(skill);
+        }
+      } else if (all(group[1], "Gem").stream().anyMatch(g -> attributes(g[0]).getOrDefault("nameSpec", "").isEmpty())) blurred++;
     }
     return blurred;
   }
@@ -236,7 +256,8 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     for (String line : lines) {
       int colon = line.indexOf(": ");
       String key = colon < 0 ? "" : line.substring(0, colon);
-      if (inMods) mods.add(mod(line));
+      if (line.equals("Corrupted")) mods.add(line);
+      else if (inMods) mods.add(mod(line));
       else if (key.equals("Rarity")) {
         String rarity = line.substring(colon + 2);
         if (!rarity.isEmpty()) out.add("Rarity: " + rarity.charAt(0) + rarity.substring(1).toLowerCase());
@@ -248,7 +269,13 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
           case "LevelReq" -> {
             if (number(line.substring(colon + 2)) > 0) out.add("Requires: Level " + line.substring(colon + 2));
           }
-          case "Quality" -> quality = number(line.substring(colon + 2));
+          case "Quality" -> {
+            quality = number(line.substring(colon + 2));
+            if (quality > 0) out.add("Quality: +" + quality + "%");
+          }
+          case "Rune" -> {
+            if (!line.equals("Rune: None")) out.add(line);
+          }
           case "Implicits" -> inMods = true;
           default -> { }
         }

@@ -210,16 +210,23 @@ final class Swap {
     else if (free < less) stop("spirit", "Danach fehlen dir " + about() + (less - Math.max(0, free)) + " Spirit. Ein dauerhafter Skill geht dann aus.");
   }
 
-  /** Nur wenn Vadem die Resistenzen kennt, und nur, wenn eine damit unter das fällt, was in diesem Akt gut ist. */
+  /** Bei lückenhaften Daten vor einem Boss nur den Verlust nennen. Sonst das Unterschreiten des Richtwerts prüfen. */
   private void resistances() {
     var advice = app.advice();
-    if (!advice.knowsResistances()) return;
+    var boss = app.route().nearBoss();
+    boolean known = advice.knowsResistances();
+    if (!known && boss == null) return;
     int wanted = advice.wantedResistance();
     for (String[] element : GearCheck.ELEMENTS) {
       if (element[1].equals("Chaos")) continue;
       int change = next.resistance(element[0]) - gone.stream().mapToInt(i -> i.resistance(element[0])).sum();
       int now = advice.resistance(element);
-      if (change >= 0 || now < wanted || now + change >= wanted) continue;
+      if (change >= 0) continue;
+      if (boss != null && boss.get("check").contains(element[1]) && (!known || now < wanted)) {
+        note(element[2], "Für " + boss.title().replace(" töten", "") + " verlierst du " + -change + " Prozentpunkte " + element[1] + "-Resistenz. Prüfe den Gesamtwert mit C.");
+        continue;
+      }
+      if (!known || now < wanted || now + change >= wanted) continue;
       note(element[2], element[1] + "-Resistenz danach etwa " + (now + change) + " %. Gut sind hier " + wanted + " %.");
     }
   }
