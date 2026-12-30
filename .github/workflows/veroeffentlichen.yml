@@ -2,6 +2,7 @@ name: Veröffentlichen
 on:
   push:
     tags: ['v*']
+    branches: ['release/v1.22.0']
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,6 +16,15 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Geprüften Stand für den Installer festlegen
+        if: github.ref == 'refs/heads/release/v1.22.0'
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD^) -ne "2029e79b0bb36cc7c26de04d9ba64396c3bc7867") { throw "Unerwarteter Ausgangsstand" }
+          git diff --exit-code HEAD^ HEAD -- . ":(exclude).github/workflows/veroeffentlichen.yml"
+          if ($LASTEXITCODE -ne 0) { throw "Unerwartete Build-Änderung" }
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -36,6 +46,12 @@ jobs:
         with:
           name: Vadem-Setup
           path: bau/Vadem-Setup.exe*
+      - name: Geprüfte Version 1.22.0 veröffentlichen
+        if: github.ref == 'refs/heads/release/v1.22.0'
+        run: gh release create v1.22.0 bau/Vadem-Setup.exe bau/Vadem-Setup.exe.sha256 --target 2029e79b0bb36cc7c26de04d9ba64396c3bc7867 --title "Vadem 1.22.0" --notes-file docs/neuigkeiten.md
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Release anlegen
         if: startsWith(github.ref, 'refs/tags/v')
         run: gh release create $env:GITHUB_REF_NAME bau/Vadem-Setup.exe bau/Vadem-Setup.exe.sha256 --title "Vadem $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file docs/neuigkeiten.md
