@@ -15,9 +15,26 @@ import java.util.Set;
 final class SkillRules {
   private record Rule(List<String> weapons, List<Set<String>> parts, String needs, String excludes, String adds, String family) {}
   private final Map<String, Rule> rules = new HashMap<>();
+  private final Map<String, double[]> hits = new HashMap<>();
+
+  double multiplier(String skill, int level) {
+    var values = hits.get(skill);
+    return values != null && level > 0 && level <= values.length ? values[level - 1] : 0;
+  }
+
+  boolean has(String skill, String tag) {
+    var rule = rules.get(skill);
+    return rule != null && rule.parts.stream().anyMatch(part -> part.contains(tag));
+  }
 
   SkillRules(Path file) throws IOException {
     if (!Files.isRegularFile(file)) return; // Auch ältere Datenpakete bleiben lesbar.
+    var table = file.resolveSibling("treffer.txt");
+    if (Files.isRegularFile(table)) for (String line : Files.readAllLines(table)) {
+      if (line.isBlank() || line.startsWith("#")) continue;
+      String[] c = line.split("\\|", 2);
+      hits.put(c[0], java.util.Arrays.stream(c[1].split(",")).mapToDouble(Double::parseDouble).toArray());
+    }
     for (String line : Files.readAllLines(file)) {
       if (line.isBlank() || line.startsWith("#")) continue;
       String[] c = line.split("\\|", -1);

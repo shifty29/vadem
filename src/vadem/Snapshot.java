@@ -45,7 +45,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
   /** Grenzen einer Zeile, die Path of Building selbst zusammensetzt: {range:0.4}+(10-20) to maximum Life. */
   private static final Pattern LIMITS = Pattern.compile("\\((-?[\\d.]+)-(-?[\\d.]+)\\)");
   private static final Pattern MARK = Pattern.compile("\\{([^{}]*)}");
-  private static final Map<String, GearCheck.Place> SLOTS = Map.ofEntries(Map.entry("Weapon 1", GearCheck.Place.WEAPON), Map.entry("Weapon 2", GearCheck.Place.OFFHAND),
+  static final Map<String, GearCheck.Place> SLOTS = Map.ofEntries(Map.entry("Weapon 1", GearCheck.Place.WEAPON), Map.entry("Weapon 2", GearCheck.Place.OFFHAND),
       Map.entry("Helmet", GearCheck.Place.HELMET), Map.entry("Body Armour", GearCheck.Place.BODY), Map.entry("Gloves", GearCheck.Place.GLOVES), Map.entry("Boots", GearCheck.Place.BOOTS),
       Map.entry("Belt", GearCheck.Place.BELT), Map.entry("Amulet", GearCheck.Place.AMULET), Map.entry("Ring 1", GearCheck.Place.RING), Map.entry("Ring 2", GearCheck.Place.RING2),
       Map.entry("Flask 1", GearCheck.Place.LIFE_FLASK), Map.entry("Flask 2", GearCheck.Place.MANA_FLASK), Map.entry("Charm 1", GearCheck.Place.CHARM),
@@ -127,6 +127,8 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     var skills = new LinkedHashMap<String, List<String>>();
     var levels = new LinkedHashMap<String, Integer>();
     var stats = new LinkedHashMap<>(values(xml));
+    int weaponSet = number(attributes(first(xml, "Items")).get("weaponSet"));
+    if (!stats.isEmpty() && weaponSet >= 1 && weaponSet <= 3) stats.put("Waffensatz", weaponSet);
     int main = number(build.getOrDefault("mainSocketGroup", build.get("mainSkillIndex")));
     int blurred = skills(xml, skills, levels, main, stats);
     return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred, stats, levels);
@@ -205,13 +207,13 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
 
   // ---------- Aufbau der Datei ----------
 
-  private static String first(String xml, String tag) {
+  static String first(String xml, String tag) {
     var match = Pattern.compile("<" + tag + "\\b([^>]*)>").matcher(xml);
     return match.find() ? match.group(1) : "";
   }
 
   /** Alle Abschnitte dieser Art: vorn die Angaben, dahinter der Inhalt. Dieselbe Art steht nie in sich selbst. */
-  private static List<String[]> all(String xml, String tag) {
+  static List<String[]> all(String xml, String tag) {
     var out = new ArrayList<String[]>();
     var match = Pattern.compile("<" + tag + "\\b([^>]*?)(/?)>").matcher(xml);
     while (match.find()) {
@@ -225,7 +227,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     return out;
   }
 
-  private static Map<String, String> attributes(String text) {
+  static Map<String, String> attributes(String text) {
     var out = new HashMap<String, String>();
     var match = ATTRIBUTE.matcher(text);
     while (match.find()) out.put(match.group(1), plain(match.group(2)));
@@ -241,7 +243,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
   }
 
   /** Der ausgewählte von mehreren Sätzen, sonst der erste. */
-  private static String chosen(String xml, String list, String key, String tag) {
+  static String chosen(String xml, String list, String key, String tag) {
     var sets = all(xml, tag);
     if (sets.isEmpty()) return "";
     String wanted = attributes(first(xml, list)).getOrDefault(key, "1");

@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  */
 final class Belongings {
   /** Womit alle Einträge beginnen, die zu einem Charakter gehören. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann ziehen sie um. */
-  static final List<String> KINDS = List.of("teil.", "waffe.", "ziel.", "skills.", "gems.", "gemstufen.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.", "seit.");
+  static final List<String> KINDS = List.of("teil.", "waffe.", "fokus.", "ziel.", "skills.", "gems.", "gemstufen.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.", "seit.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
   private static final Pattern OLD_NOTE = Pattern.compile(" ¶ \\s*Note:[^¶\t]*(?= ¶ |\t|$)");
@@ -183,6 +183,15 @@ final class Belongings {
   }
 
   // ---------- Skills ----------
+
+  String focus() {
+    return settings.get("fokus." + name(), "");
+  }
+
+  void focus(String skill) {
+    settings.set("fokus." + name(), skill);
+    changed.run();
+  }
 
   /** Welche Support Gems in welchem Skill stecken, leer wenn es nicht bekannt ist. */
   Map<String, List<String>> skills() {

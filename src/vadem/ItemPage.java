@@ -178,6 +178,7 @@ final class ItemPage {
     }
     needs(item);
     if (item.isUnidentified()) return;
+    if (!app.own().skills().isEmpty() && !places.isEmpty()) board.link("Skill-Schaden vergleichen", () -> window.show(GuideWindow.Tab.HERO, BuildPage.DAMAGE));
     if (window.isAsking()) return;
     board.gap(5);
     if (!places.isEmpty()) window.more(Advice.pageFor(places.getFirst().icon));
@@ -196,7 +197,7 @@ final class ItemPage {
   }
 
   /** Wohin das Teil bei diesem Charakter passt. Eine Waffe gehört zuerst dorthin, wo er schon eine derselben Art trägt, auch in einem anderen Waffensatz. */
-  private List<GearCheck.Place> places(Bases.Base base) {
+  List<GearCheck.Place> places(Bases.Base base) {
     if (base.place().equals("waffe")) {
       var same = Stream.of(GearCheck.Place.values()).filter(p -> (p.isWeapon() || p.isOffhand() && isOneHanded(base)) && kindAt(p).equals(base.kind())).toList();
       var second = kindAt(GearCheck.Place.OFFHAND);
@@ -329,6 +330,19 @@ final class ItemPage {
         : better == changes.size() ? (stops ? "Bessere Werte als " : "Besser als ") + mine + ":" : better == 0 ? "Schlechter als " + mine + ":" : "Teils besser, teils schlechter als " + mine + ":");
     String decision = decision(now, item, lost, usable, place, changes, !open.isEmpty());
     if (!decision.isEmpty()) board.part("Entscheidung" + where, decision);
+    if (usable && !changes.isEmpty()) {
+      var analysis = new BuildAnalysis(app);
+      if (!analysis.focus.isEmpty()) {
+        var delta = analysis.swap(app, place, item);
+        if (delta != null) {
+          board.gap(6);
+          board.text(analysis.focus + " · Stufe " + analysis.level + " · " + BuildAnalysis.set(delta.hand()), 13, true, Theme.GOLD);
+          board.gap(5);
+          BuildPage.bars(board, "Getragen", "Fund", delta.before().result(), delta.after().result(), "pro Treffer");
+          board.text("Teilrechnung ohne Tempo, Nachladen und weitere Boni. Keine Gesamt-DPS.", 12.5, false, Theme.SOFT);
+        }
+      }
+    }
     for (var change : changes) board.fact(change.icon(), change.text(), change.better() ? Theme.GOOD : Theme.WARN);
     for (int i = 0; i < open.size(); i++) board.part(i == 0 ? "Offen" : " ", open.get(i));
   }

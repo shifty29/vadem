@@ -1,0 +1,265 @@
+package vadem;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** Eigener Arbeitsbereich für den geladenen Guide und die Figur. Kein zweites Spielprofil. */
+final class BuildPage {
+  static final String SKILLS = "analyse-skills", TREE = "analyse-baum", DAMAGE = "analyse-schaden";
+  private final App app;
+  private final GuideWindow window;
+  private final Board board;
+  private Hero owner;
+  private String node = "";
+  private PoBPair.Sample first, second;
+  private String trouble = "";
+
+  BuildPage(App app, GuideWindow window, Board board) {
+    this.app = app;
+    this.window = window;
+    this.board = board;
+  }
+
+  static boolean isPage(String page) {
+    return SKILLS.equals(page) || TREE.equals(page) || DAMAGE.equals(page);
+  }
+
+  void checkOwner() {
+    if (owner == app.hero()) return;
+    owner = app.hero();
+    node = "";
+    clear();
+  }
+
+  private void clear() {
+    first = second = null;
+    trouble = "";
+  }
+
+  private void go(String page) {
+    window.show(GuideWindow.Tab.HERO, page);
+  }
+
+  void build(String page) {
+    checkOwner();
+    var guide = app.build();
+    var analysis = new BuildAnalysis(app);
+    board.heading(guide == null ? "Build-Analyse · Eigene Figur" : guide.name());
+    var about = new ArrayList<String>();
+    if (guide != null && !guide.type().isBlank()) about.add(guide.type());
+    else if (!app.hero().type().isBlank()) about.add(app.hero().type());
+    if (app.own().level() > 0) about.add("Level " + app.own().level());
+    if (guide != null && guide.stages() != null && app.builds().stage() >= 0)
+      about.add(guide.stages().all().get(app.builds().stage()).name());
+    if (guide != null && !guide.author().isBlank()) about.add("von " + guide.author());
+    if (!about.isEmpty()) board.text(String.join(" · ", about), 13, false, Theme.SOFT);
+    board.gap(7);
+    board.tabs(List.of(new Board.Choice("Spielweise", page.equals(SKILLS), () -> go(SKILLS)),
+        new Board.Choice("Passivbaum", page.equals(TREE), () -> go(TREE)),
+        new Board.Choice("Schaden", page.equals(DAMAGE), () -> go(DAMAGE))));
+    board.gap(8);
+    if (page.equals(TREE)) tree(guide);
+    else if (page.equals(DAMAGE)) damage(analysis);
+    else skills(guide, analysis);
+    board.gap(9);
+    board.buttons(List.of(new Board.Button(guide == null ? "Build laden" : "Build verwalten", Board.Look.SECOND, () -> go(GuideWindow.BUILD)),
+        new Board.Button("Charakter einlesen", Board.Look.SECOND, () -> go(GuideWindow.IMPORT)),
+        new Board.Button("Ausrüstung", Board.Look.SECOND, () -> go("teile"))));
+  }
+
+  private void picker(BuildAnalysis a) {
+    if (a.focus.isEmpty()) return;
+    board.text(a.source + " · " + a.style(), 13.5, true, Theme.GOLD);
+    board.gap(6);
+    var levels = app.own().skillLevels();
+    board.tiles(a.names.stream().map(s -> {
+      boolean planned = a.planned.containsKey(s), mine = a.actual.containsKey(s);
+      String note = mine ? planned ? "Figur und Build" : "Figur" : "Build";
+      if (levels.containsKey(s)) note += " · St. " + levels.get(s);
+      return new Board.Tile("skill-gem", s, note, mine ? planned ? Theme.GOOD : Theme.LEAGUE : Theme.GOLD,
+          s.equals(a.focus), () -> app.own().focus(s));
+    }).toList(), 4);
+    if (app.own().focus().equals(a.focus)) board.link("Auswahl zurücksetzen", () -> app.own().focus(""));
+  }
+
+  private Board.Tile step(BuildAnalysis a, String number, String skill) {
+    boolean present = a.actual.containsKey(skill);
+    return new Board.Tile("skill-gem", number + " · " + skill, present ? "Eingelesen" : "Nur im Guide",
+        present ? Theme.GOOD : Theme.GOLD, a.focus.equals(skill), () -> app.own().focus(skill));
+  }
+
+  private void skills(Build guide, BuildAnalysis a) {
+    if (a.focus.isEmpty()) {
+      board.text(guide == null ? "Lade einen Guide oder lies deine Figur ein, um ihre Skills zu sehen." : "Für diese Stufe sind keine Skills bekannt. Der Passivbaum lässt sich unabhängig davon ansehen.", 14, false, Theme.TEXT);
+    } else {
+      picker(a);
+      var diagram = new SkillLinks(a);
+      board.picture(diagram.height(), diagram);
+      board.gap(7);
+      var combo = a.combo();
+      if (combo == null) board.text(a.explain(), 14, false, Theme.TEXT);
+      else {
+        boolean ready = a.actual.containsKey(combo.first()) && a.actual.containsKey(combo.second());
+        board.heading(ready ? "Zusammenspiel" : "Mögliche Kombination · noch nicht vollständig eingelesen");
+        board.tiles(List.of(step(a, "1", combo.first()), step(a, "2", combo.second())), 2);
+        board.text(combo.how(), 14, false, Theme.TEXT);
+      }
+      if (a.actual.isEmpty()) board.part("Quelle", "Die Gems stammen aus dem Guide. Lies deine Figur ein, um die Verknüpfungen zu prüfen.");
+      else if (!a.actual.containsKey(a.focus)) board.part("Quelle", "Dieser Skill steht im Guide. Seine Verwendung ist für deine Figur noch nicht bestätigt.");
+      if (guide != null && a.planned.containsKey(a.focus)) {
+        guide.skills().stream().filter(e -> e.isFor(Math.max(1, app.own().level())) && app.gems().name(e.id()).equals(a.focus) && !e.text().isBlank())
+            .findFirst().ifPresent(e -> board.part("Guide", e.text()));
+        if (app.advice().later(a.focus)) board.fact("skill-gem", "Die Gemme von Leitis kommt erst später auf deinem Weg.", Theme.GOLD);
+      }
+      var issues = app.advice().conflicts().getOrDefault(a.focus, List.of());
+      for (String issue : issues) board.fact("pruefen", issue, Theme.WARN);
+      var rules = app.gems().rules;
+      if (a.actual.containsKey(a.focus)) {
+        var links = a.actual.get(a.focus);
+        for (String note : rules.tactics(java.util.Map.of(a.focus, links))) board.fact("support-gem", note, Theme.TEXT);
+      }
+      if (!a.actual.isEmpty()) board.link("Alle Skills und Änderungen", () -> go("skills"));
+    }
+    if (guide != null) {
+      var plan = BuildAnalysis.Plan.of(app, guide);
+      if (!plan.goal().isEmpty()) {
+        board.heading("Passivbaum · Gesamtziel");
+        progress(board, plan);
+        board.link("Gesamten Baum ansehen", () -> go(TREE));
+      }
+      if (!guide.description().isBlank()) {
+        boolean open = window.isOpen("guide-notizen");
+        board.card(new Board.Card("Notizen aus dem Guide", "", Theme.GOLD), open, () -> window.toggle("guide-notizen"));
+        if (open) {
+          board.text(guide.description(), 13, false, Theme.TEXT);
+          board.endPanel();
+        }
+      }
+    }
+  }
+
+  static void progress(Board board, BuildAnalysis.Plan plan) {
+    int total = plan.goal().size();
+    if (total > 0) {
+      long count = plan.done(plan.goal());
+      board.measure("Endziel" + (plan.last().isBlank() ? "" : " · " + plan.last()), plan.progress(plan.goal()), (double) count/total, Theme.GOOD);
+    }
+    if (!plan.current().isEmpty() && !plan.current().equals(plan.goal()))
+      board.measure("Aktuelles Level", plan.progress(plan.current()), (double) plan.done(plan.current())/plan.current().size(), Theme.GOLD);
+    if (plan.unknown() > 0) board.fact("pruefen", "Unbekannte Knoten im Guide · " + plan.unknown() + ". Sie fehlen im Vergleich.", Theme.WARN);
+  }
+
+  private void tree(Build guide) {
+    var plan = BuildAnalysis.Plan.of(app, guide);
+    progress(board, plan);
+    if (plan.current().isEmpty() && plan.goal().isEmpty() && plan.owned().isEmpty()) {
+      board.text("Noch kein Baum verfügbar. Lade einen Guide mit Passivpunkten oder lies deine Figur ein.", 14, false, Theme.TEXT);
+      return;
+    }
+    int now = (int) plan.current().stream().filter(i -> !plan.owned().contains(i)).count();
+    int later = (int) plan.goal().stream().filter(i -> !plan.owned().contains(i) && !plan.current().contains(i)).count();
+    board.values(List.of(new Board.Value("gut", "" + plan.owned().size(), "Verteilt", Theme.GOOD),
+        new Board.Value("attribute", "" + now, "Jetzt offen", Theme.GOLD), new Board.Value("juwel", "" + later, "Später", Theme.LEAGUE)));
+    var map = new BuildMap(app.tree(), plan, node, id -> { node = id; app.refresh(); });
+    board.picture(330, map);
+    board.gap(6);
+    var selected = app.tree().node(node);
+    if (selected == null || !(plan.goal().contains(node) || plan.current().contains(node) || plan.owned().contains(node)))
+      board.text("Wähle einen Knoten für seine Werte. Große Kreise markieren wichtige Ziele.", 13, false, Theme.SOFT);
+    else {
+      board.text(selected.name() + " · " + map.state(node), 14, true, map.color(node));
+      if (!selected.stats().isBlank()) board.text(selected.stats(), 13, false, Theme.TEXT);
+      if (!plan.owned().contains(node) && plan.current().contains(node) && selected.isBig()
+          && app.tree().paths(plan.owned(), plan.current(), Integer.MAX_VALUE).stream().anyMatch(path -> path.getLast().id().equals(node)))
+        board.link("Als nächstes Ziel wählen", () -> { app.own().setGoal(node); go("baum"); });
+    }
+    if (!plan.current().isEmpty()) board.link("Weg zum nächsten Knoten", () -> go("baum"));
+  }
+
+  private void damage(BuildAnalysis a) {
+    picker(a);
+    var hand = a.hand(app);
+    if (hand != null) {
+      var hit = a.hit(app, hand, null, null);
+      board.heading(a.focus + " · Anteil am Treffer");
+      board.tiles(List.of(new Board.Tile("waffe", number(hit.base()), "Waffentreffer", Theme.TEXT, false, null),
+          new Board.Tile("ring", "+" + number(hit.extra()), "Auf Ausrüstung", Theme.TEXT, false, null),
+          new Board.Tile("skill-gem", number(hit.factor() * 100) + " %", "Gem-Stufe " + a.level, Theme.GOLD, false, null),
+          new Board.Tile("schaden", number(hit.result()), "Pro Treffer", Theme.GOOD, true, null)), 4);
+      board.text(BuildAnalysis.set(hand) + " · " + hit.weapon() + (hit.factor() > 0 && hit.result() < (hit.base() + hit.extra()) * hit.factor() ? " · Multishot I mit 35 % weniger Schaden" : ""), 13, true, Theme.TEXT);
+      board.gap(4);
+      board.text("Mittlerer Grundtreffer mit bekannten flachen Angriffsboni. Tempo, Nachladen, weitere Supports, passive Boni, Folgetreffer und Gegner fehlen. Für den gesamten Skill nutze den Vergleich unten.", 13, false, Theme.SOFT);
+      if (!window.lastItem().isEmpty()) {
+        var next = new Item(window.lastItem());
+        var base = app.gearCheck().bases().of(next);
+        if (base != null) for (var place : window.places(base)) {
+          var delta = a.swap(app, place, next);
+          if (delta != null) {
+            board.heading("Letzter Fund · " + place.title);
+            bars(board, app.own().worn(place).name(), next.name(), delta.before().result(), delta.after().result(), "pro Treffer");
+          }
+        }
+      }
+    } else if (!a.focus.isEmpty()) board.text(a.level == 0 ? "Für die Trefferrechnung fehlt die eingelesene Gem-Stufe." :
+        "Für diesen Skill oder Waffensatz lässt sich der Waffentreffer nicht sicher berechnen. Nutze die beiden PoB-Rechnungen.", 13, false, Theme.SOFT);
+    board.heading("Skill-DPS · Vorher und nachher");
+    board.text("Speichere in PoB zuerst A. Tausche genau ein Teil und speichere eine Kopie B. Vadem vergleicht den in beiden Dateien ausgewählten Skill. Deine Figur bleibt unverändert.", 13, false, Theme.TEXT);
+    board.gap(7);
+    board.tiles(List.of(sample("A", first, false), sample("B", second, true)), 2);
+    if (!trouble.isEmpty()) board.fact("pruefen", trouble, Theme.WARN);
+    else if (first != null && second != null) {
+      var result = PoBPair.compare(first, second);
+      if (!result.problem().isEmpty()) board.fact("pruefen", result.problem(), Theme.WARN);
+      else if (a.names.contains(first.skill()) && !first.skill().equals(a.focus))
+        board.fact("pruefen", "In beiden Dateien ist " + first.skill() + " ausgewählt. Wähle diesen Skill oben oder speichere beide Dateien mit " + a.focus + " als Hauptskill.", Theme.WARN);
+      else {
+        if (!a.focus.isEmpty() && !a.names.contains(first.skill()))
+          board.fact("pruefen", "Die Dateien gehören zu einem anderen Skill als die Auswahl oben. Die Balken gelten nur für " + first.skill() + ".", Theme.WARN);
+        board.text(result.slot() + " · " + first.skill() + " · Gegnerlevel " + first.enemy() + " · " + first.metric(), 13, true, Theme.GOLD);
+        board.gap(5);
+        bars(board, "A · " + result.oldItem(), "B · " + result.newItem(), first.dps(), second.dps(), "DPS");
+        board.text("Berechnung aus den Dateien. Der tatsächliche Schaden im Kampf hängt auch davon ab, wie oft du triffst.", 12.5, false, Theme.SOFT);
+      }
+    }
+    if (first != null || second != null || !trouble.isEmpty()) board.link("Vergleich löschen", window.then(this::clear));
+  }
+
+  private Board.Tile sample(String letter, PoBPair.Sample sample, boolean after) {
+    return new Board.Tile("juwel", letter + " · " + (sample == null ? "PoB-Datei wählen" : sample.skill()),
+        sample == null ? (after ? "Mit neuem Teil" : "Vor dem Tausch") : "Level " + sample.level() + " · Datei wechseln",
+        sample == null ? Theme.GOLD : Theme.GOOD, false, () -> read(Opener.choose("PoB " + letter, "*.xml", null), after));
+  }
+
+  void read(Path path, boolean after) {
+    if (path == null) return;
+    checkOwner();
+    trouble = "";
+    try {
+      var data = PoBPair.load(Snapshot.file(path).text(), app.gearCheck().bases());
+      if (after) second = data;
+      else first = data;
+    } catch (IOException | IllegalArgumentException e) {
+      if (after) second = null;
+      else first = null;
+      trouble = e instanceof IOException ? "Wähle eine lokal gespeicherte PoB2-Datei im XML-Format." : e.getMessage();
+    }
+    app.refresh();
+  }
+
+  static String number(double value) {
+    return String.format(Locale.GERMANY, "%,.2f", value).replaceFirst(",00$", "");
+  }
+
+  static void bars(Board board, String old, String next, double before, double after, String unit) {
+    double max = Math.max(before, after);
+    var color = after > before ? Theme.GOOD : after < before ? Theme.WARN : Theme.TEXT;
+    board.measure(old, number(before) + " " + unit, before / max, Theme.SOFT);
+    board.measure(next, number(after) + " " + unit, after / max, color);
+    double change = after - before;
+    String sign = change > 0 ? "+" : "";
+    board.text(sign + number(change) + " " + unit + "  (" + sign + number(change / before * 100) + " %)", 13.5, true, color);
+  }
+}

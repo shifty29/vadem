@@ -767,8 +767,11 @@ final class Board extends JComponent {
 
   /** Eine Zeile im Waffenvergleich. Beide Werte verwenden denselben Maßstab. */
   void weaponBar(String label, double dps, double maximum, Color color) {
+    measure(label, Math.round(dps) + " Waffen-DPS", dps / maximum, color);
+  }
+
+  void measure(String label, String value, double share, Color color) {
     int x = left(), w = inner(), top = y;
-    String value = Math.round(dps) + " Waffen-DPS";
     var font = Theme.bold(13);
     int numberWidth = (int) Math.ceil(RichText.width(value, font)) + px(2);
     var name = RichText.plain(label, Theme.text(13), Theme.TEXT, Math.max(px(45), w - numberWidth - px(8)));
@@ -780,9 +783,44 @@ final class Board extends JComponent {
       g.setColor(Theme.alpha(Theme.SOFT, 0.25));
       g.fill(new Rectangle2D.Double(x, top + h - px(10), w, px(4)));
       g.setColor(color);
-      g.fill(new Rectangle2D.Double(x, top + h - px(10), w * dps / maximum, px(4)));
+      g.fill(new Rectangle2D.Double(x, top + h - px(10), w * Math.clamp(share, 0, 1), px(4)));
     }, null, null);
     y += h;
+  }
+
+  record Tile(String icon, String title, String value, Color color, boolean selected, Runnable click) {}
+
+  /** Eine gemeinsame Grundlinie pro Zeile, auch mit langen Skillnamen oder großer Schrift. */
+  void tiles(List<Tile> items, int maximum) {
+    int gap = px(6);
+    int columns = Math.max(1, Math.min(Math.min(maximum, items.size()), inner() / px(150)));
+    int w = (inner() + gap) / columns - gap;
+    int room = w - px(46);
+    for (int i = 0; i < items.size(); i += columns) {
+      var row = items.subList(i, Math.min(items.size(), i + columns));
+      var names = row.stream().map(t -> RichText.plain(t.title(), Theme.bold(13), Theme.TEXT, room)).toList();
+      var notes = row.stream().map(t -> RichText.plain(t.value(), Theme.text(12.5), t.color(), room)).toList();
+      int h = px(17);
+      for (int j = 0; j < row.size(); j++) h = Math.max(h, px(17) + names.get(j).height() + notes.get(j).height());
+      int height = h;
+      for (int j = 0; j < row.size(); j++) {
+        int x = left() + j * (w + gap), top = y;
+        var tile = row.get(j);
+        var name = names.get(j);
+        var note = notes.get(j);
+        add(tile.title() + " " + tile.value(), new Rectangle(x, y, w, height), (g, hot) -> {
+          fill(g, x, top, w, height, hot || tile.selected() ? Theme.CARD_OPEN : Theme.CARD);
+          g.setColor(tile.selected() || hot ? Theme.GOLD : Theme.EDGE);
+          g.draw(box(x, top, w, height));
+          if (tile.selected()) fill(g, x, top, px(3), height, Theme.GOLD);
+          Pictures.draw(g, tile.icon(), x + px(10), top + (height - px(20)) / 2, px(20));
+          int start = top + (height - name.height() - note.height()) / 2;
+          name.paint(g, x + px(37), start, outline());
+          note.paint(g, x + px(37), start + name.height(), outline());
+        }, tile.click(), null);
+      }
+      y += height + gap;
+    }
   }
 
   /** Fortschrittsbalken. */

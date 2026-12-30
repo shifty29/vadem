@@ -15,7 +15,7 @@ import javax.swing.Timer;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.21.1";
+  static final String VERSION = "1.22.0";
   static final String DATE = "30.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String CONTACT = WEBSITE + "/mitmachen/";

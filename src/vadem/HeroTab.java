@@ -78,6 +78,11 @@ final class HeroTab {
     board.heading("Dein Charakter");
     window.sizeLink();
     var build = app.build();
+    if (build != null || !own.skills().isEmpty()) {
+      var analysis = new BuildAnalysis(app);
+      board.tiles(List.of(new Board.Tile("skill-gem", "Build-Analyse", analysis.focus.isEmpty() ? "Spielweise und Passivbaum" : analysis.focus + " · " + analysis.role(analysis.focus),
+          Theme.GOLD, true, () -> window.show(GuideWindow.Tab.HERO, BuildPage.SKILLS))), 1);
+    }
     int missing = app.advice().missing().size();
     int empty = app.advice().barePlaces().size();
     long worn = Stream.of(GearCheck.Place.values()).map(own::worn).filter(i -> i != null && app.gearCheck().bases().of(i) != null).count();
@@ -87,8 +92,8 @@ final class HeroTab {
     if (build != null) {
       var plan = build.skills().stream().filter(s -> s.isFor(level())).map(s -> app.gems().name(s.id())).distinct().toList();
       link("skills", "Skills", plan.isEmpty() ? "Keine Skills für dieses Level vorgegeben" : "Im Build · " + String.join(", ", plan));
-      var planned = planned(build);
-      link("baum", "Passivbaum", planned.isEmpty() ? "Keine Punkte für dieses Level vorgegeben" : planned.stream().filter(app.progress().passives()::contains).count() + " von " + planned.size() + " Punkten aus dem Build");
+      var tree = BuildAnalysis.Plan.of(app, build);
+      link("baum", "Passivbaum", tree.goal().isEmpty() ? "Keine Punkte vorgegeben" : tree.progress(tree.goal()) + " im Gesamtziel");
     } else if (!own.skills().isEmpty()) link("skills", "Skills", "Eingelesene Stufen und Support Gems");
     var due = due();
     long got = due.stream().filter(app.progress()::isDone).count();
@@ -220,10 +225,6 @@ final class HeroTab {
 
   // ---------- Passivbaum ----------
 
-  private Set<String> planned(Build build) {
-    return build.planned(level()).stream().filter(id -> app.tree().isPoint(id)).collect(Collectors.toSet());
-  }
-
   private void treePage() {
     var build = app.build();
     board.heading("Passivbaum");
@@ -236,20 +237,23 @@ final class HeroTab {
       noBuild();
       return;
     }
-    var planned = planned(build);
+    var target = BuildAnalysis.Plan.of(app, build);
+    BuildPage.progress(board, target);
+    board.link("Gesamten Baum ansehen", () -> window.show(GuideWindow.Tab.HERO, BuildPage.TREE));
+    var planned = target.current();
     var owned = app.progress().passives();
     var tree = app.tree();
     var paths = tree.paths(owned, planned, Integer.MAX_VALUE);
     if (paths.isEmpty()) {
-      board.text(planned.isEmpty() ? "In diesem Build steht kein Passivbaum."
-          : "Alle Punkte aus dem Build sind verteilt, oder er gehört zu einer anderen Klasse.", 13, false, Theme.TEXT);
+      board.text(planned.isEmpty() ? target.goal().isEmpty() ? "In diesem Build steht kein Passivbaum." : "Für dieses Level sind keine Punkte vorgegeben."
+          : owned.containsAll(planned) ? "Für diese Stufe sind alle Punkte verteilt." : "Kein durchgehender Weg zu den offenen Punkten. Prüfe Klasse und Build-Stufe.", 13, false, Theme.TEXT);
       return;
     }
     var path = paths.stream().filter(p -> p.getLast().id().equals(own.goal())).findFirst().orElse(paths.getFirst());
     var goal = path.getLast();
     int free = app.progress().pointsToSpend();
     board.text("Als Nächstes: " + goal.name(), 13.5, true, Theme.TEXT);
-    board.text((path.size() == 1 ? "Direkt neben deinen Punkten." : "Noch " + path.size() + " Punkte.") + (free > 0 ? " " + free + " frei." : ""), 12.5, false, Theme.SOFT);
+    board.text((path.size() == 1 ? "Direkt neben deinen Punkten." : "Bis zu diesem Knoten noch " + path.size() + " Punkte.") + (free > 0 ? " " + free + " frei." : ""), 12.5, false, Theme.SOFT);
     board.gap(6);
     var view = new TreeView(tree, owned, planned, path, own::setGoal);
     board.picture(TreeView.HEIGHT, view);
@@ -845,6 +849,8 @@ final class HeroTab {
   private void buildPage() {
     var build = app.build();
     board.heading("Build");
+    board.buttons(List.of(new Board.Button("Build-Analyse", Board.Look.MAIN, () -> window.show(GuideWindow.Tab.HERO, BuildPage.SKILLS)),
+        new Board.Button("Schaden vergleichen", Board.Look.SECOND, () -> window.show(GuideWindow.Tab.HERO, BuildPage.DAMAGE))));
     var older = app.builds().older();
     if (older != null) {
       board.notice("Einen Build „" + older.name() + "“ gibt es schon. Ist das hier eine neuere Fassung davon?", Theme.TEXT, List.of(new Board.Button("Ja, alten ersetzen", Board.Look.MAIN, app.builds()::replaceOlder),

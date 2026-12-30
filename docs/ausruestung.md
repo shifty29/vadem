@@ -4,6 +4,8 @@ Unter **Charakter** stehen die drei wichtigsten Änderungen oben im goldenen Rah
 
 <img src="bilder/charakter-manager.png" width="370" alt="Drei konkrete Änderungen, darunter die Seiten der Figur und die Knöpfe zum Aktualisieren">
 
+Über [Charakter → Build-Analyse](build-analyse.md) prüfst du die Spielweise, den gesamten Passivbaum und den Effekt eines Tauschs auf deinen Skill.
+
 ## Ausrüstung ohne PoB erfassen
 
 1. Stelle das Spiel auf Englisch. Wähle **Charakter → Ausrüstung** und schalte die Gegenstandsprüfung ein. Falls Vadem nach der Figur fragt, wähle die richtige.

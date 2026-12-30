@@ -27,6 +27,7 @@ public class StagesTest {
         plays();
         files();
         mixed();
+        BuildAnalysisTest.run();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }
@@ -122,10 +123,17 @@ public class StagesTest {
   private static void plays() throws Exception {
     System.out.println("-- Vadem wechselt die Stufe mit dem Level");
     var rig = rig();
-    var chosen = Files.write(Files.createTempDirectory("laden").resolve("Guide.zip"), zip(pack()));
+    var files = pack();
+    // Für den Fortschritt zählt Vadem nur Knoten, die es im ausgelieferten Baum gibt.
+    files.replaceAll((key, value) -> value.replace("dexterity96", "dexterity79")
+        .replace("dexterity97", "dexterity13").replace("dexterity98", "dexterity29"));
+    var chosen = Files.write(Files.createTempDirectory("laden").resolve("Guide.zip"), zip(files));
     rig.app.builds().add(chosen);
     Checks.check(rig.app.builds().problem().isEmpty() && rig.app.build() != null && rig.app.builds().stage() == 0, "Das ZIP lässt sich laden: " + rig.app.builds().problem());
     rig.click("Charakter");
+    var target = BuildAnalysis.Plan.of(rig.app, rig.app.build());
+    same(Set.of("dexterity79"), target.current(), "Jetzt zählt die erste Stufe");
+    same(Set.of("dexterity13", "dexterity29"), target.goal(), "Endziel zählt auch die manuelle Stufe, ohne ersetzten Punkt");
     rig.click("Skills Im Build · Fragmentation Rounds");
     rig.has(true, "Das kommt ab Level 15");
     rig.click("Charakter");
@@ -139,8 +147,8 @@ public class StagesTest {
     rig.has(true, "Level 15-28 (Act 2) Gilt gerade.");
     Shots.save(Shots.shot(rig.app, true), "stufen");
     // Ein Punkt, den erst eine spätere Stufe vorsieht, ist keine Abweichung.
-    rig.app.remember("punkte dexterity97 dexterity98");
-    Checks.check(rig.app.build().passives().stream().noneMatch(e -> e.id().equals("dexterity98") && e.from() <= 15), "Den zweiten Punkt sieht erst das Endgame vor");
+    rig.app.remember("punkte dexterity13 dexterity29");
+    Checks.check(rig.app.build().passives().stream().noneMatch(e -> e.id().equals("dexterity29") && e.from() <= 15), "Den zweiten Punkt sieht erst das Endgame vor");
     rig.click("Endgame");
     same(2, rig.app.builds().stage(), "Ein Klick wechselt früher");
     rig.has(true, "Endgame Gilt gerade.");

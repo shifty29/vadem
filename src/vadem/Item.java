@@ -163,12 +163,22 @@ final class Item {
     return lines.stream().anyMatch(l -> pattern.matcher(l).find());
   }
 
-  /** Schaden pro Sekunde, 0 wenn es keine Waffe ist. */
-  double damage() {
+  /** Mittlerer Waffentreffer ohne Angriffstempo. */
+  double hit() {
     Function<MatchResult, Double> middle = m -> (number(m.group(1)) + number(m.group(2))) / 2;
-    double hit = lines.stream().map(DAMAGE::matcher).filter(m -> m.find())
+    return lines.stream().map(DAMAGE::matcher).filter(m -> m.find())
         .flatMap(m -> RANGE.matcher(m.group(1)).results()).mapToDouble(middle::apply).sum();
-    return hit * sum("^Attacks per Second: ([\\d.]+)");
+  }
+
+  double damage() {
+    return hit() * sum("^Attacks per Second: ([\\d.]+)");
+  }
+
+  /** Nur unbedingter flacher Schaden auf Schmuck, Rüstung und Köchern. */
+  double attackBonus() {
+    var pattern = Pattern.compile("^Adds ([\\d.]+) to ([\\d.]+) (?:Physical|Fire|Cold|Lightning|Chaos) Damage to Attacks$");
+    return modLines().stream().map(pattern::matcher).filter(m -> m.matches())
+        .mapToDouble(m -> (number(m.group(1)) + number(m.group(2))) / 2).sum();
   }
 
   int armour() {

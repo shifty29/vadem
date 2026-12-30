@@ -40,6 +40,7 @@ final class GuideWindow {
   private final StepView steps;
   private final NowTab nowTab;
   private final HeroTab heroTab;
+  private final BuildPage analysis;
   private final LookupTab lookupTab;
   private final ItemPage itemPage;
   private final ImportPage importPage;
@@ -75,7 +76,9 @@ final class GuideWindow {
   }
 
   private int width() {
-    if (!wideHero || settings || collapsed || tab != Tab.HERO) return Theme.px(WIDTH);
+    if (settings || collapsed || tab != Tab.HERO) return Theme.px(WIDTH);
+    if (BuildPage.isPage(page)) return Math.min(Theme.px(780), window.screen().width - 16);
+    if (!wideHero) return Theme.px(WIDTH);
     return Math.max(Theme.px(WIDTH), Math.min(Theme.px(620), window.screen().width - 16));
   }
 
@@ -86,6 +89,7 @@ final class GuideWindow {
     steps = new StepView(app, board, this);
     nowTab = new NowTab(app, board, this, steps);
     heroTab = new HeroTab(app, board, this, steps);
+    analysis = new BuildPage(app, this, board);
     lookupTab = new LookupTab(app, board, this, steps);
     itemPage = new ItemPage(app, board, this);
     importPage = new ImportPage(app, board, this);
@@ -112,7 +116,7 @@ final class GuideWindow {
     window.place(app.settings().get(place() + ".x", -1), app.settings().get(place() + ".y", -1), start);
     var bounds = window.bounds();
     int aside = app.panels().beside(bounds, window.screen());
-    if (wideHero && tab == Tab.HERO && !collapsed && !settings) {
+    if ((wideHero || BuildPage.isPage(page)) && tab == Tab.HERO && !collapsed && !settings) {
       var screen = window.screen();
       aside = Math.clamp(aside, screen.x, screen.x + Math.max(0, screen.width - width()));
     }
@@ -253,7 +257,7 @@ final class GuideWindow {
 
   /** Ist eine Seite offen, deren Schritte man in einem anderen Programm macht, in Path of Building oder im Browser? Auch was danach übernommen wurde, soll dort noch zu sehen sein. */
   boolean isForOutside() {
-    return tab == Tab.HERO && (showsResult || List.of(IMPORT, BUILD).contains(page)) && !collapsed;
+    return tab == Tab.HERO && (showsResult || List.of(IMPORT, BUILD).contains(page) || BuildPage.isPage(page)) && !collapsed;
   }
 
   /** Gerade wurde ein Charakter übernommen. Das Ergebnis bleibt stehen, bis der Spieler weiterblättert oder zurück ins Spiel geht. */
@@ -293,7 +297,14 @@ final class GuideWindow {
     });
   }
 
-  /** Der zuletzt kopierte Gegenstand, leer wenn es keinen gibt. */
+  List<GearCheck.Place> places(Bases.Base base) {
+    return itemPage.places(base);
+  }
+
+  BuildPage analysis() {
+    return analysis;
+  }
+
   String lastItem() {
     return itemPage.last();
   }
@@ -341,6 +352,7 @@ final class GuideWindow {
 
   void render() {
     itemPage.checkOwner();
+    analysis.checkOwner();
     double solid = app.settings().isAgreed() ? app.settings().get("anleitung.sichtbar", 88) / 100.0 : 1;
     if (capture != null && !capture.valid()) {
       capture = null;
@@ -539,6 +551,7 @@ final class GuideWindow {
       case NOW -> nowTab.build();
       case HERO -> {
         if (page.equals("erfassen") && capture != null) capture.draw(board, this);
+        else if (BuildPage.isPage(page)) analysis.build(page);
         else if (page.equals(ITEM)) itemPage.build();
         else if (page.equals(IMPORT)) importPage.build();
         else heroTab.build(page.equals("erfassen") ? "teile" : page);

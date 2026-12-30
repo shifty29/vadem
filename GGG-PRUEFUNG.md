@@ -1,6 +1,6 @@
 # Hält sich Vadem an die Regeln von GGG?
 
-Stand: 30.12.2026, Version 1.21.1. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
+Stand: 30.12.2026, Version 1.22.0. Regeln: https://www.pathofexile.com/developer/docs (Abschnitte „Third-Party Policy“ und „Developer Guidelines“).
 
 GGG erlaubt Programme, die getrennt vom Spiel laufen, sieht sie aber nicht gern. Wörtlich steht dort: „While not encouraged, these are permitted.“ Eine Garantie gibt GGG keinem Programm, und die Regeln können sich ändern. Diese Prüfung zeigt, dass Vadem alles meidet, was dort heute verboten ist.
 
@@ -41,6 +41,8 @@ In der Logdatei stehen auch Chat und Namen anderer Spieler. Gemerkt werden davon
 ## Lokale PoB-Datei und Vergleiche
 
 Unter **Charakter einlesen** öffnet Vadem eine ausdrücklich ausgewählte PoB2-XML-Datei bis 8 MB. Der Knopf für das erneute Einlesen verwendet den Pfad aus der aktuellen Sitzung. Vadem durchsucht keine Ordner nach Figuren, überwacht die Datei nicht und schreibt nicht hinein. Die Auswertung liest die Datenfelder als Text. Sie führt keine Skripte oder externen Verweise aus. Der bestätigte Stand und ein Prüfwert landen wie beim PoB-Code in den Einstellungen. Die Merkliste für Funde bleibt im Arbeitsspeicher. Figurenwechsel und das Ausschalten der Gegenstandsprüfung leeren sie.
+
+**Build-Analyse → Schaden** vergleicht zwei ausdrücklich gewählte PoB2-Dateien lokal. Die Werte für A und B bleiben im Arbeitsspeicher, bis du den Vergleich löschst, die Figur wechselst oder Vadem schließt. Die manuelle Skillwahl speichert Vadem wie die anderen Einstellungen pro Figur. Die Grafik des Passivbaums verwendet die mitgelieferten Daten und den bekannten Stand der Figur. Klicks ändern nur die Anzeige und die Zielwahl in Vadem.
 
 ## Schreibzugriffe
 

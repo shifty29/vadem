@@ -32,6 +32,8 @@ final class Daten {
     String version = Files.readString(pob.resolve("manifest.xml")).replaceAll("(?s).*<Version number=\"([^\"]+)\".*", "$1");
     write("skillregeln.txt", List.of("# Aus Path of Building " + version + " (MIT), erzeugt mit werkzeug/Daten.java. Daten von GGG.",
         "# Name | Waffen | Skilltypen je Teil | erforderliche Typen | ausgeschlossene Typen | zusätzliche Typen | Familie"), rules(data));
+    write("treffer.txt", List.of("# Aus Path of Building " + version + " (MIT), erzeugt mit werkzeug/Daten.java. Daten von GGG.",
+        "# Skill | Multiplikator des Waffentreffers pro Gem-Stufe ab 1. Keine allgemeine DPS-Rechnung."), hits(data));
     if (args.length == 1) return;
     var tree = new Table(Files.readString(Path.of(args[1], "data.json"))).json();
     write("basen.txt", List.of(
@@ -123,6 +125,43 @@ final class Daten {
   private static String words(Map<String, Object> skill, String key) {
     if (skill.get(key) == null) return "";
     return String.join(",", list(skill.get(key)).stream().map(Object::toString).map(s -> s.replace("SkillType.", "")).toList());
+  }
+
+  /** Nur die oberste Leveltabelle eines Angriffs. Bei Armbrüsten zählt der Schuss, nicht das Laden. */
+  private static List<String> hits(Path data) throws IOException {
+    var effects = new LinkedHashMap<String, Map<Integer, String>>();
+    var row = Pattern.compile("^\\t\\t\\[(\\d+)\\] = \\{ .*?\\bbaseMultiplier = (\\d+(?:\\.\\d+)?),");
+    for (String file : List.of("act_str", "act_dex", "act_int", "other")) {
+      String id = "";
+      boolean hit = false, levels = false;
+      for (String line : Files.readAllLines(data.resolve("Skills/" + file + ".lua"))) {
+        if (line.startsWith("skills[\"")) {
+          id = line.split("\"")[1];
+          hit = levels = false;
+        }
+        if (line.startsWith("\tskillTypes = ")) hit = line.contains("[SkillType.Attack] = true") && line.contains("[SkillType.Hit] = true")
+            && !line.contains("[SkillType.CrossbowAmmoSkill]") && !line.contains("[SkillType.Minion]");
+        if (line.startsWith("\tlevels = {")) levels = hit;
+        if (line.startsWith("\t}") || line.startsWith("}")) levels = false;
+        if (!levels) continue;
+        var match = row.matcher(line);
+        if (match.find()) effects.computeIfAbsent(id, k -> new TreeMap<>()).put(Integer.parseInt(match.group(1)), match.group(2));
+      }
+    }
+    var out = new TreeMap<String, String>();
+    for (var entry : lua(data.resolve("Gems.lua")).values()) {
+      var gem = map(entry);
+      if (gem.get("name") == null || gem.get("weaponRequirements") == null) continue;
+      var effect = gem.get("grantedEffectId");
+      if ("Crossbow".equals(gem.get("weaponRequirements")) && !effects.containsKey(effect))
+        effect = gem.get("additionalGrantedEffectId1");
+      var levels = effects.get(effect);
+      if (levels == null || !levels.containsKey(1)) continue;
+      var values = new ArrayList<String>();
+      for (int i = 1; i <= 40 && levels.containsKey(i); i++) values.add(levels.get(i));
+      out.merge(gem.get("name").toString(), String.join(",", values), (a, b) -> a.equals(b) ? a : "");
+    }
+    return out.entrySet().stream().filter(e -> !e.getValue().isBlank()).map(e -> e.getKey() + "|" + e.getValue()).toList();
   }
 
   /** Mehrteilige Skills bleiben getrennt. Nur gleichlautende Varianten mit identischen Regeln sind eindeutig. */

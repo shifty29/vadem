@@ -1,11 +1,11 @@
-## Charakter und Ausrüstung
+## Build-Analyse und Passivbaum
 
-- Die Zahl bei **Jetzt verbessern** gehört zum goldenen Rahmen. Darunter findest du die Ausrüstung, weitere Seiten deiner Figur und die Knöpfe zum Aktualisieren.
-- Bei Angriffswaffen zeigen zwei Balken den Schaden deiner Waffe und der stärksten Grundwaffe derselben Art bis zu deinem Level. Den Schaden eines bestimmten Skills vergleichst du mit **G**.
-- Die Empfehlungen nennen konkrete Funde, die sich zum Vergleich lohnen. Wenn Vadem deine Flaschen, Stiefel oder Waffe noch nicht kennt, stehen neue Grundtypen nur beim Einkauf.
-- **Charakter einlesen → Im Browser** erklärt den Import über PoB Web ohne Desktop-Installation. Du kopierst den Build-Code selbst. Vadem prüft ihn lokal und zeigt dir die Änderungen vor der Übernahme.
-- Unter **Nur Ausrüstung** kannst du weiterhin ohne Konto mehrere getragene Teile gemeinsam erfassen.
+Öffne **Charakter → Build-Analyse**. Die Ansicht wird größer und zeigt drei Seiten.
 
-[Anleitung mit Bildern](https://github.com/shifty29/vadem/blob/v1.21.1/docs/ausruestung.md) · [Vorige Version](https://github.com/shifty29/vadem/releases/tag/v1.21.0)
+- **Spielweise** verbindet den ausgewählten Skill mit seinen Supports. Die Beschriftung zeigt, was im Guide steht und was an deiner Figur erkannt wurde. Du kannst den Hauptskill für jede Figur selbst festlegen. Bei bekannten Kombinationen zeigen zwei anklickbare Karten die Reihenfolge.
+- **Passivbaum** zeigt den Fortschritt im gesamten Build. Darunter siehst du das aktuelle Levelziel und kannst einzelne Knoten für ihre Werte anklicken. Die Weglänge zum nächsten Knoten steht separat.
+- **Schaden** zeigt bei passenden Angriffen den bekannten Anteil am einzelnen Treffer vor und nach einem Tausch. Für die Skill-DPS kannst du zwei lokal gespeicherte PoB-Rechnungen mit genau einem geänderten Teil vergleichen. Das funktioniert auch bei Zaubern.
+
+[Anleitung mit Bildern](https://github.com/shifty29/vadem/blob/v1.22.0/docs/build-analyse.md) · [Vorige Version](https://github.com/shifty29/vadem/releases/tag/v1.21.1)
 
 Lade **Vadem-Setup.exe** zum Installieren oder Aktualisieren herunter. Dein gespeicherter Stand bleibt erhalten.
