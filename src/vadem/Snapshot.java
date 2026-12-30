@@ -53,7 +53,15 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       Map.entry("Ring 3", GearCheck.Place.RING3), Map.entry("Charm 2", GearCheck.Place.CHARM2), Map.entry("Charm 3", GearCheck.Place.CHARM3));
 
   static boolean isCode(String text) {
-    return text != null && (text.length() < LONGEST_CODE && CODE.matcher(text.strip()).matches() || isXml(text));
+    if (text == null) return false;
+    if (isXml(text)) return true;
+    if (text.length() >= LONGEST_CODE) return false;
+    String code = text.strip();
+    if (!CODE.matcher(code).matches()) return false;
+    // Desktop und PoB Web verpacken XML als zlib. Beliebige lange Schlüssel bleiben draußen.
+    byte[] first = Base64.getUrlDecoder().decode(code.substring(0, 4));
+    int method = first[0] & 255, flags = first[1] & 255;
+    return (method & 15) == 8 && method <= 120 && (flags & 32) == 0 && (method * 256 + flags) % 31 == 0;
   }
 
   private static boolean isXml(String text) {
@@ -80,8 +88,8 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
 
   /** Liest den Code. Alles Unerwartete ergibt eine IllegalArgumentException. */
   static Snapshot read(String code, Bases bases) {
-    if (!isXml(code)) return parse(unpack(code.strip()), bases);
-    Snapshot snapshot = parse(code, bases);
+    String xml = isXml(code) ? code : unpack(code.strip());
+    Snapshot snapshot = parse(xml, bases);
     if (snapshot.type().isBlank() || snapshot.level() < 1 || snapshot.level() > 100)
       throw new IllegalArgumentException("Klasse oder Level fehlt");
     return snapshot;

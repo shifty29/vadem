@@ -501,8 +501,8 @@ final class GuideWindow {
 
   private void content() {
     if (tab == Tab.NOW) news = false;
-    long tips = app.advice().tips().stream().filter(t -> t.topic() != Advice.Topic.SHOW).count();
-    board.tabs(List.of(new Board.Choice("Jetzt", tab == Tab.NOW, news, () -> show(Tab.NOW, "")), tab("Charakter" + (tips > 0 ? ": " + tips + (tips == 1 ? " Tipp" : " Tipps") : ""), Tab.HERO), tab("Nachschlagen", Tab.LOOKUP)));
+    board.tabs(List.of(new Board.Choice("Jetzt", tab == Tab.NOW, news, () -> show(Tab.NOW, "")),
+        tab("Charakter", Tab.HERO), tab("Nachschlagen", Tab.LOOKUP)));
     board.endHead(app.progress().zone);
     // Der Rückweg rollt nicht mit, sonst müsste man auf langen Seiten erst wieder nach oben.
     if (!page.isEmpty() || !past.isEmpty() && !past.getLast().page().isEmpty()) {
@@ -577,7 +577,13 @@ final class GuideWindow {
 
   private void tipBody(Advice.Tip tip) {
     board.part("", tip.why());
-    for (int i = 0; i < tip.ways().size(); i++) board.part(i == 0 ? "Woher" : " ", tip.ways().get(i));
+    for (int i = 0; i < tip.ways().size(); i++) {
+      String label = switch (tip.topic()) {
+        case UPGRADE, SKILLS -> "So geht’s";
+        default -> "Woher";
+      };
+      board.part(i == 0 ? label : " ", tip.ways().get(i));
+    }
     if (tip.step() != null) {
       steps.body(tip.step(), () -> { });
       return;

@@ -126,15 +126,15 @@ public class StagesTest {
     rig.app.builds().add(chosen);
     Checks.check(rig.app.builds().problem().isEmpty() && rig.app.build() != null && rig.app.builds().stage() == 0, "Das ZIP lässt sich laden: " + rig.app.builds().problem());
     rig.click("Charakter");
-    rig.click("Skills Fragmentation Rounds");
+    rig.click("Skills Im Build · Fragmentation Rounds");
     rig.has(true, "Das kommt ab Level 15");
     rig.click("Charakter");
     rig.rise("Talvi", "Ranger", 13, 15);
     same(1, rig.app.builds().stage(), "Ab Level 15 gilt die zweite, ohne Klick");
-    rig.has(false, "Verfügbarkeit prüfen Rapid Shot");
+    rig.has(false, "Gem für Rapid Shot prüfen");
     rig.zone("G1_14", 14, 6);
     AdviceTest.expand(rig);
-    rig.has(true, "Verfügbarkeit prüfen Rapid Shot");
+    rig.has(true, "Gem für Rapid Shot prüfen");
     rig.click("Build Probe Ranger");
     rig.has(true, "Level 15-28 (Act 2) Gilt gerade.");
     Shots.save(Shots.shot(rig.app, true), "stufen");

@@ -171,20 +171,19 @@ final class GearCheck {
               : "Für Zauber zählen „+ Level aller Skills“ und mehr Zauberschaden. Beides fehlt hier.", helps ? Verdict.GOOD : Verdict.CHECK)));
     }
     double damage = item.damage();
-    if (level == 0) return new Result(Verdict.CHECK, Math.round(damage) + " Schaden pro Sekunde", List.of(NO_LEVEL));
+    if (level == 0) return new Result(Verdict.CHECK, Math.round(damage) + " Waffen-DPS", List.of(NO_LEVEL));
     var best = bases.best(base, level);
-    if (best == null) return new Result(Verdict.CHECK, Math.round(damage) + " Schaden pro Sekunde", List.of());
+    if (best == null) return new Result(Verdict.CHECK, Math.round(damage) + " Waffen-DPS", List.of());
     double ratio = damage / best.value();
     var verdict = ratio >= GOOD_WEAPON ? Verdict.GOOD : ratio >= WEAK_WEAPON ? Verdict.CHECK : Verdict.BAD;
-    String simple = "eine einfache " + best.name() + " für dein Level. Die macht " + Math.round(best.value()) + " pro Sekunde. ";
-    if (!usable) return new Result(Verdict.CHECK, Math.round(damage) + " Schaden pro Sekunde",
-        List.of(new Finding("schaden", (verdict == Verdict.GOOD ? "Deutlich mehr als " : verdict == Verdict.CHECK ? "Etwa so viel wie " : "Weniger als ") + simple.strip(), Verdict.CHECK)));
-    String text = switch (verdict) {
-      case GOOD -> "Deutlich mehr als " + simple + "";
-      case CHECK -> "Etwa so viel wie " + simple + "Eine bessere lohnt sich.";
-      default -> "Weniger als " + simple + "Eine neue Waffe bringt gerade am meisten.";
-    };
-    return new Result(verdict, Math.round(damage) + " Schaden pro Sekunde", List.of(new Finding("schaden", text, verdict)));
+    if (!usable) verdict = Verdict.CHECK;
+    return new Result(verdict, Math.round(damage) + " Waffen-DPS",
+        List.of(new Finding("schaden", weaponComparison(item, best), verdict)));
+  }
+
+  static String weaponComparison(Item item, Bases.Base best) {
+    return item.name() + " erreicht " + Math.round(item.damage()) + " Waffen-DPS. "
+        + best.name() + " ohne Zusätze erreicht " + Math.round(best.value()) + " Waffen-DPS.";
   }
 
   private Result flask(Bases.Base base, int level) {
@@ -274,7 +273,7 @@ final class GearCheck {
     double damage = now.stream().mapToDouble(Item::damage).filter(d -> d > 0).average().orElse(0);
     if (damage > 0 && Math.round(damage) != Math.round(next.damage())) {
       long percent = Math.round(100 * (next.damage() / damage - 1));
-      out.add(new Change("schaden", "Schaden " + Math.round(next.damage()) + " statt " + Math.round(damage) + " (" + (percent > 0 ? "+" : "") + percent + " %)", next.damage() > damage));
+      out.add(new Change("schaden", "Waffen-DPS " + Math.round(next.damage()) + " statt " + Math.round(damage) + " (" + (percent > 0 ? "+" : "") + percent + " %)", next.damage() > damage));
     }
     refills(now, next, out);
     for (var value : VALUES) {

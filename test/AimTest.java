@@ -709,6 +709,8 @@ public final class AimTest {
     rig.click("Charakter");
     rig.click("Charakter einlesen");
     show(rig, "Erstes Einlesen");
+    rig.has(true, "PoB Web · ohne Installation");
+    rig.click("Auf deinem PC");
     rig.has(true, "1 In Path of Building einen neuen Build öffnen");
     app.showItem(Copied.of(code(xml)));
     rig.click("Für Probe übernehmen");
@@ -718,9 +720,9 @@ public final class AimTest {
     rig.click("Charakter einlesen");
     show(rig, "Zweites Einlesen");
     rig.has(true, "Zuletzt auf Level 14 eingelesen. Jetzt bist du Level 15.");
-    rig.has(false, "1 Öffne in Path of Building");
+    rig.has(false, "1 In Path of Building einen neuen Build öffnen");
     Shots.save(Shots.shot(app, false), "ziel-einlesen");
-    rig.click("Alle Schritte anzeigen");
+    rig.click("Auf deinem PC");
     rig.has(true, "1 In Path of Building einen neuen Build öffnen");
     app.guideWindow().showCharacter(Copied.of(code(xml)));
     show(rig, "Derselbe Code noch einmal");

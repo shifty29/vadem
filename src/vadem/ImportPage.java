@@ -10,7 +10,8 @@ final class ImportPage {
   private final App app;
   private final Board board;
   private final GuideWindow window;
-  private static final String ALL_STEPS = "Alle Schritte anzeigen";
+  private static final String ALL_STEPS = "Desktop-Anleitung";
+  private static final String WEB_STEPS = "Browser-Anleitung";
   private Snapshot offer;
   private Path source;
   private Hero owner;
@@ -61,14 +62,17 @@ final class ImportPage {
     wearsNothing = false;
     askedForeign = false;
     if (copied.kind() == Copied.Kind.LOCKED) trouble = "Zugriff gerade nicht möglich, ein anderes Programm hält die Zwischenablage fest. Klick noch einmal auf „Einfügen“.";
-    else if (copied.kind() == Copied.Kind.ITEM) trouble = "In der Zwischenablage liegt ein Gegenstand aus dem Spiel, kein Code aus Path of Building. Klick dort auf „Generate“, dann auf „Copy“.";
-    else if (copied.kind() != Copied.Kind.CODE) trouble = "In der Zwischenablage liegt kein Code aus Path of Building. Klick dort erst auf „Generate“, dann auf „Copy“.";
+    else if (copied.kind() == Copied.Kind.ITEM) {
+      code = "";
+      trouble = "Du hast ein einzelnes Teil kopiert. Unter „Nur Ausrüstung“ kannst du deine getragenen Teile erfassen.";
+    } else if (copied.kind() == Copied.Kind.BUILD_LINK) trouble = "Das ist ein Link. Vadem öffnet ihn nicht. Kopiere den langen PoB-Code aus dem Build und füge ihn hier ein.";
+    else if (copied.kind() != Copied.Kind.CODE) trouble = "In der Zwischenablage liegt kein Code aus Path of Building. Kopiere den vollständigen Build-Code. Füge niemals einen Anmeldeschlüssel ein.";
     else try {
       offer = Snapshot.read(code, app.gearCheck().bases());
       codeWins = app.importer().isLikelyNewer(offer);
     } catch (IllegalArgumentException e) {
       code = "";
-      trouble = "Der Code lässt sich nicht lesen. Klick in Path of Building noch einmal auf „Generate“ und „Copy“. (" + e.getMessage() + ")";
+      trouble = "Der Code lässt sich nicht lesen. Kopiere den vollständigen Build-Code erneut. (" + e.getMessage() + ")";
     }
   }
 
@@ -88,55 +92,66 @@ final class ImportPage {
     else offer();
   }
 
-  /** Beim ersten Mal steht jeder Schritt da. Danach reicht der letzte Stand und eine Erinnerung, alles andere lässt sich aufklappen. */
+  /** Alle Wege führen zur Vorschau. Die Anmeldung beim externen Dienst bleibt im Browser. */
   private void steps() {
-    board.heading("Ausrüstung ohne PoB");
-    board.text("Getragene Teile einzeln kopieren und gemeinsam bestätigen. Für Skills und Passivbaum unten Datei oder Code wählen.", 13, false, Theme.TEXT);
+    int taken = app.own().takenAt();
+    if (taken > 0) {
+      int now = app.hero().level();
+      board.text("Zuletzt auf Level " + taken + " eingelesen." + (now > taken ? " Jetzt bist du Level " + now + "." : ""), 14, true, Theme.TEXT);
+    }
+    if (source != null) board.link("Dieselbe Datei neu lesen", () -> window.showBuildFile(source));
+    board.gap(5);
+    board.buttons(List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter),
+        new Board.Button("PoB-Datei öffnen", Board.Look.SECOND, () -> window.showBuildFile(Opener.choose("Gespeicherter PoB2-Build", "*.xml", source == null ? null : source.getParent())))));
+    board.gap(5);
+    board.text("„Einfügen“ liest einmal den kopierten Build-Code. Eine XML-Datei zeigt den zuletzt gespeicherten Stand. Vor dem Übernehmen siehst du die Änderungen.", 13, false, Theme.TEXT);
+    board.heading("Charakter mit Skills und Passivbaum");
+    method(WEB_STEPS, "Im Browser", "PoB Web · ohne Installation", this::webSteps);
+    method(ALL_STEPS, "Auf deinem PC", "Path of Building für PoE2 · Code oder Datei", this::allSteps);
+    board.heading("Nur Ausrüstung");
+    board.text("Ohne Konto und ohne PoB. Kopiere deine getragenen Teile im englischen Spiel und bestätige sie gemeinsam.", 13, false, Theme.TEXT);
     if (app.settings().mayReadItems()) {
       board.link("Mehrere Teile erfassen", window::startCapture);
       window.askWhoPlays();
-    } else board.link("Gegenstände einschalten", () -> window.show(GuideWindow.Tab.HERO, "teile"));
-    board.heading("Gespeicherter PoB-Build");
-    board.text("In PoB die Figur aktualisieren und speichern. Wähle hier die XML-Datei. Vadem liest sie nur auf Klick und zeigt die Änderungen vorab.", 13, false, Theme.TEXT);
-    if (source != null) board.link("Dieselbe Datei neu lesen", () -> window.showBuildFile(source));
-    board.link("PoB-Datei öffnen", () -> window.showBuildFile(Opener.choose("Gespeicherter PoB2-Build", "*.xml", source == null ? null : source.getParent())));
-    board.heading("Mit Path of Building");
-    if (app.own().takenAt() == 0) allSteps();
-    else {
-      int now = app.hero().level();
-      board.text("Zuletzt auf Level " + app.own().takenAt() + " eingelesen." + (now > app.own().takenAt() ? " Jetzt bist du Level " + now + "." : ""), 14, true, Theme.TEXT);
-      board.gap(3);
-      board.text("In Path of Building die Figur aktualisieren, dann „Generate“ und „Copy“. Hier einfügen.", 13, false, Theme.TEXT);
-      board.gap(9);
-      board.buttons(List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter)));
-      board.gap(4);
-      board.link(window.isUnfolded(ALL_STEPS) ? "Schritte ausblenden" : ALL_STEPS, window.unfold(ALL_STEPS));
-      if (window.isUnfolded(ALL_STEPS)) {
-        board.gap(3);
-        allSteps();
-      }
+    } else {
+      board.part("", app.keys().howTo() + " Vadem liest die Zwischenablage nur auf diesen Tastendruck.");
+      board.link("Gegenstände einschalten", () -> app.allowItems(true));
     }
     if (!app.importer().canUndo()) return;
     board.gap(6);
-    board.notice("Falscher Code beim letzten Mal: Der Stand davor lässt sich wiederherstellen. Spätere Änderungen bleiben.", Theme.TEXT,
+    board.notice("Du kannst den Stand vor dem letzten Einlesen wiederherstellen. Spätere Änderungen bleiben.", Theme.TEXT,
         List.of(new Board.Button("Letztes Einlesen zurücknehmen", Board.Look.SECOND, () -> {
           window.leave(GuideWindow.Tab.HERO, "");
           app.importer().undo();
         })));
   }
 
+  private void method(String key, String title, String sub, Runnable steps) {
+    boolean open = window.isOpen(key);
+    board.card(new Board.Card("skill-gem", title, sub, "", "", Theme.GOLD), open, () -> window.toggle(key));
+    if (open) {
+      steps.run();
+      board.endPanel();
+    }
+    board.gap(5);
+  }
+
+  private void webSteps() {
+    board.part("1", "Öffne PoB Web. Das ist ein externer Dienst. Prüfe bei „Login with Path of Exile“, welche Daten du ihm freigibst.");
+    board.link("pob.awx.at im Browser öffnen", () -> app.opener().page(App.POB_WEB));
+    board.part("2", "Wähle deine Figur und warte, bis der Build geladen ist.");
+    board.part("3", "Öffne „Import“. Klicke ins Feld „Import Build“ und kopiere den ganzen Code mit Strg+A und Strg+C.");
+    board.part("4", "Klicke oben auf „Einfügen“. Prüfe Klasse, Level und Ausrüstung in der Vorschau.");
+    board.gap(5);
+    board.text("„Share“ lädt den Build hoch. Das ist hier unnötig. Kopiere nur den Build-Code und niemals ein Login-Token.", 13, true, Theme.WARN);
+  }
+
   private void allSteps() {
-    board.text("Übernimmt Ausrüstung, Skills, Passivbaum und dauerhafte Boni. Nötig ist das kostenlose Path of Building für PoE2 ab Version 0.27 (steht dort unten links, daneben „Check for Update“).", 13, false, Theme.TEXT);
     board.part("1", "In Path of Building einen neuen Build öffnen, oben links „Import/Export Build“.");
     board.part("2", "„Authorize with Path of Exile“, im Browser anmelden, Charakter auswählen.");
     board.part("3", "„Passive Tree and Jewels“, danach „Items and Skills“.");
-    board.part("4", "Weiter unten „Generate“, dann „Copy“.");
-    board.part("5", "Hier „Einfügen“. Diese Seite bleibt so lange offen.");
-    board.gap(9);
-    board.buttons(List.of(new Board.Button("Einfügen", Board.Look.MAIN, app::pasteCharacter),
-        new Board.Button("Path of Building laden", Board.Look.SECOND, () -> app.opener().page(App.PATH_OF_BUILDING))));
-    board.gap(8);
-    board.text("Der Klick liest einmal die Zwischenablage. Angemeldet wird im Browser bei GGG, dein Passwort sieht Vadem nie. Alles bleibt auf deinem PC.", 12.5, false, Theme.SOFT);
+    board.part("4", "Speichere den Build und wähle hier „PoB-Datei öffnen“. Alternativ in PoB „Generate“ und „Copy“. Hier „Einfügen“.");
+    board.link("Path of Building laden", () -> app.opener().page(App.PATH_OF_BUILDING));
   }
 
   /** Erst zeigen, dann übernehmen. So landet kein fremder Charakter aus Versehen im eigenen Stand, und nichts verschwindet unbemerkt. */
@@ -163,7 +178,7 @@ final class ImportPage {
     if (choice) whichCounts(hero);
     var plan = app.importer().plan(offer, codeWins, wearsNothing);
     // Derselbe Code sagt nichts über das Spiel, nur dass in Path of Building kein neuer entstanden ist.
-    if (app.own().isLastCode(code)) board.part("", fromFile ? "Unveränderte Datei. Aktualisiere die Figur in PoB und speichere erneut." : "Derselbe Code wie beim letzten Einlesen. Für neue Werte die Figur in Path of Building aktualisieren, dann „Generate“ und „Copy“.");
+    if (app.own().isLastCode(code)) board.part("", fromFile ? "Unveränderte Datei. Aktualisiere die Figur in PoB und speichere erneut." : "Derselbe Code wie beim letzten Einlesen. Aktualisiere deine Figur in PoB und kopiere den neuen Build-Code.");
     if (plan.changes().isEmpty()) board.part("", fromFile ? "Teile, Skills und Punkte bleiben gleich." : "Vadem weiß schon alles, was im Code steht." + (app.own().isLastCode(code) ? "" : " Der Code ist neu, aber Teile, Skills und Punkte sind dieselben."));
     group("Neu", plan.texts(Importer.Kind.NEW));
     group("Ersetzt", plan.texts(Importer.Kind.REPLACED));

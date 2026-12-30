@@ -1,8 +1,8 @@
 # Ausrüstung und Charakter
 
-Unter **Charakter** stehen die drei wichtigsten Änderungen oben im goldenen Rahmen. Die Zahl am Reiter zählt auch die weiteren Tipps zum Aufklappen. Fehlende Angaben zählen dabei nicht mit. **Großansicht** verbreitert den Charakterbereich im selben Overlay. „Jetzt“ bleibt schmal.
+Unter **Charakter** stehen die drei wichtigsten Änderungen oben im goldenen Rahmen. **3 von 4** heißt, dass drei Änderungen sichtbar sind und du eine weitere aufklappen kannst. Darunter folgen die Seiten deiner Figur und am Ende die Knöpfe zum Aktualisieren. Unbekannte Teile zählen nicht als Schwachstellen. **Großansicht** verbreitert den Charakterbereich im selben Overlay. „Jetzt“ bleibt schmal.
 
-<img src="bilder/charakter-manager.png" width="370" alt="Drei Änderungen mit einer weiteren zum Aufklappen, darunter die Seiten der Figur">
+<img src="bilder/charakter-manager.png" width="370" alt="Drei konkrete Änderungen, darunter die Seiten der Figur und die Knöpfe zum Aktualisieren">
 
 ## Ausrüstung ohne PoB erfassen
 
@@ -15,7 +15,19 @@ Unter **Charakter** stehen die drei wichtigsten Änderungen oben im goldenen Rah
 
 Die Vorschau ordnet die Hauptwaffe und passende Zweithand des ersten Satzes sowie den ersten Charm zu. Weitere Waffensätze, zwei einzeln geführte Waffen, weitere Charms und identische Ringe prüfst du einzeln oder über den vollständigen Import. Konflikte in den Händen werden nicht automatisch aufgelöst. Die Zwischenablage sagt nicht, ob ein Teil angelegt ist. Kopiere in dieser Ansicht nur getragene Teile.
 
-## Charakter aus PoB aktualisieren
+## Charakter ohne Desktop-Installation einlesen
+
+Unter **Charakter → Charakter einlesen → Im Browser** findest du den Weg über [PoB Web](https://pob.awx.at/). Das ist ein externer Dienst. Prüfe bei der Anmeldung, welche Daten er lesen darf. Vadem selbst bekommt keine Anmeldung und synchronisiert sich nicht automatisch.
+
+1. Wähle **Login with Path of Exile**, melde dich bei GGG an und wähle deine Figur.
+2. Warte, bis dein Build geladen ist. Öffne **Import**. Klicke ins Feld **Import Build** und kopiere den ganzen Code mit **Strg+A**, **Strg+C**.
+3. Klicke in Vadem auf **Einfügen**. Vergleiche Klasse, Level und die getragenen Teile mit deiner Figur. Übernimm den Stand erst, wenn alles passt.
+
+<img src="bilder/einlesen.png" width="370" alt="Browser-Anleitung, Einfügen und lokale Alternativen auf der Importseite">
+
+**Share** lädt den Build hoch und erzeugt einen Link. Für Vadem brauchst du nur den langen Code. Kopiere niemals ein Login-Token. Vadem ruft auch keine Maxroll-Links ab. Der Ablauf basiert auf [PoB Web](https://github.com/krauthaufen/pob-web/tree/af1607dcf758ca60320027b5e1697f5acf344b39/packages/web/src), dessen Oberfläche sich unabhängig von Vadem ändern kann.
+
+## Charakter aus der Desktop-Version aktualisieren
 
 1. Aktualisiere die Figur in Path of Building für PoE2. Lade dort Ausrüstung und Skills sowie den Passivbaum und speichere den Build.
 2. Wähle **Charakter → Charakter einlesen → PoB-Datei öffnen** und die gespeicherte XML-Datei. Prüfe Klasse, Level und die Unterschiede. **Verwerfen** lässt den bisherigen Stand unangetastet.
@@ -25,7 +37,9 @@ Die Vorschau ordnet die Hauptwaffe und passende Zweithand des ersten Satzes sowi
 
 Wähle einen Platz im Raster. **Unbekannt** bedeutet, dass der Vergleich noch fehlt. **Leer** ist eine bestätigte Angabe. **Gut**, **Prüfen** und **Schwach** sind Einschätzungen der bekannten Werte auf deinem Level. Auch ein gutes Teil kann beim Wechsel die Voraussetzungen eines anderen Teils kosten.
 
-**Woran liegt es?** stellt Waffenwerte und Lücken im Skillplan getrennt dar. Öffne ein getragenes Teil für die Begründung und Ziele beim nächsten Fund. Kopiere einen Fund außerhalb der Sammelansicht für den direkten Vergleich. „Trage ich“ aktualisiert den Platz erst nach deiner Bestätigung.
+Bei Angriffswaffen zeigen zwei Balken den Waffenschaden pro Sekunde. Im Beispiel erreicht die getragene Armbrust **51 Waffen-DPS**, die stärkste gewöhnliche Basis derselben Art bis Level 14 **26 Waffen-DPS**. Die 26 sind ein Vergleichswert, kein Ziel für deinen Skill. Nutze **G**, um vor und nach einem Wechsel denselben Angriff zu vergleichen. Auch Support Gems, Nachladen und die Zeit, in der du dem Boss ausweichst, beeinflussen den tatsächlichen Schaden.
+
+Öffne ein getragenes Teil für die Begründung und Ziele beim nächsten Fund. Kopiere einen Fund außerhalb der Sammelansicht für den direkten Vergleich. „Trage ich“ aktualisiert den Platz erst nach deiner Bestätigung.
 
 <img src="bilder/ausruestungsmanager.png" width="620" alt="Aufgeklappte Armbrust mit Qualität, Runenplatz und Vergleich zur einfachen Basis">
 

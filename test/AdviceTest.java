@@ -128,10 +128,13 @@ public class AdviceTest {
     // Vor dem Endboss: Hinweis auf die Tipps, Unbekanntes zählt nicht mit
     for (int i = 0; i < 5; i++) rig.line("Successfully allocated passive skill id: probe" + i + ", name: Attribute");
     int before = app.advice().beforeBoss().size();
-    // Dieselbe Zahl steht schon am Reiter, deshalb gibt es keine zweite Zeile dafür.
-    rig.has(false, " für diesen Kampf");
-    rig.click("Charakter: " + before + " Tipps");
-    rig.has(true, "Jetzt verbessern");
+    // Die Zahl gehört nur zum markierten Bereich auf der Charakterseite.
+    Checks.check(before > 0, "Konkrete Tipps für den Kampf");
+    rig.has(true, "Vor dem Kampf den Charakter prüfen");
+    rig.has(false, "Charakter: " + before + " Tipps");
+    rig.click("Charakter");
+    rig.has(true, "Jetzt verbessern · " + Math.min(before, 3));
+    rig.has(false, "Life und Mana Flask holen");
     rig.has(true, "Dein Charakter");
     rig.has(false, "Vor dem nächsten Boss");
     rig.has(true, "Deine Ausrüstung zeigen");
@@ -140,10 +143,11 @@ public class AdviceTest {
     app.own().wear(GearCheck.Place.MANA_FLASK, new Item(GearTest.FLASK));
     app.own().wear(GearCheck.Place.BODY, new Item(SHIRT));
     rig.click("Crossbow ersetzen");
-    rig.has(true, "Deine macht 20 Schaden pro Sekunde. Eine einfache Sturdy Crossbow ohne Zusätze schafft schon 26.");
-    rig.has(true, "Woher Renly (Clearfell Encampment): Nach jedem Levelaufstieg gibt es neue Ware.");
+    rig.has(true, "Tense Crossbow erreicht 20 Waffen-DPS. Sturdy Crossbow ohne Zusätze erreicht 26 Waffen-DPS.");
+    rig.has(true, "Woher Prüfe Beute und Truhe auf eine Sturdy Crossbow.");
+    rig.has(true, "Renly (Clearfell Encampment) hat nach dem Levelaufstieg neue Ware.");
     expand(rig);
-    rig.has(true, "Greater Mana Flask holen Una (Clearfell Encampment)");
+    rig.has(true, "Greater Mana Flask holen Getragen · Medium Mana Flask");
     rig.click("Kälte-Resistenz erhöhen");
     rig.has(true, "Count Geonor macht viel Kälteschaden. Nach den bisher gezeigten Teilen hast du etwa 12 %, gut sind 25 %.");
     rig.has(true, "Woher Clearfell: Beira töten und ihren Kopf benutzen, gibt +10 % für immer.");
@@ -208,7 +212,7 @@ public class AdviceTest {
     var source = app.advice().source("SkillGemRapidShot");
     Checks.check(source != null && source.key().equals(Advice.LEITIS), "Leitis gibt die passende Gemme");
     Checks.check(app.advice().leitis(source).contains("erst nach dem Henker"), "Vor dem Dorf kommt die Belohnung erst später");
-    Checks.check(app.advice().tips().stream().noneMatch(t -> t.where().contains("Rapid Shot")), "Ohne Quelle noch keine Aufforderung zum Umbau");
+    Checks.check(app.advice().tips().stream().noneMatch(t -> t.title().contains("Rapid Shot") || t.where().contains("Rapid Shot")), "Ohne Quelle noch keine Aufforderung zum Umbau");
     rig.zone("G1_13_2", 13, 2);
     Checks.check(app.advice().tips().stream().noneMatch(t -> t.topic() == Advice.Topic.BOSS), "Level 14 beim Henker löst keine Geonor-Warnung aus");
     app.guideWindow().show(GuideWindow.Tab.HERO, "skills");
@@ -253,7 +257,11 @@ public class AdviceTest {
     rig.click("Alle übernehmen");
     Checks.check(app.own().isBare(GearCheck.Place.RING2), "Explizit leerer Ringplatz übernommen");
     rig.has(true, "Für dein Level gut");
-    rig.has(true, "51 Waffen-DPS");
+    rig.has(true, "Deine Waffe 51 Waffen-DPS");
+    rig.has(true, "Sturdy Crossbow ohne Zusätze 26 Waffen-DPS");
+    rig.has(false, "Woran liegt es?");
+    rig.has(false, "Deutlich mehr als");
+    rig.has(true, "Mit G siehst du den Schaden deines Skills.");
     Checks.check(app.own().worn(GearCheck.Place.BODY).life() == 30 && app.own().worn(GearCheck.Place.RING) != null && app.own().worn(GearCheck.Place.BOOTS) != null, "Nur bestätigte Plätze ändern sich");
     rig.click("Heavy Sturdy Crossbow");
     rig.has(true, "Whetstone");
@@ -294,6 +302,7 @@ public class AdviceTest {
     order(rig, "Jetzt verbessern", "Crossbow ersetzen", "5 Punkte im Passivbaum verteilen", "Stiefel mit Lauftempo holen", "Dein Charakter", "Die restlichen Teile zeigen");
     int others = app.advice().beforeBoss().size() - 3;
     Checks.check(others >= 2, "Genug Tipps für die Probe: " + titles(app.advice().tips()));
+    rig.has(true, "Jetzt verbessern · 3 von " + (others + 3));
     rig.has(true, others + " weitere");
     rig.has(false, app.advice().beforeBoss().getLast().title());
     rig.click(others + " weitere");
@@ -414,13 +423,13 @@ public class AdviceTest {
     rig.click("Charakter");
     rig.has(false, "Neuen Skill einbauen");
     rig.line(": Talvi (Ranger) is now level 14");
-    rig.has(false, "Verfügbarkeit prüfen Rapid Shot");
+    rig.has(false, "Gem für Rapid Shot prüfen");
     rig.zone("G1_13_2", 13, 61);
-    rig.has(false, "Verfügbarkeit prüfen Rapid Shot");
+    rig.has(false, "Gem für Rapid Shot prüfen");
     rig.zone("G1_14", 14, 62);
     expand(rig);
-    rig.has(true, "Verfügbarkeit prüfen Rapid Shot, Stufe 5 · Abholung bei Leitis prüfen");
-    rig.click("Skills Fragmentation Rounds, Rapid Shot");
+    rig.has(true, "Gem für Rapid Shot prüfen Stufe 5 · Abholung bei Leitis prüfen");
+    rig.click("Skills Im Build · Fragmentation Rounds, Rapid Shot");
     rig.has(true, "Rapid Shot (neu)");
     rig.has(true, "Rechtsklick auf einen Uncut Skill Gem mit Level 5 oder höher, dann Rapid Shot auswählen. Support Gems: Multishot I, Fire Attunement.");
     rig.has(true, "Fundorte für Gems");
@@ -435,7 +444,7 @@ public class AdviceTest {
     rig.line(": Talvi (Ranger) is now level 21");
     expand(rig);
     rig.has(true, "Neuen Skill einbauen Herald of Ash, aus einem Uncut Spirit Gem");
-    rig.click("Skills Rapid Shot");
+    rig.click("Skills Im Build · Rapid Shot");
     rig.has(true, "Rapid Shot (geändert) Support Gems: Multishot II, Fresh Clip. Nimm heraus: Multishot I, Fire Attunement.");
     rig.has(true, "Fragmentation Rounds (fällt weg) Nicht mehr nötig.");
     rig.click("Habe ich umgestellt");
@@ -472,7 +481,7 @@ public class AdviceTest {
     String parry = "Metadata/Items/Gems/SkillGemArcaneParry";
     Checks.check(advice.whereFrom(ash).contains("Spirit Gem (Level 4)") && advice.whereFrom(parry).isEmpty(), "Nur der erste bekommt das sichere Gem: " + advice.whereFrom(ash));
     rig.click("Charakter");
-    rig.click("Skills Fragmentation Rounds, Herald of Ash, Arcane Parry");
+    rig.click("Skills Im Build · Fragmentation Rounds, Herald of Ash, Arcane Parry");
     rig.has(true, "belegen zusammen mindestens 60 Spirit");
     rig.has(true, "Aus der Quest hast du bisher 0");
     rig.has(true, "Dafür brauchst du einen weiteren Uncut Spirit Gem ab Level 4.");

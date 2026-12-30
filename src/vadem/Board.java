@@ -765,6 +765,26 @@ final class Board extends JComponent {
     y += full;
   }
 
+  /** Eine Zeile im Waffenvergleich. Beide Werte verwenden denselben Maßstab. */
+  void weaponBar(String label, double dps, double maximum, Color color) {
+    int x = left(), w = inner(), top = y;
+    String value = Math.round(dps) + " Waffen-DPS";
+    var font = Theme.bold(13);
+    int numberWidth = (int) Math.ceil(RichText.width(value, font)) + px(2);
+    var name = RichText.plain(label, Theme.text(13), Theme.TEXT, Math.max(px(45), w - numberWidth - px(8)));
+    var number = RichText.plain(value, font, color, numberWidth);
+    int h = Math.max(number.height(), name.height()) + px(14);
+    add(label + " " + value, new Rectangle(x, y, w, h), (g, hot) -> {
+      name.paint(g, x, top, outline());
+      number.paint(g, x + w - numberWidth, top, outline());
+      g.setColor(Theme.alpha(Theme.SOFT, 0.25));
+      g.fill(new Rectangle2D.Double(x, top + h - px(10), w, px(4)));
+      g.setColor(color);
+      g.fill(new Rectangle2D.Double(x, top + h - px(10), w * dps / maximum, px(4)));
+    }, null, null);
+    y += h;
+  }
+
   /** Fortschrittsbalken. */
   void bar(int done, int all) {
     int x = left();

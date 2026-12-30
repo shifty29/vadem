@@ -71,7 +71,7 @@ public class SwapTest {
     Checks.check(runed.isSamePiece(new Item(runed.text().replace("+12% to Fire Resistance (rune)", "+12% to Cold Resistance (rune)"))) && !runed.isSamePiece(fresh), "Dasselbe Teil mit anderer Rune wird erkannt");
     var swords = List.of(new Item(part("One Hand Swords", "A Edge", "Shortsword", "Physical Damage: 10-10\nAttacks per Second: 1.00\n--------")), new Item(part("One Hand Swords", "B Edge", "Shortsword", "Physical Damage: 20-20\nAttacks per Second: 1.00\n--------")));
     var great = new Item(part("Two Hand Swords", "C Edge", "Greatsword", "Physical Damage: 18-18\nAttacks per Second: 1.00\n--------"));
-    same("Schaden 18 statt 15 (+20 %)", GearCheck.compare(swords, great).getFirst().text(), "Zwei Waffen schlagen abwechselnd zu");
+    same("Waffen-DPS 18 statt 15 (+20 %)", GearCheck.compare(swords, great).getFirst().text(), "Zwei Waffen schlagen abwechselnd zu");
   }
 
   // ---------- Folgen ----------
@@ -307,8 +307,8 @@ public class SwapTest {
     own.wear(GearCheck.Place.WEAPON, new Item(first));
     own.wear(GearCheck.Place.OFFHAND, new Item(first.replace("First", "Second").replace("20-20", "10-10")));
     rig.app.showItem(Copied.of(first.replace("First", "Third").replace("20-20", "15-15")));
-    rig.has(true, "Schaden 15 statt 20 (-25 %)");
-    rig.has(true, "Schaden 15 statt 10 (+50 %)");
+    rig.has(true, "Waffen-DPS 15 statt 20 (-25 %)");
+    rig.has(true, "Waffen-DPS 15 statt 10 (+50 %)");
     rig.has(true, "Trage ich, erste Hand");
     rig.click("Trage ich, zweite Hand");
     same("Third Fang", own.worn(GearCheck.Place.OFFHAND).name(), "Der bessere Dolch ersetzt den schwächeren");

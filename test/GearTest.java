@@ -99,7 +99,7 @@ public class GearTest {
 
     // ---------- Vergleich ----------
     var changes = GearCheck.compare(old, crossbow);
-    Checks.check(changes.getFirst().better() && changes.getFirst().text().startsWith("Schaden 51 statt 20"), "Vergleich: " + changes);
+    Checks.check(changes.getFirst().better() && changes.getFirst().text().startsWith("Waffen-DPS 51 statt 20"), "Vergleich: " + changes);
     Checks.check(GearCheck.compare(crossbow, crossbow).isEmpty(), "Gleiches Teil, kein Unterschied");
 
     // ---------- Unsinn ----------
@@ -121,7 +121,7 @@ public class GearTest {
     same(java.util.Map.of("Str", 60), hammer.needs(), "Stärke zum Tragen");
     same(java.util.Map.of("Str", 16, "Dex", 16), crossbow.needs(), "Zwei Attribute");
     var both = GearCheck.compare(List.of(new Item(CLUB), new Item(SHIELD)), hammer).stream().map(GearCheck.Change::text).toList();
-    Checks.check(both.contains("Feuer 0 % statt 18 %") && both.contains("Blockchance 0 % statt 26 %") && both.getFirst().startsWith("Schaden 105 statt 38"), "Beide Hände gegen den Zweihänder: " + both);
+    Checks.check(both.contains("Feuer 0 % statt 18 %") && both.contains("Blockchance 0 % statt 26 %") && both.getFirst().startsWith("Waffen-DPS 105 statt 38"), "Beide Hände gegen den Zweihänder: " + both);
     var sceptre = new Item(SCEPTRE);
     same(GearCheck.Verdict.CHECK, check.check(sceptre, bases.of(sceptre), 14).verdict(), "Einfaches Sceptre");
     same(GearCheck.Verdict.GOOD, check.check(new Item(SCEPTRE + "--------\nMinions deal 20% increased Damage\n"), bases.of(sceptre), 60).verdict(), "Sceptre für Begleiter, auch auf Level 60");
@@ -440,7 +440,7 @@ public class GearTest {
         app.showItem(Copied.of("Gegenstandsklasse: Ringe\nSeltenheit: Selten\n"));
         rig.has(true, "auf Englisch");
         app.showItem(Copied.of(OLD_CROSSBOW));
-        rig.has(true, "Eine neue Waffe bringt gerade am meisten");
+        rig.has(true, "Tense Crossbow erreicht 20 Waffen-DPS.");
         rig.click("Trage ich");
         rig.has(true, "Tense Crossbow");
         rig.has(true, "Helm Unbekannt");
@@ -453,6 +453,8 @@ public class GearTest {
         rig.has(false, "Zweithand");
         app.showItem(Copied.of(CROSSBOW));
         rig.has(true, "Besser als dein jetziges Teil");
+        rig.has(true, "Teste den Fund statt „Tense Crossbow“.");
+        rig.has(true, "Waffen-DPS 51 statt 20");
         Shots.save(Shots.shot(app, false), "ausruestung-vergleich");
         rig.click("Für diese Sitzung merken");
         rig.has(true, "Aus Merkliste entfernen");
@@ -494,7 +496,7 @@ public class GearTest {
         rig.has(true, "Ausrüstung");
         rig.click("Jetzt");
         rig.click("Crossbow ersetzen");
-        rig.has(true, "Deine macht 20 Schaden pro Sekunde.");
+        rig.has(true, "Tense Crossbow erreicht 20 Waffen-DPS.");
         var again = new Rig(folder.resolve("daten2"), log, true);
         Checks.check(again.app.own().worn(GearCheck.Place.WEAPON) == null, "Neuer Datenordner ist leer");
         Files.createDirectories(folder.resolve("daten3"));

@@ -105,7 +105,7 @@ final class Advice {
     var issues = conflicts();
     if (!issues.isEmpty()) {
       var issue = issues.entrySet().iterator().next();
-      out.add(new Tip(Topic.SKILLS, "skill-gem", issue.getKey() + " prüfen", "Skills mit G öffnen", issue.getValue().getFirst(), issue.getValue(), 97, false, null));
+      out.add(new Tip(Topic.SKILLS, "skill-gem", issue.getKey() + " prüfen", "Skills mit G öffnen", issue.getValue().getFirst(), issue.getValue().subList(1, issue.getValue().size()), 97, false, null));
     }
     skills(out);
     weapon(out);
@@ -120,9 +120,16 @@ final class Advice {
     return out.stream().sorted(Comparator.comparingInt(Tip::weight).reversed()).toList();
   }
 
-  /** Was es beim Händler dieses Akts gibt. */
+  /** Neue Grundtypen bei unbekannter Ausrüstung sind nur ein Vergleich beim Einkauf. */
   List<Tip> shopping() {
-    return tips().stream().filter(Tip::buy).toList();
+    var out = new ArrayList<>(tips().stream().filter(Tip::buy).toList());
+    if (base(own.worn(GearCheck.Place.WEAPON)) == null && isNew(own.weapon()))
+      out.add(buy("waffe", own.weapon() + " ansehen", act.smith(), sinceShopping("gibt es eine neue Grundwaffe für dein Level.", "Vergleiche die neue Grundwaffe für dein Level mit deiner getragenen Waffe."), List.of(), 55));
+    if (own.worn(GearCheck.Place.LIFE_FLASK) == null && own.worn(GearCheck.Place.MANA_FLASK) == null && isNew("Flaschen"))
+      out.add(buy("life-flask", app.tiers().flaskName(level()) + " Life und Mana Flask vergleichen", act.mage(), sinceShopping("gibt es größere Flaschen.", "Das ist die höchste Grundstufe für dein Level.") + " Prüfe zuerst deine Flaschen. Vadem kennt ihre Stufe noch nicht.", List.of(), 58));
+    if (own.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel"))
+      out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), sinceShopping("sind bis " + app.tiers().bootSpeed(level()) + " % möglich.", "Für dein Level sind bis " + app.tiers().bootSpeed(level()) + " % möglich."), List.of(), 34));
+    return out.stream().sorted(Comparator.comparingInt(Tip::weight).reversed()).toList();
   }
 
   /** Optionale Verbesserungen einer guten Waffe und unbekannte Teile sind kein Kampfdefizit. */
@@ -292,9 +299,10 @@ final class Advice {
     changes = changes.stream().filter(c -> !c.isNew() || !later(app.gems().name(c.id()))).toList();
     if (changes.isEmpty()) return;
     var fresh = changes.stream().filter(Build.Change::isNew).findFirst().orElse(null);
+    boolean five = fresh != null && needsFive(app.gems().name(fresh.id()));
     String where = fresh == null ? String.join(", ", changes.stream().map(c -> app.gems().name(c.id())).toList())
-        : app.gems().name(fresh.id()) + ", " + gemHint(app.gems().name(fresh.id()), "aus einem Uncut " + app.gems().type(fresh.id()) + " Gem");
-    out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : needsFive(app.gems().name(fresh.id())) ? "Verfügbarkeit prüfen" : "Neuen Skill einbauen", where, "Aus deinem Build ab deinem Level.", fresh == null ? List.of() : waysTo(app.gems().name(fresh.id())), 68, false, null));
+        : (five ? "" : app.gems().name(fresh.id()) + ", ") + gemHint(app.gems().name(fresh.id()), "aus einem Uncut " + app.gems().type(fresh.id()) + " Gem");
+    out.add(new Tip(Topic.SKILLS, "skill-gem", fresh == null ? "Support Gems tauschen" : five ? "Gem für " + app.gems().name(fresh.id()) + " prüfen" : "Neuen Skill einbauen", where, "Dein Build sieht das für Level " + level + " vor.", fresh == null ? List.of() : waysTo(app.gems().name(fresh.id())), 68, false, null));
   }
 
   private void level(List<Tip> out) {
@@ -330,10 +338,7 @@ final class Advice {
   private void weapon(List<Tip> out) {
     var item = own.worn(GearCheck.Place.WEAPON);
     var base = base(item);
-    if (base == null) {
-      if (isNew(own.weapon())) out.add(buy("waffe", own.weapon() + " ansehen", act.smith(), sinceShopping("gibt es eine bessere Stufe.", "Auf deinem Level gibt es bessere Stufen. Ob sich der Tausch lohnt, zeigt sich, sobald Vadem deine Waffe kennt."), List.of(), 55));
-      return;
-    }
+    if (base == null) return;
     var verdict = check(item, base).verdict();
     if (verdict == GearCheck.Verdict.GOOD) {
       var ways = upgrades(item, base, true);
@@ -341,19 +346,24 @@ final class Advice {
           item.name() + " · " + Math.round(item.damage()) + " Waffen-DPS", "Die Grundwerte reichen für dein Level. Der Schaden deines Skills hängt auch von Gem-Stufe und Supports ab.", ways, 52, false, null));
       return;
     }
-    if (item.rarity().equals("Unique") || item.isUnidentified() || level() == 0) return;
+    if (item.rarity().equals("Unique") || item.isUnidentified() || own.level() == 0) return;
     if (base.kind().equals("Sceptre")) {
       out.add(buy("waffe", "Sceptre für Begleiter suchen", act.smith(), "Deins bringt Spirit, macht deine Begleiter aber nicht stärker. Achte auf Zeilen mit „Minions“.", List.of(act.smith() + at() + ": Nach jedem Levelaufstieg gibt es neue Ware.", "Selbst machen: ein weißes Sceptre aufheben, dann Orb of Transmutation und Orb of Augmentation darauf benutzen."), 40));
       return;
     }
     var best = app.gearCheck().bases().best(base, level());
-    boolean caster = best == null || item.damage() == 0;
-    String why = caster ? "Deiner Waffe fehlen Werte, die Zauber stärken: „+ Level aller Skills“ oder mehr Zauberschaden."
-        : "Deine macht " + Math.round(item.damage()) + " Schaden pro Sekunde. Eine einfache " + best.name() + " ohne Zusätze schafft schon " + Math.round(best.value()) + ".";
-    var ways = new ArrayList<String>();
-    ways.add((caster ? act.smith() + " oder " + act.mage() : act.smith()) + at() + ": Nach jedem Levelaufstieg gibt es neue Ware.");
-    if (!caster) ways.add("Selbst machen: eine weiße " + best.name() + " aufheben, dann Orb of Transmutation und Orb of Augmentation darauf benutzen.");
-    out.add(buy("waffe", base.kind() + (verdict == GearCheck.Verdict.BAD ? " ersetzen" : " vergleichen"), caster ? act.smith() + " oder " + act.mage() : act.smith(), why, ways, verdict == GearCheck.Verdict.BAD ? 100 : 40));
+    if (List.of("Wand", "Staff").contains(base.kind()) && item.damage() == 0) {
+      out.add(buy("waffe", base.kind() + " vergleichen", act.smith() + " oder " + act.mage(),
+          "Prüfe Funde auf zusätzliche Stufen für deinen Zauber oder mehr Zauberschaden.", List.of(), 40));
+      return;
+    }
+    if (best == null || item.damage() == 0) return;
+    boolean weak = verdict == GearCheck.Verdict.BAD;
+    var ways = List.of("Prüfe Beute und Truhe auf eine " + best.name() + ". Einen weißen Fund kannst du mit einem Orb of Transmutation und danach einem Orb of Augmentation aufwerten.",
+        act.smith() + at() + " hat nach dem Levelaufstieg neue Ware. Vergleiche vor dem Kauf die tatsächlichen Werte.");
+    out.add(new Tip(Topic.GEAR, "waffe", base.kind() + (weak ? " ersetzen" : " vergleichen"),
+        item.name() + " · " + Math.round(item.damage()) + " Waffen-DPS",
+        GearCheck.weaponComparison(item, best) + " Vergleiche mit G vor und nach dem Wechsel denselben Angriff.", ways, weak ? 100 : 40, true, null));
   }
 
   /** Nur die physische Komponente profitiert vom Schleifstein. Kein Schluss auf einen bestimmten Skill. */
@@ -362,8 +372,8 @@ final class Advice {
         || List.of("Wand", "Staff", "Sceptre").contains(base.kind()) || item.damage() <= 0) return List.of();
     var ways = new ArrayList<String>();
     if (item.quality() < 20) {
-      ways.add("Qualität " + item.quality() + " %. Blacksmith’s Whetstone erhöht den physischen Anteil. Zerlege dafür überzählige Angriffswaffen mit Qualität an der Salvage Bench."
-          + (app.route().act() == 1 && !app.progress().hasBench() ? " Die Werkbank fehlt? Bring Renly die Smithing Tools aus Ogham Village." : ""));
+      ways.add("Mit einem Schleifstein (Blacksmith’s Whetstone) erhöhst du die Qualität von aktuell " + item.quality() + " % und damit den physischen Schaden. Zerlege dafür überzählige Angriffswaffen mit Qualität an der Salvage Bench."
+          + (app.route().act() == 1 && !app.progress().hasBench() ? " Falls die Werkbank noch gesperrt ist, bring Renly die Smithing Tools aus Ogham Village." : ""));
     }
     if (includeRune && item.hasFreeSocket()) ways.add("Freier Sockel. " + app.tiers().runeText("Waffe", level()));
     else if (item.sockets() == 0) ways.add("Für eine passende Rune kannst du mit einem Artificer’s Orb einen Sockel hinzufügen. Zerlege dafür übrig gebliebene Teile mit Sockeln.");
@@ -372,28 +382,29 @@ final class Advice {
 
   /** Einordnung des getragenen Teils. Ein Fund wird getrennt mit allen Tauschfolgen geprüft. */
   String recommendation(GearCheck.Place place, Item item, GearCheck.Result result) {
-    if (item.isUnidentified() || level() == 0 || item.level() > level()) return "";
+    if (item.isUnidentified() || own.level() == 0 || item.level() > level()) return "";
     boolean good = result.verdict() == GearCheck.Verdict.GOOD;
     boolean special = item.rarity().equals("Unique");
     if (place.isWeapon()) {
-      if (item.damage() == 0) return "";
-      return (good ? "Vorerst behalten. " : special ? "Sondereffekt vor dem Tausch prüfen. " : "Vergleichbare Waffen testen. ")
-          + "Vergleiche bei gleicher Waffenart mit " + Math.round(item.damage()) + " Waffen-DPS. Den Skill-Schaden siehst du mit G.";
+      var base = base(item);
+      if (item.damage() == 0 || base == null || List.of("Wand", "Staff", "Sceptre").contains(base.kind())) return "";
+      return (special ? "Prüfe vor dem Tausch den Sondereffekt. " : good ? "Behalte die Waffe vorerst. " : "")
+          + "Teste eine Waffe derselben Art mit mehr als " + Math.round(item.damage()) + " Waffen-DPS. Vergleiche mit G vor und nach dem Tausch denselben Skill.";
     }
     if (!OTHERS.contains(place) || place.isOffhand()) return "";
     var target = new ArrayList<String>();
     if (place == GearCheck.Place.BOOTS) target.add(item.speed() == 0 ? "Lauftempo" : "mindestens " + item.speed() + " % Lauftempo");
-    if (item.life() > 0) target.add("mindestens +" + item.life() + " Leben");
-    else target.add("+ Leben");
+    if (item.life() > 0) target.add("mindestens " + item.life() + " Leben");
+    else target.add("zusätzlichem Leben");
     var boss = app.route().nearBoss();
     for (var element : GearCheck.ELEMENTS) {
       int value = item.resistance(element[0]);
-      if (value > 0) target.add(value + " % " + element[1] + "-Resistenz erhalten");
+      if (value > 0) target.add(value + " % " + element[1] + "-Resistenz");
       else if (boss != null && boss.get("check").contains(element[1]) && resistance(element) < act.wanted()) target.add(element[1] + "-Resistenz");
     }
     if (target.size() == (place == GearCheck.Place.BOOTS ? 2 : 1)) target.add("Resistenzen");
     String action = special ? "Sondereffekt mitprüfen." : good ? "Vorerst behalten." : "Nach Ersatz schauen.";
-    return action + " Beim Vergleich auf Folgendes achten – " + String.join(", ", target) + "."
+    return action + " Suche nach " + String.join(", ", target) + "."
         + (place == GearCheck.Place.BODY ? " Mehr Rüstung allein sagt wenig über deinen Schutz gegen Elementarschaden." : "");
   }
 
@@ -417,17 +428,16 @@ final class Advice {
 
   private void flasks(List<Tip> out) {
     String best = app.tiers().flaskName(level());
-    boolean known = false;
     for (var place : List.of(GearCheck.Place.LIFE_FLASK, GearCheck.Place.MANA_FLASK)) {
       var item = own.worn(place);
       var base = base(item);
       if (base == null) continue;
-      known = true;
       var verdict = check(item, base).verdict();
       if (verdict == GearCheck.Verdict.GOOD) continue;
-      out.add(buy(place.icon, best + " " + place.title + " holen", act.mage(), "Füllt pro Schluck mehr auf als deine " + base.name() + ".", List.of(), verdict == GearCheck.Verdict.BAD ? 80 : 60));
+      out.add(new Tip(Topic.GEAR, place.icon, best + " " + place.title + " holen", "Getragen · " + base.name(),
+          "Die höhere Grundstufe füllt pro Schluck mehr auf. Prüfe bei magischen Flaschen auch die Zusätze.",
+          List.of("Prüfe zuerst Beute und Truhe, dann das Angebot von " + act.mage() + at() + "."), verdict == GearCheck.Verdict.BAD ? 80 : 60, true, null));
     }
-    if (!known && isNew("Flaschen")) out.add(buy("life-flask", best + " Life und Mana Flask holen", act.mage(), sinceShopping("gibt es größere. Sie füllen pro Schluck mehr auf.", "Die beste Stufe für dein Level."), List.of(), 58));
   }
 
   private void armour(List<Tip> out) {
@@ -438,7 +448,10 @@ final class Advice {
       if (base == null) continue;
       boolean bad = check(item, base).verdict() == GearCheck.Verdict.BAD;
       if (place == GearCheck.Place.BOOTS) {
-        if (bad || item.speed() < possible - 5) out.add(buy("stiefel", "Stiefel mit Lauftempo holen", act.smith(), "Deine haben " + (item.speed() == 0 ? "keins" : item.speed() + " %") + ". Auf deinem Level gibt es bis " + possible + " %.", List.of(), bad ? 85 : 35));
+        if (bad || item.speed() < possible - 5) out.add(new Tip(Topic.GEAR, "stiefel", "Stiefel mit Lauftempo holen",
+            "Aktuell " + item.speed() + " % · bis zu " + possible + " % möglich",
+            "Achte auf „increased Movement Speed“. Vergleiche vor dem Wechsel auch Leben und Resistenzen.",
+            List.of("Prüfe Stiefel in Beute und Truhe. Auch " + act.smith() + at() + " kann passende anbieten."), bad ? 85 : 35, true, null));
         continue;
       }
       if (RINGS.contains(place) && item.rarity().equals("Normal") && !item.has("^Corrupted$|^Mirrored$")) {
@@ -449,9 +462,10 @@ final class Advice {
       }
       if (!bad) continue;
       String who = isJewellery(place) ? act.mage() : place == GearCheck.Place.BELT ? act.smith() + " oder " + act.mage() : act.smith();
-      out.add(buy(place.icon, place.title + " ersetzen", who, "Dein jetziges Teil ist zu schwach für dein Level. Es zählen Leben und Resistenzen.", List.of(who + at(), "Beute: gelbe und blaue Teile"), 50));
+      String goal = recommendation(place, item, check(item, base));
+      out.add(new Tip(Topic.GEAR, place.icon, place.title + " ersetzen", item.name(),
+          goal.isEmpty() ? "Vergleiche die Schutzwerte in der Ausrüstung." : goal, List.of("Prüfe zuerst Beute und Truhe, dann das Angebot bei " + who + at() + "."), 50, true, null));
     }
-    if (own.worn(GearCheck.Place.BOOTS) == null && isNew("Stiefel")) out.add(buy("stiefel", "Nach Stiefeln mit Lauftempo sehen", act.smith(), sinceShopping("sind bis " + possible + " % möglich.", "Auf deinem Level sind bis " + possible + " % möglich."), List.of(), 34));
   }
 
   /** Plätze, an denen sicher nichts getragen wird. Neben einer Waffe für zwei Hände bleibt die zweite Hand leer. */
@@ -690,6 +704,6 @@ final class Advice {
   }
 
   private GearCheck.Result check(Item item, Bases.Base base) {
-    return app.gearCheck().check(item, base, level());
+    return app.gearCheck().check(item, base, own.level());
   }
 }

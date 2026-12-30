@@ -351,8 +351,11 @@ final class ItemPage {
     }
     if (next.armour() > now.armour() && next.life() < now.life())
       return "Mehr Rüstung, aber " + (now.life() - next.life()) + " Leben weniger. Bei Elementartreffern hilft dir das Leben. Behalte das alte Teil, bis du den Verlust ausgleichst.";
+    if (place.isWeapon() && next.damage() > now.damage() && now.damage() > 0 && !unknown
+        && effects.isEmpty() && !changes.isEmpty() && changes.stream().allMatch(GearCheck.Change::better))
+      return "Teste den Fund statt „" + now.name() + "“. Vergleiche mit G vor und nach dem Wechsel denselben Angriff. Bestätige erst danach mit „Trage ich“.";
     if (effects.isEmpty() && !unknown && !changes.isEmpty()) {
-      if (changes.stream().allMatch(GearCheck.Change::better)) return "In den geprüften Werten ein Upgrade. Nach dem Anlegen mit „Trage ich“ bestätigen.";
+      if (changes.stream().allMatch(GearCheck.Change::better)) return "Der Fund verbessert die geprüften Werte. Nach dem Anlegen mit „Trage ich“ bestätigen.";
       if (changes.stream().noneMatch(GearCheck.Change::better)) return "Behalte dein jetziges Teil. Kein geprüfter Wert steigt.";
     }
     if (place.isWeapon() && now.damage() > 0 && next.damage() > 0 && next.damage() != now.damage())

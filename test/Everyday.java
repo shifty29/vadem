@@ -107,7 +107,7 @@ public class Everyday {
             rig.line(": Talvi (Ranger) is now level 16");
             rig.zone("G1_town", 15, 1);
             rig.has(true, "Bow ansehen Renly (Clearfell Encampment)");
-            rig.has(true, "Grand Life und Mana Flask holen Una (Clearfell Encampment)");
+            rig.has(true, "Grand Life und Mana Flask vergleichen Una (Clearfell Encampment)");
             rig.has(true, "Nach Stiefeln mit Lauftempo sehen Renly (Clearfell Encampment)");
             rig.click("Schon eingekauft");
             rig.has(false, "Hier einkaufen");

@@ -15,11 +15,12 @@ import javax.swing.Timer;
  */
 public final class App {
   static final String NAME = "Vadem";
-  static final String VERSION = "1.21.0";
-  static final String DATE = "29.12.2026";
+  static final String VERSION = "1.21.1";
+  static final String DATE = "30.12.2026";
   static final String WEBSITE = "https://vadem.marvinlorek.de";
   static final String CONTACT = WEBSITE + "/mitmachen/";
   static final String REPORTS = "https://github.com/shifty29/vadem/issues";
+  static final String POB_WEB = "https://pob.awx.at/";
   static final String PATH_OF_BUILDING = "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/latest";
 
   private static final int TICK = 250;
@@ -396,7 +397,7 @@ public final class App {
   /** Zeigt, was über das Kopierte zu sagen ist: ein Gegenstand, ein ganzer Charakter oder warum gerade nichts davon da ist. */
   void showItem(Copied copied) {
     guideOn = true;
-    if (copied.kind() == Copied.Kind.CODE) guideWindow.showCharacter(copied);
+    if (copied.kind() == Copied.Kind.CODE || copied.kind() == Copied.Kind.BUILD_LINK) guideWindow.showCharacter(copied);
     else guideWindow.showItem(copied);
   }
 

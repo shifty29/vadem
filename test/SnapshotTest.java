@@ -340,11 +340,29 @@ public class SnapshotTest {
     rig.click("Weiß ich nicht");
     rig.has(true, "Findest du „Head of the Winter Wolf“, hast du ihn.");
     rig.click("Stattdessen den Charakter einlesen");
-    rig.has(true, "Hier „Einfügen“.");
+    rig.has(true, "Nur Ausrüstung");
+    rig.click("Im Browser");
+    rig.has(true, "Login with Path of Exile");
+    rig.has(true, "pob.awx.at im Browser öffnen");
+    rig.has(true, "Import Build");
+    rig.has(true, "niemals ein Login-Token");
     Shots.save0(rig.app, "einlesen");
+    if (!rig.app.settings().mayReadItems()) {
+      rig.click("Gegenstände einschalten");
+      rig.has(true, "Mehrere Teile erfassen");
+      rig.app.allowItems(false);
+    }
+    rig.click("Auf deinem PC");
+    rig.has(false, "Login with Path of Exile");
+    rig.has(true, "Hier „Einfügen“.");
+    var link = Copied.of("https://maxroll.gg/poe2/pob/example");
+    same("", link.text(), "Die Adresse bleibt nicht gespeichert");
+    rig.app.guideWindow().showCharacter(link);
+    rig.has(true, "Das ist ein Link.");
+    same(Copied.OTHER, Copied.of("A".repeat(300)), "Ein langer Schlüssel ist kein Build-Code");
     rig.app.guideWindow().showCharacter(Copied.of(""));
     rig.has(true, "liegt kein Code aus Path of Building");
-    rig.app.guideWindow().showCharacter(Copied.of("A".repeat(300)));
+    rig.app.guideWindow().showCharacter(Copied.of(code().substring(0, 300)));
     rig.has(true, "Der Code lässt sich nicht lesen.");
     rig.app.guideWindow().showCharacter(Copied.of(code()));
     rig.has(true, "Gefunden: Ranger, Level 14");

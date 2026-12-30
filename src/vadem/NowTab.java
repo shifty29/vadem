@@ -455,9 +455,7 @@ final class NowTab {
     // Nach mehreren Toden stehen dieselben Tipps gleich darunter.
     if (count == 0 || stuck) return;
     if (!advice.knowsResistances()) board.gap(3);
-    // Dieselbe Zahl steht schon oben am Reiter.
-    if (count == advice.tips().stream().filter(t -> t.topic() != Advice.Topic.SHOW).count()) return;
-    board.link(count == 1 ? "1 Tipp für diesen Kampf" : count + " Tipps für diesen Kampf", () -> window.show(GuideWindow.Tab.HERO, ""));
+    board.link("Vor dem Kampf den Charakter prüfen", () -> window.show(GuideWindow.Tab.HERO, ""));
   }
 
   private static String together(List<String> names) {

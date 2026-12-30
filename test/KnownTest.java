@@ -215,15 +215,16 @@ public class KnownTest {
     var rig = rig(folder, "einkauf");
     rig.zone("G3_3", 34, 5);
     rig.line(": Talvi (Ranger) is now level 36");
-    var fresh = rig.app.advice().tips().stream().map(Advice.Tip::why).toList();
+    var fresh = rig.app.advice().shopping().stream().map(Advice.Tip::why).toList();
+    Checks.check(rig.app.advice().tips().stream().noneMatch(t -> t.topic() == Advice.Topic.GEAR), "Neue Grundtypen ohne Vergleich sind keine festgestellten Schwachstellen");
     Checks.check(fresh.stream().noneMatch(w -> w.contains("Seit deinem letzten")) && fresh.stream().anyMatch(w -> w.contains("für dein Level")), "Ohne einen Besuch beim Händler: " + fresh);
     rig.zone("G3_town", 34, 1);
     rig.zone("G3_3", 34, 6);
     rig.line(": Talvi (Ranger) is now level 40");
-    Checks.check(rig.app.advice().tips().stream().anyMatch(t -> t.why().startsWith("Seit deinem letzten Besuch in der Stadt")), "Nach einem Besuch in der Stadt");
+    Checks.check(rig.app.advice().shopping().stream().anyMatch(t -> t.why().startsWith("Seit deinem letzten Besuch in der Stadt")), "Nach einem Besuch in der Stadt");
     rig.app.remember("eingekauft");
     rig.line(": Talvi (Ranger) is now level 50");
-    Checks.check(rig.app.advice().tips().stream().anyMatch(t -> t.why().startsWith("Seit deinem letzten Einkauf")), "Nach einem Einkauf");
+    Checks.check(rig.app.advice().shopping().stream().anyMatch(t -> t.why().startsWith("Seit deinem letzten Einkauf")), "Nach einem Einkauf");
   }
 
   private static void small(Path folder) throws Exception {
