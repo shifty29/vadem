@@ -178,6 +178,11 @@ final class Settings {
     return get("platzmachen", -1) == 1;
   }
 
+  /** Zusätzliche freie Breite neben dem Inventar in Prozent seiner geschätzten Breite. */
+  int itemSpace() {
+    return Math.clamp(get("inventar.abstand", 100), 0, 200);
+  }
+
   /** Zeigt Vadem ein Teil gleich nach Strg+C, ohne eine zweite Taste? */
   boolean showsCopied() {
     return mayReadItems() && get("kopiertes", 0) == 1;

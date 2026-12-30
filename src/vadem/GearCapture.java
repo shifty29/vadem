@@ -9,6 +9,7 @@ import vadem.GearCheck.Place;
 final class GearCapture {
   private final App app;
   private final Hero owner;
+  private final int characterChanges;
   private final Map<Place, Item> pending = new EnumMap<>(Place.class);
   private String message = "";
   private Place ring = Place.RING;
@@ -17,10 +18,12 @@ final class GearCapture {
   GearCapture(App app) {
     this.app = app;
     owner = app.hero();
+    characterChanges = app.session().characterChanges();
   }
 
   boolean valid() {
-    return app.settings().mayReadItems() && owner == app.hero() && !app.session().roster().isGuess() && app.session().roster().unknown() == null;
+    return app.settings().mayReadItems() && owner == app.hero() && characterChanges == app.session().characterChanges()
+        && !app.session().roster().isGuess() && app.session().roster().unknown() == null;
   }
 
   void add(Copied copied) {

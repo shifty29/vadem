@@ -4,11 +4,7 @@ import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.util.List;
 
-/**
- * Welche Fenster des Spiels offen sind. Vadem sieht den Bildschirm nicht, es schließt das nur aus den Tasten, mit denen man sie
- * öffnet. Schließt man eins mit der Maus, merkt es das erst bei Esc oder im nächsten Gebiet. Deshalb rückt das eigene
- * Fenster nur zur Seite und verschwindet nie.
- */
+/** Spielmenüs werden nur aus den gewählten Tasten abgeleitet. Mausklicks im Spiel bleiben unbekannt. */
 final class Panels {
   enum Side { LEFT, RIGHT, FULL }
 
@@ -27,6 +23,8 @@ final class Panels {
   private Panel left;
   private Panel right;
   private Panel full;
+  private Side edge;
+  private boolean parked;
   /** Im Chat sind Buchstaben nur Buchstaben. */
   private boolean typing;
 
@@ -34,6 +32,8 @@ final class Panels {
   boolean toggle(Panel panel) {
     // Über dem Passivbaum und der Weltkarte liegt nichts anderes, dort schreibt man höchstens in das Suchfeld.
     if (typing || full != null && full != panel) return false;
+    edge = null;
+    parked = false;
     switch (panel.side()) {
       case LEFT -> left = left == panel ? null : panel;
       case RIGHT -> right = right == panel ? null : panel;
@@ -52,7 +52,7 @@ final class Panels {
 
   /** Esc schließt erst den Chat, dann alles andere. */
   boolean escape() {
-    boolean changed = !typing && isOpen();
+    boolean changed = !typing && isAside();
     if (changed) reset();
     typing = false;
     return changed;
@@ -60,9 +60,15 @@ final class Panels {
 
   /** Neues Gebiet: Alles ist zu. */
   void reset() {
+    restore();
+    typing = false;
+  }
+
+  void restore() {
     clear();
     full = null;
-    typing = false;
+    edge = null;
+    parked = false;
   }
 
   private void clear() {
@@ -74,21 +80,42 @@ final class Panels {
     return left != null || right != null || full != null;
   }
 
-  /** Der linke Rand für ein eigenes Fenster, damit es nicht unter einem seitlichen Fenster des Spiels liegt. Ist es das nicht, bleibt es, wo es ist. */
-  int beside(Rectangle window, Rectangle screen) {
-    if (!isOpen()) return window.x;
+  boolean isAside() {
+    return isOpen() || edge != null || parked;
+  }
+
+  boolean isParked() {
+    return parked;
+  }
+
+  void park(boolean on) {
+    parked = on;
+  }
+
+  void otherEdge(Rectangle window, Rectangle screen) {
+    edge = window.getCenterX() <= screen.getCenterX() ? Side.RIGHT : Side.LEFT;
+  }
+
+  /** Erst die Spielmenüs freihalten, dann möglichst viel der gewünschten Textbreite. */
+  int beside(Rectangle window, Rectangle screen, int reserve) {
     int min = screen.x + GAP;
     int max = Math.max(min, screen.x + screen.width - window.width - GAP);
-    // Vollbild hat keine freie Seite. Am nächstgelegenen Rand bleibt die Mitte möglichst frei.
-    if (full != null) return window.x - min <= max - window.x ? min : max;
+    if (edge != null) return edge == Side.LEFT ? min : max;
+    if (parked && right != null) return min;
+    if (parked && left != null) return max;
+    if (full != null || parked) return window.x - min <= max - window.x ? min : max;
+    if (!isOpen()) return window.x;
+
     int wide = (int) Math.round(screen.height * SHARE);
-    int from = screen.x + wide + GAP;
-    int to = screen.x + screen.width - wide - GAP - window.width;
-    boolean fromLeft = left != null && window.x < from - GAP;
-    boolean fromRight = right != null && window.x > to + GAP;
-    if (!fromLeft && !fromRight) return window.x;
-    // Ist zwischen beiden zu wenig Platz, liegt es in der Mitte und ragt auf beiden Seiten gleich weit hinein.
-    if (left != null && right != null && from > to) return (from + to) / 2;
-    return Math.clamp(fromLeft ? from : to, min, max);
+    int from = left == null ? min : min + wide;
+    int to = right == null ? max : max - wide;
+    if (from > to) {
+      if (left == null) return min;
+      if (right == null) return max;
+      return min + (max - min) / 2;
+    }
+    if (right != null && right.id().equals("inventar"))
+      to = Math.max(from, to - (int) Math.round(wide * reserve / 100.0));
+    return Math.clamp(window.x, from, to);
   }
 }

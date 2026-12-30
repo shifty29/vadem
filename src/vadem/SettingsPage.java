@@ -53,7 +53,11 @@ final class SettingsPage {
     board.toggle("Zur Seite rücken, wenn du sie öffnest", settings.makesRoom(), () -> app.toggleKeys("platzmachen"));
     if (settings.makesRoom()) {
       board.gap(3);
-      board.text("Stell die Tasten wie im Spiel ein (A–Z oder 0–9). Für weitere Menüs wähle unten die Seite, die das Menü belegt. Bei Vollbild rückt Vadem an den Rand. Nach einem Mausklick setzt Esc die Position zurück.", 12.5, false, Theme.SOFT);
+      board.stepper("Platz für Itemtext", settings.itemSpace() + " %", itemSpace(-25), itemSpace(25));
+      board.gap(3);
+      board.text("100 % hält neben dem Inventar eine weitere Inventarbreite frei, soweit Platz ist. Vadem sieht den Text im Spiel nicht. Bei Bedarf „Nur Leiste“ wählen, danach „Weiterlesen“.", 12.5, false, Theme.SOFT);
+      board.gap(5);
+      board.text("Wähle die Tasten wie im Spiel (A–Z oder 0–9). Weitere Menüs nach Seite zuordnen. Bei Vollbild bleibt die Mitte frei. Nach dem Schließen per Maus „Wie vorher“ oder Esc wählen.", 12.5, false, Theme.SOFT);
       board.gap(3);
       for (var panel : Panels.ALL) {
         int letter = app.keys().letter(panel);
@@ -77,6 +81,10 @@ final class SettingsPage {
     board.gap(6);
     board.buttons(List.of(new Board.Button("Fenster zurücksetzen", Board.Look.SECOND, app::resetWindows),
         new Board.Button("Andere Logdatei", Board.Look.QUIET, app::chooseLog)));
+  }
+
+  private Runnable itemSpace(int step) {
+    return window.then(() -> settings.set("inventar.abstand", Math.clamp(settings.itemSpace() + step, 0, 200)));
   }
 
   private void percent(String name, String key, int standard, int min, int max) {

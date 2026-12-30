@@ -62,6 +62,8 @@ public final class App {
   /** Ist das Spiel vorn? Zählt außerdem, wie oft sich das oder die Erlaubnis geändert hat: Ein Auftrag von davor gilt nicht mehr. */
   private boolean isPlaying;
   private int changes;
+  private int characterChanges;
+  private Hero copyOwner;
 
   App(Path programFolder, Storage storage, Path logFile) throws IOException {
     this.storage = storage;
@@ -143,20 +145,25 @@ public final class App {
   // ---------- Fenster ----------
 
   void refresh() {
+    if (characterChanges != session.characterChanges()) {
+      characterChanges = session.characterChanges();
+      guideWindow.cancelQuestion();
+      forgetCopy();
+      keys.discardPending();
+      panels.reset();
+    }
     builds.update();
     String zone = progress().zone;
     if (!zone.equals(shownZone)) {
       shownZone = zone;
-      boolean isAside = panels.isOpen();
       panels.reset();
-      if (isAside) guideWindow.placeAtStart();
       guideWindow.enterZone(guideOn);
     }
     guideWindow.render();
     // Wer seinen Charakter einliest oder einen Build lädt, arbeitet in einem anderen Programm. Die Anleitung dazu bleibt dabei stehen.
     guideWindow.window().show(guideOn && (!away || guideWindow.isForOutside()));
     mapWindow.render();
-    mapWindow.show(!away && settings.isAgreed() && !session.isReading() && settings.isMapOn() && (!panels.isOpen() || mapWindow.isEditing()));
+    mapWindow.show(!away && settings.isAgreed() && !session.isReading() && settings.isMapOn() && (!panels.isAside() || mapWindow.isEditing() && !panels.isParked()));
   }
 
   void showAgain() {
@@ -167,6 +174,7 @@ public final class App {
 
   /** Nach dem Spiel richten sich Fenster und Tasten. */
   void onFocus(boolean inFront) {
+    if (!inFront) panels.reset();
     isPlaying = inFront;
     forgetCopy();
     away = !inFront && settings.isOnlyInGame();
@@ -176,6 +184,7 @@ public final class App {
 
   /** Das Log fehlt, ist ein anderes oder fängt von vorn an. Ob das Spiel noch vorn ist, weiß Vadem erst wieder, wenn es das selbst meldet. */
   void onUnsure() {
+    panels.reset();
     isPlaying = false;
     forgetCopy();
     keys.stopWatching();
@@ -185,16 +194,15 @@ public final class App {
     panels.reset();
     for (String key : List.of("anleitung.x", "anleitung.y", "anleitung2.x", "anleitung2.y", "karte.x", "karte.y")) settings.set(key, -1);
     settings.set("platz", 1);
-    guideWindow.placeAtStart();
     refresh();
   }
 
   void savePlace(String window, Overlay overlay) {
     // Wer das Fenster selbst verschiebt, solange es zur Seite gerückt ist, will es dort haben.
-    panels.reset();
+    if (overlay == guideWindow.window()) panels.restore();
     var bounds = overlay.bounds();
     settings.change(Map.of(window + ".x", "" + bounds.x, window + ".y", "" + bounds.y));
-    mapWindow.render();
+    refresh();
   }
 
   void toggle(String key) {
@@ -229,6 +237,7 @@ public final class App {
 
   void allowItems(boolean allowed) {
     settings.set("gegenstaende", allowed ? 1 : 0);
+    if (!allowed) guideWindow.cancelQuestion();
     forgetCopy();
     keys.apply();
     refresh();
@@ -303,7 +312,7 @@ public final class App {
 
   // ---------- Zwischenablage ----------
 
-  private void onKey(String action) {
+  void onKey(String action) {
     switch (action) {
       case "karte" -> toggleMap();
       case "anleitung" -> {
@@ -311,8 +320,12 @@ public final class App {
         refresh();
       }
       case "platz" -> guideWindow.swapPlace();
-      default -> {
-        if (settings.mayReadItems()) showItem(Clip.read());
+      case "gegenstand" -> {
+        if (!isPlaying || !settings.mayReadItems()) return;
+        forgetCopy();
+        int before = changes;
+        tick();
+        if (before == changes && isPlaying && settings.mayReadItems() && readyForItem(false)) showItem(Clip.read());
       }
     }
   }
@@ -322,20 +335,42 @@ public final class App {
    * öffnet oder schließt dort ein Fenster.
    */
   void onPress(Keys.Press press) {
+    if (!isPlaying) return;
     if (press.isCopy()) {
-      if (isPlaying && settings.showsCopied()) copying.restart();
+      if (settings.showsCopied() && readyForItem(true)) {
+        copyOwner = hero();
+        copying.restart();
+      }
       return;
     }
     if (!settings.makesRoom()) return;
     if (press.code() == Keys.ENTER) panels.enter();
     else if (press.code() == KeyEvent.VK_ESCAPE ? panels.escape() : !press.control() && keys.panel(press.code()) != null && panels.toggle(keys.panel(press.code()))) {
-      guideWindow.placeAtStart();
       refresh();
     }
   }
 
+  private boolean readyForItem(boolean automatic) {
+    if (canAssignCopy()) return true;
+    var roster = session.roster();
+    if (roster.isWaiting()) messages.hint("Betritt erst ein Gebiet und kopiere den Gegenstand dann noch einmal.");
+    else if (roster.unknown() != null) messages.hint("Beantworte zuerst die Frage zur Figur und kopiere den Gegenstand dann noch einmal.");
+    else if (!automatic) return true;
+    else if (roster.isGuess()) messages.hint("Wähle oben beim Namen deine Figur und kopiere den Gegenstand dann noch einmal.");
+    else if (keys.number("gegenstand") != 0) messages.hint("Dein Name fehlt noch. Drück " + keys.name("gegenstand") + " für eine einzelne Vorschau.");
+    else messages.hint("Beim nächsten Levelaufstieg erfährt Vadem deinen Namen. Kopiere den Gegenstand dann noch einmal.");
+    refresh();
+    return false;
+  }
+
+  private boolean canAssignCopy() {
+    var roster = session.roster();
+    return !roster.isWaiting() && !roster.isGuess() && roster.unknown() == null && !hero().name().isEmpty();
+  }
+
   /** Seit Strg+C ist etwas dazwischengekommen. Dann liest Vadem nicht mehr, auch wenn der Spieler gleich wieder im Spiel ist. */
   private void forgetCopy() {
+    copyOwner = null;
     copying.stop();
     changes++;
   }
@@ -347,9 +382,12 @@ public final class App {
 
   /** Vor dem Lesen kommt, was das Spiel inzwischen gemeldet hat. Hat der Spieler es verlassen, kann in der Zwischenablage schon etwas anderes liegen. */
   void copied() {
+    var owner = copyOwner;
+    if (owner == null) return;
+    forgetCopy();
     int before = changes;
     tick();
-    if (isPlaying && changes == before && settings.showsCopied()) readCopied();
+    if (isPlaying && changes == before && owner == hero() && canAssignCopy() && settings.showsCopied()) readCopied();
   }
 
   /** Einmal nach Strg+C. War es kein Teil, bleibt alles, wie es ist, denn vielleicht hat der Spieler im Chat etwas kopiert. */
@@ -372,6 +410,7 @@ public final class App {
 
   /** Darf Vadem bei Tasten des Spiels nachsehen? Die Antwort gilt für beides, einzeln lässt es sich in den Einstellungen ändern. */
   void allowKeys(boolean allowed) {
+    panels.reset();
     settings.set("platzmachen", allowed ? 1 : 0);
     if (allowed) settings.change(Map.of("gegenstaende", "1", "kopiertes", "1"));
     forgetCopy();
@@ -380,8 +419,8 @@ public final class App {
   }
 
   private void keysChanged() {
+    forgetCopy();
     panels.reset();
-    guideWindow.placeAtStart();
     refresh();
   }
 
@@ -389,13 +428,13 @@ public final class App {
     settings.set(key, settings.get(key, 0) == 1 ? 0 : 1);
     forgetCopy();
     panels.reset();
-    guideWindow.placeAtStart();
     keys.apply();
     refresh();
   }
 
   /** Zeigt, was über das Kopierte zu sagen ist: ein Gegenstand, ein ganzer Charakter oder warum gerade nichts davon da ist. */
   void showItem(Copied copied) {
+    panels.park(false);
     guideOn = true;
     if (copied.kind() == Copied.Kind.CODE || copied.kind() == Copied.Kind.BUILD_LINK) guideWindow.showCharacter(copied);
     else guideWindow.showItem(copied);

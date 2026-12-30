@@ -23,6 +23,8 @@ public class PanelsTest {
     EventQueue.invokeAndWait(() -> {
       try {
         aside();
+        clearance();
+        returnToPlace();
         chat();
         question();
         moves();
@@ -46,7 +48,7 @@ public class PanelsTest {
   }
 
   private static int x(Panels panels, int x) {
-    return panels.beside(new Rectangle(x, 8, 368, 600), SCREEN);
+    return panels.beside(new Rectangle(x, 8, 368, 600), SCREEN, 100);
   }
 
   private static void aside() {
@@ -55,7 +57,8 @@ public class PanelsTest {
     same(8, x(panels, 8), "Ist nichts offen, bleibt es links");
     panels.toggle(panel("inventar"));
     same(8, x(panels, 8), "Das Inventar ist rechts, links stört es nicht");
-    same(1920 - 666 - 8 - 368, x(panels, 1500), "Rechts rückt es links neben das Inventar");
+    same(1920 - 666 - 8 - 368, panels.beside(new Rectangle(1500, 8, 368, 600), SCREEN, 0), "Ohne Zusatzabstand direkt neben das Inventar");
+    same(212, x(panels, 1500), "Neben dem Inventar bleibt Platz für den Gegenstandstext");
     panels.toggle(panel("charakter"));
     same(666 + 8, x(panels, 8), "Links rückt es rechts neben das Charakterfenster");
     panels.toggle(panel("skills"));
@@ -73,8 +76,92 @@ public class PanelsTest {
     var narrow = new Rectangle(0, 0, 1280, 1024);
     panels.toggle(panel("inventar"));
     panels.toggle(panel("charakter"));
-    int middle = panels.beside(new Rectangle(8, 8, 368, 600), narrow);
+    int middle = panels.beside(new Rectangle(8, 8, 368, 600), narrow, 100);
     same((1280 - 368) / 2, middle, "Ist in der Mitte zu wenig Platz, steht es genau dort");
+  }
+
+  private static void clearance() {
+    var panels = new Panels();
+    panels.toggle(panel("inventar"));
+    for (int origin : List.of(-2560, 0, 2560)) {
+      for (int width : List.of(368, 460, 552, 620, 775, 930, 780, 975, 1170)) {
+        for (int extra = -1; extra <= 1; extra++) {
+          var screen = new Rectangle(origin, -100, 2 * 666 + width + 16 + extra, 1080);
+          var window = new Rectangle(origin + screen.width - width - 8, 8, width, 600);
+          same(origin + 8 + Math.max(0, extra), panels.beside(window, screen, 100), "Genau zwei Inventarbreiten");
+          same(origin + 8 + 666 + extra, panels.beside(window, screen, 0), "Nur das Inventar");
+          same(origin + 8, panels.beside(window, screen, 200), "Breiter Text");
+        }
+      }
+    }
+    var wide = new Rectangle(-2560, 0, 2560, 1440);
+    var window = new Rectangle(-376, 8, 368, 600);
+    same(-376 - 2 * 887, panels.beside(window, wide, 100), "Zweiter Monitor links");
+    panels.toggle(panel("rechts1"));
+    same(-376 - 887, panels.beside(window, wide, 100), "Anderes Menü ohne Zusatzbreite");
+    panels.toggle(panel("inventar"));
+    panels.toggle(panel("charakter"));
+    same(674, x(panels, 1544), "Das linke Menü hat Vorrang vor der Zusatzbreite");
+    panels.enter();
+    panels.restore();
+    Checks.check(!panels.toggle(panel("inventar")), "Zurückstellen schließt keinen Chat");
+  }
+
+  private static void returnToPlace() throws Exception {
+    var rig = rig();
+    var app = rig.app;
+    var guide = app.guideWindow().window();
+    var map = app.mapWindow();
+    app.allowKeys(true);
+    rig.zone("G1_11", 11, 2);
+    rig.click("platz");
+    stands(rig, 1544, "Zweiter Platz am rechten Rand");
+    boolean visible = map.window().isVisible();
+    press(rig, KeyEvent.VK_I, false);
+    stands(rig, 64, "Platz für Inventar und Text");
+    Checks.check(!map.window().isVisible(), "Karte weicht");
+    rig.click("Anderer Rand");
+    stands(rig, 1544, "Vorübergehend ganz rechts");
+    rig.click("Anderer Rand");
+    stands(rig, 8, "Ganz links");
+    rig.click("Nur Leiste");
+    app.refresh();
+    same(180, guide.bounds().width, "Nur die Leiste bleibt");
+    rig.click("Weiterlesen");
+    stands(rig, 8, "Wieder am gewählten Rand");
+    rig.click("Wie vorher");
+    stands(rig, 1544, "Nach Schließen mit der Maus");
+    same(visible, map.window().isVisible(), "Die Karte ist wieder wie vorher");
+    press(rig, KeyEvent.VK_I, false);
+    rig.click("regler");
+    rig.click("Platz für Itemtext links");
+    same(75, app.settings().itemSpace(), "Eine Stufe weniger");
+    stands(rig, 249, "Der Abstand ändert sich sofort");
+    rig.click("regler");
+    rig.click("Nur Leiste");
+    app.onKey("anleitung");
+    rig.line("[WINDOW] Lost focus");
+    press(rig, KeyEvent.VK_I, false);
+    rig.line("[WINDOW] Gained focus");
+    Checks.check(!guide.isVisible() && !app.panels().isAside(), "Absichtlich ausgeblendet bleibt ausgeblendet");
+    app.onKey("anleitung");
+    stands(rig, 1544, "Nach Fensterwechsel kein vermutetes Inventar");
+    press(rig, KeyEvent.VK_I, false);
+    map.setEditing(true);
+    app.refresh();
+    Checks.check(map.window().isVisible(), "Zum Verschieben bleibt die Karte erreichbar");
+    rig.click("Nur Leiste");
+    Checks.check(!map.window().isVisible(), "Auch beim Bearbeiten bleibt nur die Leiste");
+    var again = new Rig(Rig.copy(rig.data), rig.log, true);
+    same(75, again.app.settings().itemSpace(), "Abstand bleibt nach Neustart");
+    stands(again, 1544, "Kein vorübergehender Platz gespeichert");
+    same(368, again.app.guideWindow().window().bounds().width, "Leiste nicht gespeichert");
+    press(rig, KeyEvent.VK_ESCAPE, false);
+    stands(rig, 1544, "Esc beendet auch die Leiste");
+    app.settings().set("inventar.abstand", 400);
+    same(200, app.settings().itemSpace(), "Obergrenze");
+    app.settings().set("inventar.abstand", -25);
+    same(0, app.settings().itemSpace(), "Untergrenze");
   }
 
   private static void chat() {
@@ -94,6 +181,7 @@ public class PanelsTest {
     rig.app.allowUpdates(false);
     rig.zone("G1_2", 2, 1);
     rig.rise("Talvi", "Ranger", 2, 4);
+    rig.line("[WINDOW] Gained focus");
     return rig;
   }
 
@@ -220,34 +308,34 @@ public class PanelsTest {
       keyboard.look(state, down);
       Checks.check(ASKED.isEmpty(), "Ohne Erlaubnis und solange das Spiel nicht vorn ist, fragt es Windows nach keiner Taste");
       keyboard.setActive(true);
-      KEYBOARD.put((int) KeyEvent.VK_I, 1);
+      KEYBOARD.put(KeyEvent.VK_I, 1);
       keyboard.look(state, down);
       same(List.of(), presses, "Was vorher getippt wurde, zählt nicht");
       same(Set.of(KeyEvent.VK_I, KeyEvent.VK_C, 0x11, 0x12), ASKED, "Gefragt wird nur nach den erlaubten Tasten, Strg und Alt");
-      KEYBOARD.put((int) KeyEvent.VK_I, held);
+      KEYBOARD.put(KeyEvent.VK_I, held);
       keyboard.look(state, down);
       keyboard.look(state, down);
       same(1, presses.size(), "Gedrückt halten zählt einmal");
-      KEYBOARD.put((int) KeyEvent.VK_I, 0);
+      KEYBOARD.put(KeyEvent.VK_I, 0);
       keyboard.look(state, down);
-      KEYBOARD.put((int) KeyEvent.VK_I, 1);
+      KEYBOARD.put(KeyEvent.VK_I, 1);
       keyboard.look(state, down);
       same(2, presses.size(), "Ein ganz kurzer Druck zählt auch");
-      KEYBOARD.put((int) KeyEvent.VK_I, 0);
+      KEYBOARD.put(KeyEvent.VK_I, 0);
       KEYBOARD.put(0x11, held);
-      KEYBOARD.put((int) KeyEvent.VK_C, held);
+      KEYBOARD.put(KeyEvent.VK_C, held);
       keyboard.look(state, down);
       Checks.check(presses.getLast().isCopy(), "C mit Strg ist Kopieren");
       KEYBOARD.clear();
       keyboard.look(state, down);
       KEYBOARD.put(0x12, held);
-      KEYBOARD.put((int) KeyEvent.VK_I, held);
+      KEYBOARD.put(KeyEvent.VK_I, held);
       keyboard.look(state, down);
       same(3, presses.size(), "Mit Alt zählt es nicht");
       KEYBOARD.clear();
       keyboard.stopWatching();
       ASKED.clear();
-      KEYBOARD.put((int) KeyEvent.VK_I, held);
+      KEYBOARD.put(KeyEvent.VK_I, held);
       keyboard.look(state, down);
       Checks.check(ASKED.isEmpty() && presses.size() == 3, "Steht nicht fest, ob das Spiel vorn ist, fragt es auch nach keiner Taste");
       keyboard.setActive(true);
@@ -257,7 +345,7 @@ public class PanelsTest {
       keyboard.setActive(false);
       keyboard.look(state, down);
       ASKED.clear();
-      KEYBOARD.put((int) KeyEvent.VK_I, held);
+      KEYBOARD.put(KeyEvent.VK_I, held);
       keyboard.look(state, down);
       Checks.check(ASKED.isEmpty() && presses.size() == 3, "Ist das Spiel nicht mehr vorn, sieht es nicht mehr nach");
     } catch (Exception e) {

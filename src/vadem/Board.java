@@ -106,6 +106,10 @@ final class Board extends JComponent {
     fixedHeight = y;
   }
 
+  boolean moving() {
+    return moved;
+  }
+
   /** Wie weit der Text gerade verschoben ist. */
   int scroll() {
     return scroll;
@@ -997,8 +1001,10 @@ final class Board extends JComponent {
     }
 
     @Override public void mouseReleased(MouseEvent e) {
-      if (moved) onDrop.run();
-      else if (sliding == null && e.getButton() == MouseEvent.BUTTON1) {
+      if (moved) {
+        moved = false;
+        onDrop.run();
+      } else if (sliding == null && e.getButton() == MouseEvent.BUTTON1) {
         var item = at(e.getPoint());
         if (item != null && pressed != null && item.area().equals(pressed.area())) item.click().run();
       }

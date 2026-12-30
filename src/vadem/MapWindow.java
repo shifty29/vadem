@@ -60,9 +60,17 @@ final class MapWindow {
   /** Solange die Karte nie verschoben wurde, bleibt sie neben der Anleitung, sonst liegt sie, wo man sie hingezogen hat. */
   void place() {
     var guide = app.guideWindow().window().bounds();
+    var saved = new Point(app.settings().get("karte.x", -1), app.settings().get("karte.y", -1));
+    var screen = window.screenAt(saved);
+    if (screen != null) {
+      window.place(saved, screen);
+      return;
+    }
+    screen = app.guideWindow().window().screen();
     int right = guide.x + guide.width + GAP;
-    boolean fits = right + side() <= app.guideWindow().window().screenRight();
-    window.place(app.settings().get("karte.x", -1), app.settings().get("karte.y", -1), new Point(fits ? right : guide.x - side() - GAP, guide.y));
+    int left = guide.x - side() - GAP;
+    boolean fits = right + side() <= screen.x + screen.width;
+    window.place(new Point(fits ? right : left, guide.y), screen);
   }
 
   boolean isEditing() {

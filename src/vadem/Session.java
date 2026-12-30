@@ -41,6 +41,11 @@ final class Session {
   private Roster roster;
   private boolean reading;
   private int ticks;
+  private int characterChanges;
+
+  int characterChanges() {
+    return characterChanges;
+  }
 
   /** Ohne Datei wird das Log gesucht. onFocus erfährt, ob das Spiel vorn ist, onUnsure, wenn das nicht mehr feststeht, onRead, wann ein großes Log fertig gelesen ist. */
   Session(Guide guide, Storage storage, Settings settings, Messages messages, Path file, Consumer<Boolean> onFocus, Runnable onUnsure, Runnable onRead) {
@@ -273,7 +278,11 @@ final class Session {
     var before = hero();
     String name = before.name();
     String key = before.key();
+    boolean waiting = roster.isWaiting();
+    var unknown = roster.unknown();
     if (!roster.accept(entry)) return false;
+    // Auch ein erneutes Einloggen mit derselben Figur trennt zwei Aufträge innerhalb eines Logblocks.
+    if (waiting != roster.isWaiting() || unknown != roster.unknown() || before != hero() || !hero().key().equals(key)) characterChanges++;
     // Vadem hielt einen Mitspieler für den eigenen Charakter. Was unter dessen Namen steht, gehört dem richtigen.
     if (hero() == before && !hero().key().equals(key) && roster.isStranger(name)) settings.rename(key, hero().key(), true);
     sortOut();

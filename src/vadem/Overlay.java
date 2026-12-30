@@ -55,26 +55,24 @@ final class Overlay {
     frame.setLocation(spot);
   }
 
-  /** Setzt das Fenster an die gemerkte Stelle, oder an den Ersatzplatz, wenn dort kein Bildschirm mehr ist. */
-  void place(int x, int y, Point otherwise) {
-    boolean visible = false;
-    for (var screen : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices())
-      visible |= screen.getDefaultConfiguration().getBounds().contains(new Rectangle(x, y, 80, 40));
-    frame.setLocation(visible ? new Point(x, y) : otherwise);
+  /** Der gespeicherte Platz kann auf einem anderen Bildschirm als das bisherige Fenster liegen. */
+  Rectangle screenAt(Point point) {
+    if (point.x == -1 && point.y == -1) return null;
+    for (var device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+      var bounds = device.getDefaultConfiguration().getBounds();
+      if (bounds.contains(point)) return bounds;
+    }
+    return null;
   }
 
-  /** Der Bildschirm, auf dem das Fenster liegt. */
   Rectangle screen() {
     return frame.getGraphicsConfiguration().getBounds();
   }
 
-  /** Höhe des Bildschirms, auf dem das Fenster liegt. */
-  int screenHeight() {
-    return frame.getGraphicsConfiguration().getBounds().height;
-  }
-
-  int screenRight() {
-    var screen = frame.getGraphicsConfiguration().getBounds();
-    return screen.x + screen.width;
+  void place(Point spot, Rectangle screen) {
+    var bounds = bounds();
+    int x = Math.clamp(spot.x, screen.x, screen.x + Math.max(0, screen.width - bounds.width));
+    int y = Math.clamp(spot.y, screen.y, screen.y + Math.max(0, screen.height - bounds.height));
+    if (x != bounds.x || y != bounds.y) moveTo(new Point(x, y));
   }
 }

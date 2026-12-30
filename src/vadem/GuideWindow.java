@@ -3,6 +3,7 @@ package vadem;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -67,21 +68,29 @@ final class GuideWindow {
   private GearCapture capture;
   private boolean wideHero;
   private boolean collapsed;
+  private int parkedScroll = -1;
 
   void sizeLink() {
     board.link(wideHero ? "Schmale Ansicht" : "Großansicht", then(() -> wideHero = !wideHero));
   }
 
-  private int width() {
-    if (settings || collapsed || tab != Tab.HERO) return Theme.px(WIDTH);
-    if (BuildPage.isPage(page)) return Math.min(Theme.px(780), window.screen().width - 16);
-    if (!wideHero) return Theme.px(WIDTH);
-    return Math.max(Theme.px(WIDTH), Math.min(Theme.px(620), window.screen().width - 16));
+  private int width(Rectangle screen) {
+    int wanted = WIDTH;
+    if (app.panels().isParked()) wanted = 180;
+    else if (!settings && !collapsed && tab == Tab.HERO) {
+      if (BuildPage.isPage(page)) wanted = 780;
+      else if (wideHero) wanted = 620;
+    }
+    return Math.min(Theme.px(wanted), screen.width - 16);
   }
 
   GuideWindow(App app) {
     this.app = app;
-    board = new Board(p -> window().moveTo(p), () -> app.savePlace(place(), window()));
+    board = new Board(p -> {
+      if (!app.panels().isParked()) window().moveTo(p);
+    }, () -> {
+      if (!app.panels().isParked()) app.savePlace(place(), window());
+    });
     window = new Overlay(App.NAME, board);
     steps = new StepView(app, board, this);
     nowTab = new NowTab(app, board, this, steps);
@@ -91,7 +100,6 @@ final class GuideWindow {
     itemPage = new ItemPage(app, board, this);
     importPage = new ImportPage(app, board, this);
     settingsPage = new SettingsPage(app, board, this);
-    placeAtStart();
   }
 
   Overlay window() {
@@ -107,23 +115,22 @@ final class GuideWindow {
     return app.settings().get("platz", 1) == 2 ? "anleitung2" : "anleitung";
   }
 
-  /** Der zweite Platz ist am Anfang am rechten Rand. */
-  void placeAtStart() {
-    var start = place().equals("anleitung") ? START : new Point(window.screenRight() - width() - START.x, START.y);
-    window.place(app.settings().get(place() + ".x", -1), app.settings().get(place() + ".y", -1), start);
+  private void position(Point saved, Rectangle screen, boolean known) {
+    if (board.moving()) return;
     var bounds = window.bounds();
-    int aside = app.panels().beside(bounds, window.screen());
-    if ((wideHero || BuildPage.isPage(page)) && tab == Tab.HERO && !collapsed && !settings) {
-      var screen = window.screen();
-      aside = Math.clamp(aside, screen.x, screen.x + Math.max(0, screen.width - width()));
+    if (known) bounds.setLocation(saved);
+    else {
+      int x = place().equals("anleitung") ? START.x : screen.width - bounds.width - START.x;
+      bounds.setLocation(screen.x + x, screen.y + START.y);
     }
-    if (aside != bounds.x) window.moveTo(new Point(aside, bounds.y));
+    int x = app.panels().beside(bounds, screen, app.settings().itemSpace());
+    window.place(new Point(x, bounds.y), screen);
   }
 
   /** Stellt das Fenster an den anderen gemerkten Platz, zum Beispiel weil das Inventar darunter liegt. */
   void swapPlace() {
+    app.panels().restore();
     app.settings().set("platz", 3 - app.settings().get("platz", 1));
-    placeAtStart();
     app.refresh();
   }
 
@@ -155,8 +162,12 @@ final class GuideWindow {
     return stays ? new View(Tab.NOW, "", view.openRow(), view.details().equals(view.openRow()) ? view.details() : "", view.unfolded(), 0) : new View(Tab.NOW, "");
   }
 
+  private int readingPosition() {
+    return parkedScroll >= 0 ? parkedScroll : board.scroll();
+  }
+
   private View view() {
-    return new View(tab, page, openRow, steps.details(), Set.copyOf(unfolded), settings || collapsed ? beneath : board.scroll());
+    return new View(tab, page, openRow, steps.details(), Set.copyOf(unfolded), settings || collapsed ? beneath : readingPosition());
   }
 
   private void set(View view) {
@@ -388,6 +399,8 @@ final class GuideWindow {
   void render() {
     if (reader != app.hero()) {
       parents.clear();
+      waiting = null;
+      parkedScroll = -1;
       reader = app.hero();
       now = new View(Tab.NOW, "");
     }
@@ -398,8 +411,18 @@ final class GuideWindow {
       capture = null;
       app.messages().hint("Vorschau verworfen. Prüfe den Charakter und die Freigabe für Gegenstände.");
     }
-    boolean resize = window.bounds().width != width();
-    board.begin(width(), solid, app.settings().isColored() ? app.names()::find : t -> List.of());
+    var saved = new Point(app.settings().get(place() + ".x", -1), app.settings().get(place() + ".y", -1));
+    var target = window.screenAt(saved);
+    var screen = target != null ? target : window.screen();
+    int height = (int) (screen.height * SCREEN_SHARE);
+    board.begin(width(screen), solid, app.settings().isColored() ? app.names()::find : t -> List.of());
+    if (app.panels().isParked()) {
+      if (parkedScroll < 0) parkedScroll = board.scroll();
+      board.buttons(List.of(new Board.Button("Weiterlesen", Board.Look.MAIN, then(() -> app.panels().park(false)))));
+      window.fit(board.end(height, 0));
+      position(saved, screen, target != null);
+      return;
+    }
     if (!app.settings().isAgreed()) welcome();
     else if (app.session().isReading()) reading();
     else if (collapsed) small();
@@ -415,8 +438,10 @@ final class GuideWindow {
       } else content();
     }
     String what = settings + "/" + tab + "/" + page + (tab == Tab.NOW ? "/" + app.progress().zone : "");
-    window.fit(board.end((int) (window.screenHeight() * SCREEN_SHARE), start >= 0 ? start : what.equals(shown) ? board.scroll() : 0));
-    if (resize) placeAtStart();
+    int scroll = readingPosition();
+    parkedScroll = -1;
+    window.fit(board.end(height, start >= 0 ? start : what.equals(shown) ? scroll : 0));
+    position(saved, screen, target != null);
     shown = what;
     start = -1;
   }
@@ -475,6 +500,16 @@ final class GuideWindow {
         })),
         new Board.Control(collapsed ? "gross" : "klein", false, cover(() -> collapsed = !collapsed)),
         CLOSE));
+    var panels = app.panels();
+    if (panels.isAside() || !collapsed && !settings && tab == Tab.HERO && (page.equals(ITEM) || capture != null)) {
+      var actions = new ArrayList<Board.Button>();
+      actions.add(new Board.Button("Anderer Rand", Board.Look.SECOND, then(() -> panels.otherEdge(window.bounds(), window.screen()))));
+      actions.add(new Board.Button("Nur Leiste", Board.Look.SECOND, then(() -> panels.park(true))));
+      if (panels.isAside()) actions.add(new Board.Button("Wie vorher", Board.Look.QUIET, then(panels::restore)));
+      board.gap(3);
+      board.buttons(actions);
+      board.gap(3);
+    }
   }
 
   /** Mit wem gespielt wird. Ein Klick zeigt die anderen Charaktere. */
@@ -519,6 +554,10 @@ final class GuideWindow {
   /** Wartet gerade etwas auf die Antwort, wer spielt? */
   boolean isAsking() {
     return waiting != null;
+  }
+
+  void cancelQuestion() {
+    waiting = null;
   }
 
   void askWhoPlays() {

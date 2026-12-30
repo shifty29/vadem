@@ -307,9 +307,43 @@ public class GearTest {
     rig.app.copied();
     Checks.check(!rig.app.isCopying() && rig.texts().stream().noneMatch(t -> t.contains(sees)), "Ohne Erlaubnis liest es nicht");
     rig.app.allowItems(true);
+    rig.app.copied();
+    rig.has(false, sees);
     rig.app.onPress(press);
     rig.app.copied();
     rig.has(true, sees);
+    clipboard.setContents(new java.awt.datatransfer.StringSelection(CLUB), null);
+    rig.app.copied();
+    rig.has(false, "Iron Song");
+    rig.app.onPress(press);
+    rig.write("[WINDOW] Lost focus");
+    rig.app.onKey("gegenstand");
+    rig.has(false, "Iron Song");
+    rig.line("[WINDOW] Gained focus");
+    rig.app.onPress(press);
+    rig.app.allowItems(false);
+    rig.app.allowItems(true);
+    rig.app.copied();
+    rig.has(false, "Iron Song");
+    rig.app.onPress(press);
+    rig.app.onKey("gegenstand");
+    rig.has(true, "Iron Song");
+    Checks.check(!rig.app.isCopying(), "Die eigene Prüftaste erledigt den Auftrag sofort");
+    clipboard.setContents(new java.awt.datatransfer.StringSelection(RING), null);
+    var capture = new GearCapture(rig.app);
+    rig.app.onPress(press);
+    Checks.check(rig.app.isCopying(), "Vor der Anmeldung wartet die Kopie");
+    rig.write("Async connecting to fra.login.pathofexile2.com:21267");
+    rig.write("Generating level 2 area \"G1_2\" with seed 37");
+    rig.app.copied();
+    rig.has(false, sees);
+    Checks.check(!capture.valid(), "Die Sammelvorschau endet auch bei einer Anmeldung im selben Logblock");
+    rig.app.onPress(press);
+    rig.write("Async connecting to fra.login.pathofexile2.com:21267");
+    rig.app.copied();
+    rig.app.onPress(press);
+    Checks.check(!rig.app.isCopying(), "Beim Anmelden wartet keine alte oder neue Kopie");
+    rig.has(false, sees);
   }
 
   /** Fehlt das Log, liegt dort ein anderes oder fängt es von vorn an, weiß Vadem nicht mehr, ob das Spiel vorn ist. Der Auftrag von davor verfällt, und ein neuer zählt erst, wenn das Spiel sich wieder meldet. */

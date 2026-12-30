@@ -71,6 +71,18 @@ Ein Fund mit 45 Waffen-DPS bringt bei einer Waffe mit 60 Waffen-DPS einen Verlus
 
 Wähle **Skill-Schaden vergleichen** für die Details zum geöffneten Fund. Ist dein Hauptskill in diesem Satz deaktiviert, kann Vadem einen eingelesenen Angriff zeigen, der nur für diesen Satz vorgesehen ist. Deine gespeicherte Skillwahl bleibt erhalten. Wenn die Daten für einen Treffer fehlen, prüfe den Angriff im Spiel mit G.
 
+## Wenn Vadem den Gegenstandstext verdeckt
+
+Bei eingeschaltetem Ausweichen hält Vadem nach der Inventartaste neben dem Inventar möglichst noch eine Inventarbreite frei. Unter **Einstellungen → Fenster des Spiels → Platz für Itemtext** kannst du den Abstand von 0 bis 200 % ändern. Bei 0 % bleibt nur Platz für das Inventar. Vadem schätzt die Breite aus der Bildschirmhöhe. Wo der Text im Spiel erscheint, kann es nicht sehen.
+
+- **Anderer Rand** schiebt die Anleitung vorübergehend auf die andere Seite.
+- **Nur Leiste** lässt einen kleinen Knopf stehen. Mit **Weiterlesen** kommst du zum gewählten Fund und zur gleichen Lesestelle zurück. Beides geht beim Fundvergleich auch ohne eingerichtete Spielmenüs.
+- Du hast das Inventar mit der Maus geschlossen? **Wie vorher** stellt den bisherigen Fensterplatz wieder her. Auch die Inventartaste zum Schließen oder **Esc** außerhalb des Chats beenden das Ausweichen, wenn es eingeschaltet ist.
+
+Die beiden gespeicherten Plätze bleiben dabei erhalten. Ziehst du die Anleitung selbst an eine andere Stelle, änderst du den gewählten Platz.
+
+Beim Wechsel der Figur verwirft Vadem eine noch ausstehende Kopie. Warte, bis du ein Gebiet betreten hast und die Figur feststeht. Bestätige bei Bedarf den Namen oben im Fenster und kopiere den Gegenstand erneut.
+
 ## Weitere Spielmenüs
 
 Unter **Einstellungen → Fenster des Spiels** den Buchstaben oder die Ziffer des Spielmenüs bei „Links“, „Rechts“ oder „Vollbild“ eintragen. Je Seite gibt es zwei freie Einträge. Vadem rückt bei einem Vollbildmenü an den näheren Rand. Ein Mausklick im Spiel ist für Vadem unsichtbar. Bei einer falschen Position setzt **Esc** den vermuteten Fensterzustand zurück, wenn kein Chat offen ist.
@@ -88,3 +100,11 @@ Die Daten erzeugt [Daten.java](../werkzeug/Daten.java) aus den bereits verwendet
 Ein direkter Kontozugriff wäre ein separates Projekt mit [GGG-Registrierung und Autorisierung](https://www.pathofexile.com/developer/docs). Die Sammelansicht bekommt nur bereits freigegebene Kopien über denselben Weg wie der Einzelvergleich. Sie liest weder Bildschirm noch Speicher und sendet keine Tastendrücke.
 
 Mit JDK 25 nach dem Build decken AdviceTest, SnapshotTest, PanelsTest, StagesTest, BonusTest, GearTest und SwapTest die geänderten Abläufe ab. Vor einer Veröffentlichung unter Windows mit laufendem Spiel prüfen, ob beim Wechsel von schmal zu breit am rechten Rand alle Bedienelemente erreichbar bleiben, ob die zusätzlichen Tasten im Chat ignoriert werden und ob die Sammelansicht mit beiden Einstellungen für Strg+C funktioniert.
+
+### Fenster unter Windows prüfen
+
+1. Stelle die Anleitung an den rechten Rand und öffne das Inventar mit der eingestellten Taste. Zeige auf Gegenstände ganz links und rechts. Blende einen breiten Vergleich ein. Prüfe den Abstand bei 0, 100 und 200 %.
+2. Wähle die Zweithand im dritten Satz, scrolle und probiere **Anderer Rand**, **Nur Leiste** und **Weiterlesen**. Schließe das Inventar einmal mit der Maus und wähle **Wie vorher**. Wiederhole mit der Inventartaste und mit **Esc**. Prüfe Fenstergröße, Position, Hand und Lesestelle.
+3. Öffne Charakter und Inventar nacheinander. Prüfe den Wechsel zu Passivbaum, Suche und Chat. Wechsle mit Alt+Tab aus dem Spiel und zurück. Die Anleitung darf keine Eingabe abfangen. Ein mit F8 ausgeblendetes Fenster muss ausgeblendet bleiben.
+4. Wiederhole den Ablauf schmal und breit bei 100, 125 und 150 % auf einem Bildschirm und auf zwei WQHD-Bildschirmen mit unterschiedlicher Skalierung. Lege einen Platz links vom Hauptbildschirm an. Prüfe beide Plätze nach einem Neustart und nach Abziehen des zweiten Bildschirms.
+5. Kopiere ein Teil und wechsle sofort das Fenster oder die Figur. Ist der Wechsel schon im Log angekommen, darf der alte Auftrag keinen Fund öffnen. Prüfe nach der Rückkehr mit einer neuen Kopie auch die Sammelansicht.

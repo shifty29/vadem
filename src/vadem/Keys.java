@@ -32,12 +32,25 @@ final class Keys {
   private final Settings settings;
   private final Native keyboard;
   private final Runnable changed;
+  private volatile int generation;
 
   Keys(Settings settings, Consumer<String> onKey, Consumer<Press> onPress, Runnable changed) {
     this.settings = settings;
     this.changed = changed;
-    keyboard = new Native(key -> EventQueue.invokeLater(() -> onKey.accept(ACTIONS.get(key))), press -> EventQueue.invokeLater(() -> onPress.accept(press)));
+    keyboard = new Native(key -> dispatch(() -> onKey.accept(ACTIONS.get(key))), press -> dispatch(() -> onPress.accept(press)));
     apply();
+  }
+
+  /** Eine schon eingereihte Taste gehört noch zur alten Belegung oder Sitzung. */
+  private void dispatch(Runnable action) {
+    int before = generation;
+    EventQueue.invokeLater(() -> {
+      if (before == generation) action.run();
+    });
+  }
+
+  void discardPending() {
+    generation++;
   }
 
   /** 0 heißt keine Taste, sonst F1 bis F12. */
@@ -76,6 +89,7 @@ final class Keys {
 
   /** Meldet die Tasten so an, wie sie jetzt eingestellt sind. */
   void apply() {
+    discardPending();
     keyboard.setKeys(ACTIONS.stream().map(a -> new Hotkey(a.equals("gegenstand") && !settings.mayReadItems() ? 0 : code(number(a)), a.equals("gegenstand"))).toList());
     var watched = new HashSet<Integer>();
     if (settings.makesRoom()) {
@@ -112,11 +126,13 @@ final class Keys {
 
   /** Tasten gelten nur, solange das Spiel vorn ist. */
   void setActive(boolean active) {
+    discardPending();
     keyboard.setActive(active);
   }
 
   /** Ob das Spiel noch vorn ist, steht gerade nicht fest. */
   void stopWatching() {
+    discardPending();
     keyboard.stopWatching();
   }
 

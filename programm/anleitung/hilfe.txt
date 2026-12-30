@@ -25,6 +25,7 @@
   punkt: Tasten im Spiel | F8 blendet das Fenster aus und ein, F7 die Karte, F6 prüft ein kopiertes Teil. Ändern lassen sie sich in den Einstellungen.
   punkt: Tasten reagieren nicht | Läuft Path of Exile 2 als Administrator, gibt Windows die Tasten nicht an Vadem weiter. Nimm dafür den Haken bei „Programm als Administrator ausführen“ weg: Rechtsklick auf das Spiel, Eigenschaften, Kompatibilität.
   punkt: Zwei Plätze | Schieb das Fenster an eine Stelle, klick auf die beiden Pfeile und schieb es an eine zweite. Danach springt es mit einem Klick hin und her, zum Beispiel wenn dein Inventar offen ist.
+  punkt: Gegenstand verdeckt | Beim Fund kannst du „Anderer Rand“ oder „Nur Leiste“ wählen. „Weiterlesen“ öffnet den Vergleich wieder. Hast du das Inventar mit der Maus geschlossen, bringt „Wie vorher“ das Fenster zurück.
   punkt: Verkleinert | Oben steht, wofür der Schritt ist, darunter der Schritt und höchstens eine Zeile dazu. Ein grüner Stern heißt: In diesem Gebiet ist noch ein dauerhafter Bonus offen, oder hier liegt etwas, das du für einen abgibst.
   punkt: Was wieder zuklappt | Eine Zeile, die du unter „Jetzt“ aufgeklappt hast, schließt sich, wenn du in ein anderes Gebiet gehst. Offen bleibt sie in der Stadt und dort, wo sie hingehört. Ein Ziel, das du verfolgst, bleibt immer.
   tipp: Was du unter „Charakter“ oder „Nachschlagen“ aufgeschlagen hast, bleibt offen, auch wenn ein neues Gebiet lädt. Mit „Zurück“ kommst du an dieselbe Stelle.

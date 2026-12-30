@@ -152,7 +152,15 @@ final class ItemPage {
       tiles.add(new Board.Tile(row.slot().icon, label, note, color, row == views.selected(),
           row.available() ? window.then(() -> select(item, row.slot())) : null));
     }
-    board.tiles(tiles, 3);
+    boolean pairs = views.rows().stream().map(r -> r.slot().mainHand()).distinct().count() < tiles.size();
+    if (pairs) {
+      for (int i = 0; i < tiles.size();) {
+        int end = i + 1;
+        if (end < tiles.size() && views.rows().get(i).slot().otherHand() == views.rows().get(end).slot()) end++;
+        board.tiles(tiles.subList(i, end), 2);
+        i = end;
+      }
+    } else board.tiles(tiles, 3);
     var row = views.selected();
     String where = row.title();
     board.part(where, row.worn() == null ? app.own().isBare(row.slot()) ? "Platz frei" : "Dieser Platz ist noch unbekannt." : "Getragen · " + row.worn().name());
@@ -164,6 +172,10 @@ final class ItemPage {
   void build() {
     board.gap(5);
     String kept = app.own().knowsAnyPiece() ? " Deine gemerkte Ausrüstung bleibt unverändert." : "";
+    if (copied.kind() == Copied.Kind.ITEM && (app.session().roster().isWaiting() || app.session().roster().unknown() != null)) {
+      board.notice("Der Vergleich wartet, bis deine Figur feststeht." + kept, Theme.WARN, List.of());
+      return;
+    }
     if (copied.kind() == Copied.Kind.LOCKED) {
       board.notice("Zugriff gerade nicht möglich. Drück im Spiel noch einmal " + app.keys().name("gegenstand") + "." + kept, Theme.WARN, List.of());
       return;

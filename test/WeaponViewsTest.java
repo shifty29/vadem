@@ -1,6 +1,7 @@
 package vadem;
 
 import java.awt.EventQueue;
+import java.awt.event.MouseWheelEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import vadem.GearCheck.Place;
@@ -179,5 +180,56 @@ public class WeaponViewsTest {
     check(own.now("Str") == strength - 4, "Der Tausch im berechneten Satz zieht den verlorenen Bonus ab");
     app.allowItems(false);
     check(app.guideWindow().comparison() == null, "Nach Abschalten ist der Fund vergessen");
+    reading();
+  }
+
+  private static void reading() throws Exception {
+    var rig = start();
+    var app = rig.app;
+    var guide = app.guideWindow();
+    var board = guide.board();
+    for (var slot : new Place[] {Place.WEAPON, Place.OFFHAND, Place.WEAPON2, Place.OFFHAND2, Place.WEAPON3, Place.OFFHAND3}) {
+      var name = slot == Place.OFFHAND3 ? "Hammer of the Northern Mountain" : "Iron Song";
+      app.own().wear(slot, new Item(GearTest.CLUB.replace("Iron Song", name)));
+    }
+    rig.click("Großansicht");
+    app.showItem(Copied.of(GearTest.CLUB.replace("Iron Song", "Heavy Hammer of the Falling Star")));
+    for (var set : new String[] {"I", "II", "III"}) {
+      var main = board.find("Satz " + set + " · Haupthand");
+      var off = board.find("Satz " + set + " · Zweithand");
+      check(main != null && off != null && main.y == off.y && main.x < off.x, "Beide Hände nebeneinander in Satz " + set);
+    }
+    rig.click("Satz III · Zweithand");
+    rig.has(true, "Getragen · Hammer of the Northern Mountain");
+    rig.click("Anderer Rand");
+    rig.click("Nur Leiste");
+    app.refresh();
+    rig.click("Weiterlesen");
+    rig.click("Wie vorher");
+    check(guide.window().bounds().width == 620 && guide.comparison().row().slot() == Place.OFFHAND3, "Großansicht und Zweithand bleiben erhalten");
+    rig.click("Charakter");
+    rig.click("Schmale Ansicht");
+    app.setScale(150);
+    app.showItem(Copied.of(GearTest.CLUB.replace("Iron Song", "Heavy Hammer of the Falling Star")));
+    rig.click("Satz III · Zweithand");
+    board.dispatchEvent(new MouseWheelEvent(board, MouseWheelEvent.MOUSE_WHEEL, 0, 0, 50, 300, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, 3));
+    int at = board.scroll();
+    check(at > 0, "Langer Vergleich lässt sich rollen");
+    rig.click("Nur Leiste");
+    app.refresh();
+    rig.click("Weiterlesen");
+    check(at == board.scroll(), "Weiterlesen an derselben Stelle");
+    rig.click("regler");
+    rig.click("regler");
+    check(at == board.scroll() && guide.comparison().row().slot() == Place.OFFHAND3, "Nach den Einstellungen bleiben Hand und Lesestelle erhalten");
+    app.setScale(100);
+    rig.line("Async connecting to fra.login.pathofexile2.com:21267");
+    rig.has(false, "Trage ich");
+    rig.zone("G1_town", 15, 1);
+    rig.line(": Korben (Blood Mage) is now level 33");
+    rig.has(true, "Spielst du jetzt Korben?");
+    rig.has(false, "Trage ich");
+    rig.click("Ja");
+    check(app.hero().name().equals("Korben") && guide.comparison() == null, "Keine Vorschau der bisherigen Figur");
   }
 }
