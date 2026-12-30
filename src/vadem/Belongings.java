@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  */
 final class Belongings {
   /** Womit alle Einträge beginnen, die zu einem Charakter gehören. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann ziehen sie um. */
-  static final List<String> KINDS = List.of("teil.", "waffe.", "fokus.", "ziel.", "skills.", "gems.", "gemstufen.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.", "seit.");
+  static final List<String> KINDS = List.of("teil.", "waffe.", "fokus.", "saetze.", "ziel.", "skills.", "gems.", "gemstufen.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.", "seit.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
   private static final Pattern OLD_NOTE = Pattern.compile(" ¶ \\s*Note:[^¶\t]*(?= ¶ |\t|$)");
@@ -111,6 +111,7 @@ final class Belongings {
   private void adjust(Map<String, Integer> since, GearCheck.Place place, Item next, Item lost) {
     var gone = worn(place);
     if (gone != null ? next == null || !gone.text().equals(next.text()) : next != null || !isBare(place)) since.put("Ausrüstung", 1);
+    if (!applies(place)) return;
     if (gone == null && !isBare(place)) since.put(UNSURE, 1);
     for (String key : MOVING) {
       int change = amount(next, key) - amount(gone, key) - amount(lost, key);
@@ -155,7 +156,11 @@ final class Belongings {
 
   /** Die Waffe, für die es Kauftipps gibt: selbst gewählt, sonst die getragene, sonst aus dem Build, sonst die übliche der Klasse. */
   String weapon() {
-    var worn = worn(GearCheck.Place.WEAPON);
+    return weapon(GearCheck.Place.WEAPON);
+  }
+
+  String weapon(GearCheck.Place place) {
+    var worn = worn(place);
     var base = worn == null ? null : gearCheck.bases().of(worn);
     var build = builds.current();
     String carried = base == null ? "" : base.kind();
@@ -165,8 +170,12 @@ final class Belongings {
   }
 
   void changeWeapon(int step) {
+    changeWeapon(step, weapon());
+  }
+
+  void changeWeapon(int step, String current) {
     var names = tiers.weapons();
-    settings.set("waffe." + name(), names.get(Math.floorMod(names.indexOf(weapon()) + step, names.size())));
+    settings.set("waffe." + name(), names.get(Math.floorMod(names.indexOf(current) + step, names.size())));
     changed.run();
   }
 
@@ -183,6 +192,14 @@ final class Belongings {
   }
 
   // ---------- Skills ----------
+
+  Map<String, Integer> weaponSets() {
+    String saved = settings.get("saetze." + name(), null);
+    if (saved != null) return numbers(saved);
+    var old = new LinkedHashMap<String, Integer>(values());
+    old.put("Aktiv", old.getOrDefault("Waffensatz", 0));
+    return old;
+  }
 
   String focus() {
     return settings.get("fokus." + name(), "");
@@ -246,6 +263,13 @@ final class Belongings {
     if (plan.codeWins()) for (var place : plan.code().gear().keySet()) changes.put(shownKey(place), "" + level);
     if (plan.skills() != null) {
       changes.put("gems." + name(), line(plan.skills()));
+      var sets = new LinkedHashMap<>(plan.code().sets());
+      var previous = weaponSets();
+      for (String skill : plan.skills().keySet()) if (!plan.code().skills().containsKey(skill)) {
+        String key = "Satz:" + skill;
+        if (previous.containsKey(key)) sets.put(key, previous.get(key));
+      }
+      changes.put("saetze." + name(), numbers(sets));
       var levels = new LinkedHashMap<>(plan.code().levels());
       // Ein unlesbarer Eintrag darf die Stufe einer deshalb beibehaltenen Gemme nicht löschen.
       skillLevels().forEach((skill, number) -> {
@@ -338,7 +362,7 @@ final class Belongings {
   /** Geben die gemerkten Teile zusammen schon mehr davon, als der Charakter haben soll? Dann stimmt eins von beidem nicht mehr, und Vadem rechnet damit nicht. */
   boolean isContradictory(String attribute) {
     var now = now(attribute);
-    return now != null && now < Math.max(0, GearCheck.Place.USUAL.stream().map(this::worn).filter(i -> i != null && !i.isIgnored()).mapToInt(i -> i.attribute(attribute)).sum());
+    return now != null && now < Math.max(0, java.util.Arrays.stream(GearCheck.Place.values()).filter(this::applies).map(this::worn).filter(i -> i != null && !i.isIgnored()).mapToInt(i -> i.attribute(attribute)).sum());
   }
 
   /** Ist seit dem Einlesen nichts passiert, was diese Zahlen auf anderem Weg ändert? */
@@ -349,6 +373,13 @@ final class Belongings {
   /** Dasselbe vom Einlesen auf einem Level davor, zum Vergleichen. */
   Map<String, Integer> valuesBefore() {
     return numbers(settings.get("davor." + name(), ""));
+  }
+
+  boolean applies(GearCheck.Place place) {
+    if (place.mainHand() == null) return true;
+    Integer set = rest("Satz");
+    if (set == null) set = values().getOrDefault("Waffensatz", 1);
+    return place.mainHand() == WeaponChoice.main(set);
   }
 
   /**

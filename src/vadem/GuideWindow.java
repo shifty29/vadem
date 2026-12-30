@@ -22,9 +22,6 @@ final class GuideWindow {
   static final String BUILD = "build";
   static final String SEARCH = "suchtext";
   private static final Board.Control CLOSE = new Board.Control("zu", false, App::quit);
-  /** So weit führt „Zurück“ höchstens. */
-  private static final int MOST_VIEWS = 30;
-
   enum Tab { NOW, HERO, LOOKUP }
 
   /** Was zu sehen ist, mit allem Aufgeklappten und der Lesestelle. Der Weg zurück besteht aus solchen Ansichten. */
@@ -51,8 +48,8 @@ final class GuideWindow {
   private String openRow = "";
   /** Welche der zugeklappten Listen gerade offen sind. */
   private final Set<String> unfolded = new HashSet<>();
-  /** Wohin „Zurück“ führt, die letzte Ansicht am Ende. */
-  private final List<View> past = new ArrayList<>();
+  private final List<View> parents = new ArrayList<>();
+  private Hero reader;
   /** So sah „Jetzt“ aus, als der Spieler es verließ. */
   private View now = new View(Tab.NOW, "");
   /** Seit „Jetzt“ zuletzt zu sehen war, ging es in ein anderes Gebiet. */
@@ -139,11 +136,11 @@ final class GuideWindow {
   void enterZone(boolean on) {
     now = fresh(tab == Tab.NOW ? view() : now);
     if (on && !collapsed && tab != Tab.NOW) {
-      past.replaceAll(this::fresh);
+      parents.replaceAll(this::fresh);
       news = true;
       return;
     }
-    past.clear();
+    parents.clear();
     set(now);
     beneath = 0;
     if (settings) start = -1;
@@ -184,14 +181,49 @@ final class GuideWindow {
     app.refresh();
   }
 
-  /** Blättert weiter. „Zurück“ führt wieder an die Stelle, an der man gerade ist. Zum Anfang eines Reiters führt der Reiter selbst. */
-  void show(Tab tab, String page) {
-    boolean same = this.tab == tab && this.page.equals(page);
-    if (!same && !(page.isEmpty() && this.page.isEmpty())) {
-      past.add(view());
-      if (past.size() > MOST_VIEWS) past.removeFirst();
+  private static boolean sameLevel(Tab tab, String a, String b) {
+    if (a.equals(b)) return true;
+    if (tab == Tab.HERO) return BuildPage.isPage(a) && BuildPage.isPage(b);
+    if (tab != Tab.LOOKUP || a.isEmpty() || b.isEmpty()) return false;
+    return a.split(" ", 2)[0].equals(b.split(" ", 2)[0]);
+  }
+
+  private View ancestor(Tab tab, String page) {
+    for (int i = parents.size() - 1; i >= 0; i--) {
+      var candidate = parents.get(i);
+      if (candidate.tab() == tab && sameLevel(tab, candidate.page(), page)) {
+        parents.subList(i, parents.size()).clear();
+        return candidate.page().equals(page) ? candidate : new View(tab, page);
+      }
     }
-    leave(tab, page);
+    return null;
+  }
+
+  void show(Tab tab, String page) {
+    if (page.isEmpty()) {
+      leave(tab, page);
+      return;
+    }
+    if (this.tab == Tab.NOW) now = view();
+    var previous = ancestor(tab, page);
+    if (previous != null) {
+      open(previous);
+      return;
+    }
+    if (this.tab == tab && sameLevel(tab, this.page, page)) {
+      open(this.page.equals(page) && !page.equals(ITEM) && !page.equals(IMPORT) ? view() : new View(tab, page));
+      return;
+    }
+    if (tab == Tab.HERO && page.equals(ITEM) && (this.tab != Tab.HERO || !this.page.equals("teile"))) {
+      parents.clear();
+      parents.add(new View(Tab.HERO, "teile"));
+    } else if (tab == Tab.HERO && this.tab == tab && !this.page.isEmpty()
+        && !BuildPage.isPage(page) && !page.equals("baum") && !page.equals("erfassen") && !page.equals(SEARCH)) {
+      parents.clear();
+    } else {
+      parents.add(view());
+    }
+    open(new View(tab, page));
   }
 
   /** Zeigt eine Seite aus Handbuch, Hilfe oder „Nach der Kampagne“ für sich allein. */
@@ -208,11 +240,18 @@ final class GuideWindow {
   void leave(Tab tab, String page) {
     boolean same = this.tab == tab && this.page.equals(page);
     if (this.tab == Tab.NOW) now = view();
-    open(tab == Tab.NOW && !same ? now : new View(tab, page));
+    if (page.isEmpty()) {
+      parents.clear();
+      open(tab == Tab.NOW && !same ? now : new View(tab, page));
+      return;
+    }
+    var previous = ancestor(tab, page);
+    if (previous == null && (tab != this.tab || !sameLevel(tab, this.page, page))) parents.clear();
+    open(previous == null ? new View(tab, page) : previous);
   }
 
   private void back() {
-    open(past.isEmpty() ? new View(tab, parent()) : past.removeLast());
+    open(parents.isEmpty() ? new View(tab, parent()) : parents.removeLast());
   }
 
   /** Ein Code aus Path of Building, oder etwas anderes, das in der Zwischenablage lag. */
@@ -297,16 +336,12 @@ final class GuideWindow {
     });
   }
 
-  List<GearCheck.Place> places(Bases.Base base) {
-    return itemPage.places(base);
+  ItemPage.Comparison comparison() {
+    return itemPage.comparison();
   }
 
   BuildPage analysis() {
     return analysis;
-  }
-
-  String lastItem() {
-    return itemPage.last();
   }
 
   /** Die Einstellungen, zum Beispiel weil eine Taste fehlt. Danach geht es an derselben Stelle weiter. */
@@ -351,6 +386,11 @@ final class GuideWindow {
   // ---------- Aufbau ----------
 
   void render() {
+    if (reader != app.hero()) {
+      parents.clear();
+      reader = app.hero();
+      now = new View(Tab.NOW, "");
+    }
     itemPage.checkOwner();
     analysis.checkOwner();
     double solid = app.settings().isAgreed() ? app.settings().get("anleitung.sichtbar", 88) / 100.0 : 1;
@@ -517,7 +557,7 @@ final class GuideWindow {
         tab("Charakter", Tab.HERO), tab("Nachschlagen", Tab.LOOKUP)));
     board.endHead(app.progress().zone);
     // Der Rückweg rollt nicht mit, sonst müsste man auf langen Seiten erst wieder nach oben.
-    if (!page.isEmpty() || !past.isEmpty() && !past.getLast().page().isEmpty()) {
+    if (!page.isEmpty()) {
       board.gap(5);
       board.back(this::back);
     }
@@ -565,7 +605,7 @@ final class GuideWindow {
   }
 
   private String parent() {
-    return tab == Tab.LOOKUP ? lookupTab.parent(page) : page.equals(ITEM) || page.equals(SEARCH) ? "teile" : "";
+    return tab == Tab.LOOKUP ? lookupTab.parent(page) : page.equals(ITEM) || page.equals(SEARCH) || page.equals("erfassen") ? "teile" : "";
   }
 
   // ---------- Tipps ----------

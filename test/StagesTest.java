@@ -28,6 +28,7 @@ public class StagesTest {
         files();
         mixed();
         BuildAnalysisTest.run();
+        WeaponViewsTest.run();
       } catch (Exception e) {
         throw new RuntimeException(e);
       }

@@ -55,6 +55,10 @@ final class BuildAnalysis {
   private final SkillRules rules;
 
   BuildAnalysis(App app) {
+    this(app, app.own().focus());
+  }
+
+  private BuildAnalysis(App app, String picked) {
     var own = app.own();
     rules = app.gems().rules;
     actual = own.skills();
@@ -70,7 +74,7 @@ final class BuildAnalysis {
     var all = new LinkedHashSet<>(planned.keySet());
     all.addAll(actual.keySet());
     names = List.copyOf(all);
-    String picked = own.focus(), pob = Snapshot.selected(own.values());
+    String pob = Snapshot.selected(own.weaponSets());
     if (all.contains(picked)) {
       focus = picked;
       source = "Deine Auswahl";
@@ -182,33 +186,52 @@ final class BuildAnalysis {
     return new Hit(weapon.name(), weapon.hit(), extra, factor, (weapon.hit() + extra) * factor * multishot);
   }
 
+  BuildAnalysis inSet(App app, Place hand) {
+    var sets = app.own().weaponSets();
+    if ((sets.getOrDefault("Satz:" + focus, 7) & hand.setMask()) != 0 || weaponChoice(app).place() == hand)
+      return this;
+    for (var skill : actual.keySet()) {
+      if (sets.getOrDefault("Satz:" + skill, 7) != hand.setMask() || !damaging(skill)) continue;
+      var candidate = new BuildAnalysis(app, skill);
+      if (candidate.hit(app, hand, null, null) != null) return candidate;
+    }
+    return null;
+  }
+
   static String set(Place hand) {
-    return switch (hand) {
+    return switch (hand.mainHand()) {
       case WEAPON2 -> "Satz II";
       case WEAPON3 -> "Satz III";
       default -> "Satz I";
     };
   }
 
+  WeaponChoice weaponChoice(App app) {
+    return WeaponChoice.of(app, focus);
+  }
+
   Place hand(App app) {
-    var hands = List.of(Place.WEAPON, Place.WEAPON2, Place.WEAPON3);
-    int saved = app.own().values().getOrDefault("Waffensatz", 0);
-    if (saved > 0 && saved <= hands.size() && focus.equals(Snapshot.selected(app.own().values()))) {
-      var selected = hands.get(saved - 1);
-      return hit(app, selected, null, null) != null ? selected : null;
-    }
-    // Nur einen eindeutigen Satz vorschlagen, wenn der Spieler den Skill selbst wechselt.
-    var fits = hands.stream().filter(p -> hit(app, p, null, null) != null).toList();
-    return fits.size() == 1 ? fits.getFirst() : null;
+    var hand = weaponChoice(app).place();
+    return hand != null && hit(app, hand, null, null) != null ? hand : null;
   }
 
   record Delta(Hit before, Hit after, Place hand) {}
 
   Delta swap(App app, Place place, Item next) {
+    var hand = hand(app);
+    if (hand == null || place.mainHand() != null && place.mainHand() != hand) return null;
+    return projection(app, hand, place, next);
+  }
+
+  Delta inSetSwap(App app, Place place, Item next) {
+    var hand = place.mainHand();
+    if (hand == null || inSet(app, hand) != this) return null;
+    return projection(app, hand, place, next);
+  }
+
+  private Delta projection(App app, Place hand, Place place, Item next) {
     if (next.isIgnored() || next.isUnidentified() || next.level() > app.own().level() || app.own().worn(place) == null
         || app.own().displaced(place, next) != null || Swap.of(app, place, next).stream().anyMatch(Swap.Effect::stops)) return null;
-    var hand = place.isWeapon() ? place : place.isOffhand() ? place.otherHand() : hand(app);
-    if (hand == null || hand != hand(app)) return null;
     var before = hit(app, hand, null, null);
     var after = hit(app, hand, place, next);
     if (before == null || after == null || Math.abs(before.result - after.result) < 0.005) return null;

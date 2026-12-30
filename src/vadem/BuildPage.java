@@ -180,6 +180,26 @@ final class BuildPage {
   }
 
   private void damage(BuildAnalysis a) {
+    var fund = window.comparison();
+    if (fund != null && fund.row() != null) {
+      var row = fund.row();
+      board.heading((fund.latest() ? "Letzter Fund" : "Gemerkter Fund") + " · " + row.title());
+      board.text(fund.item().name() + " · " + row.summary(), 13, true, Theme.TEXT);
+      var delta = row.delta();
+      if (delta != null) {
+        board.gap(5);
+        board.text(row.skill().focus + " · Stufe " + row.skill().level + " · Grundtreffer", 13, true, Theme.GOLD);
+        board.gap(4);
+        bars(board, row.worn().name(), fund.item().name(), delta.before().result(), delta.after().result(), "pro Treffer");
+        board.text("Ohne Tempo, Nachladen und weitere Boni. Der Hauptskill bleibt unverändert.", 12.5, false, Theme.SOFT);
+      } else {
+        String why = row.skill() == null ? a.focus + " ist hier deaktiviert. Für diesen Satz fehlt ein eigener berechenbarer Angriff."
+            : "Kein sicher berechenbarer Unterschied pro Treffer für diesen Platz.";
+        board.text(why, 13, false, Theme.SOFT);
+      }
+      board.gap(8);
+      board.heading("Dein Hauptskill");
+    }
     picker(a);
     var hand = a.hand(app);
     if (hand != null) {
@@ -192,17 +212,17 @@ final class BuildPage {
       board.text(BuildAnalysis.set(hand) + " · " + hit.weapon() + (hit.factor() > 0 && hit.result() < (hit.base() + hit.extra()) * hit.factor() ? " · Multishot I mit 35 % weniger Schaden" : ""), 13, true, Theme.TEXT);
       board.gap(4);
       board.text("Mittlerer Grundtreffer mit bekannten flachen Angriffsboni. Tempo, Nachladen, weitere Supports, passive Boni, Folgetreffer und Gegner fehlen. Für den gesamten Skill nutze den Vergleich unten.", 13, false, Theme.SOFT);
-      if (!window.lastItem().isEmpty()) {
-        var next = new Item(window.lastItem());
-        var base = app.gearCheck().bases().of(next);
-        if (base != null) for (var place : window.places(base)) {
-          var delta = a.swap(app, place, next);
+      if (fund != null && fund.row() == null) {
+        for (var place : fund.slots()) {
+          var delta = a.swap(app, place, fund.item());
           if (delta != null) {
-            board.heading("Letzter Fund · " + place.title);
-            bars(board, app.own().worn(place).name(), next.name(), delta.before().result(), delta.after().result(), "pro Treffer");
+            board.heading((fund.latest() ? "Letzter Fund" : "Gemerkter Fund") + " · " + place.title);
+            bars(board, app.own().worn(place).name(), fund.item().name(), delta.before().result(), delta.after().result(), "pro Treffer");
           }
         }
       }
+    } else if (a.weaponChoice(app).ambiguous()) {
+      board.fact("pruefen", "Mehrere Waffensätze passen zu " + a.focus + ". Wähle den Satz beim Speichern der Figur und lies sie erneut ein.", Theme.WARN);
     } else if (!a.focus.isEmpty()) board.text(a.level == 0 ? "Für die Trefferrechnung fehlt die eingelesene Gem-Stufe." :
         "Für diesen Skill oder Waffensatz lässt sich der Waffentreffer nicht sicher berechnen. Nutze die beiden PoB-Rechnungen.", 13, false, Theme.SOFT);
     board.heading("Skill-DPS · Vorher und nachher");

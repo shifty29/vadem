@@ -68,7 +68,8 @@ final class HeroTab {
     board.heading(actions.isEmpty() ? "Jetzt verbessern" : "Jetzt verbessern · " + most + (most < actions.size() ? " von " + actions.size() : ""));
     if (actions.isEmpty()) {
       board.text(show.isEmpty() ? "Gerade kein Tipp zu den bekannten Teilen."
-          : own.worn(GearCheck.Place.WEAPON) == null ? "Für einen Tipp fehlt noch deine Waffe."
+          : app.advice().weaponChoice().ambiguous() ? "Prüfe den Waffensatz deines Skills."
+          : app.advice().weaponChoice().weapon(own) == null ? "Für einen Tipp fehlt noch deine Waffe."
           : "Zu den bekannten Teilen gibt es gerade keinen Tipp.", 13, false, Theme.TEXT);
     } else board.highlight(() -> window.tips(actions.subList(0, most)));
     int more = actions.size() - most;
@@ -507,7 +508,8 @@ final class HeroTab {
     board.gap(5);
     board.slots(slots.stream().map(this::slot).toList());
     var selected = slots.stream().filter(p -> window.isOpen(p.name())).findFirst().orElse(null);
-    if (selected == null && worn.contains(GearCheck.Place.WEAPON)) wornCard(GearCheck.Place.WEAPON);
+    var preferred = app.advice().weaponChoice().place();
+    if (selected == null && preferred != null && worn.contains(preferred)) wornCard(preferred);
     else if (selected != null) {
       if (worn.contains(selected)) wornCard(selected);
       else emptyCard(selected);
@@ -684,10 +686,11 @@ final class HeroTab {
   private void shoppingRules() {
     var tiers = app.tiers();
     var act = tiers.act(app.route().act());
-    if (!own.weapon().isEmpty()) {
+    var kind = app.advice().weaponKind();
+    if (!kind.isEmpty()) {
       board.gap(5);
-      board.stepper("Deine Waffe", own.weapon(), () -> own.changeWeapon(-1), () -> own.changeWeapon(1));
-      board.part("Waffe", "Bei Angriffen zählt der Schaden pro Sekunde, bei Zaubern „+ Level aller Skills“ und Zauberschaden. " + tiers.weapon(own.weapon(), level()));
+      board.stepper("Deine Waffe", kind, () -> own.changeWeapon(-1, kind), () -> own.changeWeapon(1, kind));
+      board.part("Waffe", "Bei Angriffen zählt der Schaden pro Sekunde, bei Zaubern „+ Level aller Skills“ und Zauberschaden. " + tiers.weapon(kind, level()));
     }
     board.part("Flaschen", tiers.flask(level()));
     board.part("Stiefel", tiers.boots(level()));

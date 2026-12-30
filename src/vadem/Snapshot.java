@@ -29,7 +29,7 @@ import java.util.zip.Inflater;
  * Skills, die der Code nennt, aber ohne lesbaren Namen. values ist, was Path of Building ausgerechnet und mitgeschrieben hat, dazu unter
  * PENALTY, wie viel es dabei von den Resistenzen abgezogen hat.
  */
-record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken, Map<String, List<String>> skills, int blurred, Map<String, Integer> values, Map<String, Integer> levels) {
+record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken, Map<String, List<String>> skills, int blurred, Map<String, Integer> values, Map<String, Integer> levels, Map<String, Integer> sets) {
   static final String PENALTY = "Abzug";
   /** Diese Zahlen von Path of Building benutzt Vadem, in der Reihenfolge, in der es sie zeigt. */
   static final List<String> VALUES = List.of("CombinedDPS", "TotalDPS", "Life", "EnergyShield", "Mana", "Spirit", "SpiritUnreserved", "Armour", "Evasion",
@@ -127,11 +127,18 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     var skills = new LinkedHashMap<String, List<String>>();
     var levels = new LinkedHashMap<String, Integer>();
     var stats = new LinkedHashMap<>(values(xml));
-    int weaponSet = number(attributes(first(xml, "Items")).get("weaponSet"));
+    var sets = new LinkedHashMap<String, Integer>();
+    var items = attributes(first(xml, "Items"));
+    var selectedItems = all(xml, "ItemSet").stream().map(row -> attributes(row[0]))
+        .filter(attrs -> items.getOrDefault("activeItemSet", "1").equals(attrs.get("id"))).findFirst().orElse(Map.of());
+    var source = selectedItems.containsKey("weaponSet") || selectedItems.containsKey("useSecondWeaponSet") ? selectedItems : items;
+    int weaponSet = number(source.get("weaponSet"));
+    if (weaponSet == 0 && source.containsKey("useSecondWeaponSet")) weaponSet = "true".equals(source.get("useSecondWeaponSet")) ? 2 : 1;
+    sets.put("Aktiv", weaponSet >= 1 && weaponSet <= 3 ? weaponSet : 0);
     if (!stats.isEmpty() && weaponSet >= 1 && weaponSet <= 3) stats.put("Waffensatz", weaponSet);
     int main = number(build.getOrDefault("mainSocketGroup", build.get("mainSkillIndex")));
-    int blurred = skills(xml, skills, levels, main, stats);
-    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred, stats, levels);
+    int blurred = skills(xml, skills, levels, main, stats, sets);
+    return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred, stats, levels, sets);
   }
 
   /** Was Path of Building ausgerechnet hat. Leer, wenn der Code keine Resistenzen nennt, denn dann hat es nichts gerechnet. */
@@ -264,7 +271,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
   }
 
   /** Sammelt die Skills und gibt zurück, wie viele sich nicht benennen ließen. */
-  private static int skills(String xml, Map<String, List<String>> out, Map<String, Integer> levels, int main, Map<String, Integer> stats) {
+  private static int skills(String xml, Map<String, List<String>> out, Map<String, Integer> levels, int main, Map<String, Integer> stats, Map<String, Integer> sets) {
     int blurred = 0, index = 0;
     for (var group : all(chosen(xml, "Skills", "activeSkillSet", "SkillSet"), "Skill")) {
       index++;
@@ -285,7 +292,13 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       }
       if (!skill.isEmpty()) {
         if (index == main && !stats.isEmpty() && skill.matches("[^;=|<>\\p{Cntrl}]{1,96}")) stats.put("Skill:" + skill, 1);
-        if (!out.containsKey(skill) || out.get(skill).size() < supports.size()) {
+        if (index == main || !out.containsKey(skill) || !sets.containsKey("Skill:" + skill) && out.get(skill).size() < supports.size()) {
+          if (skill.matches("[^;=|<>\\p{Cntrl}]{1,96}")) {
+            int mask = 0;
+            for (int set = 1; set <= 3; set++) if (!"false".equals(about.get("set" + set))) mask |= 1 << (set - 1);
+            sets.put("Satz:" + skill, mask == 0 ? 7 : mask);
+            if (index == main) sets.put("Skill:" + skill, 1);
+          }
           out.put(skill, supports);
           if (level > 0 && level <= 40 && skill.matches("[^;=|>\\t\\r\\n]+")) levels.put(skill, level);
           else levels.remove(skill);
@@ -307,24 +320,11 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       if (place == null) continue;
       String id = values.getOrDefault("itemId", "");
       var item = texts.containsKey(id) ? item(texts.get(id), bases) : null;
-      if (item != null && !item.name().isEmpty()) gear.put(place, item);
-      else (id.equals("0") ? empty : broken).add(place);
-    }
-    firstSet(gear, empty, broken);
-  }
-
-  /** Ist der erste Waffensatz leer und ein anderer nicht, rückt dieser vor. Sonst sähe es aus, als trüge der Charakter keine Waffe. */
-  private static void firstSet(Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken) {
-    for (var weapon : List.of(GearCheck.Place.WEAPON2, GearCheck.Place.WEAPON3)) {
-      if (gear.containsKey(GearCheck.Place.WEAPON) || gear.containsKey(GearCheck.Place.OFFHAND) || broken.contains(GearCheck.Place.WEAPON) || !gear.containsKey(weapon)) continue;
-      gear.put(GearCheck.Place.WEAPON, gear.remove(weapon));
-      empty.remove(GearCheck.Place.WEAPON);
-      empty.add(weapon);
-      var second = gear.remove(weapon.otherHand());
-      if (second == null) continue;
-      gear.put(GearCheck.Place.OFFHAND, second);
-      empty.remove(GearCheck.Place.OFFHAND);
-      empty.add(weapon.otherHand());
+      if (item != null && !item.name().isEmpty()) {
+        gear.put(place, item);
+        empty.remove(place);
+        broken.remove(place);
+      } else if (!gear.containsKey(place)) (id.equals("0") ? empty : broken).add(place);
     }
   }
 

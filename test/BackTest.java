@@ -20,6 +20,7 @@ public class BackTest {
     folder = Files.createTempDirectory("zurueck");
     EventQueue.invokeAndWait(() -> {
       try {
+        hierarchy();
         reading();
         nothingOpen();
         step();
@@ -73,6 +74,43 @@ public class BackTest {
     Shots.save(Shots.shot(rig.app, false), "zurueck-" + name);
   }
 
+  private static void hierarchy() throws Exception {
+    var rig = rig(14, "G1_town", "G1_11");
+    var window = rig.app.guideWindow();
+    rig.click("Nachschlagen");
+    rig.click("Handbuch");
+    rig.click("Währung");
+    rig.click("Charakter");
+    rig.has(false, "‹ Zurück");
+    rig.click("Nachschlagen");
+    rig.has(false, "‹ Zurück");
+    rig.click("Charakter");
+    window.show(GuideWindow.Tab.HERO, BuildPage.SKILLS);
+    for (int i = 0; i < 4; i++) {
+      rig.click("Passivbaum");
+      rig.click("Schaden");
+      rig.click("Spielweise");
+    }
+    rig.click("‹ Zurück");
+    rig.has(false, "‹ Zurück");
+    rig.has(true, "Ausrüstung");
+    rig.click("Ausrüstung");
+    window.show(GuideWindow.Tab.HERO, BuildPage.TREE);
+    rig.click("Schaden");
+    rig.click("Ausrüstung");
+    rig.has(true, "Mehrere Teile erfassen");
+    rig.click("‹ Zurück");
+    rig.has(false, "‹ Zurück");
+    rig.click("Ausrüstung");
+    rig.app.showItem(Copied.of(RING));
+    rig.click("Trage ich, links");
+    rig.click("‹ Zurück");
+    rig.has(false, "‹ Zurück");
+    rig.has(false, "Trage ich, links");
+    rig.click("Jetzt");
+    rig.has(false, "‹ Zurück");
+  }
+
   private static void reading() throws Exception {
     System.out.println("-- Im Ladebildschirm im Handbuch lesen");
     var rig = rig(14, "G1_town", "G1_11");
@@ -87,15 +125,6 @@ public class BackTest {
     same(place, scroll(rig), "An derselben Stelle");
     rig.has(true, "Jetzt neu");
     picture(rig, "gelesen");
-    rig.click("Jetzt");
-    rig.has(false, "Jetzt neu");
-    rig.has(true, "Hauptweg");
-    rig.has(true, "Ogham Farmlands");
-    same(0, scroll(rig), "Der neue Schritt steht oben");
-    picture(rig, "jetzt");
-    rig.click("‹ Zurück");
-    rig.has(true, "Macht aus weiß blau.");
-    same(place, scroll(rig), "Zurück an derselben Stelle");
     rig.click("regler");
     rig.has(false, "Macht aus weiß blau.");
     rig.click("regler");
@@ -106,6 +135,13 @@ public class BackTest {
     same(place, scroll(rig), "Nach dem Verkleinern auch");
     rig.click("‹ Zurück");
     rig.has(true, "Handbuch Händler, Währung, Skills, Resistenzen");
+    rig.click("Jetzt");
+    rig.has(false, "‹ Zurück");
+    rig.has(false, "Jetzt neu");
+    rig.has(true, "Hauptweg");
+    rig.has(true, "Ogham Farmlands");
+    same(0, scroll(rig), "Der neue Schritt steht oben");
+    picture(rig, "jetzt");
     go(rig, "G1_town");
     rig.click("Jetzt");
     rig.has(false, "‹ Zurück");

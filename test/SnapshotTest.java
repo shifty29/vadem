@@ -182,7 +182,10 @@ public class SnapshotTest {
     String slot = "<Slot name=\"%s\" itemId=\"%s\"/>";
     for (String other : List.of("Weapon 1 Swap", "Weapon 1 Set 3")) {
       var moved = Snapshot.parse(xml.replaceAll("<Slot\\b[^>]*name=\"Weapon 1\"[^>]*/>", slot.formatted("Weapon 1", 0) + slot.formatted(other, id)), bases);
-      Checks.check(moved.gear().get(GearCheck.Place.WEAPON) != null && !moved.empty().contains(GearCheck.Place.WEAPON), "Die einzige Waffe steckt in „" + other + "“ und zählt als Waffe");
+      var physical = Snapshot.SLOTS.get(other);
+      Checks.check(moved.gear().get(physical) != null && !moved.empty().contains(physical)
+          && moved.empty().contains(GearCheck.Place.WEAPON) && !moved.gear().containsKey(GearCheck.Place.WEAPON),
+          "Die einzige Waffe bleibt in „" + other + "“ und der erste Satz leer");
     }
     String staff = "<Item id=\"901\">\nRarity: RARE\nLong Reach\nWrapped Quarterstaff\nItem Level: 12\nQuality: 0\nImplicits: 0\n</Item><Item id=\"902\">\nRarity: RARE\nOdd Loop\nIron Ring\nItem Level: 12\nImplicits: 0\n+31% to Fire Resistance\n</Item>";
     String more = xml.replaceFirst("<Item id=", java.util.regex.Matcher.quoteReplacement(staff) + "<Item id=").replaceFirst("(<Slot\\b)", java.util.regex.Matcher.quoteReplacement(slot.formatted("Weapon 1 Swap", 901) + slot.formatted("Ring 3", 902)) + "$1");

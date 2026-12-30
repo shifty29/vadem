@@ -45,6 +45,14 @@ final class GearCheck {
       return WEAPONS.contains(this);
     }
 
+    Place mainHand() {
+      return isWeapon() ? this : isOffhand() ? otherHand() : null;
+    }
+
+    int setMask() {
+      return mainHand() == null ? 0 : 1 << WEAPONS.indexOf(mainHand());
+    }
+
     boolean isOffhand() {
       return OFFHANDS.contains(this);
     }

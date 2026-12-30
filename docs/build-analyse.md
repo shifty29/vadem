@@ -53,6 +53,10 @@ In dieser **Testfigur** sind 15 Punkte verteilt. 11 davon gehören zu den 62 Kno
 
 Vadem übernimmt die gespeicherten Rechenergebnisse. Es simuliert keinen laufenden Kampf. Die Dateien werden nur gelesen. Der Vergleich ändert deine Ausrüstung nicht und wird beim Figurenwechsel, beim Beenden oder mit **Vergleich löschen** verworfen.
 
+## Zurück zur Übersicht
+
+**Spielweise**, **Passivbaum** und **Schaden** liegen auf derselben Ebene. **Zurück** bringt dich direkt zu der Seite, aus der du die Analyse geöffnet hast. Beim Einstieg über einen gemerkten Fund siehst du wieder diesen Fund mit dem gewählten Waffensatz. Mit **Jetzt**, **Charakter** oder **Nachschlagen** wechselst du direkt zur jeweiligen Übersicht.
+
 ## Technische Grundlagen
 
-Die Angriffswerte stammen aus den Gem- und Skilltabellen von [Path of Building für PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), Version 0.28.1. `werkzeug/Daten.java` erzeugt daraus `programm/daten/treffer.txt`. Die Tabelle enthält 165 Angriffe. Für die Anzeige müssen unter anderem eine unterstützte Waffenart und die eingelesene Gem-Stufe feststehen. Bei der Gestaltung des Baums diente [PoE2 Skilltree](https://github.com/cvenzin/poe2-skilltree) als Vorbild für die Trennung von Gesamtplanung und Wegkosten.
+Die Angriffswerte stammen aus den Gem- und Skilltabellen von [Path of Building für PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), Version 0.28.1. `werkzeug/Daten.java` erzeugt daraus `programm/daten/treffer.txt`. Die Tabelle enthält 165 Angriffe. Für die Anzeige müssen unter anderem eine unterstützte Waffenart und die eingelesene Gem-Stufe feststehen.

@@ -58,10 +58,14 @@ final class Importer {
   private Map<String, Integer> rest(Snapshot code) {
     var out = new LinkedHashMap<String, Integer>();
     if (code.values().isEmpty()) return out;
+    var selected = WeaponChoice.of(app, Snapshot.selected(code.sets()), code.sets(), code.gear()::get);
+    var hand = selected.place();
+    if (hand == null && !selected.ambiguous()) hand = WeaponChoice.main(code.sets().getOrDefault("Aktiv", 1));
+    out.put("Satz", WeaponChoice.number(hand));
     for (String[] element : GearCheck.ELEMENTS) {
       Integer value = code.values().get(element[0] + "Resist");
       if (value == null || element[1].equals("Chaos")) continue;
-      int known = app.advice().resistance(element, code.gear(), points(code), bonuses(code));
+      int known = app.advice().resistance(element, code.gear(), points(code), bonuses(code), hand);
       int extra = value + code.values().get(Snapshot.PENALTY) - known;
       out.put(element[0], value >= Advice.MOST_RESISTANCE ? Math.max(0, extra) : extra);
     }

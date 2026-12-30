@@ -45,7 +45,7 @@ Bei Angriffswaffen zeigen zwei Balken den Waffenschaden pro Sekunde. Im Beispiel
 
 <img src="bilder/ausruestungsmanager.png" width="620" alt="Aufgeklappte Armbrust mit Qualität, Runenplatz und Vergleich zur einfachen Basis">
 
-Mit **Für diese Sitzung merken** bleiben bis zu drei Funde für diese Figur im Arbeitsspeicher. Öffne sie unter **Gemerkte Funde** erneut. Die Kurzansicht nennt pro Platz den ersten Unterschied. Beim Öffnen berechnet Vadem den Vergleich mit deiner jetzigen Ausrüstung neu. **Trage ich** ist eine eigene Entscheidung. Wenn du die Figur wechselst oder die Gegenstandsprüfung ausschaltest, verschwindet die Liste.
+Mit **Für diese Sitzung merken** bleiben bis zu drei Funde für diese Figur im Arbeitsspeicher. Öffne sie unter **Gemerkte Funde** erneut. Bei Waffen bleibt der gewählte Platz beim Öffnen erhalten, solange der Satz noch belegt ist. Beim Öffnen berechnet Vadem den Vergleich mit deiner jetzigen Ausrüstung neu. **Trage ich** ist eine eigene Entscheidung. Wenn du die Figur wechselst oder die Gegenstandsprüfung ausschaltest, verschwindet die Liste.
 
 <img src="bilder/fund-vergleich.png" width="370" alt="Vergleich zweier Armbrüste mit Handlungsempfehlung und Merkliste">
 
@@ -63,20 +63,25 @@ Wenn die Werkbank fehlt, prüfe die Smithing Tools im Inventar. Gib sie Renly od
 
 <img src="bilder/werkbank.png" width="370" alt="Werkbank prüfen, bei Bedarf Smithing Tools besorgen">
 
+## Einen Fund in mehreren Waffensätzen prüfen
+
+Sind mehrere Waffensätze bekannt, wähle beim Fund den Satz und bei zwei Waffen die Hand. Der helle Rand zeigt die Auswahl. **Trage ich** speichert den Fund erst nach deiner Bestätigung am angezeigten Platz.
+
+Ein Fund mit 45 Waffen-DPS bringt bei einer Waffe mit 60 Waffen-DPS einen Verlust von 15. Bei einer zweiten mit 20 Waffen-DPS gewinnt dieselbe Figur 25 Waffen-DPS. **DPS-Tipp** markiert den größten Zuwachs ohne erkannten Nachteil in den geprüften Waffenwerten. Prüfe auch die Auswirkungen auf deinen Skill, die zweite Hand und deine Schutzwerte.
+
+Wähle **Skill-Schaden vergleichen** für die Details zum geöffneten Fund. Ist dein Hauptskill in diesem Satz deaktiviert, kann Vadem einen eingelesenen Angriff zeigen, der nur für diesen Satz vorgesehen ist. Deine gespeicherte Skillwahl bleibt erhalten. Wenn die Daten für einen Treffer fehlen, prüfe den Angriff im Spiel mit G.
+
 ## Weitere Spielmenüs
 
 Unter **Einstellungen → Fenster des Spiels** den Buchstaben oder die Ziffer des Spielmenüs bei „Links“, „Rechts“ oder „Vollbild“ eintragen. Je Seite gibt es zwei freie Einträge. Vadem rückt bei einem Vollbildmenü an den näheren Rand. Ein Mausklick im Spiel ist für Vadem unsichtbar. Bei einer falschen Position setzt **Esc** den vermuteten Fensterzustand zurück, wenn kein Chat offen ist.
 
-## Technische Orientierung und Prüfung
+## Daten und Grenzen
 
-Die Bilder stammen aus Vadem mit künstlichen Testfiguren. Für die Umsetzung haben wir folgende Ansätze verglichen.
+Die Bilder zeigen Testfiguren. Die Kopie eines Gegenstands reicht für eine Vorschau. Vadem prüft lesbare Werte und Abhängigkeiten. Besondere Eigenschaften können offenbleiben.
 
-| Quelle | Was in Vadem daraus folgt | Grenze |
-|---|---|---|
-| [Exiled Exchange 2, Parser](https://github.com/Kvan7/Exiled-Exchange-2/blob/HEAD/renderer/src/parser/Parser.ts) | Erkennen, einem Platz zuordnen und übernehmen sind getrennte Schritte. | Eine Kopie belegt keinen getragenen Gegenstand. |
-| [ExileLens, Vergleich](https://github.com/arewoz/ExileLens/blob/HEAD/src/exilelens/items/compare.py) | Einen Fund gegen den aktuellen Stand prüfen. Nach einem Wechsel alte Ergebnisse verwerfen. | Vadem vergleicht lesbare Werte und Abhängigkeiten. Individuelle Modifikatoren können offenbleiben. |
-| [Path of Building 2, CalcTools](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/cce19dded62c037ef570ebbcb7080dc18adb83cb/src/Modules/CalcTools.lua) | Waffenanforderungen, Skillteile und Bedingungen für Supports aus den Daten von PoB 0.28.1. Die Reihenfolge von AND, OR und NOT bleibt erhalten. Bei Armbrüsten werden Munition und Geschoss getrennt geprüft. | Bei unbekannten oder typverändernden Supports und Minion-Sonderfällen verzichtet Vadem auf die allgemeine Typwarnung. Die Prüfung deckt keine komplette Rotation ab. |
-| [PoB2, Build-Format](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/cce19dded62c037ef570ebbcb7080dc18adb83cb/src/Modules/Build.lua) und [pob-web](https://github.com/krauthaufen/pob-web) | Dieselbe Importlogik für exportierte Codes und lokal gespeicherte Builds. PoB liefert die berechneten Zahlen. | Für einen echten DPS-Vergleich mit einem beliebigen Fund müsste die gesamte Berechnung samt Konfiguration erneut laufen. Vadem führt keinen fremden Build-Code aus. |
+Die Regeln zu Waffen und Supports verwenden die [Skilldaten von PoB 0.28.1](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/cce19dded62c037ef570ebbcb7080dc18adb83cb/src/Modules/CalcTools.lua). Bei Armbrüsten werden Munition und Geschoss getrennt geprüft. Bei unbekannten oder typverändernden Supports und besonderen Begleitern kann die Typwarnung entfallen.
+
+Exportierte Codes und lokale Dateien im [PoB2-Format](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/cce19dded62c037ef570ebbcb7080dc18adb83cb/src/Modules/Build.lua) liefern gespeicherte Werte. Vadem führt keinen fremden Build-Code aus. Für den Vergleich vollständiger Skill-DPS brauchst du zwei passende Rechnungen. Siehe [Build-Analyse](build-analyse.md).
 
 Die Daten erzeugt [Daten.java](../werkzeug/Daten.java) aus den bereits verwendeten PoB2-Quellen. Siehe [Bauanleitung](../BAUEN.md) und die mitgelieferte MIT-Lizenz. Für Renly wurden [Questdaten](https://pathofexile2.th.gl/db/quests/quest_renlystools), [Gebietsdaten](https://poe2db.tw/Ogham_Village) und ein [Guide zur Freischaltung je Liga](https://www.gamesteed.org/guide/path-of-exile-2-how-to-salvage-and-disenchant-items) abgeglichen. Der Guide allein reicht nicht, um bei einer neuen Figur die Freischaltung anzunehmen.
 
