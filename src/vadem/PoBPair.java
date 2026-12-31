@@ -6,12 +6,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
+import vadem.GearCheck.Place;
 import static vadem.Snapshot.*;
 
 /** Zwei vollständige, lokal gespeicherte PoB2-Rechnungen. Nur lesend, unabhängig vom Import. */
 final class PoBPair {
   record Sample(String type, int level, String skill, int enemy, String metric, double dps,
-                String setup, Map<String, String> slots, Map<String, String> labels) {}
+                Place hand, String setup, Map<String, String> slots, Map<String, String> labels,
+                Map<String, Double> rates) {}
   record Result(String problem, String slot, String oldItem, String newItem) {}
   private static final Pattern TAG = Pattern.compile("<(/?)([A-Za-z0-9_]+)\\b([^>]*)>");
 
@@ -28,7 +30,17 @@ final class PoBPair {
     return out.append(xml.substring(at)).toString().strip().replaceAll(">\\s+<", "><");
   }
 
-  static Sample load(String xml, Bases bases) {
+  private static void requireSet(String xml, String list, String key, String tag) {
+    var sets = all(xml, tag);
+    var attrs = attributes(first(xml, list));
+    if (sets.isEmpty() && !attrs.containsKey(key) && tag.equals("ConfigSet")) return;
+    String id = attrs.getOrDefault(key, "1");
+    if (sets.stream().filter(s -> id.equals(attributes(s[0]).get("id"))).count() != 1)
+      throw new IllegalArgumentException("Die aktive Auswahl in " + list + " ist nicht eindeutig. Speichere die Datei erneut.");
+  }
+
+  static Sample load(String xml, App app) {
+    var bases = app.gearCheck().bases();
     var snapshot = Snapshot.read(xml, bases);
     var stats = snapshot.values();
     var skill = selected(stats);
@@ -36,12 +48,27 @@ final class PoBPair {
       throw new IllegalArgumentException("Wähle in PoB den Hauptskill und speichere den berechneten Build als XML.");
     if (!snapshot.broken().isEmpty() || snapshot.gear().isEmpty())
       throw new IllegalArgumentException("Mindestens ein ausgerüstetes Teil ist nicht lesbar.");
-    var numbers = new LinkedHashMap<String, Double>();
-    for (var row : all(xml, "PlayerStat")) {
-      var attr = attributes(row[0]);
-      String value = attr.getOrDefault("value", "");
-      if (value.matches("\\d{1,9}(?:\\.\\d+)?")) numbers.put(attr.get("stat"), Double.parseDouble(value));
+    if (all(xml, "Build").size() != 1)
+      throw new IllegalArgumentException("Speichere genau eine Figur mit Klasse und Level.");
+    requireSet(xml, "Items", "activeItemSet", "ItemSet");
+    requireSet(xml, "Skills", "activeSkillSet", "SkillSet");
+    requireSet(xml, "Config", "activeConfigSet", "ConfigSet");
+    var hand = WeaponChoice.calculated(snapshot.sets(), skill);
+    if (hand == null) throw new IllegalArgumentException("Wähle in PoB einen eindeutigen Waffensatz für " + skill + ".");
+    var rules = app.gems().rules;
+    if (!rules.requires(skill).isEmpty()) {
+      var problems = rules.problems(skill, snapshot.skills().get(skill));
+      if (!problems.isEmpty()) throw new IllegalArgumentException(problems.getFirst());
+      var weapon = snapshot.gear().get(hand);
+      var base = weapon == null ? null : bases.of(weapon);
+      var offhand = snapshot.gear().get(hand.otherHand());
+      if (offhand != null && !app.gearCheck().fits(weapon, offhand, app.importer().points(snapshot)))
+        throw new IllegalArgumentException(BuildAnalysis.set(hand) + " · Prüfe die Zweithand für " + skill + " in PoB.");
+      if (base == null || weapon.isIgnored() || weapon.isUnidentified() || weapon.level() > snapshot.level()
+          || rules.conflicts(skill, List.of(base)))
+        throw new IllegalArgumentException(BuildAnalysis.set(hand) + " · Prüfe die Waffe für " + skill + " in PoB. Benötigt wird " + rules.requires(skill) + ".");
     }
+    var numbers = skillStats(xml);
     String metric = numbers.getOrDefault("CombinedDPS", 0.0) > 0 ? "CombinedDPS" : "TotalDPS";
     double dps = numbers.getOrDefault(metric, 0.0);
     if (dps <= 0) throw new IllegalArgumentException("PoB hat für diesen Skill keine positiven DPS gespeichert.");
@@ -90,19 +117,24 @@ final class PoBPair {
       var known = snapshot.gear().get(SLOTS.get(slot));
       labels.put(slot, item.isEmpty() ? "Leer" : known == null ? slot : known.name());
     }
+    numbers.keySet().removeAll(METRICS);
     return new Sample(snapshot.type() + "/" + snapshot.ascendancy(), snapshot.level(), skill, enemy, metric, dps,
-        String.join("\n", setup), slots, labels);
+        hand, String.join("\n", setup), slots, labels, Map.copyOf(numbers));
   }
 
   static Result compare(Sample a, Sample b) {
     if (!a.type.equals(b.type) || a.level != b.level) return error("Klasse oder Level unterscheiden sich.");
     if (!a.skill.equals(b.skill) || !a.metric.equals(b.metric)) return error("Wähle in beiden Dateien denselben Hauptskill und dieselbe DPS-Anzeige.");
     if (a.enemy != b.enemy) return error("Die Gegnerlevel unterscheiden sich.");
+    if (a.hand != b.hand) return error("Der Hauptskill verwendet unterschiedliche Waffensätze.");
     if (!a.setup.equals(b.setup)) return error("Passivbaum, Gems, Waffensatz oder PoB-Einstellungen unterscheiden sich. Erstelle B als Kopie von A und tausche nur ein Teil.");
     if (!a.slots.keySet().equals(b.slots.keySet())) return error("Die Ausrüstungsplätze stimmen nicht überein.");
     var changes = a.slots.keySet().stream().filter(slot -> !a.slots.get(slot).equals(b.slots.get(slot))).toList();
     if (changes.size() != 1) return error(changes.isEmpty() ? "Die angelegten Teile sind gleich." : "Mehrere Plätze haben sich geändert. Tausche in B nur ein Teil.");
     String slot = changes.getFirst();
+    var target = SLOTS.get(slot).mainHand();
+    if (target != null && target != a.hand)
+      return error("Der Wechsel betrifft " + BuildAnalysis.set(target) + ". " + a.skill + " wird in " + BuildAnalysis.set(a.hand) + " berechnet.");
     return new Result("", SLOTS.get(slot).title, a.labels.get(slot), b.labels.get(slot));
   }
 

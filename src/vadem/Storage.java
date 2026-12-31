@@ -45,6 +45,8 @@ final class Storage {
   /** Zeilen des Verlaufs ohne brauchbaren Zeitpunkt oder ohne Text. */
   private final List<String> damaged = new ArrayList<>();
   private final FileLock lock;
+  private static final String PENDING = "# Einlesen\t";
+  private boolean pending;
 
   Storage(Path folder) throws IOException {
     this.folder = real(folder.toAbsolutePath().normalize());
@@ -59,12 +61,19 @@ final class Storage {
     Files.createDirectories(builds);
     if (!builds.toRealPath().equals(builds)) throw new IOException("Der Ordner Builds ist nur ein Verweis: " + builds);
     lock = FileChannel.open(this.folder.resolve("laeuft.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE).tryLock();
-    endLastLine();
-    if (Files.exists(settingsFile))
-      for (String line : read(settingsFile)) {
+    if (lock == null) return;
+    if (Files.exists(settingsFile)) {
+      var lines = read(settingsFile);
+      if (!lines.isEmpty() && lines.getFirst().startsWith(PENDING)) {
+        lines = recover(lines);
+        replace(settingsFile, lines);
+      }
+      for (String line : lines) {
         int equals = line.indexOf('=');
         if (equals > 0) settings.put(line.substring(0, equals).strip(), line.substring(equals + 1).strip());
       }
+    }
+    endLastLine();
   }
 
   /** Löst Verweise auf, auch wenn der Ordner selbst noch fehlt. So führt keiner davon unbemerkt ins Spiel. */
@@ -169,7 +178,9 @@ final class Storage {
   }
 
   void append(List<Entry> entries) throws IOException {
-    if (!entries.isEmpty()) append(journal, entries.stream().map(Storage::line).toList());
+    if (entries.isEmpty()) return;
+    flushImport();
+    append(journal, entries.stream().map(Storage::line).toList());
   }
 
   private static String line(Entry entry) {
@@ -178,6 +189,7 @@ final class Storage {
 
   /** Schreibt den Verlauf neu, wenn er weniger enthalten soll als bisher. Zeilen, die sich nicht lesen ließen, kommen vorher in eine eigene Datei. */
   void replaceJournal(List<Entry> entries) throws IOException {
+    flushImport();
     if (!damaged.isEmpty()) append(folder.resolve("verlauf-beschaedigt.txt"), damaged);
     damaged.clear();
     replace(journal, entries.stream().map(Storage::line).toList());
@@ -186,7 +198,7 @@ final class Storage {
   /** Schreibt erst eine neue Datei und tauscht sie dann aus. So bleibt auch bei einem Absturz eine ganze übrig. */
   private void replace(Path file, List<String> lines) throws IOException {
     Path fresh = folder.resolve(file.getFileName().toString().replace(".txt", ".neu"));
-    Files.write(fresh, lines);
+    Files.write(fresh, lines, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS);
     swap(fresh, file);
   }
 
@@ -254,15 +266,87 @@ final class Storage {
 
   /** Ändert mehrere Einstellungen auf einmal, null entfernt eine. */
   void change(Map<String, String> changes) throws IOException {
+    change(changes, null);
+  }
+
+  private static List<String> lines(Map<String, String> values) {
+    return values.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList();
+  }
+
+  void change(Map<String, String> changes, Entry entry) throws IOException {
     var next = new TreeMap<>(settings);
     changes.forEach((key, value) -> {
       if (value == null) next.remove(key);
       else next.put(key, value);
     });
-    if (next.equals(settings)) return;
-    replace(settingsFile, next.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList());
+    if (entry == null) {
+      if (next.equals(settings)) return;
+      replace(settingsFile, lines(next));
+      pending = false;
+    } else {
+      saveImport(next, entry);
+    }
     settings.clear();
     settings.putAll(next);
+    if (pending) {
+      try {
+        flushImport();
+      } catch (IOException ignored) {
+        // Beide Stände sind gesichert. Vor einem Kürzen des Verlaufs muss das Aufräumen gelingen.
+      }
+    }
+  }
+
+  private void flushImport() throws IOException {
+    if (!pending) return;
+    replace(settingsFile, lines(settings));
+    pending = false;
+  }
+
+  /** Erst die vollständige Zeile an genau dieser Stelle macht den vorbereiteten Stand gültig. */
+  private void saveImport(Map<String, String> next, Entry entry) throws IOException {
+    if (Files.exists(journal, LinkOption.NOFOLLOW_LINKS) && !Files.isRegularFile(journal, LinkOption.NOFOLLOW_LINKS))
+      throw new IOException("Der Verlauf ist keine reguläre Datei.");
+    Path fresh = folder.resolve("verlauf.neu");
+    if (Files.isDirectory(fresh, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Die neue Verlaufsdatei ist gesperrt.");
+    try {
+      if (Files.exists(journal)) Files.copy(journal, fresh, StandardCopyOption.REPLACE_EXISTING);
+      else Files.write(fresh, new byte[0], LinkOption.NOFOLLOW_LINKS, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+      long start = Files.size(fresh);
+      append(fresh, List.of(line(entry)));
+      var prepared = new ArrayList<String>();
+      prepared.add(PENDING + start + "\t" + settings.size() + "\t" + line(entry));
+      prepared.addAll(lines(settings));
+      prepared.addAll(lines(next));
+      replace(settingsFile, prepared);
+      pending = true;
+      swap(fresh, journal);
+    } catch (IOException e) {
+      try {
+        Files.deleteIfExists(fresh);
+        flushImport();
+      } catch (IOException cleanup) {
+        e.addSuppressed(cleanup);
+      }
+      throw e;
+    }
+  }
+
+  private List<String> recover(List<String> lines) throws IOException {
+    String[] header = lines.getFirst().substring(PENDING.length()).split("\t", 3);
+    if (header.length != 3 || !header[0].matches("[0-9]{1,18}") || !header[1].matches("[0-9]{1,8}"))
+      throw new IOException("Vorbereitung des Einlesens ist beschädigt.");
+    int split = Integer.parseInt(header[1]) + 1;
+    long start = Long.parseLong(header[0]);
+    if (split > lines.size() || Files.exists(journal, LinkOption.NOFOLLOW_LINKS) && !Files.isRegularFile(journal, LinkOption.NOFOLLOW_LINKS))
+      throw new IOException("Der Verlauf passt nicht zum unterbrochenen Einlesen.");
+    byte[] data = Files.exists(journal) ? Files.readAllBytes(journal) : new byte[0];
+    if (data.length == start) return lines.subList(1, split);
+    if (data.length > start) {
+      String tail = new String(data, (int) start, data.length - (int) start, StandardCharsets.UTF_8);
+      if (tail.startsWith(header[2] + "\n") || tail.startsWith(header[2] + "\r\n")) return lines.subList(split, lines.size());
+    }
+    throw new IOException("Der Verlauf wurde während des Einlesens geändert.");
   }
 
   // ---------- Builds ----------

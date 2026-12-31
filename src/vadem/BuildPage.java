@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import vadem.GearCheck.Place;
 
 /** Eigener Arbeitsbereich für den geladenen Guide und die Figur. Kein zweites Spielprofil. */
 final class BuildPage {
@@ -204,14 +206,29 @@ final class BuildPage {
     var hand = a.hand(app);
     if (hand != null) {
       var hit = a.hit(app, hand, null, null);
-      board.heading(a.focus + " · Anteil am Treffer");
+      var weapon = app.own().worn(hand);
+      var bases = app.gearCheck().bases();
+      var reference = bases.best(bases.of(weapon), app.own().level());
+      board.heading(a.focus + " · " + BuildAnalysis.set(hand) + " · " + hit.weapon());
+      board.text("Vergleiche unter G denselben Skill im selben Satz vor und nach dem Tausch.", 13.5, true, Theme.TEXT);
+      board.gap(5);
+      if (weapon.attacksPerSecond() > 0) {
+        String comparison = reference == null ? "" : " · " + reference.name() + " ohne Zusätze " + number(reference.value()) + " Waffen-DPS";
+        board.text(number(hit.base()) + " × " + number(weapon.attacksPerSecond()) + " Angriffe/s = " + number(weapon.damage()) + " Waffen-DPS" + comparison, 13, true, Theme.GOLD);
+        board.text("Das ist ein Waffenvergleich. Die Anzeige unter G gilt für den Skill.", 13, false, Theme.SOFT);
+      } else board.text("Für die Waffen-DPS fehlt das Angriffstempo.", 13, false, Theme.SOFT);
+      board.gap(7);
       board.tiles(List.of(new Board.Tile("waffe", number(hit.base()), "Waffentreffer", Theme.TEXT, false, null),
           new Board.Tile("ring", "+" + number(hit.extra()), "Auf Ausrüstung", Theme.TEXT, false, null),
           new Board.Tile("skill-gem", number(hit.factor() * 100) + " %", "Gem-Stufe " + a.level, Theme.GOLD, false, null),
-          new Board.Tile("schaden", number(hit.result()), "Pro Treffer", Theme.GOOD, true, null)), 4);
-      board.text(BuildAnalysis.set(hand) + " · " + hit.weapon() + (hit.factor() > 0 && hit.result() < (hit.base() + hit.extra()) * hit.factor() ? " · Multishot I mit 35 % weniger Schaden" : ""), 13, true, Theme.TEXT);
-      board.gap(4);
-      board.text("Mittlerer Grundtreffer mit bekannten flachen Angriffsboni. Tempo, Nachladen, weitere Supports, passive Boni, Folgetreffer und Gegner fehlen. Für den gesamten Skill nutze den Vergleich unten.", 13, false, Theme.SOFT);
+          new Board.Tile("schaden", number(hit.result()), "Grundtreffer", Theme.GOLD, true, null)), 4);
+      String support = hit.less() == 0 ? "" : " × " + (100 - hit.less()) + " % (" + hit.support() + ")";
+      board.text("(" + number(hit.base()) + " + " + number(hit.extra()) + ") × " + number(hit.factor() * 100)
+          + " %" + support + " = " + number(hit.result()) + " pro Treffer", 13, true, Theme.TEXT);
+      String missing = a.focus.equals("Rapid Shot") ? "Starte bei gleicher Hitze. Miss je eine ganze Ladung samt Nachladen. Zusätzliche Projektile treffen den Boss nicht automatisch."
+          : "Tempo, weitere Treffer und Nachladen können den Vergleich verändern.";
+      board.text("Teilrechnung ohne weitere Supports, passive Boni und Gegner. " + missing, 13, false, Theme.SOFT);
+      savedDamage(a, hand);
       if (fund != null && fund.row() == null) {
         for (var place : fund.slots()) {
           var delta = a.swap(app, place, fund.item());
@@ -223,10 +240,14 @@ final class BuildPage {
       }
     } else if (a.weaponChoice(app).ambiguous()) {
       board.fact("pruefen", "Mehrere Waffensätze passen zu " + a.focus + ". Wähle den Satz beim Speichern der Figur und lies sie erneut ein.", Theme.WARN);
-    } else if (!a.focus.isEmpty()) board.text(a.level == 0 ? "Für die Trefferrechnung fehlt die eingelesene Gem-Stufe." :
-        "Für diesen Skill oder Waffensatz lässt sich der Waffentreffer nicht sicher berechnen. Nutze die beiden PoB-Rechnungen.", 13, false, Theme.SOFT);
+    } else if (!a.focus.isEmpty()) {
+      var problems = app.advice().conflicts().getOrDefault(a.focus, List.of());
+      String reason = a.level == 0 ? "Für die Trefferrechnung fehlt die eingelesene Gem-Stufe."
+          : !problems.isEmpty() ? problems.getFirst() : "Für diesen Skill oder Waffensatz lässt sich der Waffentreffer nicht sicher berechnen. Nutze die beiden PoB-Rechnungen.";
+      board.fact("pruefen", reason, Theme.WARN);
+    }
     board.heading("Skill-DPS · Vorher und nachher");
-    board.text("Speichere in PoB zuerst A. Tausche genau ein Teil und speichere eine Kopie B. Vadem vergleicht den in beiden Dateien ausgewählten Skill. Deine Figur bleibt unverändert.", 13, false, Theme.TEXT);
+    board.text("Speichere in PoB A mit Hauptskill und Gegnerlevel. Tausche genau ein Teil im selben Satz und speichere B. Deine Figur bleibt unverändert.", 13, false, Theme.TEXT);
     board.gap(7);
     board.tiles(List.of(sample("A", first, false), sample("B", second, true)), 2);
     if (!trouble.isEmpty()) board.fact("pruefen", trouble, Theme.WARN);
@@ -238,13 +259,56 @@ final class BuildPage {
       else {
         if (!a.focus.isEmpty() && !a.names.contains(first.skill()))
           board.fact("pruefen", "Die Dateien gehören zu einem anderen Skill als die Auswahl oben. Die Balken gelten nur für " + first.skill() + ".", Theme.WARN);
-        board.text(result.slot() + " · " + first.skill() + " · Gegnerlevel " + first.enemy() + " · " + first.metric(), 13, true, Theme.GOLD);
+        String metric = first.metric().equals("TotalDPS") ? "Treffer-DPS" : "Kombinierte DPS";
+        board.text(result.slot() + " · " + first.skill() + " · " + BuildAnalysis.set(first.hand()) + " · Gegnerlevel " + first.enemy(), 13, true, Theme.GOLD);
+        board.text(metric + " aus PoB (" + first.metric() + ")", 13, false, Theme.SOFT);
         board.gap(5);
         bars(board, "A · " + result.oldItem(), "B · " + result.newItem(), first.dps(), second.dps(), "DPS");
-        board.text("Berechnung aus den Dateien. Der tatsächliche Schaden im Kampf hängt auch davon ab, wie oft du triffst.", 12.5, false, Theme.SOFT);
+        if (app.gems().rules.has(first.skill(), "CrossbowAmmoSkill")) {
+          timing("A", first.rates());
+          timing("B", second.rates());
+          if (first.rates().containsKey("Speed") || second.rates().containsKey("Speed"))
+            board.text("Die mittlere Rate aus PoB berücksichtigt das Nachladen bereits.", 12.5, false, Theme.SOFT);
+        }
+        board.text("Im Kampf zählen auch Trefferchance, Gegner und die Zeit, in der du angreifen kannst.", 12.5, false, Theme.SOFT);
       }
     }
     if (first != null || second != null || !trouble.isEmpty()) board.link("Vergleich löschen", window.then(this::clear));
+  }
+
+  private void timing(String label, Map<String, Double> rates) {
+    var parts = new ArrayList<String>();
+    if (rates.containsKey("FiringRate")) parts.add(number(rates.get("FiringRate")) + " Schüsse/s");
+    if (rates.containsKey("ReloadTime")) parts.add(number(rates.get("ReloadTime")) + " s Nachladezeit");
+    if (rates.containsKey("Speed")) parts.add("im Mittel " + number(rates.get("Speed")) + "/s");
+    if (!parts.isEmpty()) board.text(label + " · " + String.join(" · ", parts), 13, false, Theme.TEXT);
+  }
+
+  private void savedDamage(BuildAnalysis a, Place hand) {
+    var own = app.own();
+    var values = own.values();
+    if (first != null || second != null || !a.focus.equals(Snapshot.selected(values))) return;
+    if (own.changedGear() || !own.isExact() || own.level() != values.getOrDefault(Belongings.LEVEL, 0)
+        || WeaponChoice.number(hand) != values.getOrDefault("Waffensatz", 0)) {
+      board.fact("pruefen", "Für aktuelle Skill-DPS speichere den passenden Waffensatz in PoB und lies die Figur neu ein.", Theme.WARN);
+      return;
+    }
+    int enemy = values.getOrDefault("Gegner", 0);
+    if (enemy < 1 || enemy > own.level() + Advice.LEVELS_FINE) {
+      board.text("Prüfe in PoB unter Configuration das Gegnerlevel für dein Gebiet.", 13, false, Theme.SOFT);
+      return;
+    }
+    boolean combined = values.getOrDefault("CombinedDPS", 0) > 0;
+    int dps = values.getOrDefault(combined ? "CombinedDPS" : "TotalDPS", 0);
+    if (dps <= 0) return;
+    board.gap(6);
+    board.text("Eingelesen aus PoB · Gegnerlevel " + enemy + " · " + dps
+        + (combined ? " kombinierte DPS" : " Treffer-DPS"), 13, true, Theme.LEAGUE);
+    if (app.gems().rules.has(a.focus, "CrossbowAmmoSkill")) {
+      var rates = Snapshot.rates(values);
+      timing("PoB", rates);
+      if (!rates.containsKey("ReloadTime")) board.text("Die Nachladezeit fehlt in dieser Datei.", 12.5, false, Theme.SOFT);
+    }
   }
 
   private Board.Tile sample(String letter, PoBPair.Sample sample, boolean after) {
@@ -258,7 +322,7 @@ final class BuildPage {
     checkOwner();
     trouble = "";
     try {
-      var data = PoBPair.load(Snapshot.file(path).text(), app.gearCheck().bases());
+      var data = PoBPair.load(Snapshot.file(path).text(), app);
       if (after) second = data;
       else first = data;
     } catch (IOException | IllegalArgumentException e) {
@@ -275,11 +339,18 @@ final class BuildPage {
 
   static void bars(Board board, String old, String next, double before, double after, String unit) {
     double max = Math.max(before, after);
-    var color = after > before ? Theme.GOOD : after < before ? Theme.WARN : Theme.TEXT;
+    boolean close = number(before).equals(number(after)) || Math.abs(after - before) < 0.005;
+    var color = close ? Theme.TEXT : after > before ? Theme.GOOD : Theme.WARN;
     board.measure(old, number(before) + " " + unit, before / max, Theme.SOFT);
     board.measure(next, number(after) + " " + unit, after / max, color);
     double change = after - before;
+    if (close) {
+      board.text(change == 0 ? "Kein Unterschied." : "Der Unterschied liegt unter 0,01 " + unit + ".", 13.5, true, color);
+      return;
+    }
     String sign = change > 0 ? "+" : "";
-    board.text(sign + number(change) + " " + unit + "  (" + sign + number(change / before * 100) + " %)", 13.5, true, color);
+    double percent = change / before * 100;
+    String relative = Math.abs(percent) < .005 ? "" : "  (" + sign + number(percent) + " %)";
+    board.text(sign + number(change) + " " + unit + relative, 13.5, true, color);
   }
 }

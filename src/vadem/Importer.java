@@ -62,9 +62,9 @@ final class Importer {
   private Map<String, Integer> rest(Snapshot code) {
     var out = new LinkedHashMap<String, Integer>();
     if (code.values().isEmpty()) return out;
-    var selected = WeaponChoice.of(app, Snapshot.selected(code.sets()), code.sets(), code.gear()::get);
-    var hand = selected.place();
-    if (hand == null && !selected.ambiguous()) hand = WeaponChoice.main(code.sets().getOrDefault("Aktiv", 1));
+    String skill = Snapshot.selected(code.sets());
+    var hand = WeaponChoice.calculated(code.sets(), skill);
+    if (hand == null) hand = WeaponChoice.of(app, skill, code.sets(), code.gear()::get).place();
     out.put("Satz", WeaponChoice.number(hand));
     for (String[] element : GearCheck.ELEMENTS) {
       Integer value = code.values().get(element[0] + "Resist");
@@ -270,13 +270,10 @@ final class Importer {
   // ---------- Übernehmen ----------
 
   boolean take(Plan plan, String code) {
-    if (!app.own().take(plan, code, rest(plan.code()))) {
-      app.refresh();
-      return false;
-    }
-    app.remember("einlesen\t" + String.join("\t", plan.commands()));
+    var changes = app.own().importChanges(plan, code, rest(plan.code()));
+    boolean taken = app.session().remember("einlesen\t" + String.join("\t", plan.commands()), changes);
     app.refresh();
-    return true;
+    return taken;
   }
 
   boolean canUndo() {
@@ -285,8 +282,12 @@ final class Importer {
 
   /** Stellt den Stand vor dem letzten Einlesen wieder her. Was der Spieler oder das Spiel seitdem geändert hat, bleibt. */
   boolean undo() {
-    boolean restored = app.own().undo();
-    if (restored) app.remember(Hero.UNDO);
+    if (!canUndo()) return false;
+    var changes = app.own().undoChanges();
+    String problem = app.own().undoConflict(changes);
+    boolean restored = problem.isEmpty() && app.session().remember(Hero.UNDO, changes);
+    if (!problem.isEmpty()) app.messages().hint("Einlesen bleibt erhalten. " + problem
+        + (app.own().canUndoCapture() ? " Nimm zuerst die letzte Erfassung zurück oder ändere den Platz." : " Prüfe den Platz unter Ausrüstung."));
     app.refresh();
     return restored;
   }

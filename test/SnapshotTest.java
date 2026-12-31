@@ -152,7 +152,11 @@ public class SnapshotTest {
     fileRig.has(false, "413 pro Sekunde");
     Checks.check(fileRig.app.advice().conflicts().containsKey("Rapid Shot"), "Crossbow-Skill an Bow erkannt");
     fileRig.app.own().wear(GearCheck.Place.WEAPON2, new Item(GearTest.CROSSBOW));
-    Checks.check(fileRig.app.advice().conflicts().isEmpty(), "Passender Zweitsatz verhindert falschen Alarm");
+    Checks.check(fileRig.app.advice().conflicts().containsKey("Rapid Shot") && new BuildAnalysis(fileRig.app).hand(fileRig.app) == null,
+        "Der gesperrte zweite Satz reicht für Rapid Shot nicht aus");
+    fileRig.app.own().wear(GearCheck.Place.WEAPON3, new Item(GearTest.CROSSBOW));
+    Checks.check(fileRig.app.advice().conflicts().isEmpty() && new BuildAnalysis(fileRig.app).hand(fileRig.app) == GearCheck.Place.WEAPON3,
+        "Die freigegebene Reserve verhindert einen falschen Alarm");
     rig.app.own().wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Magic\nRuby Ring\n--------\n+20% to Fire Resistance\n"));
     int with = rig.app.advice().resistance(fire);
     rig.app.own().wear(GearCheck.Place.RING, new Item("Item Class: Rings\nRarity: Magic\nRuby Ring\n--------\n+30% to Fire Resistance\n"));

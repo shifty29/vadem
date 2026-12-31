@@ -301,13 +301,20 @@ final class Session {
 
   /** Merkt sich einen eigenen Eintrag und wendet ihn an. */
   void remember(String command) {
+    remember(command, null);
+  }
+
+  boolean remember(String command, Map<String, String> changes) {
     var entry = new Entry(LocalDateTime.now().format(Hero.TIME), "!" + command);
     try {
-      storage.append(List.of(entry));
+      if (changes == null) storage.append(List.of(entry));
+      else if (!settings.change(changes, entry)) return false;
       accept(entry);
       roster.takeFresh();
+      return true;
     } catch (IOException e) {
       messages.notSaved(e);
+      return false;
     }
   }
 

@@ -136,10 +136,43 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
     int weaponSet = number(source.get("weaponSet"));
     if (weaponSet == 0 && source.containsKey("useSecondWeaponSet")) weaponSet = "true".equals(source.get("useSecondWeaponSet")) ? 2 : 1;
     sets.put("Aktiv", weaponSet >= 1 && weaponSet <= 3 ? weaponSet : 0);
-    if (!stats.isEmpty() && weaponSet >= 1 && weaponSet <= 3) stats.put("Waffensatz", weaponSet);
     int main = number(build.getOrDefault("mainSocketGroup", build.get("mainSkillIndex")));
     int blurred = skills(xml, skills, levels, main, stats, sets);
+    var calculated = WeaponChoice.calculated(sets, selected(sets));
+    if (!stats.isEmpty() && calculated != null) stats.put("Waffensatz", WeaponChoice.number(calculated));
     return new Snapshot(build.getOrDefault("className", ""), ascendancy.equals("None") ? "" : ascendancy, number(build.get("level")), nodes(xml), gear, empty, broken, skills, blurred, stats, levels, sets);
+  }
+
+  static final List<String> METRICS = List.of("CombinedDPS", "TotalDPS");
+  static final List<String> RATES = List.of("FiringRate", "ReloadTime", "Speed");
+
+  static Map<String, Double> skillStats(String xml) {
+    var numbers = new LinkedHashMap<String, Double>();
+    for (var row : all(xml, "PlayerStat")) {
+      var attr = attributes(row[0]);
+      String name = attr.getOrDefault("stat", "");
+      if (!METRICS.contains(name) && !RATES.contains(name)) continue;
+      String value = attr.getOrDefault("value", "");
+      if (!value.matches("\\d{1,9}(?:\\.\\d+)?")) {
+        if (name.endsWith("DPS")) throw new IllegalArgumentException("Der DPS-Wert in PoB ist ungültig. Berechne den Skill erneut.");
+        continue;
+      }
+      double number = Double.parseDouble(value);
+      var previous = numbers.put(name, number);
+      if (previous != null && previous != number)
+        throw new IllegalArgumentException("PoB nennt unterschiedliche Werte für " + name + ". Speichere die Datei erneut.");
+    }
+    return numbers;
+  }
+
+  /** In den Einstellungen stehen nur ganze Zahlen. Zeiten und Raten behalten drei Nachkommastellen. */
+  static Map<String, Double> rates(Map<String, Integer> values) {
+    var out = new LinkedHashMap<String, Double>();
+    for (String name : RATES) {
+      Integer scaled = values.get("Tempo:" + name);
+      if (scaled != null) out.put(name, scaled / 1000.0);
+    }
+    return out;
   }
 
   /** Was Path of Building ausgerechnet hat. Leer, wenn der Code keine Resistenzen nennt, denn dann hat es nichts gerechnet. */
@@ -151,6 +184,13 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       if (VALUES.contains(parts.getOrDefault("stat", "")) && NUMBER.matcher(value).matches()) out.put(parts.get("stat"), (int) Math.round(Double.parseDouble(value)));
     }
     if (!out.keySet().containsAll(List.of("FireResist", "ColdResist", "LightningResist"))) return Map.of();
+    try {
+      skillStats(xml).forEach((name, value) -> {
+        if (RATES.contains(name) && value < 999999) out.put("Tempo:" + name, (int) Math.round(value * 1000));
+      });
+    } catch (IllegalArgumentException conflicting) {
+      METRICS.forEach(out::remove);
+    }
     var contributions = new LinkedHashMap<String, Double>();
     for (String[] stat : all(xml, "FullDPSSkill")) {
       var row = attributes(stat[0]);
@@ -207,6 +247,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
         || !values.get("Gegner").equals(before.get("Gegner")) || !values.containsKey("Konfiguration") || !values.get("Konfiguration").equals(before.get("Konfiguration"))
         || values.get("Gegner") > level + Advice.LEVELS_FINE
         || values.get("Gegner") > before.getOrDefault(Belongings.LEVEL, 0) + Advice.LEVELS_FINE) return "";
+    if (!values.containsKey("Waffensatz") || !values.get("Waffensatz").equals(before.get("Waffensatz"))) return "";
     String key = values.getOrDefault("CombinedDPS", 0) > 0 ? "CombinedDPS" : "TotalDPS";
     int now = values.getOrDefault(key, 0), old = before.getOrDefault(key, 0);
     if (old <= 0 || now <= 0 || old == now || key.equals("TotalDPS") && before.getOrDefault("CombinedDPS", 0) > 0) return "";

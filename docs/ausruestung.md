@@ -42,6 +42,10 @@ Unter **Charakter → Charakter einlesen → Im Browser** findest du den Weg üb
 2. Wähle **Charakter → Charakter einlesen → PoB-Datei öffnen** und die gespeicherte XML-Datei. Prüfe Klasse, Level und die Unterschiede. **Verwerfen** lässt den bisherigen Stand unangetastet.
 3. Bestätige erst dann die Übernahme. Wenn du später in PoB neu gespeichert hast, genügt in derselben Sitzung **Dieselbe Datei neu lesen**. Vadem überwacht weder Datei noch Spiel. Der kopierte PoB-Code funktioniert weiterhin.
 
+**Letztes Einlesen zurücknehmen** steht unter **Charakter → Charakter einlesen**. Wenn du später einen Ring ersetzt hast, bleibt der neue Ring erhalten. Passt ein später erfasster Charm nicht mehr zum früheren Gürtel oder würde eine frühere Waffe die neue Zweithand verdrängen, bleibt alles unverändert. Prüfe den genannten Platz. Möchtest du beide Änderungen rückgängig machen, wähle zuerst **Letzte Erfassung zurücknehmen** unter **Ausrüstung** und dann **Letztes Einlesen zurücknehmen**.
+
+Bei einem Speicherfehler prüfe den Datenordner und versuche es erneut. Nach einem unterbrochenen Einlesen prüft Vadem beim nächsten Start den zugehörigen Eintrag im Verlauf, bevor es den vorbereiteten Stand verwendet.
+
 ## Behalten oder ersetzen
 
 Wähle einen Platz im Raster. **Unbekannt** bedeutet, dass der Vergleich noch fehlt. **Leer** ist eine bestätigte Angabe. **Gut**, **Prüfen** und **Schwach** sind Einschätzungen der bekannten Werte auf deinem Level. Auch ein gutes Teil kann beim Wechsel die Voraussetzungen eines anderen Teils kosten.
@@ -117,3 +121,5 @@ Mit JDK 25 nach dem Build decken AdviceTest mit GearCaptureTest, SnapshotTest, P
 5. Kopiere ein Teil und wechsle sofort das Fenster oder die Figur. Ist der Wechsel schon im Log angekommen, darf der alte Auftrag keinen Fund öffnen. Prüfe nach der Rückkehr mit einer neuen Kopie auch die Sammelansicht.
 6. Erfasse zwei Waffen in Satz III, einen gleichlautenden zweiten Ring und einen Gürtel mit mehreren Charms. Entferne eine Vorschaukarte und kopiere sie erneut. Lege in Satz II eine Armbrust statt Keule und Schild fest. Prüfe den Namen der Zweithand, bestätige den leeren Platz und vergleiche nach dem Speichern alle drei Sätze.
 7. Erfasse einen kleineren Gürtel. Prüfe vor dem Speichern die betroffenen Charm-Plätze. Ändere danach einen Ring einzeln und starte neu. Nimm die letzte Erfassung zurück. Gürtel und Charms sollen wieder dem früheren Stand entsprechen, der Ring der späteren Änderung. Prüfe den Ablauf auch mit einer zweiten Figur und einer erneuten Anmeldung kurz vor dem Klick.
+8. Lies eine Figur mit größerem Gürtel ein und belege einen neu verfügbaren Charm-Platz. Prüfe nach dem Neustart, dass die Rücknahme des Einlesens den Konflikt nennt. Nimm zuerst die Erfassung zurück und dann den Import. Prüfe nach einem weiteren Neustart Gürtel und Charms.
+9. Öffne **Build-Analyse → Schaden** mit zwei Waffensätzen. Prüfe einen freigegebenen und einen gesperrten Satz sowie zwei lokale PoB-Dateien. Tausche anschließend einen Ring. Die alte Skill-DPS der Figur muss verschwinden, der getrennte Dateivergleich bleibt verfügbar.

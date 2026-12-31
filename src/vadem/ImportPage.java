@@ -119,8 +119,13 @@ final class ImportPage {
     }
     if (!app.importer().canUndo()) return;
     board.gap(6);
-    board.notice("Du kannst den Stand vor dem letzten Einlesen wiederherstellen. Spätere Änderungen bleiben.", Theme.TEXT,
+    var owner = app.hero();
+    int changes = app.session().characterChanges();
+    board.notice("Du kannst den Stand vor dem letzten Einlesen wiederherstellen. Spätere Änderungen bleiben."
+        + (app.own().canUndoCapture() ? " Danach entfällt die eigene Rücknahme der letzten Erfassung." : ""), Theme.TEXT,
         List.of(new Board.Button("Letztes Einlesen zurücknehmen", Board.Look.SECOND, () -> {
+          app.tick();
+          if (owner != app.hero() || changes != app.session().characterChanges() || app.session().roster().unknown() != null) return;
           if (app.importer().undo()) window.leave(GuideWindow.Tab.HERO, "");
         })));
   }

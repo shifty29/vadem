@@ -20,6 +20,8 @@ final class GearCaptureTest {
     oldItem();
     revoke();
     imported();
+    orderedUndo();
+    interruptedImport();
   }
 
   private static Rig start() throws Exception {
@@ -241,5 +243,77 @@ final class GearCaptureTest {
     Files.delete(file);
     app.importer().undo();
     check(own.worn(Place.CHARM6) == null && own.worn(Place.BELT) == null, "Zustand vor dem Einlesen");
+  }
+
+  private static void orderedUndo() throws Exception {
+    var rig = start();
+    var app = rig.app;
+    var own = app.own();
+    own.wear(Place.BELT, new Item(belt("Has 1 Charm Slot")));
+    String xml = Files.readString(Path.of("test/charakter.xml")).replace("Charm Slots: 0", "Charm Slots: 6");
+    var snap = Snapshot.parse(xml, app.gearCheck().bases());
+    check(app.importer().take(app.importer().plan(snap, true), xml), "Größeren Gürtel einlesen");
+    check(own.capture(Map.of(Place.CHARM6, new Item(CHARM))), "Sechsten Platz nach dem Einlesen belegen");
+    app.guideWindow().show(GuideWindow.Tab.HERO, GuideWindow.IMPORT);
+    rig.click("Letztes Einlesen zurücknehmen");
+    rig.has(true, "Sechster Charm");
+    rig.has(true, "Nimm zuerst die letzte Erfassung zurück");
+    check(own.charmLimit() == 6 && own.canUndoCapture() && own.canUndo(), "Beide Rückwege bleiben erhalten");
+    var again = new Rig(Rig.copy(rig.data), rig.log, true);
+    var saved = again.app.own();
+    check(saved.worn(Place.CHARM6) != null && !again.app.importer().undo(), "Auch nach dem Neustart kein Charm außerhalb des Gürtels");
+    check(saved.undoCapture() && again.app.importer().undo(), "Erst Erfassung und dann Einlesen zurücknehmen");
+    var last = new Rig(Rig.copy(again.data), rig.log, true).app;
+    check(last.own().charmLimit() == 1 && last.own().worn(Place.CHARM6) == null && !last.importer().undo(),
+        "Nach dem zweiten Neustart gilt der alte Gürtel und die Rücknahme ist verbraucht");
+    check(own.undoCapture() && own.capture(Map.of(Place.RING, new Item(GearTest.RING))), "Unabhängigen Ring erfassen");
+    check(app.importer().undo() && own.charmLimit() == 1 && own.worn(Place.RING).name().equals(new Item(GearTest.RING).name()),
+        "Ein späterer Ring verhindert die Rückkehr zum alten Gürtel nicht");
+    own.wear(Place.WEAPON, new Item(GearTest.CROSSBOW));
+    var other = Snapshot.parse(xml.replace("Tense Crossbow", "Wooden Club"), app.gearCheck().bases());
+    check(app.importer().take(app.importer().plan(other, true), xml) && own.capture(Map.of(Place.OFFHAND, new Item(GearTest.SHIELD))),
+        "Schild nach dem Wechsel auf eine Einhandwaffe");
+    check(!app.importer().undo() && own.worn(Place.OFFHAND) != null && own.undoCapture() && app.importer().undo(),
+        "Die frühere Armbrust darf den späteren Schild nicht verdecken");
+  }
+
+  private static void interruptedImport() throws Exception {
+    var rig = start();
+    var app = rig.app;
+    var own = app.own();
+    var journal = rig.data.resolve("verlauf.txt");
+    var original = rig.data.resolve("alt.txt");
+    String xml = Files.readString(Path.of("test/charakter.xml"));
+    var code = Snapshot.parse(xml, app.gearCheck().bases());
+    var plan = app.importer().plan(code, true);
+    Files.move(journal, original);
+    Files.createDirectory(journal);
+    check(!app.importer().take(plan, xml) && !own.canUndo() && own.worn(Place.WEAPON) == null,
+        "Kein erfolgreicher Import bei blockiertem Verlauf");
+    Files.delete(journal);
+    Files.move(original, journal);
+    var lock = Files.createDirectory(rig.data.resolve("einstellungen.neu"));
+    String before = Files.readString(journal);
+    check(!app.importer().take(plan, xml) && Files.readString(journal).equals(before), "Ohne Einstellungen bleibt auch der Verlauf alt");
+    Files.delete(lock);
+    check(app.importer().take(plan, xml), "Einlesen erneut versuchen");
+    Files.move(journal, original);
+    Files.createDirectory(journal);
+    check(!app.importer().undo() && own.canUndo() && own.worn(Place.WEAPON) != null, "Die Rücknahme wartet auf den Verlauf");
+    Files.delete(journal);
+    Files.move(original, journal);
+    var again = new Rig(Rig.copy(rig.data), rig.log, true);
+    check(again.app.importer().undo() && again.app.own().worn(Place.WEAPON) == null, "Nach Neustart Rücknahme wiederholen");
+
+    for (String end : List.of("", "\n", "\r\n")) {
+      var dir = Files.createTempDirectory("einlesen");
+      String prefix = "2026/01/01 10:00:00\t!weiter\n";
+      String entry = "2026/01/01 10:00:01\t!einlesen-weg";
+      Files.writeString(dir.resolve("verlauf.txt"), prefix + (end.isEmpty() ? "" : entry + end));
+      Files.write(dir.resolve("einstellungen.txt"), List.of("# Einlesen\t" + prefix.length() + "\t1\t" + entry, "teil=alt", "teil=neu"));
+      String expected = end.isEmpty() ? "alt" : "neu";
+      check(new Storage(dir).get("teil", "").equals(expected) && new Storage(Rig.copy(dir)).get("teil", "").equals(expected),
+          "Unterbrochene Rücknahme nach zwei Neustarts · " + expected);
+    }
   }
 }

@@ -195,7 +195,7 @@ final class HeroTab {
     board.text("Berechnet von Path of Building auf Level " + level + "." + (before.isEmpty() ? "" : " In Klammern: Unterschied zu Level " + before.get(Belongings.LEVEL) + "."), 13, false, Theme.TEXT);
     board.gap(4);
     if (wrongTarget(own.values())) board.fact("pruefen", "PoB rechnet gegen Level " + own.values().get("Gegner") + ". Für deinen Schaden im Gebiet prüfe den benutzten Skill mit G.", Theme.WARN);
-    if (own.changedGear()) board.fact("pruefen", "Die Ausrüstung passt nicht sicher zur letzten Rechnung. Die Zahlen zeigen den PoB-Stand. Aktualisiere und speichere den Build in PoB, dann lies ihn erneut ein.", Theme.WARN);
+    if (own.changedGear()) board.fact("pruefen", "Der aktuelle Stand passt nicht sicher zur letzten Rechnung. Die Zahlen zeigen den PoB-Stand. Aktualisiere und speichere den Build in PoB, dann lies ihn erneut ein.", Theme.WARN);
     for (var line : valueLines()) board.part(line.name(), line.text());
     if (!own.changedGear() && !wrongTarget(own.values()) && own.values().keySet().stream().anyMatch(k -> k.startsWith("DPS:"))) {
       board.heading("Anteile aus PoB · Full DPS");
@@ -664,7 +664,7 @@ final class HeroTab {
       board.gap(6);
       board.weaponBar("Deine Waffe", item.damage(), max, color(result.verdict()));
       board.weaponBar(reference.name() + " ohne Zusätze", reference.value(), max, Theme.SOFT);
-      board.text("Waffen-DPS sind der Schaden pro Sekunde. Als Vergleich dient die stärkste Grundwaffe dieser Art bis Level " + own.level() + ". Mit G siehst du den Schaden deines Skills.", 12.5, false, Theme.SOFT);
+      board.text("Waffen-DPS vergleichen nur die Waffen. Die zweite Zahl gilt für den stärksten Grundtyp dieser Art bis Level " + own.level() + ". Mit G siehst du den Schaden deines Skills. Vergleiche dort denselben Skill vor und nach dem Tausch.", 12.5, false, Theme.SOFT);
     }
     if (open) {
       String suggestion = app.advice().recommendation(place, item, result);

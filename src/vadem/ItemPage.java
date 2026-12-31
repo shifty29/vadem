@@ -421,7 +421,7 @@ final class ItemPage {
     if (!decision.isEmpty()) board.part("Entscheidung" + where, decision);
     if (usable && (!changes.isEmpty() || row != null && row.delta() != null)) {
       var analysis = row == null ? new BuildAnalysis(app) : row.skill();
-      if (!analysis.focus.isEmpty()) {
+      if (analysis != null && !analysis.focus.isEmpty()) {
         var delta = row == null ? analysis.swap(app, place, item) : row.delta();
         if (delta != null) {
           board.gap(6);

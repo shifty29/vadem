@@ -120,6 +120,12 @@ final class Advice {
       var issues = rules.problems(skill, supports);
       if (rules.conflicts(skill, weapons))
         issues.addFirst("Braucht " + rules.requires(skill) + ". Prüfe mit G den Waffensatz. Unter den gezeigten Waffen passt keine.");
+      else if (!rules.requires(skill).isEmpty()) {
+        int mask = WeaponChoice.enabled(own, skill);
+        var allowed = weapons(null, null, mask);
+        if (!weapons.isEmpty() && (allowed.isEmpty() || rules.conflicts(skill, allowed)))
+          issues.addFirst("Für " + skill + " ist nur in einem gesperrten Satz eine passende Waffe bekannt. Prüfe mit G die Zuordnung und lies den Stand erneut ein.");
+      }
       if (!issues.isEmpty()) out.put(skill, issues);
     });
     return out;

@@ -170,8 +170,12 @@ final class Item {
         .flatMap(m -> RANGE.matcher(m.group(1)).results()).mapToDouble(middle::apply).sum();
   }
 
+  double attacksPerSecond() {
+    return sum("^Attacks per Second: ([\\d.]+)");
+  }
+
   double damage() {
-    return hit() * sum("^Attacks per Second: ([\\d.]+)");
+    return hit() * attacksPerSecond();
   }
 
   /** Nur unbedingter flacher Schaden auf Schmuck, Rüstung und Köchern. */

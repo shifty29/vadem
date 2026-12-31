@@ -1,6 +1,8 @@
 package vadem;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import vadem.GearCheck.Place;
 
 record WeaponChoice(Place place, boolean ambiguous, String skill) {
@@ -8,18 +10,22 @@ record WeaponChoice(Place place, boolean ambiguous, String skill) {
 
   static int select(int compatible, int enabled, int active) {
     int candidates = compatible & enabled;
-    if (candidates == 0) candidates = compatible;
     if (candidates == 0) return 0;
     if (active >= 1 && active <= 3 && (candidates & (1 << (active - 1))) != 0) return active;
     if (active == 0 && Integer.bitCount(candidates) > 1) return 0;
     return Integer.numberOfTrailingZeros(candidates) + 1;
   }
 
+  /** PoB verwendet den aktiven Satz, sonst den ersten für die Skillgruppe freigegebenen Satz. */
+  static Place calculated(Map<String, Integer> sets, String skill) {
+    return main(select(7, sets.getOrDefault("Satz:" + skill, 7), sets.getOrDefault("Aktiv", 0)));
+  }
+
   static WeaponChoice of(App app, String skill) {
     return of(app, skill, app.own().weaponSets(), app.own()::worn);
   }
 
-  static WeaponChoice of(App app, String skill, java.util.Map<String, Integer> sets, java.util.function.Function<Place, Item> equipment) {
+  static WeaponChoice of(App app, String skill, Map<String, Integer> sets, Function<Place, Item> equipment) {
     var rules = app.gems().rules;
     int active = sets.getOrDefault("Aktiv", 0);
     int enabled = sets.getOrDefault("Satz:" + skill, 7);
@@ -31,10 +37,12 @@ record WeaponChoice(Place place, boolean ambiguous, String skill) {
       var base = app.gearCheck().bases().of(item);
       if (base != null && !rules.conflicts(skill, List.of(base))) available |= 1 << i;
     }
-    if (available == 0 && !bound)
-      return new WeaponChoice(active > 0 && active <= 3 ? HANDS.get(active - 1) : Place.WEAPON, false, skill);
+    if (available == 0 && !bound) {
+      var set = calculated(sets, skill);
+      return new WeaponChoice(set == null ? Place.WEAPON : set, false, skill);
+    }
     int number = select(available, enabled, active);
-    return new WeaponChoice(number == 0 ? null : HANDS.get(number - 1), number == 0 && available != 0, skill);
+    return new WeaponChoice(number == 0 ? null : HANDS.get(number - 1), number == 0 && (available & enabled) != 0, skill);
   }
 
   static Place main(int number) {

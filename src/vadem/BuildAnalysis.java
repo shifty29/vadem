@@ -160,35 +160,50 @@ final class BuildAnalysis {
     };
   }
 
-  record Hit(String weapon, double base, double extra, double factor, double result) {}
+  record Hit(String weapon, double base, double extra, double factor, String support, int less) {
+    double result() {
+      return (base + extra) * factor * (100 - less) / 100;
+    }
+  }
 
   /** Isolierter Anteil des ersten Waffentreffers vor weiteren Multiplikatoren, niemals Gesamt-DPS. */
   Hit hit(App app, Place hand, Place replace, Item next) {
     if (level <= 0 || !actual.containsKey(focus) || !hand.isWeapon() || rules.requires(focus).isEmpty()) return null;
+    if ((WeaponChoice.enabled(app.own(), focus) & hand.setMask()) == 0) return null;
+    var supports = actual.get(focus);
+    if (!rules.problems(focus, supports).isEmpty()) return null;
     double factor = rules.multiplier(focus, level);
     if (factor <= 0 || rules.has(focus, "Minion") || rules.has(focus, "Persistent")) return null;
     var weapon = hand == replace ? next : app.own().worn(hand);
-    if (weapon == null || weapon.isIgnored() || weapon.isUnidentified() || weapon.hit() <= 0) return null;
+    if (weapon == null || weapon.isIgnored() || weapon.isUnidentified() || weapon.hit() <= 0 || weapon.level() > app.own().level()) return null;
     var base = app.gearCheck().bases().of(weapon);
     if (base == null || rules.conflicts(focus, List.of(base))) return null;
     double extra = 0;
     for (var slot : Place.values()) {
-      if (slot.isWeapon() || slot.isOffhand() && slot != hand.otherHand()) continue;
-      var item = slot == replace ? next : app.own().worn(slot);
-      if (item == null || item.isIgnored() || item.isUnidentified()) continue;
+      if (slot.isWeapon() || slot.isOffhand() && slot != hand.otherHand()
+          || Place.CHARMS.contains(slot) || slot == Place.LIFE_FLASK || slot == Place.MANA_FLASK) continue;
+      var item = slot == replace ? next : app.own().saved(slot);
+      if (item == null) continue;
       if (slot.isOffhand()) {
         var other = app.gearCheck().bases().of(item);
-        if (other == null || other.place().equals("waffe")) return null;
+        if (other == null || other.place().equals("waffe") || item.isIgnored() || item.isUnidentified()
+            || !app.gearCheck().fits(weapon, item, app.progress().passives())) return null;
       }
-      extra += item.attackBonus();
+      if (!item.isIgnored() && !item.isUnidentified() && item.level() <= app.own().level()) extra += item.attackBonus();
     }
-    double multishot = actual.get(focus).contains("Multishot I") && rules.has(focus, "Projectile") ? 0.65 : 1;
-    return new Hit(weapon.name(), weapon.hit(), extra, factor, (weapon.hit() + extra) * factor * multishot);
+    String support = rules.has(focus, "Projectile") ? supports.stream()
+        .filter(s -> s.equals("Multishot I") || s.equals("Multishot II")).findFirst().orElse("") : "";
+    int less = switch (support) {
+      case "Multishot I" -> 35;
+      case "Multishot II" -> 25;
+      default -> 0;
+    };
+    return new Hit(weapon.name(), weapon.hit(), extra, factor, support, less);
   }
 
   BuildAnalysis inSet(App app, Place hand) {
     var sets = app.own().weaponSets();
-    if ((sets.getOrDefault("Satz:" + focus, 7) & hand.setMask()) != 0 || weaponChoice(app).place() == hand)
+    if ((sets.getOrDefault("Satz:" + focus, 7) & hand.setMask()) != 0)
       return this;
     for (var skill : actual.keySet()) {
       if (sets.getOrDefault("Satz:" + skill, 7) != hand.setMask() || !damaging(skill)) continue;
@@ -234,7 +249,7 @@ final class BuildAnalysis {
         || app.own().displaced(place, next) != null || Swap.of(app, place, next).stream().anyMatch(Swap.Effect::stops)) return null;
     var before = hit(app, hand, null, null);
     var after = hit(app, hand, place, next);
-    if (before == null || after == null || Math.abs(before.result - after.result) < 0.005) return null;
+    if (before == null || after == null || Math.abs(before.result() - after.result()) < 0.005) return null;
     return new Delta(before, after, hand);
   }
 }

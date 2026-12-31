@@ -333,13 +333,20 @@ final class Belongings {
 
   /** Der Spieler hat seine Skills so umgestellt, wie der Build es vorsieht. Bis dahin fehlten ihm diese. */
   void seeSkills(List<Advice.Gap> gaps) {
-    settings.set(seenKey(), level());
-    if (!gaps.isEmpty()) {
-      var own = new LinkedHashMap<>(skills());
-      for (var gap : gaps) own.put(gap.skill(), gap.planned());
-      settings.set("gems." + name(), line(own));
+    var changes = new LinkedHashMap<String, String>();
+    changes.put(seenKey(), "" + level());
+    var skills = new LinkedHashMap<>(skills());
+    for (var gap : gaps) skills.put(gap.skill(), gap.planned());
+    if (!skills.equals(skills())) {
+      changes.put("gems." + name(), line(skills));
+      if (!values().isEmpty()) {
+        var since = numbers(settings.get("seit." + name(), ""));
+        since.put("Skills", 1);
+        changes.put("seit." + name(), numbers(since));
+        changes.put(history() + "werte", null);
+      }
     }
-    changed.run();
+    apply(changes);
   }
 
   private String seenKey() {
@@ -350,7 +357,7 @@ final class Belongings {
   // ---------- Aus Path of Building ----------
 
   /** Übernimmt, was der Plan nennt, und merkt sich, was vorher dastand. code ist der eingefügte Text, aus dem der Plan kommt, rest gehört zu {@link #rest}. */
-  boolean take(Importer.Plan plan, String code, Map<String, Integer> rest) {
+  Map<String, String> importChanges(Importer.Plan plan, String code, Map<String, Integer> rest) {
     int level = plan.code().level();
     var changes = new LinkedHashMap<String, String>();
     plan.gear().forEach((place, item) -> changes.put(key(place), line(item)));
@@ -400,7 +407,7 @@ final class Belongings {
     for (String key : backups()) all.put(key, null);
     changes.forEach((key, value) -> all.put(before(key), mark(settings.get(key, null)) + "\t" + mark(value)));
     all.putAll(changes);
-    return settings.change(all);
+    return all;
   }
 
   // Vor dem Einlesen: Unter „vorher.“ steht zu jeder Änderung der alte und der neue Wert, ein Minus für nichts.
@@ -422,7 +429,7 @@ final class Belongings {
   }
 
   /** Stellt wieder her, was vor dem letzten Einlesen dastand. Was danach noch einmal geändert wurde, bleibt, wie es jetzt ist. */
-  boolean undo() {
+  Map<String, String> undoChanges() {
     var changes = new LinkedHashMap<String, String>();
     clearCapture(changes);
     for (String key : backups()) {
@@ -431,7 +438,34 @@ final class Belongings {
       String target = key.substring(("vorher." + name() + ".").length()).replaceFirst("\\.\\*", Matcher.quoteReplacement("." + name()));
       if (values.length == 2 && values[1].equals(mark(settings.get(target, null)))) changes.put(target, values[0].equals("-") ? null : values[0].substring(1));
     }
-    return settings.change(changes);
+    String since = "seit." + name();
+    boolean later = settings.get(before(since), null) != null && !changes.containsKey(since);
+    for (var p : Place.values()) {
+      if (changes.containsKey(key(p)) || settings.get(before(key(p)), null) == null) continue;
+      later = true;
+      changes.remove(shownKey(p));
+      if (p == Place.WEAPON) changes.remove("waffe." + name());
+    }
+    if (later) {
+      String old = changes.getOrDefault("werte." + name(), settings.get("werte." + name(), null));
+      changes.put(since, old == null ? null : numbers(Map.of("Ausrüstung", 1, UNSURE, 1)));
+    }
+    return changes;
+  }
+
+  String undoConflict(Map<String, String> changes) {
+    var parts = new EnumMap<Place, Item>(Place.class);
+    for (var p : Place.values()) {
+      if (!changes.containsKey(key(p))) continue;
+      String value = changes.get(key(p));
+      parts.put(p, value == null || value.isEmpty() || value.equals(NOTHING) ? null : new Item(value.replace(LINE_END, "\n")));
+    }
+    var points = hero.get().passivesAfterUndo();
+    if (!passives().equals(points)) {
+      for (var p : Place.values()) if (!parts.containsKey(p) && saved(p) != null) parts.put(p, saved(p));
+    }
+    var conflicts = new GearPlan(this, gearCheck, points, parts).conflicts();
+    return conflicts.isEmpty() ? "" : conflicts.getFirst().message();
   }
 
   // ---------- Von Path of Building gerechnet ----------
@@ -441,7 +475,8 @@ final class Belongings {
 
   /** Der berechnete Schaden passt nur zu dem Stand, den PoB kannte. */
   boolean changedGear() {
-    return numbers(settings.get("seit." + name(), "")).containsKey("Ausrüstung");
+    var since = numbers(settings.get("seit." + name(), ""));
+    return since.containsKey("Ausrüstung") || since.containsKey("Skills");
   }
 
   /** Was Path of Building beim letzten Einlesen ausgerechnet hatte, leer wenn es nichts gibt. */

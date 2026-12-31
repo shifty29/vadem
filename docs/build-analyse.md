@@ -38,18 +38,35 @@ In dieser **Testfigur** sind 15 Punkte verteilt. 11 davon gehören zu den 62 Kno
 
 ## Schaden
 
+**Was sagt die Zahl unter G?** Wähle in Vadem den benutzten Skill. Prüfe, ob daneben die richtige Waffe und der richtige Satz stehen. Vergleiche unter **G** denselben Skill vor und nach dem Tausch. Ein Waffenwert allein sagt wenig darüber aus, wie oft dein Angriff trifft oder wie lange du nachlädst.
+
+<img src="bilder/rapid-shot.png" width="780" alt="Rapid Shot auf Stufe 5 mit getrennten Werten für die Waffe, den Grundtreffer und die gespeicherte PoB-Rechnung">
+
+### Beispiel mit Rapid Shot auf Level 14
+
+| Anzeige | Was sie beschreibt |
+| --- | --- |
+| 26,10 Waffen-DPS | Sturdy Crossbow ohne Zusätze. Ein mittlerer Treffer von 18 bei 1,45 Angriffen pro Sekunde. Die Ausrüstungsübersicht rundet auf 26. |
+| 43,65 Waffen-DPS | Die getragene Armbrust der Testfigur. 19,75 × 2,21 ergibt gerundet 43,65. |
+| 4,75 pro Treffer | Der bekannte Anteil eines einzelnen Treffers. Rapid Shot auf Stufe 5 verwendet 37 % des Grundschadens. Mit Multishot I bleiben davon 65 %. Hier ergibt 19,75 × 0,37 × 0,65 gerundet 4,75. |
+| 81 Treffer-DPS | Ein gespeicherter Testwert aus PoB beim gewählten Gegnerlevel. Er lässt sich aus dem Grundtreffer allein nicht ableiten. |
+
+Steht unter G bei Rapid Shot zum Beispiel **73 DPS**, vergleiche die 73 mit der neuen Anzeige für Rapid Shot. Die 26 beziehen sich nur auf den Grundtyp der Waffe. Vergleiche in einer zweiten Probe am gleichen Gegner jeweils eine ganze Ladung samt Nachladen. Starte beide Male bei gleicher Hitze. Zusätzliche Projektile müssen den Gegner auch treffen.
+
+**Für einen Fund im Spiel** kopierst du den Gegenstand mit **Strg+C** und öffnest **Skill-Schaden vergleichen**. Die Teilrechnung berücksichtigt den mittleren Waffentreffer, erkannte feste Schadensboni auf Angriffe, die Gem-Stufe und gegebenenfalls Multishot I oder II. Bei Multishot II bleiben 75 % pro Treffer. Weitere Supports, passive Boni und die gegnerische Verteidigung können den Vergleich verändern. Bei zwei angreifenden Waffen oder einem widersprüchlichen Support entfällt die Einzelrechnung.
+
+**Für den zuletzt eingelesenen Stand** zeigt Vadem passende Skill-DPS aus PoB, sofern Skill, Satz, Level und Gegnerangabe passen. Nach einer Änderung der Teile oder Supports aktualisiere die Figur in PoB und lies sie erneut ein. Die Feuerrate gilt während des Schießens. Die mittlere Rate aus PoB berücksichtigt das Nachladen bereits. Vadem zeigt die vorhandenen Angaben aus der Datei und ergänzt fehlende Zeiten nicht.
+
+### Zwei PoB-Dateien vergleichen
+
 <img src="bilder/build-schaden.png" width="780" alt="Grundtreffer der Armbrust und Vergleich zweier gespeicherter Testrechnungen">
-
-**Für einen Fund im Spiel** kopierst du den Gegenstand mit **Strg+C** und prüfst ihn wie gewohnt. Öffne **Skill-Schaden vergleichen**. Bei einem passenden Angriff zeigt Vadem, wie sich der bekannte Anteil am einzelnen Treffer ändert. Die Rechnung verwendet den mittleren Waffentreffer, erkannte feste Schadensboni auf Angriffe, die Gem-Stufe und gegebenenfalls den Abschlag von Multishot I. Prüfe den angezeigten Waffensatz. Bei unklarer Zuordnung entfällt die Rechnung.
-
-**Ein Treffer und die DPS unter G sind verschiedene Größen.** Angriffstempo, Nachladen, zusätzliche Treffer, passive Boni, andere Supports und die Verteidigung des Gegners können das Ergebnis ändern. Auch ein höherer Grundtreffer kann bei einer langsameren Waffe weniger Schaden pro Sekunde bedeuten.
 
 **Für die Skill-DPS, auch bei Zaubern**, verwende die beiden Karten A und B.
 
 1. Wähle in PoB für PoE2 den Hauptskill und stelle unter **Configuration** das Gegnerlevel ein. Speichere den berechneten Build als XML-Datei A.
 2. Erstelle mit **Save As** eine Kopie B. Tausche genau ein angelegtes Teil, lass die übrigen Einstellungen gleich und speichere B erneut.
 3. Wähle in Vadem **Schaden**, den gleichen Skill und beide Dateien. Vadem prüft unter anderem die Klasse, das Level, den Hauptskill, Gems, Passivbaum, Waffensatz und die Gegnerkonfiguration. Stimmen sie nicht überein, zeigt es den Grund an.
-4. Über den Balken steht, welchen Wert PoB gespeichert hat. Vadem bevorzugt `CombinedDPS` und verwendet sonst `TotalDPS`. Die gezeigten 80 und 100 DPS stammen aus Testdateien. Sie sind kein Richtwert für Level 14.
+4. Über den Balken steht, welchen Wert PoB gespeichert hat. Vadem bevorzugt die kombinierten DPS (`CombinedDPS`) und verwendet sonst die Treffer-DPS (`TotalDPS`). Für beide Dateien muss dieselbe Messgröße vorliegen. Eine geänderte Waffe in einem unbeteiligten Satz zählt nicht als Verbesserung des gewählten Skills. Die gezeigten 80 und 100 DPS stammen aus Testdateien. Sie sind kein Richtwert für Level 14.
 
 Vadem übernimmt die gespeicherten Rechenergebnisse. Es simuliert keinen laufenden Kampf. Die Dateien werden nur gelesen. Der Vergleich ändert deine Ausrüstung nicht und wird beim Figurenwechsel, beim Beenden oder mit **Vergleich löschen** verworfen.
 

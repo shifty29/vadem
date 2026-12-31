@@ -45,19 +45,27 @@ final class Settings {
 
   /** Ändert mehreres auf einmal, null entfernt etwas. */
   boolean change(Map<String, String> changes) {
+    return change(changes, null);
+  }
+
+  boolean change(Map<String, String> changes, Entry entry) {
     var all = new HashMap<>(changes);
     String guessed = guessed();
     if (!guessed.isEmpty()) for (String key : changes.keySet())
       if (keyFor(key, guessed, "") != null && storage.get(BEFORE + key, null) == null) all.put(BEFORE + key, mark(storage.get(key, null)));
-    return save(all);
+    return save(all, entry);
   }
 
   /** Ändert Einträge, ohne dass sie als neu gelten, zum Beispiel weil ihre Form veraltet ist. */
   boolean save(Map<String, String> changes) {
+    return save(changes, null);
+  }
+
+  private boolean save(Map<String, String> changes, Entry entry) {
     try {
       var next = new HashMap<>(revoked);
       next.putAll(changes);
-      storage.change(next);
+      storage.change(next, entry);
       revoked.clear();
       return true;
     } catch (IOException e) {

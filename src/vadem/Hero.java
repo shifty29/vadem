@@ -173,13 +173,21 @@ final class Hero {
     entries.forEach(this::apply);
   }
 
+  Set<String> passivesAfterUndo() {
+    var copy = new Hero(guide, strangers, number, booksSince);
+    copy.entries.addAll(entries);
+    if (!copy.undoImport()) return progress.passives();
+    return copy.progress.passives();
+  }
+
   /** Nimmt zurück, was zuletzt aus Path of Building kam. Alles, was das Spiel seitdem gemeldet hat, bleibt. */
-  private void undoImport() {
+  private boolean undoImport() {
     for (int i = entries.size() - 1; i >= 0; i--) if (entries.get(i).text().startsWith(IMPORT)) {
       entries.set(i, new Entry(entries.get(i).time(), IMPORT.strip()));
       refresh();
-      return;
+      return true;
     }
+    return false;
   }
 
   /** Kam dieser Charakter genau zu diesem Zeitpunkt in ein Gebiet? */
