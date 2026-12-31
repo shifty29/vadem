@@ -231,7 +231,7 @@ public final class App {
 
   void agree() {
     settings.set("einverstanden", "ja");
-    session.replay();
+    if (settings.isAgreed()) session.replay();
     refresh();
   }
 
@@ -363,7 +363,7 @@ public final class App {
     return false;
   }
 
-  private boolean canAssignCopy() {
+  boolean canAssignCopy() {
     var roster = session.roster();
     return !roster.isWaiting() && !roster.isGuess() && roster.unknown() == null && !hero().name().isEmpty();
   }
@@ -411,8 +411,8 @@ public final class App {
   /** Darf Vadem bei Tasten des Spiels nachsehen? Die Antwort gilt für beides, einzeln lässt es sich in den Einstellungen ändern. */
   void allowKeys(boolean allowed) {
     panels.reset();
-    settings.set("platzmachen", allowed ? 1 : 0);
-    if (allowed) settings.change(Map.of("gegenstaende", "1", "kopiertes", "1"));
+    if (allowed) settings.change(Map.of("platzmachen", "1", "gegenstaende", "1", "kopiertes", "1"));
+    else settings.set("platzmachen", 0);
     forgetCopy();
     keys.apply();
     refresh();

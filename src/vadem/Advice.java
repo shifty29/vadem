@@ -500,7 +500,8 @@ final class Advice {
   /** Plätze, an denen sicher nichts getragen wird. Neben einer Waffe für zwei Hände bleibt die zweite Hand leer. */
   List<GearCheck.Place> barePlaces() {
     var weapon = base(own.worn(GearCheck.Place.WEAPON));
-    return GearCheck.Place.USUAL.stream().filter(own::isBare).filter(p -> p != GearCheck.Place.OFFHAND || weapon != null && !GearCheck.isTwoHanded(weapon)).toList();
+    int charms = own.charmLimit();
+    return GearCheck.Place.USUAL.stream().filter(p -> p != GearCheck.Place.CHARM || charms != 0).filter(own::isBare).filter(p -> p != GearCheck.Place.OFFHAND || weapon != null && GearCheck.leavesHandFree(weapon, app.progress().passives())).toList();
   }
 
   /** An einem leeren Platz hilft jedes Teil. */
@@ -540,8 +541,9 @@ final class Advice {
   /** Plätze, zu denen noch nichts gezeigt wurde. Bei einer Waffe für zwei Hände bleibt die zweite Hand leer. */
   List<GearCheck.Place> missing() {
     var weapon = base(own.worn(GearCheck.Place.WEAPON));
-    return GearCheck.Place.USUAL.stream().filter(p -> base(own.worn(p)) == null && !own.isBare(p))
-        .filter(p -> p != GearCheck.Place.OFFHAND || weapon == null || !GearCheck.isTwoHanded(weapon)).toList();
+    int charms = own.charmLimit();
+    return GearCheck.Place.USUAL.stream().filter(p -> p != GearCheck.Place.CHARM || charms != 0).filter(p -> base(own.worn(p)) == null && !own.isBare(p))
+        .filter(p -> p != GearCheck.Place.OFFHAND || weapon == null || GearCheck.leavesHandFree(weapon, app.progress().passives())).toList();
   }
 
   // ---------- Suche beim Händler ----------

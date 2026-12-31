@@ -121,8 +121,7 @@ final class ImportPage {
     board.gap(6);
     board.notice("Du kannst den Stand vor dem letzten Einlesen wiederherstellen. Spätere Änderungen bleiben.", Theme.TEXT,
         List.of(new Board.Button("Letztes Einlesen zurücknehmen", Board.Look.SECOND, () -> {
-          window.leave(GuideWindow.Tab.HERO, "");
-          app.importer().undo();
+          if (app.importer().undo()) window.leave(GuideWindow.Tab.HERO, "");
         })));
   }
 
@@ -195,12 +194,14 @@ final class ImportPage {
   /** Gehört der Code zu einer anderen Klasse, kostet das Übernehmen eine zweite Antwort. */
   private void take(Hero hero, Importer.Plan plan) {
     var drop = new Board.Button("Verwerfen", Board.Look.QUIET, window.then(this::clear));
+    int changes = app.session().characterChanges();
     Runnable take = () -> {
-      String imported = code;
+      app.tick();
+      if (hero != app.hero() || changes != app.session().characterChanges() || app.session().roster().unknown() != null) return;
+      if (!app.importer().take(plan, code)) return;
       clear();
       window.leave(GuideWindow.Tab.HERO, "");
       window.showResult(true);
-      app.importer().take(plan, imported);
       app.messages().done("Eingelesen und für " + (hero.name().isEmpty() ? "diese Figur" : hero.name()) + " gespeichert.");
       app.refresh();
     };

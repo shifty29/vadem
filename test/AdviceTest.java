@@ -33,6 +33,7 @@ public class AdviceTest {
     EventQueue.invokeAndWait(() -> {
       try {
         window();
+        GearCaptureTest.run();
       } catch (Exception e) {
         throw new IllegalStateException(e);
       }

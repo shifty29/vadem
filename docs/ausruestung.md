@@ -8,14 +8,21 @@ Unter **Charakter** stehen die drei wichtigsten Änderungen oben im goldenen Rah
 
 ## Ausrüstung ohne PoB erfassen
 
-1. Stelle das Spiel auf Englisch. Wähle **Charakter → Ausrüstung** und schalte die Gegenstandsprüfung ein. Falls Vadem nach der Figur fragt, wähle die richtige.
-2. Öffne **Mehrere Teile erfassen**. Halte die Maus im Spiel über ein getragenes Teil und drücke **Strg+C**. Wenn Vadem die Kopie nicht direkt anzeigen soll, drücke danach die eingestellte Prüftaste, normalerweise **F6**. Wiederhole das für weitere Teile.
-3. Wähle vor einem Ring die passende Seite. Einen freien Ringplatz kannst du ausdrücklich als leer markieren. Ein ausgelassener Platz behält seinen bisherigen Stand.
-4. Prüfe Namen und Plätze. Ein Klick entfernt einen Eintrag. **Alle übernehmen** speichert die Vorschau für diese Figur. **Verwerfen** und der Wechsel auf eine andere Seite brechen ab.
+1. Stelle das Spiel auf Englisch. Schalte unter **Charakter → Ausrüstung** die Gegenstandsprüfung ein. Öffne **Mehrere Teile erfassen**. Bestätige bei der Nachfrage die Figur. Solange ihr Name fehlt, kannst du einzelne Funde prüfen.
+2. Wähle vor dem Kopieren den **Waffensatz** und bei Waffen die Hand. Schild, Fokus und Köcher gehören zur Zweithand des gewählten Satzes. Bei Ringen wählst du die Seite, bei Charms die Nummer. Wähle den dritten Ring nur, wenn du diesen Platz im Spiel hast.
+3. Zeige im Spiel auf das getragene Teil und drücke **Strg+C**. Ist die direkte Anzeige aus, drücke danach die Prüftaste, normalerweise **F6**. Prüfe den Platz in der Vorschau. Ein Klick auf eine Karte entfernt nur diesen Eintrag. Kopiere dann das nächste Teil.
+4. Bei gleichlautenden Teilen an zwei Plätzen wähle **Weiteres Exemplar bestätigen** oder **Kopie ignorieren**. Für freie Plätze gibt es **Weiteren Platz als leer markieren**. Übersprungene Plätze behalten ihren bisherigen Stand.
+5. Prüfe die Figur, die bisherigen Teile und die Vorschau. **Alle übernehmen** speichert die Änderungen gemeinsam. **Verwerfen** oder der Wechsel auf eine andere Seite beendet die Vorschau. **Nur Leiste** hält sie offen.
 
 <img src="bilder/sammeln.png" width="620" alt="Vorschau mit Armbrust, Stiefeln, linkem Ring und einem ausdrücklich leeren rechten Platz">
 
-Die Vorschau ordnet die Hauptwaffe und passende Zweithand des ersten Satzes sowie den ersten Charm zu. Weitere Waffensätze, zwei einzeln geführte Waffen, weitere Charms und identische Ringe prüfst du einzeln oder über den vollständigen Import. Konflikte in den Händen werden nicht automatisch aufgelöst. Die Zwischenablage sagt nicht, ob ein Teil angelegt ist. Kopiere in dieser Ansicht nur getragene Teile.
+**Beispiel für Satz II.** Du trägst jetzt eine Armbrust. Vadem kennt dort noch Keule und Schild. Wähle Satz II und Haupthand, kopiere die Armbrust und prüfe den angezeigten Schild. Ist er abgelegt, wähle **Zweithand in Satz II ist jetzt leer**. Erst dann kannst du beides zusammen übernehmen. Satz I bleibt unverändert.
+
+**Gürtel und Charms.** Kopiere den Gürtel mit der Zahl seiner Plätze. Vadem berücksichtigt bis zu sechs Plätze, einen bekannten Zusatzplatz durch Hunter's Talisman und die Sperre durch Oasis. Fehlt eine Zahl oder widersprechen sich Angaben, prüfe den Gürtel erneut. Wechsle bei einem kleineren Gürtel die betroffenen Charms in der Vorschau oder bestätige die frei gewordenen Plätze. Ein Teilimport, der einen getragenen Charm auslässt und seinen Platz abschaffen würde, lässt Gürtel und Charms unverändert. Ein ausdrücklich leerer Platz im Import zählt als eigene Angabe.
+
+**Letzte Erfassung zurücknehmen** steht unter **Charakter → Ausrüstung** auch nach einem Neustart für die bestätigte Figur bereit. Nachträglich einzeln bearbeitete Plätze bleiben erhalten. Bei Waffen betrifft das beide Hände desselben Satzes, bei Charms die gesamte Gruppe mit dem Gürtel. Eine neue Erfassung mit Änderungen ersetzt den letzten Rücknahmestand. Das Einlesen aus PoB und dessen Rücknahme beenden diesen Stand. Die Erfassung selbst lässt die eigene Rücknahme des letzten PoB-Imports bestehen.
+
+Die Zwischenablage enthält weder den Waffensatz noch die Bestätigung, dass du das Teil trägst. Kopiere in dieser Ansicht nur getragene Teile. Bei einem Speicherfehler bleibt die Vorschau zur erneuten Prüfung offen.
 
 ## Charakter ohne Desktop-Installation einlesen
 
@@ -45,7 +52,7 @@ Bei Angriffswaffen zeigen zwei Balken den Waffenschaden pro Sekunde. Im Beispiel
 
 <img src="bilder/ausruestungsmanager.png" width="620" alt="Aufgeklappte Armbrust mit Qualität, Runenplatz und Vergleich zur einfachen Basis">
 
-Mit **Für diese Sitzung merken** bleiben bis zu drei Funde für diese Figur im Arbeitsspeicher. Öffne sie unter **Gemerkte Funde** erneut. Bei Waffen bleibt der gewählte Platz beim Öffnen erhalten, solange der Satz noch belegt ist. Beim Öffnen berechnet Vadem den Vergleich mit deiner jetzigen Ausrüstung neu. **Trage ich** ist eine eigene Entscheidung. Wenn du die Figur wechselst oder die Gegenstandsprüfung ausschaltest, verschwindet die Liste.
+Mit **Für diese Sitzung merken** bleiben bis zu drei Funde für diese Figur im Arbeitsspeicher. Öffne sie unter **Gemerkte Funde** erneut. Bei Waffen bleibt der gewählte Platz beim Öffnen erhalten, solange der Satz noch belegt ist. Beim Öffnen berechnet Vadem den Vergleich mit deiner jetzigen Ausrüstung neu. **Trage ich** ist eine eigene Entscheidung. Bei erneuter Anmeldung, beim Figurenwechsel und beim Ausschalten der Gegenstandsprüfung verschwindet die Liste.
 
 <img src="bilder/fund-vergleich.png" width="370" alt="Vergleich zweier Armbrüste mit Handlungsempfehlung und Merkliste">
 
@@ -99,7 +106,7 @@ Die Daten erzeugt [Daten.java](../werkzeug/Daten.java) aus den bereits verwendet
 
 Ein direkter Kontozugriff wäre ein separates Projekt mit [GGG-Registrierung und Autorisierung](https://www.pathofexile.com/developer/docs). Die Sammelansicht bekommt nur bereits freigegebene Kopien über denselben Weg wie der Einzelvergleich. Sie liest weder Bildschirm noch Speicher und sendet keine Tastendrücke.
 
-Mit JDK 25 nach dem Build decken AdviceTest, SnapshotTest, PanelsTest, StagesTest, BonusTest, GearTest und SwapTest die geänderten Abläufe ab. Vor einer Veröffentlichung unter Windows mit laufendem Spiel prüfen, ob beim Wechsel von schmal zu breit am rechten Rand alle Bedienelemente erreichbar bleiben, ob die zusätzlichen Tasten im Chat ignoriert werden und ob die Sammelansicht mit beiden Einstellungen für Strg+C funktioniert.
+Mit JDK 25 nach dem Build decken AdviceTest mit GearCaptureTest, SnapshotTest, PanelsTest, StagesTest, BonusTest, GearTest und SwapTest die geänderten Abläufe ab. Vor einer Veröffentlichung unter Windows mit laufendem Spiel prüfen, ob beim Wechsel von schmal zu breit am rechten Rand alle Bedienelemente erreichbar bleiben, ob die zusätzlichen Tasten im Chat ignoriert werden und ob die Sammelansicht mit beiden Einstellungen für Strg+C funktioniert.
 
 ### Fenster unter Windows prüfen
 
@@ -108,3 +115,5 @@ Mit JDK 25 nach dem Build decken AdviceTest, SnapshotTest, PanelsTest, StagesTes
 3. Öffne Charakter und Inventar nacheinander. Prüfe den Wechsel zu Passivbaum, Suche und Chat. Wechsle mit Alt+Tab aus dem Spiel und zurück. Die Anleitung darf keine Eingabe abfangen. Ein mit F8 ausgeblendetes Fenster muss ausgeblendet bleiben.
 4. Wiederhole den Ablauf schmal und breit bei 100, 125 und 150 % auf einem Bildschirm und auf zwei WQHD-Bildschirmen mit unterschiedlicher Skalierung. Lege einen Platz links vom Hauptbildschirm an. Prüfe beide Plätze nach einem Neustart und nach Abziehen des zweiten Bildschirms.
 5. Kopiere ein Teil und wechsle sofort das Fenster oder die Figur. Ist der Wechsel schon im Log angekommen, darf der alte Auftrag keinen Fund öffnen. Prüfe nach der Rückkehr mit einer neuen Kopie auch die Sammelansicht.
+6. Erfasse zwei Waffen in Satz III, einen gleichlautenden zweiten Ring und einen Gürtel mit mehreren Charms. Entferne eine Vorschaukarte und kopiere sie erneut. Lege in Satz II eine Armbrust statt Keule und Schild fest. Prüfe den Namen der Zweithand, bestätige den leeren Platz und vergleiche nach dem Speichern alle drei Sätze.
+7. Erfasse einen kleineren Gürtel. Prüfe vor dem Speichern die betroffenen Charm-Plätze. Ändere danach einen Ring einzeln und starte neu. Nimm die letzte Erfassung zurück. Gürtel und Charms sollen wieder dem früheren Stand entsprechen, der Ring der späteren Änderung. Prüfe den Ablauf auch mit einer zweiten Figur und einer erneuten Anmeldung kurz vor dem Klick.

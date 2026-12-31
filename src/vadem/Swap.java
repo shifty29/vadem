@@ -254,9 +254,12 @@ final class Swap {
   }
 
   private void charms() {
+    if (place != GearCheck.Place.BELT && !GearCheck.Place.CHARMS.contains(place)) return;
+    var plan = own.plan(Map.of(place, next));
+    for (var conflict : plan.conflicts()) stop("charm", conflict.message());
     if (place != GearCheck.Place.BELT || gone.isEmpty()) return;
-    int before = gone.getFirst().charmSlots();
-    int after = next.charmSlots();
-    if (before > after && after > 0) note("charm", after + (after == 1 ? " Platz" : " Plätze") + " für Charms statt " + before + ".");
+    int before = own.charmLimit();
+    int after = plan.capacity();
+    if (before > after && after >= 0) note("charm", after + (after == 1 ? " Platz" : " Plätze") + " für Charms statt " + before + ".");
   }
 }

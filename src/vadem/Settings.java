@@ -10,6 +10,8 @@ import java.util.Map;
 final class Settings {
   private final Storage storage;
   private final Messages messages;
+  /** Ein Widerruf gilt sofort, auch wenn erst der nächste Schreibversuch gelingt. */
+  private final Map<String, String> revoked = new HashMap<>();
   /** Hier steht, was in einer Sitzung dazukam, bevor feststand, wer spielt: unter dem Eintrag das, was vorher dastand. */
   private static final String BEFORE = "vorlaeufig.";
   /** Hier steht dazu, wann diese Sitzung begann und wen Vadem vermutet. Der Name fehlt, solange Vadem gar keinen kennt. */
@@ -22,11 +24,11 @@ final class Settings {
   }
 
   String get(String key, String standard) {
-    return storage.get(key, standard);
+    return revoked.containsKey(key) ? "0" : storage.get(key, standard);
   }
 
   int get(String key, int standard) {
-    return storage.get(key, standard);
+    return revoked.containsKey(key) ? 0 : storage.get(key, standard);
   }
 
   List<String> keys() {
@@ -42,20 +44,28 @@ final class Settings {
   }
 
   /** Ändert mehreres auf einmal, null entfernt etwas. */
-  void change(Map<String, String> changes) {
+  boolean change(Map<String, String> changes) {
     var all = new HashMap<>(changes);
     String guessed = guessed();
     if (!guessed.isEmpty()) for (String key : changes.keySet())
       if (keyFor(key, guessed, "") != null && storage.get(BEFORE + key, null) == null) all.put(BEFORE + key, mark(storage.get(key, null)));
-    save(all);
+    return save(all);
   }
 
   /** Ändert Einträge, ohne dass sie als neu gelten, zum Beispiel weil ihre Form veraltet ist. */
-  void save(Map<String, String> changes) {
+  boolean save(Map<String, String> changes) {
     try {
-      storage.change(changes);
+      var next = new HashMap<>(revoked);
+      next.putAll(changes);
+      storage.change(next);
+      revoked.clear();
+      return true;
     } catch (IOException e) {
+      for (String key : List.of("gegenstaende", "kopiertes", "platzmachen", "updates"))
+        if ("0".equals(changes.get(key))) revoked.put(key, "0");
       messages.notSaved(e);
+      if (!revoked.isEmpty()) messages.hint("Freigabe für diese Sitzung aus. Prüfe die Einstellung vor dem nächsten Start.");
+      return false;
     }
   }
 

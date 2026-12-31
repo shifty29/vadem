@@ -23,13 +23,15 @@ final class ItemPage {
   /** Die Erklärung zur anderen Waffenart ist aufgeklappt. */
   private boolean more;
   private Hero owner;
+  private int characterChanges;
   private final LinkedHashMap<String, Place> pinned = new LinkedHashMap<>();
   private Place target;
   private Place lastTarget;
 
   /** Nur für diese Sitzung und diese Figur. Nie das Urteil speichern, es kann nach jedem Wechsel falsch sein. */
   void checkOwner() {
-    if (owner == app.hero() && app.settings().mayReadItems()) return;
+    if (owner == app.hero() && characterChanges == app.session().characterChanges() && app.settings().mayReadItems()) return;
+    characterChanges = app.session().characterChanges();
     owner = app.hero();
     pinned.clear();
     target = lastTarget = null;
@@ -73,6 +75,13 @@ final class ItemPage {
     }
   }
 
+  private void forCopy(Runnable action) {
+    int before = characterChanges;
+    app.tick();
+    if (before != app.session().characterChanges() || !app.settings().mayReadItems() || app.session().roster().unknown() != null) return;
+    window.forHero(action);
+  }
+
   private void pin(Item item, Place slot) {
     if (!app.settings().mayReadItems() || item.isIgnored()) return;
     String text = item.text();
@@ -81,7 +90,7 @@ final class ItemPage {
       board.part("Drei Funde gemerkt", "Entferne zuerst einen Fund in der Ausrüstungsübersicht.");
       return;
     }
-    board.link(saved ? "Aus Merkliste entfernen" : "Für diese Sitzung merken", () -> window.forHero(window.then(() -> {
+    board.link(saved ? "Aus Merkliste entfernen" : "Für diese Sitzung merken", () -> forCopy(window.then(() -> {
       if (app.hero() != owner || !app.settings().mayReadItems()) return;
       if (saved) pinned.remove(text);
       else if (!pinned.containsKey(text) && pinned.size() < 3) pinned.putFirst(text, slot);
@@ -225,7 +234,8 @@ final class ItemPage {
     var result = app.gearCheck().check(item, base, level(), usable);
     var effects = item.isUnidentified() || item.isIgnored() ? Map.<GearCheck.Place, List<Swap.Effect>>of() : effects(item, places);
     // Gibt es einen Platz, an dem nichts ausfällt, bleibt es beim guten Urteil. Welcher das ist, steht dann darunter.
-    boolean stops = !effects.isEmpty() && effects.keySet().stream().noneMatch(p -> isSafe(p, effects.get(p)));
+    var choices = places.stream().filter(p -> canWear(p, item)).toList();
+    boolean stops = choices.isEmpty() || !effects.isEmpty() && choices.stream().noneMatch(p -> isSafe(p, effects.get(p)));
     // Kostet es etwas in der anderen Hand, ist ein grüner Haken zu viel versprochen.
     boolean costs = places.size() == 1 && (app.own().displaced(places.getFirst(), item) != null || mayCostHand(item, places.getFirst()));
     var verdict = result.verdict() == GearCheck.Verdict.GOOD && (costs || stops || item.isIgnored() || row != null && !row.upgrade()) ? GearCheck.Verdict.CHECK : result.verdict();
@@ -253,25 +263,40 @@ final class ItemPage {
     if (!places.isEmpty()) window.more(Advice.pageFor(places.getFirst().icon));
     board.gap(6);
     var buttons = new ArrayList<Board.Button>();
-    for (var place : places)
-      buttons.add(new Board.Button(row != null ? "Trage ich · " + row.title() + (place.isWeapon() ? " · Haupthand" : "") : places.size() == 1 ? "Trage ich" : "Trage ich, " + button(place), Board.Look.MAIN, () -> window.forHero(() -> {
+    if (!places.isEmpty() && choices.isEmpty()) {
+      board.fact("pruefen", "Prüfe die zusammengehörigen Plätze unter „Mehrere Teile erfassen“.", Theme.WARN);
+      board.link("Mehrere Teile erfassen", window::startCapture);
+    }
+    for (var place : choices)
+      buttons.add(new Board.Button(row != null ? "Trage ich · " + row.title() + (place.isWeapon() ? " · Haupthand" : "") : places.size() == 1 ? "Trage ich" : "Trage ich, " + button(place), Board.Look.MAIN, () -> forCopy(() -> {
+        if (!canWear(place, item) || !app.own().wear(place, item)) {
+          app.refresh();
+          return;
+        }
         window.leave(GuideWindow.Tab.HERO, "teile");
         app.messages().done(place.title + ": " + item.name() + ". Für " + (app.hero().name().isEmpty() ? "diese Figur" : app.hero().name()) + " als getragen gemerkt.");
-        app.own().wear(place, item);
+        app.refresh();
       })));
-    if (!buttons.isEmpty()) {
-      board.buttons(buttons);
-      pin(item, row == null ? null : row.slot());
-    }
+    if (!buttons.isEmpty()) board.buttons(buttons);
+    if (!places.isEmpty()) pin(item, row == null ? null : row.slot());
+  }
+
+  private boolean canWear(Place p, Item item) {
+    if (p == Place.BELT || Place.CHARMS.contains(p)) return app.own().plan(Map.of(p, item)).conflicts().isEmpty();
+    if (!p.isOffhand()) return true;
+    var weapon = app.own().worn(p.otherHand());
+    var passives = app.progress().passives();
+    return app.gearCheck().fits(weapon, item, passives) || app.gearCheck().fits(null, item, passives);
   }
 
   private List<Place> places(Bases.Base base) {
     var hands = WeaponViews.slots(app, base);
     if (!hands.isEmpty()) return hands;
     var out = new ArrayList<>(GearCheck.places(base));
-    var belt = app.own().worn(GearCheck.Place.BELT);
-    int charms = belt == null ? 0 : belt.charmSlots();
-    for (var place : GearCheck.Place.values()) if (!place.isUsual() && place.icon.equals(base.place()) && (app.own().worn(place) != null || place == GearCheck.Place.CHARM2 && charms > 1 || place == GearCheck.Place.CHARM3 && charms > 2)) out.add(place);
+    if (base.place().equals("charm")) {
+      int count = app.own().charmLimit();
+      for (var p : Place.CHARMS) if (p != Place.CHARM && (Place.CHARMS.indexOf(p) < count || app.own().worn(p) != null)) out.add(p);
+    } else if (base.place().equals("ring") && (app.own().worn(Place.RING3) != null || app.own().isBare(Place.RING3))) out.add(Place.RING3);
     return out;
   }
 
@@ -286,7 +311,7 @@ final class ItemPage {
     return switch (place) {
       case WEAPON -> "erste Hand";
       case OFFHAND -> "zweite Hand";
-      case CHARM, CHARM2, CHARM3 -> "Platz " + (place == GearCheck.Place.CHARM ? 1 : place == GearCheck.Place.CHARM2 ? 2 : 3);
+      case CHARM, CHARM2, CHARM3, CHARM4, CHARM5, CHARM6 -> "Platz " + (Place.CHARMS.indexOf(place) + 1);
       default -> place.title.toLowerCase().replace("ring ", "");
     };
   }
@@ -476,7 +501,7 @@ final class ItemPage {
   /** Was aus der anderen Hand wegfällt, mit Namen und Werten. */
   private void loss(Item lost) {
     var base = app.gearCheck().bases().of(lost);
-    String what = base.group().startsWith("Shield") ? "Dein Schild" : base.kind().isEmpty() ? "Dein " + base.group() : "Deine Waffe";
+    String what = base == null ? "Dein Teil" : base.group().startsWith("Shield") ? "Dein Schild" : base.kind().isEmpty() ? "Dein " + base.group() : "Deine Waffe";
     String gives = GearCheck.gives(lost);
     board.fact("schlecht", what + " fällt weg: " + lost.name() + "." + (gives.isEmpty() ? "" : " Damit verlierst du " + gives + "."), Theme.WARN);
   }

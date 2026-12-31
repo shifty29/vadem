@@ -16,7 +16,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -255,12 +254,15 @@ final class Storage {
 
   /** Ändert mehrere Einstellungen auf einmal, null entfernt eine. */
   void change(Map<String, String> changes) throws IOException {
-    boolean changed = false;
-    for (var change : changes.entrySet()) {
-      String before = change.getValue() == null ? settings.remove(change.getKey()) : settings.put(change.getKey(), change.getValue());
-      changed |= !Objects.equals(before, change.getValue());
-    }
-    if (changed) replace(settingsFile, settings.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList());
+    var next = new TreeMap<>(settings);
+    changes.forEach((key, value) -> {
+      if (value == null) next.remove(key);
+      else next.put(key, value);
+    });
+    if (next.equals(settings)) return;
+    replace(settingsFile, next.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList());
+    settings.clear();
+    settings.putAll(next);
   }
 
   // ---------- Builds ----------

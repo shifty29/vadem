@@ -1,11 +1,15 @@
 package vadem;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
+import vadem.GearCheck.Place;
 
 /**
  * Übernimmt einen Charakter aus Path of Building. Erst entsteht ein Plan, der jede Änderung nennt. Übernommen wird
@@ -21,7 +25,7 @@ final class Importer {
    * sind die neuen Teile, bare die Plätze, die jetzt als leer gelten, skills sind null, wenn sie bleiben. commands
    * kommen in den Verlauf.
    */
-  record Plan(Snapshot code, boolean codeWins, List<Change> changes, Map<GearCheck.Place, Item> gear, List<GearCheck.Place> bare, Map<String, List<String>> skills, List<String> commands) {
+  record Plan(Snapshot code, boolean codeWins, List<Change> changes, Map<Place, Item> gear, List<Place> bare, Set<Place> held, Map<String, List<String>> skills, List<String> commands) {
     List<String> texts(Kind kind) {
       return changes.stream().filter(c -> c.kind() == kind).map(Change::text).toList();
     }
@@ -108,7 +112,7 @@ final class Importer {
     // Nennt der Code einen Skill ohne lesbaren Namen, kann es jeder von denen sein, die sonst wegfielen.
     var doubtful = skills == null || code.blurred() == 0 ? List.<String>of() : app.own().skills().keySet().stream().filter(s -> !code.skills().containsKey(s)).toList();
     for (String skill : doubtful) skills.put(skill, app.own().skills().get(skill));
-    var plan = new Plan(code, codeWins, new ArrayList<>(), new LinkedHashMap<>(), new ArrayList<>(), skills, new ArrayList<>());
+    var plan = new Plan(code, codeWins, new ArrayList<>(), new LinkedHashMap<>(), new ArrayList<>(), EnumSet.noneOf(Place.class), skills, new ArrayList<>());
     if (!code.gear().isEmpty() || code.isAllEmpty() && wearsNothing) gear(plan);
     if (!code.skills().isEmpty()) skills(plan);
     if (!doubtful.isEmpty()) plan.add(Kind.KEPT, "Skills: " + String.join(", ", doubtful) + ". Im Code ist ein Skill nicht lesbar, vielleicht dieser.");
@@ -123,11 +127,40 @@ final class Importer {
     return plan;
   }
 
+  /** Eine ausgelassene zweite Hand oder ein fehlender Charm darf durch den Teilimport nicht verloren gehen. */
+  private void checkGroups(Plan plan) {
+    var parts = new EnumMap<Place, Item>(Place.class);
+    plan.code().gear().forEach((p, item) -> {
+      if (plan.codeWins() || app.own().saved(p) == null) parts.put(p, item);
+    });
+    if (plan.codeWins()) for (var p : plan.code().empty()) parts.put(p, null);
+    var points = new LinkedHashSet<>(points(plan.code()));
+    if (points.isEmpty() || !plan.codeWins()) {
+      if (!plan.codeWins() && app.progress().isEveryPointKnown() && !app.progress().spentPoints().isEmpty()) points.clear();
+      points.addAll(app.progress().passives());
+    }
+    var next = new GearPlan(app.own(), app.gearCheck(), points, parts);
+    for (var conflict : next.conflicts()) {
+      var place = conflict.place();
+      if (place.isOffhand()) {
+        plan.held().add(place);
+        plan.held().add(place.otherHand());
+        plan.add(Kind.KEPT, BuildAnalysis.set(place) + " bleibt unverändert. " + conflict.message());
+      } else {
+        plan.held().add(Place.BELT);
+        plan.held().addAll(Place.CHARMS);
+        plan.add(Kind.KEPT, "Gürtel und Charms bleiben unverändert. " + conflict.message());
+      }
+    }
+  }
+
   private void gear(Plan plan) {
     var own = app.own();
+    checkGroups(plan);
     int fresh = 0;
-    for (var place : GearCheck.Place.values()) {
-      var now = own.worn(place);
+    for (var place : Place.values()) {
+      if (plan.held().contains(place)) continue;
+      var now = own.saved(place);
       var next = plan.code().gear().get(place);
       if (next == null && !plan.code().empty().contains(place)) {
         // Fehlt der Platz im Code oder führt er ins Leere, sagt das nichts darüber, was der Charakter trägt.
@@ -157,7 +190,7 @@ final class Importer {
 
   /** Aus dem Spiel kopiert und aus Path of Building liest sich dasselbe Teil etwas anders. Es zählen Name und Werte. */
   private static boolean isSame(Item now, Item next) {
-    return now.name().equals(next.name()) && now.quality() == next.quality() && now.sockets() == next.sockets() && now.runes().equals(next.runes())
+    return now.name().equals(next.name()) && now.charmLimit() == next.charmLimit() && now.quality() == next.quality() && now.sockets() == next.sockets() && now.runes().equals(next.runes())
         && GearCheck.compare(List.of(now), next).isEmpty() && GearCheck.open(List.of(now), next, false).isEmpty();
   }
 
@@ -236,10 +269,14 @@ final class Importer {
 
   // ---------- Übernehmen ----------
 
-  void take(Plan plan, String code) {
-    app.own().take(plan, code, rest(plan.code()));
+  boolean take(Plan plan, String code) {
+    if (!app.own().take(plan, code, rest(plan.code()))) {
+      app.refresh();
+      return false;
+    }
     app.remember("einlesen\t" + String.join("\t", plan.commands()));
     app.refresh();
+    return true;
   }
 
   boolean canUndo() {
@@ -247,9 +284,10 @@ final class Importer {
   }
 
   /** Stellt den Stand vor dem letzten Einlesen wieder her. Was der Spieler oder das Spiel seitdem geändert hat, bleibt. */
-  void undo() {
-    app.own().undo();
-    app.remember(Hero.UNDO);
+  boolean undo() {
+    boolean restored = app.own().undo();
+    if (restored) app.remember(Hero.UNDO);
     app.refresh();
+    return restored;
   }
 }

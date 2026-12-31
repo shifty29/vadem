@@ -277,10 +277,24 @@ final class GuideWindow {
     show(Tab.HERO, IMPORT);
   }
 
-  /** Kommt von der Taste im Spiel. */
+  boolean isCapturing(GearCapture current) {
+    return capture == current && !settings && !collapsed && !app.panels().isParked();
+  }
+
+  private void forCapture(Runnable change) {
+    if (app.session().roster().isUnsure()) {
+      waiting = change;
+      app.refresh();
+    } else change.run();
+  }
+
   void startCapture() {
-    forHero(() -> {
-      if (!app.settings().mayReadItems() || app.session().roster().unknown() != null) return;
+    forCapture(() -> {
+      if (!app.settings().mayReadItems() || !app.canAssignCopy() || app.session().roster().isOpen()) {
+        app.messages().hint("Bestätige zuerst deine Figur. Ohne Namen ist nur die Einzelprüfung möglich.");
+        app.refresh();
+        return;
+      }
       capture = new GearCapture(app);
       show(Tab.HERO, "erfassen");
     });
@@ -565,12 +579,15 @@ final class GuideWindow {
   }
 
   void whoPlays(Runnable then) {
+    int changes = app.session().characterChanges();
     var hero = app.hero();
     var buttons = new ArrayList<Board.Button>();
     for (var one : app.session().roster().named()) buttons.add(new Board.Button(one == hero ? "Ja" : "Nein, " + one.name(), one == hero ? Board.Look.MAIN : Board.Look.SECOND, () -> {
+      app.tick();
+      if (changes != app.session().characterChanges()) return;
       waiting = null;
       plays(one);
-      then.run();
+      if (app.hero() == one && !app.session().roster().isOpen()) then.run();
       app.refresh();
     }));
     board.gap(6);

@@ -50,7 +50,8 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       Map.entry("Belt", GearCheck.Place.BELT), Map.entry("Amulet", GearCheck.Place.AMULET), Map.entry("Ring 1", GearCheck.Place.RING), Map.entry("Ring 2", GearCheck.Place.RING2),
       Map.entry("Flask 1", GearCheck.Place.LIFE_FLASK), Map.entry("Flask 2", GearCheck.Place.MANA_FLASK), Map.entry("Charm 1", GearCheck.Place.CHARM),
       Map.entry("Weapon 1 Swap", GearCheck.Place.WEAPON2), Map.entry("Weapon 2 Swap", GearCheck.Place.OFFHAND2), Map.entry("Weapon 1 Set 3", GearCheck.Place.WEAPON3), Map.entry("Weapon 2 Set 3", GearCheck.Place.OFFHAND3),
-      Map.entry("Ring 3", GearCheck.Place.RING3), Map.entry("Charm 2", GearCheck.Place.CHARM2), Map.entry("Charm 3", GearCheck.Place.CHARM3));
+      Map.entry("Ring 3", GearCheck.Place.RING3), Map.entry("Charm 2", GearCheck.Place.CHARM2), Map.entry("Charm 3", GearCheck.Place.CHARM3),
+      Map.entry("Charm 4", GearCheck.Place.CHARM4), Map.entry("Charm 5", GearCheck.Place.CHARM5), Map.entry("Charm 6", GearCheck.Place.CHARM6));
 
   static boolean isCode(String text) {
     if (text == null) return false;
@@ -314,17 +315,23 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
   private static void gear(String xml, Bases bases, Map<GearCheck.Place, Item> gear, Set<GearCheck.Place> empty, Set<GearCheck.Place> broken) {
     var texts = new HashMap<String, String>();
     for (var item : all(xml, "Item")) texts.put(attributes(item[0]).getOrDefault("id", ""), plain(item[1].replaceAll("<[^>]*>", "")));
+    var ids = new EnumMap<GearCheck.Place, String>(GearCheck.Place.class);
     for (var slot : all(chosen(xml, "Items", "activeItemSet", "ItemSet"), "Slot")) {
       var values = attributes(slot[0]);
       var place = SLOTS.get(values.getOrDefault("name", ""));
       if (place == null) continue;
       String id = values.getOrDefault("itemId", "");
-      var item = texts.containsKey(id) ? item(texts.get(id), bases) : null;
-      if (item != null && !item.name().isEmpty()) {
-        gear.put(place, item);
-        empty.remove(place);
-        broken.remove(place);
-      } else if (!gear.containsKey(place)) (id.equals("0") ? empty : broken).add(place);
+      if (id.equals("0")) {
+        if (!ids.containsKey(place)) empty.add(place);
+        continue;
+      }
+      empty.remove(place);
+      String other = ids.putIfAbsent(place, id);
+      var item = !id.isEmpty() && texts.containsKey(id) ? item(texts.get(id), bases) : null;
+      if (other != null && !other.equals(id) || item == null || item.name().isEmpty()) {
+        gear.remove(place);
+        broken.add(place);
+      } else if (!broken.contains(place)) gear.put(place, item);
     }
   }
 
@@ -347,7 +354,7 @@ record Snapshot(String type, String ascendancy, int level, Set<Integer> nodes, M
       else {
         if (out.size() < 4 && !out.contains("--------")) out.add("--------");
         switch (key) {
-          case "Armour", "Evasion", "Energy Shield", "Sockets", "Item Level" -> out.add(line);
+          case "Armour", "Evasion", "Energy Shield", "Sockets", "Item Level", "Charm Slots" -> out.add(line);
           case "LevelReq" -> {
             if (number(line.substring(colon + 2)) > 0) out.add("Requires: Level " + line.substring(colon + 2));
           }

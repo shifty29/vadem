@@ -491,6 +491,16 @@ final class HeroTab {
     window.sizeLink();
     boolean canCopy = app.settings().mayReadItems();
     var worn = Stream.of(GearCheck.Place.values()).filter(p -> own.worn(p) != null && app.gearCheck().bases().of(own.worn(p)) != null).toList();
+    if (own.canUndoCapture() && app.canAssignCopy() && !app.session().roster().isOpen()) {
+      var owner = app.hero();
+      int changes = app.session().characterChanges();
+      board.link("Letzte Erfassung zurücknehmen", window.then(() -> {
+        app.tick();
+        if (app.hero() != owner || app.session().characterChanges() != changes || !app.canAssignCopy()) return;
+        if (own.undoCapture()) app.messages().done("Erfassung zurückgenommen. Spätere Änderungen bleiben erhalten.");
+        else app.messages().hint("Rücknahme nicht möglich. Prüfe die Hände, den Gürtel und die Speicherhinweise.");
+      }));
+    }
     if (!canCopy && own.takenAt() == 0 && worn.isEmpty()) {
       gearQuestion();
       board.link("Charakter einlesen", () -> window.show(GuideWindow.Tab.HERO, GuideWindow.IMPORT));
@@ -503,7 +513,10 @@ final class HeroTab {
     }
     var missing = app.advice().missing();
     var bare = app.advice().barePlaces();
-    var slots = Stream.of(GearCheck.Place.values()).filter(p -> worn.contains(p) || bare.contains(p) || missing.contains(p)).toList();
+    int charms = own.charmLimit();
+    var slots = Stream.of(GearCheck.Place.values()).filter(p -> worn.contains(p) || bare.contains(p) || missing.contains(p)
+        || GearCheck.Place.CHARMS.contains(p) && GearCheck.Place.CHARMS.indexOf(p) < charms
+        || p.isOffhand() && own.isBare(p) && own.worn(p.otherHand()) != null && own.leavesHandFree(own.worn(p.otherHand()))).toList();
     board.text("Wähle einen Platz für den Vergleich.", 13, false, Theme.TEXT);
     board.gap(5);
     board.slots(slots.stream().map(this::slot).toList());
@@ -612,7 +625,7 @@ final class HeroTab {
         case OFFHAND -> "Prüfe, was zur Hauptwaffe passt. Zum Bogen passt ein Köcher, für eine freie Hand kommt ein Schild infrage.";
         case BOOTS -> app.tiers().boots(level());
         case LIFE_FLASK, MANA_FLASK -> app.tiers().flask(level());
-        case CHARM -> "Prüfe die Charm-Plätze am Gürtel. Ein passender Charm schützt bei bestimmten Zuständen.";
+        case CHARM, CHARM2, CHARM3, CHARM4, CHARM5, CHARM6 -> "Prüfe die Charm-Plätze am Gürtel. Ein passender Charm schützt bei bestimmten Zuständen.";
         default -> "Prüfe zuerst Beute und Truhe auf Leben und Resistenzen. " + app.tiers().act(app.route().act()).resistance();
       };
       board.part("Gesucht", aim);
@@ -620,7 +633,14 @@ final class HeroTab {
     if (app.settings().mayReadItems()) board.part("", app.keys().howTo() + " Danach „Trage ich“ wählen.");
     board.link(empty ? "Wieder als unbekannt markieren" : "Hier trage ich nichts", () -> window.forHero(() -> {
       if (empty) own.wear(place, null);
-      else own.wearAll(java.util.Collections.singletonMap(place, null));
+      else {
+        var parts = java.util.Collections.<GearCheck.Place, Item>singletonMap(place, null);
+        if (own.plan(parts).conflicts().isEmpty()) own.wearAll(parts);
+        else {
+          app.messages().hint("Prüfe die betroffenen Plätze unter „Mehrere Teile erfassen“.");
+          app.refresh();
+        }
+      }
     }));
     window.askWhoPlays();
   }
@@ -656,7 +676,13 @@ final class HeroTab {
         board.fact(finding.icon(), finding.text(), finding.verdict() == GearCheck.Verdict.BAD ? Theme.WARN : Theme.TEXT);
       }
       board.gap(9);
-      board.buttons(List.of(new Board.Button("Trage ich nicht mehr", Board.Look.SECOND, () -> window.forHero(() -> own.wear(place, null)))));
+      board.buttons(List.of(new Board.Button("Trage ich nicht mehr", Board.Look.SECOND, () -> window.forHero(() -> {
+        if (own.plan(java.util.Collections.singletonMap(place, null)).conflicts().isEmpty()) own.wear(place, null);
+        else {
+          app.messages().hint("Prüfe die betroffenen Plätze unter „Mehrere Teile erfassen“.");
+          app.refresh();
+        }
+      }))));
       window.askWhoPlays();
       board.endPanel();
     }

@@ -287,9 +287,29 @@ final class Item {
     return total;
   }
 
-  /** Plätze für Charms, die ein Belt mitbringt, 0, wenn nichts dasteht. */
-  int charmSlots() {
-    return (int) Math.max(sum("^Charm Slots: (\\d+)"), sum("^Has (\\d+) Charm Slots?\\b"));
+  private static final Pattern CHARM_LIMIT = Pattern.compile("^(Charm Slots: |Has |\\+)(\\d{1,3})( Charm Slots?)?(?: \\([^)]*\\))*$");
+
+  /** Die Kopfzeile enthält die Summe bereits. Fehlende oder widersprüchliche Angaben bleiben unbekannt. */
+  int charmLimit() {
+    int total = -1;
+    int base = -1;
+    int extra = 0;
+    for (String line : lines) {
+      if (line.equals("Cannot use Charms")) return 0;
+      var match = CHARM_LIMIT.matcher(line);
+      if (!match.matches()) continue;
+      int n = Integer.parseInt(match.group(2));
+      if (match.group(1).equals("Charm Slots: ")) {
+        if (total >= 0 && total != n) return -1;
+        total = n;
+      } else if (match.group(3) != null) {
+        if (match.group(1).equals("+")) extra += n;
+        else if (base >= 0 && base != n) return -1;
+        else base = n;
+      }
+    }
+    if (base >= 0 && total >= 0 && total != base + extra) return -1;
+    return total >= 0 ? total : base >= 0 ? base + extra : -1;
   }
 
   /** Runic Ward, die Verteidigung, die es seit 1.0 zusätzlich gibt. */
@@ -312,7 +332,7 @@ final class Item {
 
   /** Ist es genau dasselbe Teil, vielleicht mit einer anderen Rune oder besserer Qualität? */
   boolean isSamePiece(Item other) {
-    return !name.isEmpty() && name.equals(other.name) && baseLine.equals(other.baseLine) && rarity.equals(other.rarity) && own().equals(other.own()) && (!own().isEmpty() || text.equals(other.text));
+    return !name.isEmpty() && name.equals(other.name) && baseLine.equals(other.baseLine) && rarity.equals(other.rarity) && charmLimit() == other.charmLimit() && own().equals(other.own()) && (!own().isEmpty() || text.equals(other.text));
   }
 
   /** Die Zeilen, die zum Teil selbst gehören: alles nach dem Item Level, was keine Rune ist. */

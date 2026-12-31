@@ -1,7 +1,8 @@
 package vadem;
 
-import java.util.LinkedHashMap;
 import java.util.Collection;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -9,6 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import vadem.GearCheck.Place;
 
 /**
  * Was Vadem über den gespielten Charakter weiß und nicht im Log steht: Ausrüstung, Skills, sein Ziel im Passivbaum. Es
@@ -16,7 +18,7 @@ import java.util.stream.Stream;
  */
 final class Belongings {
   /** Womit alle Einträge beginnen, die zu einem Charakter gehören. Bis zum ersten Levelaufstieg nennt das Spiel keinen Namen, dann ziehen sie um. */
-  static final List<String> KINDS = List.of("teil.", "waffe.", "fokus.", "saetze.", "ziel.", "skills.", "gems.", "gemstufen.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.", "seit.");
+  static final List<String> KINDS = List.of("teil.", "waffe.", "fokus.", "saetze.", "ziel.", "skills.", "gems.", "gemstufen.", "eingelesen.", "code.", "gezeigt.", "build.", "vorher.", "werte.", "davor.", "rest.", "seit.", "erfasst.");
   /** Steht in den Einstellungen für einen Zeilenumbruch, weil dort jede Zeile ein eigener Eintrag ist. */
   private static final String LINE_END = " ¶ ";
   private static final Pattern OLD_NOTE = Pattern.compile(" ¶ \\s*Note:[^¶\t]*(?= ¶ |\t|$)");
@@ -65,10 +67,12 @@ final class Belongings {
   /** Was der Charakter dort trägt, soweit es bekannt ist, sonst null. Neben einer Waffe für zwei Hände zählt in der zweiten nichts. */
   Item worn(GearCheck.Place place) {
     var item = saved(place);
-    return place.isOffhand() && item != null && !gearCheck.fits(saved(place.otherHand()), item, passives()) ? null : item;
+    if (!place.isOffhand() || item == null) return item;
+    var weapon = saved(place.otherHand());
+    return weapon == null || gearCheck.fits(weapon, item, passives()) ? item : null;
   }
 
-  private Item saved(GearCheck.Place place) {
+  Item saved(GearCheck.Place place) {
     String text = settings.get(key(place), "");
     return text.isEmpty() || text.equals(NOTHING) ? null : new Item(text.replace(LINE_END, "\n"));
   }
@@ -90,22 +94,37 @@ final class Belongings {
    * Merkt sich ein Teil an einem Platz, null macht ihn unbekannt. Eine andere Waffe ersetzt auch die von Hand
    * gewählte Art. Was nicht mehr in die andere Hand passt, trägt der Charakter nicht mehr, und was dort jetzt ist, weiß Vadem nicht.
    */
-  void wear(GearCheck.Place place, Item item) {
-    shift(place, item);
-    if (place == GearCheck.Place.WEAPON) settings.forget("waffe." + name());
-    settings.set(key(place), item == null ? "" : line(item));
-    settings.set(shownKey(place), item == null ? 0 : level());
-    var offhand = place.isOffhand() ? place : place.otherHand();
-    if (offhand != null && saved(offhand) != null && worn(offhand) == null) settings.forget(key(place.otherHand()));
-    changed.run();
+  boolean wear(Place place, Item item) {
+    var changes = new LinkedHashMap<String, String>();
+    var lost = item == null ? null : displaced(place, item);
+    if (!values().isEmpty()) {
+      var since = new LinkedHashMap<>(numbers(settings.get("seit." + name(), "")));
+      adjust(since, place, item, lost);
+      changes.put("seit." + name(), numbers(since));
+    }
+    if (place == Place.WEAPON) changes.put("waffe." + name(), null);
+    changes.put(key(place), item == null ? "" : line(item));
+    changes.put(shownKey(place), item == null ? "0" : "" + level());
+    if (lost != null) {
+      changes.put(key(place.otherHand()), null);
+      changes.put(shownKey(place.otherHand()), null);
+    }
+    protectLater(changes, place);
+    return apply(changes);
   }
 
-  /** Ändert die eingelesenen Attribute und den Spirit um das, was dieser Wechsel ausmacht. */
-  private void shift(GearCheck.Place place, Item next) {
-    if (values().isEmpty()) return;
-    var since = new LinkedHashMap<>(numbers(settings.get("seit." + name(), "")));
-    adjust(since, place, next, next == null ? null : displaced(place, next));
-    settings.set("seit." + name(), numbers(since));
+  GearPlan plan(Map<Place, Item> parts) {
+    return new GearPlan(this, gearCheck, passives(), parts);
+  }
+
+  int charmLimit() {
+    return GearPlan.capacity(worn(Place.BELT), isBare(Place.BELT), passives());
+  }
+
+  private boolean apply(Map<String, String> changes) {
+    if (!settings.change(changes)) return false;
+    changed.run();
+    return true;
   }
 
   private void adjust(Map<String, Integer> since, GearCheck.Place place, Item next, Item lost) {
@@ -119,8 +138,8 @@ final class Belongings {
     }
   }
 
-  /** Ein bestätigter Satz kompatibler Teile. Null heißt ausdrücklich leer. Ausgelassene Plätze und der PoB-Stand bleiben erhalten. */
-  void wearAll(Map<GearCheck.Place, Item> parts) {
+  /** Null heißt ausdrücklich leer. Ausgelassene Plätze bleiben erhalten. */
+  private Map<String, String> equipment(Map<Place, Item> parts) {
     var changes = new LinkedHashMap<String, String>();
     var since = new LinkedHashMap<>(numbers(settings.get("seit." + name(), "")));
     for (var entry : parts.entrySet()) {
@@ -129,11 +148,88 @@ final class Belongings {
       adjust(since, place, item, null);
       changes.put(key(place), item == null ? NOTHING : line(item));
       changes.put(shownKey(place), "" + level());
-      if (place == GearCheck.Place.WEAPON) changes.put("waffe." + name(), null);
+      if (place == Place.WEAPON) changes.put("waffe." + name(), null);
     }
     if (!values().isEmpty()) changes.put("seit." + name(), numbers(since));
-    settings.change(changes);
-    changed.run();
+    return changes;
+  }
+
+  boolean wearAll(Map<Place, Item> parts) {
+    var changes = equipment(parts);
+    for (var place : parts.keySet()) protectLater(changes, place);
+    return apply(changes);
+  }
+
+  private String history() {
+    return "erfasst." + name() + ".";
+  }
+
+  private void clearCapture(Map<String, String> changes) {
+    for (String key : settings.keys()) if (key.startsWith(history())) changes.put(key, null);
+  }
+
+  private void remember(Map<String, String> changes, String entry, String key) {
+    changes.put(history() + entry, mark(settings.get(key, null)));
+  }
+
+  boolean capture(Map<Place, Item> parts) {
+    if (parts.isEmpty() || !plan(parts).conflicts().isEmpty()) return false;
+    var changes = equipment(parts);
+    if (changes.entrySet().stream().allMatch(e -> java.util.Objects.equals(e.getValue(), settings.get(e.getKey(), null)))) return true;
+    clearCapture(changes);
+    for (var place : parts.keySet()) {
+      remember(changes, place.name(), key(place));
+      remember(changes, "level." + place.name(), shownKey(place));
+    }
+    if (parts.containsKey(Place.WEAPON)) remember(changes, "art", "waffe." + name());
+    remember(changes, "werte", "seit." + name());
+    return apply(changes);
+  }
+
+  /** Eine spätere Einzeländerung schützt auch die zugehörige Hand oder die zum Gürtel gehörenden Charms. */
+  private void protectLater(Map<String, String> changes, Place place) {
+    if (!canUndoCapture()) return;
+    changes.put(history() + "werte", null);
+    if (place.mainHand() == Place.WEAPON) changes.put(history() + "art", null);
+    for (var p : Place.values()) {
+      boolean hands = place.mainHand() != null && place.mainHand() == p.mainHand();
+      boolean belt = (place == Place.BELT || Place.CHARMS.contains(place)) && (p == Place.BELT || Place.CHARMS.contains(p));
+      if (place == p || hands || belt) {
+        changes.put(history() + p.name(), null);
+        changes.put(history() + "level." + p.name(), null);
+      }
+    }
+  }
+
+  boolean canUndoCapture() {
+    return Stream.of(Place.values()).anyMatch(p -> settings.get(history() + p.name(), null) != null);
+  }
+
+  private String original(String entry) {
+    String value = settings.get(history() + entry, "-");
+    return value.startsWith("+") ? value.substring(1) : null;
+  }
+
+  boolean undoCapture() {
+    var changes = new LinkedHashMap<String, String>();
+    var parts = new EnumMap<Place, Item>(Place.class);
+    var since = new LinkedHashMap<>(numbers(settings.get("seit." + name(), "")));
+    for (var p : Place.values()) {
+      if (settings.get(history() + p.name(), null) == null) continue;
+      String old = original(p.name());
+      var item = old == null || old.isEmpty() || old.equals(NOTHING) ? null : new Item(old.replace(LINE_END, "\n"));
+      parts.put(p, item);
+      adjust(since, p, item, null);
+      if (item == null && !NOTHING.equals(old) && applies(p)) since.put(UNSURE, 1);
+      changes.put(key(p), old);
+      changes.put(shownKey(p), original("level." + p.name()));
+    }
+    if (parts.isEmpty() || !plan(parts).conflicts().isEmpty()) return false;
+    if (settings.get(history() + "art", null) != null) changes.put("waffe." + name(), original("art"));
+    if (settings.get(history() + "werte", null) != null) changes.put("seit." + name(), original("werte"));
+    else if (!values().isEmpty()) changes.put("seit." + name(), numbers(since));
+    clearCapture(changes);
+    return apply(changes);
   }
 
   private static int amount(Item item, String key) {
@@ -175,8 +271,10 @@ final class Belongings {
 
   void changeWeapon(int step, String current) {
     var names = tiers.weapons();
-    settings.set("waffe." + name(), names.get(Math.floorMod(names.indexOf(current) + step, names.size())));
-    changed.run();
+    var changes = new LinkedHashMap<String, String>();
+    changes.put("waffe." + name(), names.get(Math.floorMod(names.indexOf(current) + step, names.size())));
+    changes.put(history() + "art", null);
+    apply(changes);
   }
 
   // ---------- Passivbaum ----------
@@ -252,7 +350,7 @@ final class Belongings {
   // ---------- Aus Path of Building ----------
 
   /** Übernimmt, was der Plan nennt, und merkt sich, was vorher dastand. code ist der eingefügte Text, aus dem der Plan kommt, rest gehört zu {@link #rest}. */
-  void take(Importer.Plan plan, String code, Map<String, Integer> rest) {
+  boolean take(Importer.Plan plan, String code, Map<String, Integer> rest) {
     int level = plan.code().level();
     var changes = new LinkedHashMap<String, String>();
     plan.gear().forEach((place, item) -> changes.put(key(place), line(item)));
@@ -260,7 +358,8 @@ final class Belongings {
     if (plan.gear().containsKey(GearCheck.Place.WEAPON)) changes.put("waffe." + name(), null);
     for (var place : plan.gear().keySet()) changes.put(shownKey(place), "" + level);
     // Trägt er dort noch genau das, was der Code nennt, ist auch das jetzt wieder aktuell.
-    if (plan.codeWins()) for (var place : plan.code().gear().keySet()) changes.put(shownKey(place), "" + level);
+    if (plan.codeWins()) for (var place : plan.code().gear().keySet())
+      if (!plan.held().contains(place)) changes.put(shownKey(place), "" + level);
     if (plan.skills() != null) {
       changes.put("gems." + name(), line(plan.skills()));
       var sets = new LinkedHashMap<>(plan.code().sets());
@@ -285,7 +384,7 @@ final class Belongings {
       changes.put("werte." + name(), numbers(values));
       changes.put("rest." + name(), numbers(rest));
       boolean partial = plan.code().gear().isEmpty() && plan.bare().isEmpty() && knowsAnyPiece()
-          || !plan.code().broken().isEmpty() || !plan.codeWins() && !plan.texts(Importer.Kind.KEPT).isEmpty();
+          || !plan.code().broken().isEmpty() || !plan.held().isEmpty() || !plan.codeWins() && !plan.texts(Importer.Kind.KEPT).isEmpty();
       changes.put("seit." + name(), partial ? numbers(Map.of("Ausrüstung", 1, UNSURE, 1)) : null);
     } else if (!values().isEmpty() && (!plan.gear().isEmpty() || !plan.bare().isEmpty() || plan.skills() != null)) {
       // Ein Import ohne neue Rechnung darf die alten DPS nicht auf die neuen Teile übertragen.
@@ -297,10 +396,11 @@ final class Belongings {
     changes.put("eingelesen." + name(), "" + level);
     changes.put("code." + name(), digest(code));
     var all = new LinkedHashMap<String, String>();
+    clearCapture(all);
     for (String key : backups()) all.put(key, null);
     changes.forEach((key, value) -> all.put(before(key), mark(settings.get(key, null)) + "\t" + mark(value)));
     all.putAll(changes);
-    settings.change(all);
+    return settings.change(all);
   }
 
   // Vor dem Einlesen: Unter „vorher.“ steht zu jeder Änderung der alte und der neue Wert, ein Minus für nichts.
@@ -322,15 +422,16 @@ final class Belongings {
   }
 
   /** Stellt wieder her, was vor dem letzten Einlesen dastand. Was danach noch einmal geändert wurde, bleibt, wie es jetzt ist. */
-  void undo() {
+  boolean undo() {
     var changes = new LinkedHashMap<String, String>();
+    clearCapture(changes);
     for (String key : backups()) {
       changes.put(key, null);
       String[] values = settings.get(key, "").split("\t", 2);
       String target = key.substring(("vorher." + name() + ".").length()).replaceFirst("\\.\\*", Matcher.quoteReplacement("." + name()));
       if (values.length == 2 && values[1].equals(mark(settings.get(target, null)))) changes.put(target, values[0].equals("-") ? null : values[0].substring(1));
     }
-    settings.change(changes);
+    return settings.change(changes);
   }
 
   // ---------- Von Path of Building gerechnet ----------

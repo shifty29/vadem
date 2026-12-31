@@ -89,7 +89,7 @@ record WeaponViews(List<Row> rows, Row selected, Row tip, Place primary) {
         boolean lessHit = delta != null && delta.after().result() < delta.before().result();
         boolean usable = skill != null && (main.focus.isEmpty() || skill.hit(app, hand, null, null) != null);
         upgrade = gain > 0 && usable && !minus && !unclear && !lessHit && own.level() > 0;
-        summary = (gain > 0 ? "+" : "") + gain + " Waffen-DPS";
+        summary = gain == 0 ? "Waffen-DPS gleich" : (gain > 0 ? "+" : "") + gain + " Waffen-DPS";
         if (gain > 0 && (minus || lessHit)) summary += " · mit Verlust";
         else if (gain > 0 && !upgrade) summary += " · prüfen";
       } else {
