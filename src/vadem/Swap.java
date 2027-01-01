@@ -36,6 +36,10 @@ final class Swap {
   private final List<Item> gone;
   /** Was der Charakter danach außer dem neuen Teil noch trägt. */
   private final Map<GearCheck.Place, Item> rest = new LinkedHashMap<>();
+  private final Map<GearCheck.Place, Item> disabled = new LinkedHashMap<>();
+  private final Map<String, Integer> current = new LinkedHashMap<>();
+  private final GearCheck.Place hand;
+  private final List<Effect> followUps = new ArrayList<>();
   private final List<Effect> effects = new ArrayList<>();
   /** Stärke, Geschick und Intelligenz, die das neue Teil verlangt. */
   private final Map<String, Integer> needs;
@@ -49,15 +53,16 @@ final class Swap {
     own = app.own();
     var now = own.worn(place);
     var lost = own.displaced(place, next);
-    gone = Stream.of(now, lost).filter(i -> i != null).toList();
-    var hand = place.mainHand() == null ? app.advice().weaponChoice().place() : place.mainHand();
+    gone = Stream.of(now, lost).filter(i -> i != null && !i.isIgnored()).toList();
+    hand = place.mainHand() == null ? Stream.of(GearCheck.Place.values()).filter(p -> p.isWeapon() && own.applies(p)).findFirst().orElse(null) : place.mainHand();
     for (var p : GearCheck.Place.values()) {
       if (p == place || lost != null && p == place.otherHand()) continue;
       if (p.mainHand() != null && p.mainHand() != hand) continue;
       var item = own.worn(p);
-      if (item != null) rest.put(p, item);
+      if (item != null && !item.isIgnored()) rest.put(p, item);
     }
     needs = app.gearCheck().bases().needs(next);
+    for (String name : ATTRIBUTES.keySet()) current.put(name, read(name));
     isWearable = next.lacks().isEmpty() && (own.level() == 0 || next.level() <= own.level()) && needs.keySet().stream().allMatch(n -> now(n) == null || now(n) - lost(n) >= needs.get(n));
   }
 
@@ -79,8 +84,11 @@ final class Swap {
     if (ATTRIBUTES.keySet().stream().anyMatch(n -> swap.lost(n) > 0 && app.own().isContradictory(n))) swap.note("pruefen", CONTRADICTION);
     int level = app.own().level();
     if (next.level() > level && level > 0) swap.stop("pruefen", "Ab Level " + next.level() + " tragbar, du bist " + level + ".");
+    swap.cascade();
     for (String name : ATTRIBUTES.keySet()) swap.check(name);
-    if (place.mainHand() != null && !swap.own.skills().isEmpty()) swap.skills();
+    swap.effects.addAll(swap.followUps);
+    swap.consequences();
+    if (!swap.own.skills().isEmpty()) swap.skills();
     swap.spirit();
     swap.resistances();
     swap.charms();
@@ -88,15 +96,18 @@ final class Swap {
   }
 
   private void skills() {
+    int affected = place.setMask();
+    for (var p : disabled.keySet()) affected |= p.setMask();
+    if (affected == 0) return;
     var rules = app.gems().rules;
     var masks = new LinkedHashMap<Integer, List<Bases.Base>>();
     var replacements = new LinkedHashMap<Integer, List<Bases.Base>>();
     for (String skill : own.skills().keySet()) {
       int enabled = WeaponChoice.enabled(own, skill);
-      if ((enabled & place.setMask()) == 0 || rules.requires(skill).isEmpty()) continue;
+      if ((enabled & affected) == 0 || rules.requires(skill).isEmpty()) continue;
       var before = masks.computeIfAbsent(enabled, mask -> app.advice().weapons(null, null, mask));
       if (before.isEmpty() || rules.conflicts(skill, before)) continue;
-      var after = replacements.computeIfAbsent(enabled, mask -> app.advice().weapons(place, next, mask));
+      var after = replacements.computeIfAbsent(enabled, mask -> app.advice().weapons(place, next, mask, disabled.keySet()));
       if (after.isEmpty() || rules.conflicts(skill, after))
         note("skill-gem", skill + " braucht " + rules.requires(skill) + ". Prüfe mit G, in welchem Waffensatz du den Skill nach dem Tausch einsetzen kannst.");
     }
@@ -121,11 +132,67 @@ final class Swap {
   }
 
   /** Wie viel der Charakter jetzt davon hat, null, wenn Vadem es nicht weiß. Was das Spiel beim Kopieren sagt, ist neuer als jede eingelesene Zahl. */
-  private Integer now(String name) {
+  private Integer read(String name) {
     Integer now = !own.applies(place) || own.isContradictory(name) ? null : own.now(name);
     if (now != null && now < lost(name)) return null;
     int need = needs.getOrDefault(name, 0);
     return now != null && need > 0 && (next.lacks().contains(name) ? now >= need : now < need) ? null : now;
+  }
+
+  private Integer now(String name) {
+    return current.get(name);
+  }
+
+  private int dropped(String name) {
+    return disabled.values().stream().mapToInt(i -> i.attribute(name)).sum();
+  }
+
+  /** Gleiche Ausgangswerte für eine ganze Runde. Jeder ausgefallene Platz verliert seine Boni genau einmal. */
+  private void cascade() {
+    if (!isWearable || ATTRIBUTES.keySet().stream().noneMatch(n -> lost(n) > next.attribute(n))) return;
+    var after = new LinkedHashMap<String, Integer>();
+    for (String n : ATTRIBUTES.keySet()) if (now(n) != null) after.put(n, now(n) - lost(n) + next.attribute(n));
+    var pending = new LinkedHashMap<>(rest);
+    // Ein anfangs tragbarer Fund kann die Voraussetzung für sich selbst verlieren.
+    pending.put(place, next);
+    while (!pending.isEmpty()) {
+      var removed = new LinkedHashMap<GearCheck.Place, Item>();
+      for (var entry : pending.entrySet()) {
+        var requirements = app.gearCheck().bases().needs(entry.getValue());
+        for (var value : after.entrySet()) {
+          String n = value.getKey();
+          int need = requirements.getOrDefault(n, 0);
+          if (need <= value.getValue() || need > now(n)) continue;
+          removed.put(entry.getKey(), entry.getValue());
+          if (entry.getKey() == place)
+            followUps.add(new Effect("attribute", "Dem Fund selbst fehlen dann " + about() + (need - value.getValue()) + " " + attribute(n) + ". Auch seine Boni fallen weg.", "", true));
+          else if (!disabled.isEmpty() || !entry.equals(hungry(n)))
+            followUps.add(new Effect("attribute", name(entry) + " fällt aus. " + (own.isExact() ? "" : "Etwa ") + value.getValue() + " statt " + need + " " + attribute(n) + ".", "", true));
+          break;
+        }
+      }
+      if (removed.isEmpty()) break;
+      pending.keySet().removeAll(removed.keySet());
+      disabled.putAll(removed);
+      after.replaceAll((n, value) -> value - removed.values().stream().mapToInt(i -> i.attribute(n)).sum());
+    }
+  }
+
+  private void consequences() {
+    if (disabled.isEmpty()) return;
+    for (var n : ATTRIBUTES.keySet()) {
+      int loss = dropped(n);
+      if (loss <= 0) continue;
+      if (now(n) == null) {
+        note("attribute", "Mit den ausgefallenen Teilen verlierst du weitere " + loss + " " + attribute(n) + ". Prüfe mit C, was noch funktioniert.");
+        continue;
+      }
+      int before = now(n) - lost(n) + next.attribute(n);
+      int after = before - loss;
+      int skill = skillNeed(n, needOf(hungry(n), n));
+      if (before >= skill && after < skill)
+        stop("skill-gem", "Ein Skill oder Support Gem braucht " + skill + " " + attribute(n) + ". Nach den Ausfällen bleiben " + about() + after + ".");
+    }
   }
 
   private void check(String name) {
@@ -194,7 +261,11 @@ final class Swap {
       int after = now - less;
       if (after >= most) return;
       if (skill && after >= need) stop("attribute", "Danach hast du " + about() + after + " " + what + ". Ein Skill oder Support Gem braucht " + all + " und fällt dann aus.", wayOut(name, all - after, isWearable));
-      else stop("attribute", "Danach hast du " + about() + after + " " + what + (now < need ? ", noch weniger als jetzt" : "") + ". " + name(hungry) + " braucht " + need + (now < need ? "." : " und wirkt dann nicht mehr."), wayOut(name, need - after, isWearable));
+      else {
+        String extra = skill ? " Ein Skill oder Support Gem braucht sogar " + all + "." : "";
+        stop("attribute", "Danach hast du " + about() + after + " " + what + (now < need ? ", noch weniger als jetzt" : "") + ". " + name(hungry) + " braucht " + need + (now < need ? "." : " und wirkt dann nicht mehr.") + extra,
+            wayOut(name, most - after, isWearable));
+      }
     } else if (most > 0) note("attribute", less + " " + what + " weniger. " + (skill ? "Ein Skill oder Support Gem braucht " + all : name(hungry) + " braucht " + need) + ". Ob es noch reicht, zeigt Taste C.");
     else if (less >= NOTABLE) note("attribute", less + " " + what + " weniger. Sieh danach nach, ob noch alle Skills und Support Gems gehen.");
   }
@@ -207,7 +278,7 @@ final class Swap {
   /** „einem Attribute-Punkt im Passivbaum oder einer Lesser Adept Rune im neuen Teil“ */
   private String remedies(String name, int missing, boolean worn) {
     int points = Math.ceilDiv(missing, ATTRIBUTE_POINT);
-    String socket = worn && next.hasFreeSocket() ? "im neuen Teil" : rest.entrySet().stream().filter(e -> e.getValue().hasFreeSocket()).map(e -> "im freien Platz (" + e.getKey().title + ")").findFirst().orElse(null);
+    String socket = worn && !disabled.containsKey(place) && next.hasFreeSocket() ? "im neuen Teil" : rest.entrySet().stream().filter(e -> !disabled.containsKey(e.getKey()) && e.getValue().hasFreeSocket()).map(e -> "im freien Platz (" + e.getKey().title + ")").findFirst().orElse(null);
     var rune = socket == null ? null : app.tiers().runes(name, own.level()).stream().filter(r -> r.amount() >= missing).findFirst().orElse(null);
     return (points == 1 ? "einem Attribute-Punkt" : points + " Attribute-Punkten") + " im Passivbaum" + (rune == null ? "" : " oder einer " + rune.name() + " " + socket);
   }
@@ -224,26 +295,44 @@ final class Swap {
 
   // ---------- Spirit, Resistenzen, Charms ----------
 
+  private Stream<Item> losses() {
+    return Stream.concat(gone.stream(), disabled.values().stream());
+  }
+
   private void spirit() {
-    int less = gone.stream().mapToInt(Item::spirit).sum() - next.spirit();
+    int less = losses().mapToInt(Item::spirit).sum() - next.spirit();
     if (less <= 0) return;
     Integer free = own.applies(place) ? own.now("SpiritUnreserved") : null;
+    Integer total = own.now("Spirit");
+    if (free != null && (total != null && (free > total || total < less) || free < 0)) {
+      note("spirit", "Die Spirit-Werte passen nicht zusammen. Prüfe mit G, wie viel Spirit frei ist.");
+      return;
+    }
     if (free == null) note("spirit", less + " Spirit weniger. Braucht ein dauerhafter Skill davon etwas, geht er aus.");
-    else if (free < less) stop("spirit", "Danach fehlen dir " + about() + (less - Math.max(0, free)) + " Spirit. Ein dauerhafter Skill geht dann aus.");
+    else if (free < less) stop("spirit", "Danach fehlen dir " + about() + (less - free) + " Spirit. Ein dauerhafter Skill geht dann aus.");
   }
 
   /** Bei lückenhaften Daten vor einem Boss nur den Verlust nennen. Sonst das Unterschreiten des Richtwerts prüfen. */
   private void resistances() {
     var advice = app.advice();
     var boss = app.route().nearBoss();
-    boolean known = advice.knowsResistances();
-    if (!known && boss == null) return;
+    boolean known = own.applies(place) && advice.knowsResistances();
+    if (!known && boss == null && disabled.isEmpty() && gone.size() < 2) return;
     int wanted = advice.wantedResistance();
+    String alternative = null;
     for (String[] element : GearCheck.ELEMENTS) {
       if (element[1].equals("Chaos")) continue;
-      int change = next.resistance(element[0]) - gone.stream().mapToInt(i -> i.resistance(element[0])).sum();
-      int now = place.mainHand() == null ? advice.resistance(element) : advice.resistance(element, place.mainHand());
+      int change = next.resistance(element[0]) - losses().mapToInt(i -> i.resistance(element[0])).sum();
       if (change >= 0) continue;
+      int now = advice.resistance(element, hand);
+      if (alternative == null && (boss != null && boss.get("check").contains(element[1]) || !disabled.isEmpty() || gone.size() > 1)
+          && (!known || now + change < wanted)) {
+        alternative = advice.replaceResistance(element);
+      }
+      if ((!known || now < wanted) && (!disabled.isEmpty() || gone.size() > 1) && (boss == null || !boss.get("check").contains(element[1]))) {
+        note(element[2], "Zusammen verlierst du " + -change + " Prozentpunkte " + element[1] + "-Resistenz. Prüfe den Gesamtwert mit C.");
+        continue;
+      }
       if (boss != null && boss.get("check").contains(element[1]) && (!known || now < wanted)) {
         note(element[2], "Für " + boss.title().replace(" töten", "") + " verlierst du " + -change + " Prozentpunkte " + element[1] + "-Resistenz. Prüfe den Gesamtwert mit C.");
         continue;
@@ -251,6 +340,7 @@ final class Swap {
       if (!known || now < wanted || now + change >= wanted) continue;
       note(element[2], element[1] + "-Resistenz danach etwa " + (now + change) + " %. Gut sind hier " + wanted + " %.");
     }
+    if (alternative != null) note("pruefen", alternative);
   }
 
   private void charms() {

@@ -83,8 +83,12 @@ final class Advice {
   }
 
   List<Bases.Base> weapons(GearCheck.Place replace, Item next, int enabled) {
+    return weapons(replace, next, enabled, java.util.Set.of());
+  }
+
+  List<Bases.Base> weapons(GearCheck.Place replace, Item next, int enabled, java.util.Set<GearCheck.Place> disabled) {
     var lost = replace == null || own.displaced(replace, next) == null ? null : replace.otherHand();
-    return Stream.of(GearCheck.Place.values()).filter(p -> p != lost && (p.setMask() & enabled) != 0)
+    return Stream.of(GearCheck.Place.values()).filter(p -> p != lost && !disabled.contains(p) && (p.setMask() & enabled) != 0)
         .map(p -> p == replace ? next : own.worn(p)).filter(i -> i != null && !i.isIgnored() && !i.isUnidentified())
         .map(app.gearCheck().bases()::of).filter(b -> b != null && !b.kind().isEmpty()).toList();
   }
@@ -401,14 +405,27 @@ final class Advice {
         GearCheck.weaponComparison(item, best) + " Vergleiche mit G vor und nach dem Wechsel denselben Angriff.", ways, weak ? 100 : 40, true, null));
   }
 
+  private String salvage(String spare) {
+    String part = "Zerlege nur überzählige " + spare + " mit Qualität an der Salvage Bench. Das Teil geht dabei verloren.";
+    if (app.progress().hasBench()) return part;
+    return "Prüfe zuerst die Werkbank bei Renly im Clearfell Encampment. Ist sie gesperrt, bring ihm die Smithing Tools aus Ogham Village. " + part;
+  }
+
+  String armourQuality(GearCheck.Place place, Item item) {
+    if (!List.of(GearCheck.Place.BODY, GearCheck.Place.HELMET, GearCheck.Place.GLOVES, GearCheck.Place.BOOTS).contains(place)
+        || item.isIgnored() || item.isUnidentified() || item.quality() >= 20 || item.defence() <= 0 || item.has("^Corrupted$|^Mirrored$")) return "";
+    return "Qualität " + item.quality() + " %. Wenn du das Teil behältst, kannst du mit Armourer’s Scrap die Grundverteidigung verbessern. "
+        + "Das Material wird verbraucht. Fehlende Attribute und Resistenzen bleiben offen. " + salvage("Rüstungsteile");
+  }
+
   /** Nur die physische Komponente profitiert vom Schleifstein. Kein Schluss auf einen bestimmten Skill. */
   List<String> upgrades(Item item, Bases.Base base, boolean includeRune) {
     if (item.has("^Corrupted$|^Mirrored$") || item.isUnidentified() || !item.has("^Physical Damage:")
         || List.of("Wand", "Staff", "Sceptre").contains(base.kind()) || item.damage() <= 0) return List.of();
     var ways = new ArrayList<String>();
     if (item.quality() < 20) {
-      ways.add("Mit einem Schleifstein (Blacksmith’s Whetstone) erhöhst du die Qualität von aktuell " + item.quality() + " % und damit den physischen Schaden. Zerlege dafür überzählige Angriffswaffen mit Qualität an der Salvage Bench."
-          + (app.route().act() == 1 && !app.progress().hasBench() ? " Falls die Werkbank noch gesperrt ist, bring Renly die Smithing Tools aus Ogham Village." : ""));
+      ways.add("Ein Schleifstein (Blacksmith’s Whetstone) erhöht die Qualität von aktuell " + item.quality() + " % und damit den physischen Schaden. "
+          + "Der Stein wird verbraucht. " + salvage("Angriffswaffen"));
     }
     if (includeRune && item.hasFreeSocket()) ways.add("Freier Sockel. " + app.tiers().runeText("Waffe", level()));
     else if (item.sockets() == 0) ways.add("Für eine passende Rune kannst du mit einem Artificer’s Orb einen Sockel hinzufügen. Zerlege dafür übrig gebliebene Teile mit Sockeln.");
@@ -617,6 +634,17 @@ final class Advice {
       out.add(new Tip(maps ? Topic.GEAR : Topic.BOSS, element[2], element[1] + "-Resistenz erhöhen", ways.getFirst().replaceFirst(",.*", ""), why, ways, value * 2 >= good ? 65 : sure ? 90 : 72, true, null));
     }
     return found;
+  }
+
+  String replaceResistance(String[] element) {
+    for (var step : app.route().missedBonuses()) if (bonus(step, element[1]) > 0) {
+      var todo = app.route().todo(step);
+      return "Vor dem Wechsel: " + todo.section().name() + ", " + todo.title() + ". Der Bonus gibt dauerhaft +" + bonus(step, element[1]) + " % " + element[1] + "-Resistenz.";
+    }
+    var source = app.tiers().element(element[0]);
+    String ring = source != null && level() >= source.level() ? " oder bei " + act.mage() + " nach einem " + source.ring() : "";
+    return "Schau in " + town + " bei " + act.smith() + " nach Rüstung mit „to " + element[0] + " Resistance“" + ring
+        + ". Nichts dabei? Behalte das alte Teil und prüfe Beute und Truhe.";
   }
 
   /** Woher eine Resistenz kommt, das Beste für diesen Charakter zuerst. In der Stadt ist das der Händler. */

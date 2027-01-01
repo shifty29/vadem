@@ -22,6 +22,7 @@ final class ItemPage {
   private String last = "";
   /** Die Erklärung zur anderen Waffenart ist aufgeklappt. */
   private boolean more;
+  private boolean expanded;
   private Hero owner;
   private int characterChanges;
   private final LinkedHashMap<String, Place> pinned = new LinkedHashMap<>();
@@ -33,6 +34,7 @@ final class ItemPage {
     if (owner == app.hero() && characterChanges == app.session().characterChanges() && app.settings().mayReadItems()) return;
     characterChanges = app.session().characterChanges();
     owner = app.hero();
+    expanded = false;
     pinned.clear();
     target = lastTarget = null;
     copied = Copied.OTHER;
@@ -53,7 +55,9 @@ final class ItemPage {
         String note = views != null ? views.selected().title() + " · " + views.selected().summary() : places.stream().map(p -> {
           var worn = app.own().worn(p);
           if (worn != null && worn.text().equals(text)) return p.title + " · angelegt";
-          if (Swap.of(app, p, item).stream().anyMatch(Swap.Effect::stops)) return p.title + " · blockiert";
+          var risks = Swap.of(app, p, item);
+          if (risks.stream().anyMatch(Swap.Effect::stops)) return p.title + " · blockiert";
+          if (!risks.isEmpty()) return p.title + " · prüfen";
           if (worn == null) return p.title + (app.own().isBare(p) ? " · leer" : " · unbekannt");
           var deltas = changes(item, p);
           return p.title + " · " + (deltas.isEmpty() ? "Werte gleich" : deltas.getFirst().text());
@@ -62,7 +66,7 @@ final class ItemPage {
           copied = new Copied(Copied.Kind.ITEM, text);
           target = pinned.get(text);
           isAgain = false;
-          more = false;
+          more = expanded = false;
           window.show(GuideWindow.Tab.HERO, GuideWindow.ITEM);
         });
       }
@@ -113,14 +117,14 @@ final class ItemPage {
     }
     target = lastTarget;
     this.copied = copied;
-    more = false;
+    more = expanded = false;
   }
 
   /** Zeigt den letzten Gegenstand noch einmal, auch wenn danach etwas anderes in der Zwischenablage lag. Gelesen wird dafür nichts. */
   void showLast() {
     if (!last.isEmpty()) copied = new Copied(Copied.Kind.ITEM, last);
     target = lastTarget;
-    more = false;
+    more = expanded = false;
     isAgain = false;
   }
 
@@ -141,7 +145,7 @@ final class ItemPage {
 
   private void select(Item item, Place slot) {
     target = slot;
-    more = false;
+    more = expanded = false;
     if (!last.isEmpty() && item.text().equals(new Item(last).text())) lastTarget = slot;
     if (pinned.containsKey(item.text())) pinned.put(item.text(), slot);
   }
@@ -233,16 +237,16 @@ final class ItemPage {
         : !other && row.skill() != null && row.compatible();
     var result = app.gearCheck().check(item, base, level(), usable);
     var effects = item.isUnidentified() || item.isIgnored() ? Map.<GearCheck.Place, List<Swap.Effect>>of() : effects(item, places);
-    // Gibt es einen Platz, an dem nichts ausfällt, bleibt es beim guten Urteil. Welcher das ist, steht dann darunter.
+    // Nur ein bekannter Platz ohne offene Tauschfolge kann die Empfehlung tragen.
     var choices = places.stream().filter(p -> canWear(p, item)).toList();
-    boolean stops = choices.isEmpty() || !effects.isEmpty() && choices.stream().noneMatch(p -> isSafe(p, effects.get(p)));
+    boolean stops = choices.isEmpty() || !effects.isEmpty() && choices.stream().noneMatch(p -> isSafe(p, effects.get(p), item));
     // Kostet es etwas in der anderen Hand, ist ein grüner Haken zu viel versprochen.
     boolean costs = places.size() == 1 && (app.own().displaced(places.getFirst(), item) != null || mayCostHand(item, places.getFirst()));
     var verdict = result.verdict() == GearCheck.Verdict.GOOD && (costs || stops || item.isIgnored() || row != null && !row.upgrade()) ? GearCheck.Verdict.CHECK : result.verdict();
     board.card(new Board.Card(base.place(), item.name(), result.summary(), "", HeroTab.sign(verdict), HeroTab.color(verdict)), true, null);
     if (views != null && !item.isUnidentified()) selector(item, views);
     if (item.isIgnored()) board.fact("schlecht", "Du trägst es, aber es wirkt gerade nicht. " + (item.lacks().isEmpty() ? "Eine Anforderung ist nicht erfüllt." : "Es fehlt: " + String.join(", ", item.lacks().stream().map(l -> l.equals("Level") ? l : Swap.attribute(l)).toList()) + "."), Theme.WARN);
-    effects(effects);
+    effects(effects, item);
     if (other) otherKind(base, row == null ? ownKind() : kindAt(row.slot()));
     if (places.size() == 1) otherHand(item, places.getFirst());
     if (!item.isUnidentified()) for (var place : places) compare(item, place, places.size() > 1, usable, row);
@@ -252,7 +256,7 @@ final class ItemPage {
     for (var finding : result.findings()) {
       boolean isGood = finding.verdict() == GearCheck.Verdict.GOOD;
       if (isCompared && isGood && (told.contains(finding.icon()) || finding.icon().equals("ruestung"))) continue;
-      if (finding.text().equals(GearCheck.tooLow(item))) continue;
+      if (finding.text().equals(GearCheck.tooLow(item)) || finding.text().equalsIgnoreCase(result.summary() + ".")) continue;
       board.fact(finding.icon(), finding.text(), finding.verdict() == GearCheck.Verdict.BAD ? Theme.WARN : Theme.TEXT);
     }
     needs(item, places);
@@ -319,27 +323,41 @@ final class ItemPage {
   /** Was der Tausch an jedem Platz auslöst, an den das Teil passt. Leer, wenn der Charakter es schon trägt. */
   private Map<GearCheck.Place, List<Swap.Effect>> effects(Item item, List<GearCheck.Place> places) {
     var out = new LinkedHashMap<GearCheck.Place, List<Swap.Effect>>();
-    for (var place : places) if (app.own().worn(place) == null || !app.own().worn(place).isSamePiece(item)) out.put(place, Swap.of(app, place, item));
+    for (var place : places) {
+      var worn = app.own().worn(place);
+      if (worn == null || !worn.text().equals(item.text())) out.put(place, Swap.of(app, place, item));
+    }
     return out.size() < places.size() ? Map.of() : out;
   }
 
   /** Weiß Vadem, was dort steckt, und fällt durch den Tausch nichts aus? */
-  private boolean isSafe(GearCheck.Place place, List<Swap.Effect> effects) {
-    return (app.own().worn(place) != null || app.own().isBare(place)) && effects.stream().noneMatch(Swap.Effect::stops);
+  private boolean isSafe(GearCheck.Place place, List<Swap.Effect> effects, Item item) {
+    if (!effects.isEmpty() || item.rarity().equals("Unique") || item.isUnidentified()) return false;
+    var old = app.own().worn(place);
+    if (old == null) return app.own().isBare(place);
+    if (old.isIgnored() || old.isUnidentified() || old.rarity().equals("Unique")) return false;
+    if (!Place.RINGS.contains(place)) return true;
+    var changes = GearCheck.compare(old, item);
+    return !changes.isEmpty() && changes.stream().allMatch(GearCheck.Change::better) && GearCheck.open(List.of(old), item, false).isEmpty();
   }
 
   /** Was überall gilt, steht einmal da. Was nur an einem Platz ausfällt, nennt diesen Platz, und davor steht der andere, wenn es dort gut geht. */
-  private void effects(Map<GearCheck.Place, List<Swap.Effect>> all) {
+  private void effects(Map<GearCheck.Place, List<Swap.Effect>> all, Item item) {
     if (all.isEmpty()) return;
     var common = all.values().stream().min(Comparator.comparingInt(List::size)).get().stream().filter(e -> all.values().stream().allMatch(l -> l.contains(e))).toList();
     for (var effect : common) fact(effect, effect.text());
-    var safe = all.keySet().stream().filter(p -> isSafe(p, all.get(p))).toList();
-    var best = all.entrySet().stream().min(Comparator.comparingLong((Map.Entry<GearCheck.Place, List<Swap.Effect>> e) -> e.getValue().stream().filter(Swap.Effect::stops).count()).thenComparingInt(e -> e.getValue().size())).get().getKey();
+    var safe = all.keySet().stream().filter(p -> canWear(p, item) && isSafe(p, all.get(p), item)).toList();
     String instead = safe.size() == 1 ? app.own().isBare(safe.getFirst()) ? safe.getFirst().title + " ist frei. " : safe.getFirst().title + " tauschen. " : "";
-    for (var place : all.keySet()) for (var effect : all.get(place)) if (!common.contains(effect) && (effect.stops() || place == best)) {
-      fact(effect, (effect.stops() ? instead : "") + place.title + ": " + (safe.size() == 1 ? effect.what() : effect.text()));
-      if (effect.stops()) instead = "";
+    boolean longList = all.values().stream().anyMatch(list -> list.size() - common.size() > 3);
+    if (!instead.isEmpty() && all.values().stream().anyMatch(list -> !list.isEmpty())) {
+      board.fact("gut", instead.strip(), Theme.GOOD);
     }
+    for (var place : all.keySet()) for (var effect : all.get(place)) if (!common.contains(effect)) {
+      if (longList && !expanded && !effect.stops()) continue;
+      fact(effect, place.title + ": " + (safe.size() == 1 ? effect.what() : effect.text()));
+    }
+    if (longList && all.values().stream().flatMap(List::stream).anyMatch(e -> !common.contains(e) && !e.stops()))
+      board.link(expanded ? "Weniger anzeigen" : "Weitere Folgen und Alternativen", window.then(() -> expanded = !expanded));
   }
 
   private void fact(Swap.Effect effect, String text) {
@@ -441,6 +459,9 @@ final class ItemPage {
     var effects = Swap.of(app, place, next);
     if (next.isIgnored() || effects.stream().anyMatch(Swap.Effect::stops))
       return "Noch nicht wechseln. Kläre zuerst die fehlende Voraussetzung.";
+    if (!effects.isEmpty() && effects.stream().anyMatch(e -> e.icon().equals("attribute") || e.icon().equals("spirit") || e.icon().equals("pruefen")))
+      return "Prüfe mit C deine Werte und mit G die aktiven Skills, bevor du wechselst.";
+    if (now.isIgnored() || now.isUnidentified()) return "Prüfe zuerst, welche Werte des getragenen Teils wirklich zählen.";
     if (lost != null) return "Der Wechsel kostet auch " + lost.name() + ". Vergleiche beide Plätze zusammen.";
     if (!usable || effects.stream().anyMatch(e -> e.icon().equals("skill-gem")))
       return "Prüfe zuerst den Waffensatz deines Hauptskills. Der angezeigte Waffenschaden allein reicht hier nicht.";

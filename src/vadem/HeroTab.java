@@ -669,6 +669,8 @@ final class HeroTab {
     if (open) {
       String suggestion = app.advice().recommendation(place, item, result);
       if (!suggestion.isEmpty()) board.part("Tausch", suggestion);
+      String quality = app.advice().armourQuality(place, item);
+      if (!quality.isEmpty()) board.part("Qualität", quality);
       if (place.isWeapon() && result.verdict() == GearCheck.Verdict.GOOD)
         for (String way : app.advice().upgrades(item, base, false)) board.part("", way);
       for (var finding : result.findings()) {

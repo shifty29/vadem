@@ -66,9 +66,19 @@ Mit **Für diese Sitzung merken** bleiben bis zu drei Funde für diese Figur im 
 - Unter **Deine Werte** nennt Vadem den in PoB ausgewählten Skill und, falls enthalten, die Beiträge aus Full DPS. Diese können den ausgewählten Skill bereits enthalten. Die Vorschau vergleicht zwei PoB-Stände nur für denselben Skill, dasselbe bekannte Gegnerlevel und einen übereinstimmenden Konfigurationssatz. Auch andere Unterschiede zwischen den Builds können sich auf diese Zahlen auswirken. Nach einem manuellen Ausrüstungswechsel verschwinden alte Schadenszahlen bis zum nächsten passenden Import. Ein ausgewiesenes Gegnerlevel mehr als drei Stufen über der importierten Figur blendet den PoB-Schadenswert aus. Das ist eine Plausibilitätsregel. Auch bei passendem Level kann in PoB ein anderer Skill ausgewählt sein.
 - Bei einem passenden Skill ab Stufe 5 unterscheidet Vadem in Akt 1 zwischen dem Weg zum Henker, der Befreiung von Leitis und der Abholung. **Bei Leitis abgeholt** unter **Skills** bestätigt nur die Abholung. Ob der Gem noch vorhanden ist, lässt sich daraus nicht ableiten.
 
+## Wenn ein Teil andere Teile mitträgt
+
+Ein Ring gibt dir 22 Geschick. Von deinen 61 bleiben ohne ihn 39. Deine Brustrüstung braucht 40 und gibt selbst 18 Stärke. Fällt sie aus, bleiben von 50 Stärke nur 32. Damit fehlt auch der Waffe die Voraussetzung von 40 Stärke. Brauchst du den anderen Ring für nichts davon und verbessert der Fund alle verglichenen Werte, zeigt Vadem diesen Platz zuerst. Der Vergleich ändert deine Ausrüstung erst mit **Trage ich**.
+
+Unter **Weitere Folgen und Alternativen** findest du bei langen Warnungen die betroffenen Skills und mögliche Ersatzquellen. Prüfe mit **C** die Werte und mit **G** die Skills. Vadem verfolgt die bekannten festen Boni im eingelesenen Waffensatz. Unbekannte Teile, besondere Regeln und prozentuale Änderungen können die tatsächliche Wirkung verändern.
+
+<img src="bilder/ring-folgen.png" width="370" alt="Ringvergleich mit Verlust von Geschick, Stärke und Spirit am linken Platz">
+
 ## Werkbank in Akt 1
 
 Öffne im Clearfell Encampment bei Renly die Salvage Bench. Wenn du dort zerlegen kannst, wähle **Werkbank schon nutzbar**. Vadem lässt den Umweg dann für diese Figur aus. Das bestätigt weder die Abgabe noch den Inhalt der Truhe. **Wieder öffnen** nimmt die Antwort zurück.
+
+Mit einem Blacksmith’s Whetstone erhöhst du die Qualität einer physischen Angriffswaffe. Für Rüstung verwendest du Armourer’s Scrap. Das Material wird dabei verbraucht. Zum Zerlegen an der Werkbank eignen sich überzählige Waffen oder Rüstungsteile mit Qualität. Das zerlegte Teil geht verloren. Fehlen Attribute oder Resistenzen, hilft die Qualitätsverbesserung dagegen nicht.
 
 Wenn die Werkbank fehlt, prüfe die Smithing Tools im Inventar. Gib sie Renly oder hole sie in Ogham Village. Die Blacksmith’s Chest und die Blank Rune sind davon getrennt. Das Betreten des Gebiets und ein beiläufiger Dialog belegen keinen Fund.
 
@@ -123,3 +133,5 @@ Mit JDK 25 nach dem Build decken AdviceTest mit GearCaptureTest, SnapshotTest, P
 7. Erfasse einen kleineren Gürtel. Prüfe vor dem Speichern die betroffenen Charm-Plätze. Ändere danach einen Ring einzeln und starte neu. Nimm die letzte Erfassung zurück. Gürtel und Charms sollen wieder dem früheren Stand entsprechen, der Ring der späteren Änderung. Prüfe den Ablauf auch mit einer zweiten Figur und einer erneuten Anmeldung kurz vor dem Klick.
 8. Lies eine Figur mit größerem Gürtel ein und belege einen neu verfügbaren Charm-Platz. Prüfe nach dem Neustart, dass die Rücknahme des Einlesens den Konflikt nennt. Nimm zuerst die Erfassung zurück und dann den Import. Prüfe nach einem weiteren Neustart Gürtel und Charms.
 9. Öffne **Build-Analyse → Schaden** mit zwei Waffensätzen. Prüfe einen freigegebenen und einen gesperrten Satz sowie zwei lokale PoB-Dateien. Tausche anschließend einen Ring. Die alte Skill-DPS der Figur muss verschwinden, der getrennte Dateivergleich bleibt verfügbar.
+10. Vergleiche einen Ring, dessen Austausch eine Attributgrenze unterschreitet. Kontrolliere die angezeigten Folgen und klappe die Alternativen auf und zu. Öffne anschließend einen anderen Fund und prüfe, ob die alte Auswahl verschwunden ist.
+11. Zeige eine Einhandwaffe mit Schild und dann eine Zweihandwaffe. Vergleiche die Feuerresistenz mit C. Wiederhole die Probe mit einem Waffensatz, in dem der Schild bleiben darf. Prüfe bei fehlender Zweithand, dass Vadem keinen Verlust erfindet.

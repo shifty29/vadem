@@ -32,6 +32,8 @@ public class SwapTest {
         hands(new Rig(folder.resolve("daten2"), folder.resolve("Client2.txt"), true));
         rings(new Rig(folder.resolve("daten3"), folder.resolve("Client3.txt"), true));
         blocked(new Rig(folder.resolve("daten4"), folder.resolve("Client4.txt"), true));
+        chain(new Rig(folder.resolve("folge"), folder.resolve("folge.txt"), true));
+        shields(new Rig(folder.resolve("schild"), folder.resolve("schild.txt"), true));
         contradictions(folder);
       } catch (Exception e) {
         throw new IllegalStateException(e);
@@ -117,7 +119,7 @@ public class SwapTest {
     same(List.of("! Zum Tragen brauchst du 40 Geschick. Ohne das alte Teil hast du 39. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, quick.replace("21 Dex", "40 Dex")), "Das alte Teil zählt nicht mehr, das neue noch nicht");
     same(List.of("! Zum Tragen brauchst du 70 Stärke. So viel hast du laut Spiel gerade nicht."), effects(rig, GearCheck.Place.BODY, quick.replace("21 Dex", "21 Dex, 70 (unmet) Str")), "Das Spiel weiß es am besten");
     values(rig, "Level=20;Dex=61;ReqDex=58");
-    same(List.of("! Danach hast du 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, strong), "Ein Teil geht vor dem Skill");
+    same(List.of("! Danach hast du 39 Geschick. Waffe „Gale Arch“ braucht 40 und wirkt dann nicht mehr. Ein Skill oder Support Gem braucht sogar 58."), effects(rig, GearCheck.Place.BODY, strong), "Für die Waffe reicht ein Punkt, für den Skill nicht");
     values(rig, "Level=20;Dex=75;ReqDex=58");
     same(List.of("! Danach hast du 53 Geschick. Ein Skill oder Support Gem braucht 58 und fällt dann aus. Ausgleichen kannst du das mit einem Attribute-Punkt im Passivbaum."), effects(rig, GearCheck.Place.BODY, strong), "Der höchste Bedarf steckt in keinem Teil");
     values(rig, "Level=20;Dex=30;ReqDex=40");
@@ -164,7 +166,9 @@ public class SwapTest {
     var fire = effects(rig, GearCheck.Place.RING, part("Rings", "Life Loop", "Iron Ring", "", "+50 to maximum Life"));
     Checks.check(fire.size() == 1 && fire.getFirst().startsWith("Feuer-Resistenz danach etwa ") && fire.getFirst().endsWith("Gut sind hier " + wanted + " %."), "Feuer fällt unter das Nötige: " + fire);
     rig.app.showItem(Copied.of(part("Rings", "Better Frost", "Sapphire Ring", "", "+70% to Cold Resistance", "+50 to maximum Life")));
-    rig.has(false, "-Resistenz danach");
+    rig.has(true, "Ring rechts tauschen.");
+    rig.has(true, "Ring links: Feuer-Resistenz danach");
+    rig.has(false, "Ring rechts: Feuer-Resistenz danach");
   }
 
   private static Rig start(Rig rig, String values) throws Exception {
@@ -200,16 +204,16 @@ public class SwapTest {
     own.wear(GearCheck.Place.RING, new Item(deft));
     own.wear(GearCheck.Place.RING2, new Item(calm));
     values(rig, "Level=20;Dex=61;ReqDex=40");
-    same(List.of("Ring rechts tauschen. Ring links: " + fails), shown(rig, fresh), "Links fiele der Bogen aus");
+    same(List.of("Ring rechts tauschen.", "Ring links: " + fails), shown(rig, fresh), "Links fiele der Bogen aus");
     rig.has(true, "Trage ich, links");
     rig.has(true, "Trage ich, rechts");
     Shots.save(Shots.shot(rig.app, false), "ring-seite");
     own.wear(GearCheck.Place.RING, new Item(calm));
     own.wear(GearCheck.Place.RING2, new Item(deft));
     values(rig, "Level=20;Dex=61;ReqDex=40");
-    same(List.of("Ring links tauschen. Ring rechts: " + fails), shown(rig, fresh), "Und umgekehrt");
+    same(List.of("Ring links tauschen.", "Ring rechts: " + fails), shown(rig, fresh), "Und umgekehrt");
     rig.app.settings().set("teil.Talvi.ring", "nichts");
-    same(List.of("Ring links ist frei. Ring rechts: " + fails), shown(rig, fresh), "Links trägt er nichts");
+    same(List.of("Ring links ist frei.", "Ring rechts: " + fails), shown(rig, fresh), "Links trägt er nichts");
     own.wear(GearCheck.Place.RING, null);
     values(rig, "Level=20;Dex=61;ReqDex=40");
     same(List.of("Ring rechts: " + fails + remedy), shown(rig, fresh), "Was links steckt, weiß Vadem nicht. Dann rät es dort auch nicht dazu");
@@ -228,7 +232,7 @@ public class SwapTest {
     same(List.of("Dritter Ring: " + fails + remedy), shown(rig, fresh), "Der dritte Ring, zwei andere gehen");
     own.wear(GearCheck.Place.RING2, new Item(deft));
     values(rig, "Level=20;Dex=61;ReqDex=40");
-    same(List.of("Ring links tauschen. Ring rechts: " + fails, "Dritter Ring: " + fails), shown(rig, fresh), "Nur einer geht");
+    same(List.of("Ring links tauschen.", "Ring rechts: " + fails, "Dritter Ring: " + fails), shown(rig, fresh), "Nur einer geht");
     rig.click("Trage ich, rechts");
     same("New Loop", own.worn(GearCheck.Place.RING2).name(), "Wer trotzdem rechts tauscht, kann das festhalten");
     same(39, own.now("Dex"), "Und Vadem rechnet damit weiter");
@@ -293,6 +297,75 @@ public class SwapTest {
       rig.click("Trage ich");
       same("Third Coat", rig.app.own().worn(GearCheck.Place.BODY).name(), "Und es geht weiter, " + fall);
     }
+  }
+
+  private static void chain(Rig rig) throws Exception {
+    start(rig, "");
+    var own = rig.app.own();
+    var vest = new Item(chest("Relay", "+18 to Strength", "+30 to Spirit", "+70% to Fire Resistance").replace("21 Dex", "40 Dex"));
+    own.wear(GearCheck.Place.WEAPON, new Item(BOW.replace("40 Dex", "40 Str")));
+    own.wear(GearCheck.Place.BODY, vest);
+    own.wear(GearCheck.Place.RING, new Item(ring("Deft Loop", "+22 to Dexterity")));
+    own.wear(GearCheck.Place.RING2, new Item(ring("Quiet Loop", "+15 to maximum Life")));
+    rig.app.settings().set("gems.Talvi", "Lightning Arrow>");
+    String values = "Level=20;Dex=61;Str=50;Spirit=60;SpiritUnreserved=10;ReqStr=45";
+    values(rig, values);
+    String fresh = ring("New Loop", "+60 to maximum Life");
+    var left = effects(rig, GearCheck.Place.RING, fresh);
+    Checks.check(left.getFirst().contains("Relay") && left.get(1).contains("Gale Arch") && left.get(1).contains("32 statt 40 Stärke"), "Die erste fehlende Voraussetzung steht vor ihren Folgen: " + left);
+    for (String part : List.of("20 Spirit", "70 Prozentpunkte Feuer", "Lightning Arrow braucht Bow", "braucht 45 Stärke", "Beute und Truhe"))
+      same(1L, left.stream().filter(s -> s.contains(part)).count(), "Einmal je Ausfall: " + part);
+    same(List.of(), effects(rig, GearCheck.Place.RING2, fresh), "Am anderen Finger bleibt alles aktiv");
+    same(List.of(), effects(rig, GearCheck.Place.RING, fresh + "+1 to Dexterity\n"), "Genau an der Schwelle");
+    same(50, own.now("Str"), "Vorschau verändert keine Werte");
+    String dependent = ring("Heavy Loop", "+30 to Spirit", "+70% to Fire Resistance").replace("Item Level", "Requires: Level 10, 40 Str\n--------\nItem Level");
+    var broken = effects(rig, GearCheck.Place.RING, dependent);
+    Checks.check(broken.stream().anyMatch(s -> s.contains("Fund selbst fehlen dann 8 Stärke")) && broken.stream().anyMatch(s -> s.contains("20 Spirit"))
+        && broken.stream().anyMatch(s -> s.contains("70 Prozentpunkte Feuer")), "Ein ausgefallener Fund rettet weder Spirit noch Resistenz: " + broken);
+    rig.app.showItem(Copied.of(fresh));
+    rig.has(true, "Ring rechts tauschen.");
+    rig.has(true, "Gale Arch");
+    rig.has(true, "20 Spirit");
+    rig.has(false, "Beute und Truhe");
+    Shots.save(Shots.shot(rig.app, false), "ring-folgen");
+    rig.click("Weitere Folgen und Alternativen");
+    rig.has(true, "Beute und Truhe");
+    rig.has(true, "Lightning Arrow braucht Bow");
+    rig.has(true, "70 Prozentpunkte Feuer");
+    rig.click("Weniger anzeigen");
+    rig.has(false, "Beute und Truhe");
+    own.wear(GearCheck.Place.RING2, new Item(ring("Life Loop", "+120 to maximum Life")));
+    values(rig, values);
+    rig.app.showItem(Copied.of(fresh));
+    rig.has(false, "Ring rechts tauschen.");
+    rig.has(true, "Behalte dein jetziges Teil.");
+    own.wear(GearCheck.Place.WEAPON2, new Item(BOW));
+    values(rig, values);
+    Checks.check(effects(rig, GearCheck.Place.RING, fresh).stream().noneMatch(s -> s.contains("Lightning Arrow")), "Die freigegebene Reserve bleibt verfügbar");
+    values(rig, values.replace("Str=50", "Str=5"));
+    var unsure = effects(rig, GearCheck.Place.RING, fresh);
+    Checks.check(unsure.stream().noneMatch(s -> s.contains("Gale Arch") || s.contains("-13")) && unsure.stream().anyMatch(s -> s.contains("weitere 18 Stärke")), "Keine Rechnung aus einem widersprüchlichen Folgewert");
+    var advice = rig.app.advice();
+    String armour = advice.armourQuality(GearCheck.Place.BODY, vest);
+    Checks.check(armour.contains("Armourer’s Scrap") && armour.contains("verloren") && armour.contains("Smithing Tools"), "Material, Verbrauch und Zugang");
+    for (String change : List.of("Corrupted", "Mirrored", "Quality: +20%"))
+      same("", advice.armourQuality(GearCheck.Place.BODY, new Item(vest.text() + "\n" + change + "\n")), "Kein Qualitätstipp bei " + change);
+    rig.app.remember("werkbank");
+    Checks.check(!advice.armourQuality(GearCheck.Place.BODY, vest).contains("Smithing Tools"), "Kein Umweg, wenn die Werkbank schon funktioniert");
+  }
+
+  private static void shields(Rig rig) throws Exception {
+    start(rig, "");
+    var own = rig.app.own();
+    String maul = part("Two Hand Maces", "Heavy Swing", "Felled Greatclub", "Physical Damage: 10-20\nAttacks per Second: 1.10\n--------");
+    for (var hand : List.of(GearCheck.Place.WEAPON, GearCheck.Place.WEAPON2, GearCheck.Place.WEAPON3)) {
+      own.wear(hand, new Item(GearTest.CLUB));
+      own.wear(hand.otherHand(), new Item(GearTest.SHIELD));
+      same(1L, effects(rig, hand, maul).stream().filter(s -> s.contains("18 Prozentpunkte Feuer")).count(), "Verdrängter Schild in " + hand.title);
+    }
+    rig.line("Successfully allocated passive skill id: passive_keystone_giants_blood, name: Giant's Blood");
+    for (var hand : List.of(GearCheck.Place.WEAPON, GearCheck.Place.WEAPON2, GearCheck.Place.WEAPON3))
+      same(List.of(), effects(rig, hand, maul), "Der Schild bleibt in " + hand.title);
   }
 
   // ---------- Zwei Waffen ----------
